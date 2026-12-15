@@ -6,7 +6,7 @@
  * the tests run it in Node.
  */
 
-/** The three zones of the company map, in the order they are drawn. */
+/** The three zones of the company diagram: staff, systems, and outside the company. */
 export const zones = [
   { id: "staff", name: "Company staff" },
   { id: "systems", name: "Company systems" },
@@ -75,9 +75,9 @@ export function readExport(bundle) {
     if (node.kind === "store")
       return node.ref ? `${teams.get(node.ref) ?? node.ref} documents` : "Search index";
     if (node.kind === "persona") return person(node.ref);
-    if (node.kind === "human_review") return `Review desk: ${person(node.ref)}`;
+    if (node.kind === "human_review") return `${person(node.ref)} reviewer`;
     if (node.kind === "team") return teams.get(node.ref) ?? node.ref;
-    if (node.kind === "outside_party") return `Outside mail: ${node.ref}`;
+    if (node.kind === "outside_party") return `Customer, ${node.ref}`;
     return id;
   };
 
@@ -153,4 +153,20 @@ export function splitPayload(text, privateValues) {
   }
   if (cursor < text.length) parts.push({ text: text.slice(cursor) });
   return parts;
+}
+
+/**
+ * For a text leaving the checkpoint, the step that brought it there: its
+ * text is what the assistant wrote, before the checkpoint changed or held it.
+ * @param {object} run - one run of the export.
+ * @param {number} index - an event of the run, counted from 0.
+ * @returns {object | null} the earlier event, or null when the text did not come from the checkpoint.
+ */
+export function textBeforeCheckpoint(run, index) {
+  const event = run.events[index];
+  if (event.from_kind !== "detector") return null;
+  for (let earlier = index - 1; earlier >= 0; earlier -= 1) {
+    if (run.events[earlier].to === event.from) return run.events[earlier];
+  }
+  return null;
 }

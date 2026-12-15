@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Refreshes the recorded company runs that the workflow player replays, from
- * a checkout of the private ai-eval-workbench repository:
+ * a checkout of the private evaluation workbench:
  *
  *   node tools/build-flow-export.mjs <checkout> <commit>
  *
@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 
 const [checkoutArgument, commitArgument] = process.argv.slice(2);
 if (!checkoutArgument || !/^[0-9a-f]{7,40}$/.test(commitArgument ?? "")) {
-  console.error("usage: node tools/build-flow-export.mjs <ai-eval-workbench checkout> <commit sha>");
+  console.error("usage: node tools/build-flow-export.mjs <workbench checkout> <commit sha>");
   process.exit(2);
 }
 const checkout = path.resolve(checkoutArgument);
@@ -63,8 +63,8 @@ try {
 
 Generated data, not source: do not edit \`bundle.json\` by hand.
 
-\`bundle.json\` is the static export of the private \`ai-eval-workbench\`
-repository: a synthetic company, and a recorded run of every path of every
+\`bundle.json\` is the static export of a private evaluation workbench:
+a synthetic company, and a recorded run of every path of every
 shipped scenario, with what the privacy checkpoint hid or held and what
 leaked already worked out. The workflow player
 (\`../../js/company-flow/player.js\`) replays it. Every name and value in it
@@ -72,8 +72,8 @@ is made up.
 
 ## Provenance
 
-- Source: \`ai-eval-workbench\`, commit \`${commit}\`
-  (${manifest.generator}, export format ${manifest.format_version}).
+- Source: the private evaluation workbench, commit \`${commit}\`
+  (export format ${manifest.format_version}).
 - Built with: \`node tools/build-flow-export.mjs <checkout> ${commit}\`,
   which runs the workbench's \`wb export\` on a scripted mock model.
 - Scenarios: ${scenarios.join(", ")}; ${runs.length} runs in all.

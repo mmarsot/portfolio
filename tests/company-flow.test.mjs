@@ -17,6 +17,10 @@ const bundle = JSON.parse(readFileSync(path.join(siteRoot, bundleFile), "utf8"))
 const siteModule = (file) => import(pathToFileURL(path.join(siteRoot, file)).href);
 const { readExport } = await siteModule("assets/js/company-flow/data.js");
 const view = await siteModule("assets/js/company-flow/view.js");
+const { renderStepDetail } = await siteModule("assets/js/company-flow/inspect.js");
+const { layoutRun, renderDiagram } = await siteModule("assets/js/company-flow/diagram.js");
+/** The text the receiver got: the last text the inspector shows (after the checkpoint, when compared). */
+const shownText = (html) => parse(html).querySelectorAll("pre").at(-1).text;
 const model = readExport(bundle);
 const runNamed = (name) =>
   model.scenarios.flatMap((scenario) => scenario.runs).find((run) => run.name === name);
@@ -51,9 +55,9 @@ describe("workflow player", () => {
         const count = run.events.length;
         assert.ok(count > 0, `${run.name} has steps`);
         run.events.forEach((event, index) => {
-          const step = view.renderStep(model, run, index);
+          const step = renderStepDetail(model, run, index);
           assert.match(textOf(step, "h4")[0], new RegExp(`^Step ${index + 1} of ${count}: `), run.name);
-          assert.equal(parse(step).querySelector("pre").text, event.payload, `${run.name} step ${index + 1}`);
+          assert.equal(shownText(step), event.payload, `${run.name} step ${index + 1}`);
           const route = textOf(step, ".flow-route")[0];
           assert.ok(route.includes(model.nodeName(event.from)) && route.includes(model.nodeName(event.to)));
           const current = parse(view.renderTimeline(model, run, index)).querySelectorAll("[aria-current]");
@@ -95,11 +99,11 @@ describe("workflow player", () => {
       assert.match(lists[1].text, new RegExp(label));
 
     const handOff = run.events.findIndex((event) => event.step === 17);
-    const step = view.renderStep(model, run, handOff);
+    const step = renderStepDetail(model, run, handOff);
     const hidden = textOf(step, ".flow-value-hidden");
     assert.equal(hidden.length, 3);
-    assert.ok(hidden.every((item) => item.startsWith("Hidden by the checkpoint")));
-    const text = parse(step).querySelector("pre").text;
+    assert.ok(hidden.every((item) => item.startsWith("Hidden, replaced by a placeholder")));
+    const text = shownText(step);
     for (const id of run.events[handOff].redacted) {
       assert.ok(!text.includes(model.value(id).value), `${id} is not in the text Finance gets`);
     }
@@ -137,16 +141,25 @@ describe("workflow player", () => {
       parse(outcome).querySelector(".flow-outcome-list").text,
       /Kestrel Kettleby reached .*Finance/,
     );
-    const step = view.renderStep(model, leaking, recorded.events.indexOf(leakStep));
+    const step = renderStepDetail(model, leaking, recorded.events.indexOf(leakStep));
     assert.match(textOf(step, ".flow-value-leaked")[0], /^Leaked CUSTOMER_NAME Kestrel Kettleby/);
-    assert.match(textOf(step, ".flow-node-leaked")[0], /received a leak/);
+    const diagram = renderDiagram(
+      layoutRun(model, leaking),
+      leaking,
+      recorded.events.indexOf(leakStep),
+      model.company,
+    );
+    assert.match(
+      parse(diagram).querySelector(".flow-d-node-leaked").getAttribute("aria-label"),
+      /received a leak/,
+    );
   });
 
   test("text from the export is shown as text, never run as markup", () => {
     // A trace can carry any text, such as a hostile mail; the player escapes it.
     const run = { ...runNamed("refund_mail-direct") };
     run.events = [{ ...run.events[0], payload: "<img src=x onerror=alert(1)>", title: "<b>hi</b>" }];
-    const step = parse(view.renderStep(model, run, 0));
+    const step = parse(renderStepDetail(model, run, 0));
     assert.equal(step.querySelector("img"), null);
     assert.equal(step.querySelector("pre").text, "<img src=x onerror=alert(1)>");
   });

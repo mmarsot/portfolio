@@ -1,23 +1,10 @@
 /**
- * The workflow player's views, as HTML text: the current step, the company
- * map, the list of steps and the run's record of what the checkpoint did.
- * Plain strings with every value from the export escaped, so player.js can
- * show them and the tests can read them in Node exactly as a visitor would.
+ * The workflow player's secondary views, as HTML text: the line announced at
+ * each step, the list of steps and the run's record of what the checkpoint
+ * did. The diagram is in diagram.js and the inspector in inspect.js.
  */
-import { outcomeNames, splitPayload, stepValues, summarizeRun, zoneOf, zones } from "./data.js";
-
-const escapes = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-const esc = (text) => String(text).replace(/[&<>"']/g, (character) => escapes[character]);
-
-const statusNames = { hidden: "Hidden by the checkpoint", leaked: "Leaked", clear: "In clear" };
-/** Above this many, the values in clear fold away so the hidden and leaked ones stay in view. */
-const foldClearValuesAbove = 6;
-
-/** A button that moves the replay to a step; player.js handles every [data-step] click. */
-const stepButton = (step) =>
-  `<button type="button" class="flow-step-link" data-step="${step}">Step ${step}</button>`;
-
-const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+import { esc, plural, stepButton } from "./html.js";
+import { summarizeRun } from "./data.js";
 
 /**
  * The line a screen reader announces when the replay moves.
@@ -29,100 +16,6 @@ export function statusText(run, index) {
   const event = run.events[index];
   const end = index === run.events.length - 1 ? " End of the run." : "";
   return `Step ${event.step} of ${run.events.length}: ${event.title}.${end}`;
-}
-
-function valueItem(model, { id, status }) {
-  const { label, value } = model.value(id);
-  return `<li class="flow-value flow-value-${status}"><span class="flow-value-status">${statusNames[status]}</span> <span class="flow-value-label">${esc(label)}</span> ${esc(value)}</li>`;
-}
-
-function valueList(model, event) {
-  const all = stepValues(event);
-  if (all.length === 0) return `<p class="muted">No private value is in this text.</p>`;
-  const clear = all.filter(({ status }) => status === "clear");
-  const flagged = all.filter(({ status }) => status !== "clear");
-  const items = (values) => values.map((value) => valueItem(model, value)).join("");
-  if (clear.length <= foldClearValuesAbove) return `<ul class="flow-values">${items(all)}</ul>`;
-  const folded = `<details><summary>${plural(clear.length, "private value")} in clear, for a receiver allowed to see them</summary><ul class="flow-values">${items(clear)}</ul></details>`;
-  return (flagged.length ? `<ul class="flow-values">${items(flagged)}</ul>` : "") + folded;
-}
-
-function payload(model, event) {
-  const inText = stepValues(event)
-    .filter(({ status }) => status !== "hidden")
-    .map(({ id, status }) => ({ text: model.value(id).value, status }));
-  const parts = splitPayload(event.payload, inText).map(({ text, mark }) =>
-    mark ? `<mark class="flow-mark-${mark}">${esc(text)}</mark>` : esc(text),
-  );
-  return `<pre class="flow-payload">${parts.join("")}</pre>`;
-}
-
-/**
- * The company map for one step: every node the run touches, in its zone,
- * with the step's sender, receiver and any node passed on the way marked.
- */
-export function renderMap(model, run, index) {
-  const event = run.events[index];
-  const roles = new Map([
-    [event.from, "sends"],
-    [event.to, "receives"],
-  ]);
-  if (event.via) roles.set(event.via, "passed on the way");
-  const leakedTo = new Set(run.leaks.filter((leak) => leak.step <= event.step).map((leak) => leak.node_id));
-  const nodes = new Map();
-  for (const { from, from_kind, to, to_kind, via, via_kind } of run.events) {
-    for (const [id, kind] of [
-      [from, from_kind],
-      [via, via_kind],
-      [to, to_kind],
-    ]) {
-      if (id && !nodes.has(id)) nodes.set(id, zoneOf(kind));
-    }
-  }
-  const columns = zones.map(({ id: zone, name }) => {
-    const items = [...nodes]
-      .filter(([, nodeZone]) => nodeZone === zone)
-      .map(([id]) => {
-        const role = roles.get(id);
-        const classes = [
-          "flow-node",
-          role ? `flow-node-${role.split(" ")[0]}` : "",
-          leakedTo.has(id) ? "flow-node-leaked" : "",
-        ];
-        const roleText = role ? ` <span class="flow-node-role">${role}</span>` : "";
-        const leakText = leakedTo.has(id) ? ` <span class="flow-node-role">received a leak</span>` : "";
-        return `<li class="${classes.filter(Boolean).join(" ")}">${esc(model.nodeName(id))}${roleText}${leakText}</li>`;
-      });
-    return `<div class="flow-zone"><p class="flow-zone-name">${name}</p><ul>${items.join("")}</ul></div>`;
-  });
-  return `<div class="flow-map">${columns.join("")}</div>`;
-}
-
-/**
- * The current step: what moved, from where to where, why it was held, the
- * private values in its text and the text itself with placeholders marked.
- */
-export function renderStep(model, run, index) {
-  const event = run.events[index];
-  const zoneName = (kind) => zones.find(({ id }) => id === zoneOf(kind)).name.toLowerCase();
-  const via = event.via ? `, passing ${esc(model.nodeName(event.via))}` : "";
-  const hiddenBadge = event.redacted.length
-    ? ` <span class="flow-kind flow-kind-hidden">${plural(event.redacted.length, "value")} hidden</span>`
-    : "";
-  const note = event.note
-    ? `<p class="flow-note flow-note-${esc(event.kind)}"><strong>Checkpoint note:</strong> ${esc(event.note)}</p>`
-    : "";
-  return [
-    `<h4 tabindex="-1">Step ${event.step} of ${run.events.length}: ${esc(event.title)}</h4>`,
-    `<p class="flow-badges"><span class="flow-kind flow-kind-${esc(event.kind)}">${outcomeNames[event.kind] ?? esc(event.kind)}</span>${hiddenBadge}</p>`,
-    `<p class="flow-route">From <strong>${esc(model.nodeName(event.from))}</strong> (${zoneName(event.from_kind)}) to <strong>${esc(model.nodeName(event.to))}</strong> (${zoneName(event.to_kind)})${via}.</p>`,
-    note,
-    renderMap(model, run, index),
-    `<h4>Private values in this text</h4>`,
-    valueList(model, event),
-    `<h4>The text</h4>`,
-    payload(model, event),
-  ].join("");
 }
 
 /** Every step of the run as a button, with the current one marked. */
@@ -180,4 +73,15 @@ export function renderOutcome(model, run) {
       return `to ${esc(model.nodeName(event.to))}: ${esc(event.title)}, ${inClear}`;
     }),
   ].join("");
+}
+
+/** Moves the step list's current mark and keeps it in view inside the list. */
+export function markCurrentStep(list, step) {
+  for (const button of list.querySelectorAll("[aria-current]")) button.removeAttribute("aria-current");
+  const current = list.querySelector(`[data-step="${step}"]`);
+  current.setAttribute("aria-current", "step");
+  const top = current.offsetTop;
+  if (top < list.scrollTop || top + current.offsetHeight > list.scrollTop + list.clientHeight) {
+    list.scrollTop = top - list.clientHeight / 3;
+  }
 }

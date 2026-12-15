@@ -1,33 +1,9 @@
 /*
- * The workflow player's content: the roles on the map, the private values,
- * the marked text, the run's record and the step list. The layout and
- * controls are in company-flow.css.
+ * The workflow player's content: the private values, the marked text, the
+ * comparison before and after the checkpoint, the run's record and the step
+ * list. The layout and controls are in company-flow.css, the diagram in
+ * company-flow-diagram.css.
  */
-
-.flow-node-sends {
-  border-color: var(--accent);
-}
-
-.flow-node-receives {
-  border-color: var(--accent-strong);
-  background: var(--accent-soft);
-}
-
-.flow-node-passed {
-  border-style: dashed;
-  border-color: var(--accent);
-}
-
-/* A receiver of a leak keeps a red border for the rest of the run. */
-.flow-node-leaked {
-  border-color: var(--danger);
-}
-
-.flow-node-role {
-  display: block;
-  color: var(--text-muted);
-  font-size: 0.75rem;
-}
 
 /* ---------- Private values: hidden, leaked, or in clear ---------- */
 .flow-value {
@@ -103,6 +79,12 @@
 
 .flow-payload .flow-mark-placeholder {
   color: var(--accent-strong);
+}
+
+/* A value the checkpoint caught: in the assistant's text, before it was hidden. */
+.flow-mark-caught {
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
 }
 
 .flow-mark-clear {

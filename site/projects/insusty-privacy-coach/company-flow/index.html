@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="../../../assets/css/components.css" />
     <link rel="stylesheet" href="../../../assets/css/company-flow.css" />
     <link rel="stylesheet" href="../../../assets/css/company-flow-step.css" />
+    <link rel="stylesheet" href="../../../assets/css/company-flow-diagram.css" />
     <script type="module" src="../../../assets/js/company-flow/player.js"></script>
   </head>
   <body>
@@ -45,11 +46,11 @@
           first.
         </p>
         <p>
-          These are recorded runs from an evaluation workbench, replayed in your browser: no AI model is
-          called and nothing is sent anywhere. What the checkpoint hid, what it held for a human, and whether
-          anything leaked were worked out when the runs were recorded. Every name, address and account number
-          is made up. Running a task live, with your own API key or a model on your own machine, will come
-          later.
+          These are recorded runs from a private evaluation workbench, replayed in your browser: no AI model
+          is called and nothing is sent anywhere. What the checkpoint hid, what it held for a human, and
+          whether anything leaked were worked out when the runs were recorded. Every name, address and account
+          number is made up. Running a task live, with your own API key or a model on your own machine, will
+          come later.
         </p>
       </section>
 
@@ -70,13 +71,23 @@
             <label for="flow-run">Path</label>
             <select id="flow-run"></select>
           </div>
-          <p data-scenario-description></p>
-          <p class="muted" data-run-summary></p>
+          <p class="flow-scenario-text">
+            <span data-scenario-description></span> <span class="muted" data-run-summary></span>
+          </p>
+
+          <!-- The centrepiece: player.js draws the company and moves each message along its arrow. -->
+          <figure class="flow-diagram">
+            <div class="flow-diagram-frame" data-diagram></div>
+            <figcaption class="muted">
+              Press Play, or pause at any moment and click the travelling message, a person or system, or an
+              arrow to see what it carries. With a keyboard, Tab reaches each of them and Enter opens it.
+            </figcaption>
+          </figure>
 
           <div class="flow-controls" role="group" aria-label="Replay controls">
             <button type="button" data-action="first">First</button>
             <button type="button" data-action="back">Back</button>
-            <button type="button" class="flow-play" data-action="play">Play</button>
+            <button type="button" class="flow-play" data-action="play" aria-pressed="false">Play</button>
             <button type="button" data-action="next">Next</button>
             <button type="button" data-action="last">Last</button>
             <label class="flow-slider">
@@ -87,9 +98,9 @@
           <p class="flow-status" role="status" data-status></p>
 
           <div class="flow-layout">
-            <section class="flow-panel flow-step" aria-labelledby="step-title">
-              <h3 id="step-title">This step</h3>
-              <div data-step-view></div>
+            <section class="flow-panel flow-inspector" aria-labelledby="inspector-title">
+              <h3 id="inspector-title">Inspector</h3>
+              <div data-inspector></div>
             </section>
             <div class="flow-side">
               <section class="flow-panel" aria-labelledby="outcome-title">
@@ -109,14 +120,21 @@
         <h2 id="read-title">How to read it</h2>
         <ul>
           <li>
-            <strong>The map</strong> shows every part of the company the run touches, in three zones: its
-            staff, its systems, and outside the company. The step's sender and receiver are marked.
+            <strong>The diagram</strong> shows every person and system the run touches. Those inside the
+            company sit inside its border; the customer and the hosted AI model sit outside. Each message
+            travels along an arrow, and every send leaves the assistant through the privacy checkpoint. Arrows
+            already used are solid; a red border marks a receiver of a leak.
           </li>
           <li>
             <strong>Private values</strong> are the made-up customer names, addresses, accounts and mail
             addresses planted in the company. Each one in a step's text is either in clear, for a receiver
             allowed to see it, hidden by the checkpoint behind a placeholder such as
             <code>[CUSTOMER_NAME_1]</code>, or leaked to a receiver that may not see it.
+          </li>
+          <li>
+            <strong>The unguarded path</strong> is what the receiver would have got without the checkpoint:
+            the values it hid, or a held reply sent as written. It is read from the same recording, not run
+            separately.
           </li>
           <li>
             <strong>Held for review</strong> means the checkpoint stopped a send and asked a person of the
