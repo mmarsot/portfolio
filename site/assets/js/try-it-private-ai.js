@@ -106,7 +106,6 @@ export function setUpPrivateAi(panel, client, onChange) {
     load.hidden = false;
     client.saved().then(showSaved, () => {});
     status.textContent = `The model stopped: ${error.message} Load it again to use AI redaction. The rule-based check still works.`;
-    onChange();
   };
 
   const showProgress = ({ loaded, total, saved }) => {
