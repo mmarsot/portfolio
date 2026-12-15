@@ -1,76 +1,237 @@
 /*
- * The try-it box's tabs and its Settings tab (built by try-it-settings.js).
+ * The try-it box's Settings tab (try-it-settings-markup.js). The
+ * tab follows the extension's settings: titled sections, each a rounded panel
+ * of bordered cards, with a "?" beside a setting that needs explaining.
  * Colours come from the theme variables in site.css, so both themes work.
  */
 
-/* The tabs sit on the panel's top edge, the selected one joined to it. */
-.try-it-tabs {
+.try-it-section h3 {
   display: flex;
-  gap: 0.25rem;
-  margin-bottom: -1px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
 }
 
-.try-it-tabs [role="tab"] {
-  padding: 0.5rem 1rem;
-  background: var(--surface-muted);
-  color: var(--text-muted);
+.try-it-panel {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  background: var(--page-background);
   border: 1px solid var(--border);
-  border-radius: 8px 8px 0 0;
-  font: inherit;
-  font-weight: 600;
+  border-radius: 14px;
+}
+
+.try-it p {
+  margin: 0;
+}
+
+.try-it-note {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* A setting's name with its "?", above the cards it names. */
+.try-it-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.try-it .try-it-row-title {
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* Two columns of cards, as the extension lays out its categories; one on phones. */
+.try-it-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.4rem;
+}
+
+.try-it-card {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.try-it-card label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
   cursor: pointer;
 }
 
-.try-it-tabs [role="tab"][aria-selected="true"] {
-  background: var(--surface);
-  color: var(--text);
-  border-bottom-color: var(--surface);
-}
-
-.try-it-tabs [role="tab"]:hover {
-  color: var(--text);
-}
-
-.try-it-box .try-it {
-  border-top-left-radius: 0;
-}
-
-.try-it fieldset:not(.try-it-examples) {
-  display: grid;
-  gap: 0.5rem;
+.try-it input[type="checkbox"],
+.try-it input[type="radio"] {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
   margin: 0;
-  padding: 0.75rem 1rem 1rem;
+  accent-color: var(--accent);
+}
+
+/* A switch card: the checkbox, its name in bold and one line under it. */
+.try-it-switch-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.try-it .try-it-switch {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.6rem;
+  background: var(--surface);
   border: 1px solid var(--border);
+  border-radius: 10px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.try-it-switch input {
+  margin-top: 0.2rem;
+}
+
+.try-it-switch strong,
+.try-it-switch small {
+  display: block;
+}
+
+.try-it-switch small,
+.try-it-label-card small {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* The "?" and its help, shown while the "?" is hovered or focused. */
+.try-it-help {
+  position: relative;
+  display: inline-flex;
+}
+
+.try-it .try-it-help-button {
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  background: var(--warning-soft);
+  color: var(--text);
+  border: 1px solid var(--warning);
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.try-it-tooltip {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  display: none;
+  width: min(18rem, 70vw);
+  padding: 0.6rem 0.75rem;
+  background: var(--text);
+  color: var(--page-background);
   border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.4;
 }
 
-.try-it fieldset legend {
-  padding: 0 0.25rem;
+.try-it-help:hover .try-it-tooltip,
+.try-it-help:focus-within .try-it-tooltip {
+  display: block;
+}
+
+.try-it-badge {
+  padding: 0.1rem 0.5rem;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.75rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
-/* A checkbox, its name, then its help on the next line, aligned with the name. */
-.try-it-option {
+/* The section the page cannot run: its controls are disabled and look it. */
+.try-it-extension-only h3 .try-it-badge {
+  background: var(--warning-soft);
+  color: var(--text);
+  border-color: var(--warning);
+}
+
+.try-it-extension-only .try-it-panel {
+  border-style: dashed;
+}
+
+.try-it-extension-only .try-it-panel > :not(.try-it-row) {
+  opacity: 0.65;
+}
+
+.try-it-extension-only .try-it-note {
+  margin-bottom: 0.5rem;
+}
+
+.try-it .try-it-runs-on {
   display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 0.5rem;
-  align-items: baseline;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
-.try-it .try-it-option label {
+.try-it-runs-on legend {
+  margin-bottom: 0.4rem;
+}
+
+.try-it-runs-on .try-it-card {
   font-weight: 400;
 }
 
-.try-it-option small {
-  grid-column: 2;
-  color: var(--text-muted);
-  font-size: 0.85rem;
+.try-it select {
+  padding: 0.4rem 0.6rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.try-it-label-card {
+  padding: 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.try-it-label-card small {
+  display: block;
+}
+
+.try-it-pattern-fields {
+  display: grid;
+  gap: 0.35rem;
 }
 
 .try-it input[type="text"] {
   width: 100%;
   padding: 0.45rem 0.6rem;
-  background: var(--page-background);
+  background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -84,7 +245,7 @@
 
 .try-it-patterns {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.4rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -95,23 +256,19 @@
 }
 
 .try-it-patterns li {
+  flex-wrap: wrap;
   overflow-wrap: anywhere;
 }
 
 .try-it-patterns button {
-  margin-left: 0.5rem;
+  margin-left: auto;
 }
 
 .try-it-error {
-  margin: 0;
   color: var(--warning);
   font-weight: 600;
 }
 
 .try-it-error:empty {
   display: none;
-}
-
-.try-it p {
-  margin: 0;
 }

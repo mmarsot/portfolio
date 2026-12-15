@@ -15,12 +15,26 @@ entirely in the visitor's browser: no server, no network request, no AI call.
 - `site/assets/js/detector-worker.js` runs the detector in a Web Worker, and
   `site/assets/js/detector-client.js` is the page's side of it. The worker
   starts on first use, so visitors who never try the box download nothing.
-- `site/assets/js/try-it-settings.js` builds the Settings tab from what the
-  worker reports the detector supports, starting at its defaults: the nine
-  detection categories, numbered placeholders (`[EMAIL_1]` instead of
-  `[EMAIL]`), the address countries and custom API-key patterns. The names
-  and help texts are the extension's English ones. Settings live in the page
-  only; a reload restores the defaults. A change re-checks the shown text.
+- `site/assets/js/try-it-settings-markup.js` lays out the Settings tab the
+  way the extension's own settings are: titled sections (Redaction, Custom
+  API-key patterns, AI redaction), each a rounded panel of cards, with a "?"
+  that shows the extension's help beside a setting whose name needs it. It
+  lists what the worker reports the detector supports: the nine detection
+  categories, numbered placeholders (`[EMAIL_1]` instead of `[EMAIL]`) and the
+  address countries. The layout is written for this site, in its own theme
+  colours (`site/assets/css/try-it-settings.css`); only the names and help
+  texts are the extension's English ones.
+- `site/assets/js/try-it-settings.js` wires the tab: it starts at the
+  detector's defaults, adds and removes custom API-key patterns, and re-checks
+  the shown text after each change. Settings live in the page only; a reload
+  restores the defaults.
+- The AI redaction section shows the extension's private AI settings at their
+  defaults (off, on this device, GLiNER2 PII (307M), the Name label), marked
+  "Available in the extension only", with every control disabled. The page
+  cannot run that model: it is a 446 MB download from Hugging Face, which
+  breaks this site's rule that nothing loads from another origin, and too
+  large for GitHub Pages to host. A switch that changed nothing would mislead,
+  so none of it can be used, and its note links to the extension.
 - `site/assets/js/detector/detector.min.js` is the extension's rule-based
   detection and redaction, compiled from the private `InsustyPromptCoach`
   repository. It exports `categories`, `addressCountries`,
@@ -66,6 +80,9 @@ size and SHA-256. The same checkout and commit give a byte-identical bundle.
 CI only checks the committed files (`tests/detector-bundle.test.mjs`): the
 bundle has no source map, source path or comment beyond its licence banner,
 no TypeScript source or map file is committed, the bundle applies no settings
-until configured, and it matches the hash in its provenance note. `tests/try-it-settings.test.mjs` drives the worker
-through the page's client, in a Node worker thread, to check each setting and
-the time limit.
+until configured, and it matches the hash in its provenance note.
+`tests/try-it-settings.test.mjs` drives the worker through the page's client,
+in a Node worker thread, to check each setting and the time limit.
+`tests/try-it-settings-panel.test.mjs` parses the Settings tab's markup to
+check that every supported setting has a named control, that no AI redaction
+control can be used, and that every "?" points at its help.
