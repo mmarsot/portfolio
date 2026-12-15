@@ -70,5 +70,6 @@ length check skip the folder, since formatting it would change its hash.
 to its last through the player's views, checks what the review path shows as
 held and hidden, and checks that a recorded leak is shown as one.
 `tests/company-flow-page.test.mjs` checks the page: the Insusty page links to
-it, the no-script note, and that everything it loads, down to each imported
-module and the export, is a file of the site.
+it, the no-script note, that everything the page references is a file of the
+site, and that replaying every recorded path with the network APIs stubbed to
+throw opens no connection.
