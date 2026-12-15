@@ -1,8 +1,8 @@
 /*
- * The company workflow player: pickers, replay controls, the current step
- * with its map, the run's record and the step list. Colours come from the
- * theme variables in site.css: accent for delivered and hidden, warning for
- * held, danger for refused and leaked, so both themes work.
+ * The company workflow player: pickers, replay controls and the panel under
+ * the map. Colours come from the theme variables in site.css: accent for
+ * delivered and hidden, warning for held, danger for refused and leaked, so
+ * both themes work.
  */
 
 /* The player is hidden in the markup and revealed by player.js, so it never shows without JavaScript. */
@@ -73,25 +73,6 @@
   font-weight: 600;
 }
 
-/* The step takes the wide column; the record and the step list sit beside it, or below on phones. */
-.flow-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 1rem;
-  align-items: start;
-}
-
-@media (max-width: 52rem) {
-  .flow-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.flow-side {
-  display: grid;
-  gap: 1rem;
-}
-
 .flow-panel {
   padding: 1rem 1.25rem;
   background: var(--surface);
@@ -109,49 +90,4 @@
   margin: 0 0 0.5rem;
   padding-left: 0;
   list-style: none;
-}
-
-/* ---------- Outcome colours, shared by the badge, the step list and the values ---------- */
-.flow-kind {
-  display: inline-block;
-  padding: 0.1rem 0.6rem;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-
-.flow-kind-warn {
-  background: var(--warning-soft);
-  color: var(--warning);
-}
-
-.flow-kind-blocked,
-.flow-kind-leak {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-
-.flow-route {
-  margin-top: 0.5rem;
-}
-
-.flow-kind-hidden {
-  background: var(--surface-muted);
-  border: 1px solid var(--accent);
-}
-
-/* A note on a held send is a warning; on any other step it explains what the checkpoint did. */
-.flow-note {
-  padding: 0.6rem 0.8rem;
-  background: var(--surface-muted);
-  border-left: 4px solid var(--accent);
-  border-radius: 4px;
-  overflow-wrap: break-word;
-}
-
-.flow-note-warn {
-  background: var(--warning-soft);
-  border-left-color: var(--warning);
 }

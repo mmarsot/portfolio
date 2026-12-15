@@ -68,6 +68,7 @@ describe("workflow player page", () => {
       const { readExport } = await load("assets/js/company-flow/data.js");
       const view = await load("assets/js/company-flow/view.js");
       const inspect = await load("assets/js/company-flow/inspect.js");
+      const nodeView = await load("assets/js/company-flow/node-view.js");
       const diagram = await load("assets/js/company-flow/diagram.js");
       const { default: bundle } = await import(pathToFileURL(path.join(siteRoot, bundleFile)).href, {
         with: { type: "json" },
@@ -76,14 +77,14 @@ describe("workflow player page", () => {
       let steps = 0;
       for (const scenario of model.scenarios) {
         for (const run of scenario.runs) {
-          view.renderOutcome(model, run);
+          view.renderBrief(model, run);
           const layout = diagram.layoutRun(model, run);
-          for (const node of layout.nodes) inspect.renderNodeDetail(model, run, node.id);
-          for (const edge of layout.edges) inspect.renderEdgeDetail(model, run, edge);
+          for (const node of layout.nodes) nodeView.renderNodeTip(model, run, node.id);
           run.events.forEach((_, index) => {
-            view.renderTimeline(model, run, index);
+            view.renderStrip(run, index);
             inspect.renderStepDetail(model, run, index);
             diagram.renderDiagram(layout, run, index, model.company);
+            for (const node of layout.nodes) nodeView.renderNodeAtStep(model, run, node.id, index);
             steps += 1;
           });
         }

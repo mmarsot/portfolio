@@ -1,35 +1,8 @@
 /*
- * The workflow player's content: the private values, the marked text, the
- * comparison before and after the checkpoint, the run's record and the step
- * list. The layout and controls are in company-flow.css, the diagram in
- * company-flow-diagram.css.
+ * The workflow player's texts: the private values and the marked text before
+ * and after the checkpoint. The layout and controls are in company-flow.css,
+ * the map in company-flow-diagram.css.
  */
-
-/* ---------- Private values: hidden, leaked, or in clear ---------- */
-.flow-value {
-  margin-bottom: 0.25rem;
-  font-size: 0.95rem;
-}
-
-.flow-value-status {
-  display: inline-block;
-  min-width: 11.5rem;
-  padding: 0 0.4rem;
-  border-radius: 4px;
-  background: var(--surface-muted);
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.flow-value-hidden .flow-value-status {
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-}
-
-.flow-value-leaked .flow-value-status {
-  background: var(--danger);
-  color: var(--page-background);
-}
 
 .flow-value-label {
   font:
@@ -38,10 +11,6 @@
     Menlo,
     Consolas,
     monospace;
-}
-
-.flow-player details summary {
-  cursor: pointer;
 }
 
 /* ---------- The text that crossed ---------- */
@@ -95,28 +64,6 @@
 .flow-mark-leaked {
   background: var(--danger-soft);
   border: 1px solid var(--danger);
-}
-
-/* ---------- The run's record ---------- */
-.flow-verdict {
-  padding: 0.6rem 0.8rem;
-  border-radius: 8px;
-  font-weight: 700;
-}
-
-.flow-verdict-clean {
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-}
-
-.flow-verdict-leak {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-
-.flow-outcome-list li {
-  margin-bottom: 0.4rem;
-  font-size: 0.95rem;
 }
 
 .flow-player .flow-step-link {

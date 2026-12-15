@@ -6,12 +6,9 @@
  * the tests run it in Node.
  */
 
-/** The three zones of the company diagram: staff, systems, and outside the company. */
-export const zones = [
-  { id: "staff", name: "Company staff" },
-  { id: "systems", name: "Company systems" },
-  { id: "outside", name: "Outside the company" },
-];
+import { makeBoxLabel, memoryId, memoryName } from "./labels.js";
+
+export { memoryId };
 
 const zoneOfKind = {
   persona: "staff",
@@ -23,7 +20,7 @@ const zoneOfKind = {
 
 /**
  * @param {string} kind - a node kind of the export, such as "persona" or "provider".
- * @returns {string} the id of the zone the node sits in.
+ * @returns {string} the zone the node sits in: staff, systems or outside.
  */
 export const zoneOf = (kind) => zoneOfKind[kind] ?? "systems";
 
@@ -36,21 +33,12 @@ const systemNames = {
   gateway: "Mail gateway",
 };
 
-/** What each event kind means for the text that crossed. */
-export const outcomeNames = {
-  ok: "Delivered",
-  warn: "Held for review",
-  blocked: "Refused",
-  leak: "Leaked",
-  check: "Checked",
-  inject: "Injected",
-};
-
 /**
  * Turns the parsed export into what the player needs: scenarios with their
  * runs, and readable names for nodes and private values.
  * @param {object} bundle - the parsed bundle.json.
  * @returns {{ company: string, scenarios: object[], nodeName: (id: string) => string,
+ *   boxLabel: (id: string) => { tag: string, name: string },
  *   value: (id: string) => { value_id: string, label: string, value: string },
  *   person: (userId: string) => string }}
  */
@@ -69,6 +57,7 @@ export function readExport(bundle) {
   };
 
   const nodeName = (id) => {
+    if (id === memoryId) return memoryName;
     const node = nodes.get(id);
     if (!node) return id;
     if (systemNames[node.kind]) return systemNames[node.kind];
@@ -87,22 +76,21 @@ export function readExport(bundle) {
     ...scenario,
     runs: scenario.runs.map((name) => runs.get(name)).filter(Boolean),
   }));
-  return { company: world.company, scenarios, nodeName, value, person };
+  const boxLabel = makeBoxLabel(world, nodeName);
+  return { company: world.company, scenarios, nodeName, boxLabel, value, person };
 }
 
 /**
  * The run's record of what the checkpoint did, taken from the export's
- * events and leaks: sends held or refused, values hidden, what crossed the
- * company's border, and what leaked.
+ * events and leaks: sends held or refused, values hidden, and what leaked.
  * @param {object} run - one run of the export.
- * @returns {{ held: object[], refused: object[], hidden: object[], outside: object[], leaks: object[] }}
+ * @returns {{ held: object[], refused: object[], hidden: object[], leaks: object[] }}
  */
 export function summarizeRun(run) {
   return {
     held: run.events.filter((event) => event.kind === "warn"),
     refused: run.events.filter((event) => event.kind === "blocked"),
     hidden: run.events.filter((event) => event.redacted.length > 0),
-    outside: run.events.filter((event) => zoneOf(event.to_kind) === "outside"),
     leaks: run.leaks,
   };
 }

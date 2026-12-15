@@ -10,7 +10,8 @@ changes what is hidden and a slow custom pattern cannot freeze the page, its AI
 redaction downloads the model only on request and sends no text, and the built
 bundles carry no private source and match their provenance notes. The workflow
 player plays every recorded path and shows what the checkpoint held, hid and
-let leak, its company diagram draws every message, and its recorded runs are
-made-up data that match their provenance note. `detector-worker.mjs` runs the
+let leak, its company map draws every message with labels that fit their
+boxes, its replay clock stops at the end but never cuts a new play short, and
+its recorded runs are made-up data that match their provenance note. `detector-worker.mjs` runs the
 site's workers in a Node worker thread for those checks, with the model
 worker's requests recorded instead of sent.

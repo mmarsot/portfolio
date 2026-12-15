@@ -1,12 +1,13 @@
 # The workflow player
 
 `site/projects/insusty-privacy-coach/company-flow/` is a page that replays
-recorded runs of an AI assistant working inside a made-up company. Its
-centrepiece is an animated diagram of the company: each person and system
-the run touches is a node, and each message travels along an arrow, every
-send leaving the assistant through the privacy checkpoint. The visitor can
-pause at any moment and click the message, a node or an arrow to inspect it.
-The Insusty Privacy Coach page links to it.
+recorded runs of an AI assistant working inside a made-up company. A step
+line runs across the top, and under it an animated map of the company takes
+the full width: each person and system the run touches is a box, and each
+message travels along an arrow, every send leaving the assistant through the
+privacy checkpoint. The visitor can pause at any moment and pick a box to see
+what is going on there at that step. The Insusty Privacy Coach page links to
+it.
 
 It is a recorded replay only: no AI model is called, nothing is sent
 anywhere, and the site owner pays for nothing. Running a task live, with the
@@ -15,29 +16,55 @@ for later pull requests.
 
 ## What the visitor sees
 
-- **The diagram.** People and systems placed by kind: the customer and the
-  hosted AI model outside the company's border; the mail gateway, the
-  assistant, the checkpoint and the document stores inside; reviewers and
-  other staff on the right. Arrows already used are solid, the current one is
-  highlighted, and a receiver of a leak gets a red border.
-- **The inspector.** For a message: its route, the checkpoint's note, and for
-  a text leaving the checkpoint, what the assistant wrote beside what the
-  receiver got, with the caught values and placeholders marked. Its
-  _unguarded path_ says what the receiver would also have got without the
-  checkpoint: the values the checkpoint hid, or a held reply sent as written.
+- **The brief.** Three short lines on the path: what happens, what the
+  checkpoint held and hid, and whether anything leaked.
+- **The controls and the step line.** The two pickers (scenario and path),
+  First, Back, Play or Pause, Next, Last and a step slider, then every step
+  of the run as a button in one row. The row scrolls sideways when the run is
+  long and keeps the current step in its middle; a dot marks a step where the
+  checkpoint held, refused or hid something. The left and right arrow keys
+  move along it.
+- **The map.** One drawing for a desktop and a taller one for a phone, chosen
+  by the screen's width. The customer and the hosted AI model sit outside the
+  company's border; the mail gateway, the assistant, the checkpoint, the
+  document stores and the staff inside. The boxes of the current step are
+  highlighted, arrows already used are solid, and a receiver of a leak gets a
+  red border.
+- **The boxes.** Each box shows a word for its kind and a short name, such as
+  "Customer" or "Finance", short enough never to leave the box; the full name
+  or address is in the tip, the detail panel and the label a screen reader
+  reads. Each type of box (outside party, mail, assistant, documents,
+  checkpoint, person, AI model) has its own icon and a coloured stripe. The
+  colours are one palette for both themes, at least 3:1 against a box in
+  either, none of them the accent teal of the highlight, and the icon and the
+  word say the type without colour.
+- **The tips.** Pointing at a box, focusing it with the keyboard or tapping
+  it shows its full name and what it is. The tip sits beside the box on the
+  side that keeps it off the travelling message and its arrow; Escape, or a
+  tap anywhere else, closes it.
+- **The panel under the map.** For the current step: one or two sentences on
+  what happened, then, for a text leaving the checkpoint, what the assistant
+  wrote beside what the receiver got, with the caught values and placeholders
+  marked. Its _unguarded path_ says what the receiver would also have got
+  without the checkpoint: the values it hid, or a held reply sent as written.
   It is read from the same recording; the export has no separately recorded
-  unguarded run. For a node: what it received and sent. For an arrow: every
-  message that took it.
-- **The controls, the record and the step list,** below the diagram: the two
-  pickers (scenario and path), First, Back, Play or Pause, Next, Last and a
-  step slider; what the checkpoint held, refused and hid in the whole run;
-  and every step as a button.
+  unguarded run. For a picked box: what it is, its part in the current step,
+  what it has received and sent so far, and what the checkpoint kept from it.
+  A picked box stays picked as the replay moves; picking it again goes back
+  to the step.
+- **The assistant's memory.** A box linked to the assistant by a dotted line
+  and marked "not checked by the checkpoint": an assistant may keep
+  transcripts or notes, and what it writes there does not pass the
+  checkpoint. The recordings do not capture what the assistant stores, so no
+  step reaches the box. Its panel counts the private values the assistant has
+  read by that step, as what a transcript could hold, and says the
+  recordings show nothing stored.
 
-The nodes, arrows and message are focusable: Tab reaches each, Enter or Space
-opens it in the inspector, and opening one pauses the replay. With reduced
-motion set, the message jumps instead of travelling. Without JavaScript the
-player stays hidden and a note points to the project page's description of
-the company checkpoint.
+The boxes, arrows and message are focusable: Tab reaches each, and Enter or
+Space picks it; picking anything pauses the replay. With reduced motion set,
+the message jumps instead of travelling and the step line jumps instead of
+gliding. Without JavaScript the player stays hidden and a note points to the
+project page's description of the company checkpoint.
 
 ## What runs
 
@@ -47,18 +74,25 @@ the company checkpoint.
   precomputed in it; the player works nothing out itself. `README.md` beside
   it records the workbench commit, size and SHA-256.
 - `site/assets/js/company-flow/` holds the player, written for this site:
-  - `data.js` reads the export: scenarios and their runs, readable names for
-    each place a run passes through, and each step's private values;
-  - `diagram.js` lays out and draws the company diagram as SVG text;
-  - `inspect.js` draws the inspector for a message, a node or an arrow;
-  - `view.js` draws the announced step line, the run's record and the step
-    list; `html.js` holds the escaping they all share, so every value from
-    the export is shown as text;
-  - `player.js` wires the pickers, the controls and the clicks, moves the
-    message along its arrow, and loads the export as a JSON module, so the
-    page loads only files of the site.
-- `site/assets/css/company-flow.css`, `company-flow-step.css` and
-  `company-flow-diagram.css` style it, with the theme colours of `site.css`.
+  - `data.js` reads the export: scenarios and their runs, full names for each
+    place a run passes through, and each step's private values; `labels.js`
+    gives each box its short word and name;
+  - `layouts.js` places each kind of box on the desktop and phone drawings,
+    `icons.js` holds each type's icon, and `diagram.js` lays out a run and
+    draws the map as SVG text;
+  - `inspect.js` draws the panel for a step, and `node-view.js` the panel
+    and the tip for a box, the memory's included;
+  - `view.js` draws the brief, the step line and the announced status;
+    `html.js` holds the escaping they all share, so every value from the
+    export is shown as text;
+  - `playback.js` is the replay clock, `motion.js` moves the message and the
+    step line, `controls.js` keeps focus and the step buttons right across
+    redraws, and `tips.js` places and wires the tips;
+  - `player.js` wires them together and loads the export as a JSON module,
+    so the page loads only files of the site.
+- `site/assets/css/company-flow.css`, `company-flow-step.css`,
+  `company-flow-diagram.css`, `company-flow-stage.css` and
+  `company-flow-types.css` style it, with the theme colours of `site.css`.
 
 ## Reading the export
 
@@ -98,10 +132,21 @@ length check skip the folder, since formatting it would change its hash.
 `tests/company-flow.test.mjs` plays every exported path from its first step
 to its last through the player's views and checks what the review path shows
 as held and hidden, and that a recorded leak is shown as one.
-`tests/company-flow-diagram.test.mjs` checks the diagram and the inspector:
-every node placed inside the drawing without overlap, the current arrow
-marked, and the before-and-after comparison with its unguarded path.
-`tests/company-flow-page.test.mjs` checks the page: the Insusty page links to
-it, the no-script note, that everything the page references is a file of the
-site, and that replaying every recorded path with the network APIs stubbed to
-throw opens no connection.
+`tests/company-flow-diagram.test.mjs` checks the map on both drawings (every
+box inside the drawing without overlap, the current arrow and its boxes
+marked) and the panel for a step or a picked box.
+`tests/company-flow-map.test.mjs` checks that every box's word and name fit
+its box, that the full name is read out and shown when picked, that no two
+types look alike without colour, the assistant's memory, and where a tip
+goes. `tests/company-flow-playback.test.mjs` drives the replay clock with mock
+timers: Play stops on its own at the end, and Pause then Play right after the
+end keeps playing. `tests/company-flow-page.test.mjs` checks the page: the
+Insusty page links to it, the no-script note, that everything the page
+references is a file of the site, and that replaying every recorded path
+with the network APIs stubbed to throw opens no connection.
+
+The label tests count characters against the box's width. To measure the
+drawn text itself, serve the site with `tools/serve.sh`, open the player and
+paste `tools/flow-label-fit.js` into the browser console, at a desktop and a
+phone width and in light and dark: it prints "Every label fits." or each
+label that does not.

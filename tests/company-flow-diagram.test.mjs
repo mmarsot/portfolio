@@ -1,8 +1,7 @@
 /**
- * Workflow player diagram checks: the company diagram a visitor watches and
- * the inspector they open by pausing and clicking a message, a person or
- * system, or an arrow. The data is the recorded export
- * (site/assets/data/company-flow/bundle.json).
+ * Workflow player map checks: the company map a visitor watches, on a
+ * desktop and on a phone, and the panel under it for a step or a picked box.
+ * The data is the recorded export (site/assets/data/company-flow/bundle.json).
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -17,6 +16,7 @@ const siteModule = (file) => import(pathToFileURL(path.join(siteRoot, file)).hre
 const { readExport } = await siteModule("assets/js/company-flow/data.js");
 const diagram = await siteModule("assets/js/company-flow/diagram.js");
 const inspect = await siteModule("assets/js/company-flow/inspect.js");
+const nodeView = await siteModule("assets/js/company-flow/node-view.js");
 const model = readExport(bundle);
 const runs = model.scenarios.flatMap((scenario) => scenario.runs);
 const runNamed = (name) => runs.find((run) => run.name === name);
@@ -28,22 +28,24 @@ const worldValue = (id) => bundle.world.values.find((value) => value.value_id ==
 
 describe("workflow player diagram", () => {
   test("every person and system of a run is drawn whole, inside the picture, with none overlapping", () => {
-    // A box cut off at the edge or hidden under another can't be read or clicked.
-    const { width, height } = diagram.viewBox;
+    // A box cut off at the edge or hidden under another can't be read or
+    // clicked, on the desktop drawing or the phone one.
     const half = { x: diagram.nodeSize.width / 2, y: diagram.nodeSize.height / 2 };
-    for (const run of runs) {
-      const { nodes } = diagram.layoutRun(model, run);
-      for (const node of nodes) {
-        assert.ok(node.x - half.x >= 0 && node.x + half.x <= width, `${node.id} fits across`);
-        assert.ok(node.y - half.y >= 0 && node.y + half.y <= height, `${node.id} fits down`);
-      }
-      for (const [i, a] of nodes.entries()) {
-        for (const b of nodes.slice(i + 1)) {
-          const apart = Math.abs(a.x - b.x) >= 2 * half.x || Math.abs(a.y - b.y) >= 2 * half.y;
-          assert.ok(apart, `${run.name}: ${a.id} and ${b.id} overlap`);
+    for (const [shape, { viewBox }] of Object.entries(diagram.layouts))
+      for (const run of runs) {
+        const { width, height } = viewBox;
+        const { nodes } = diagram.layoutRun(model, run, shape);
+        for (const node of nodes) {
+          assert.ok(node.x - half.x >= 0 && node.x + half.x <= width, `${shape}: ${node.id} fits across`);
+          assert.ok(node.y - half.y >= 0 && node.y + half.y <= height, `${shape}: ${node.id} fits down`);
+        }
+        for (const [i, a] of nodes.entries()) {
+          for (const b of nodes.slice(i + 1)) {
+            const apart = Math.abs(a.x - b.x) >= 2 * half.x || Math.abs(a.y - b.y) >= 2 * half.y;
+            assert.ok(apart, `${shape} ${run.name}: ${a.id} and ${b.id} overlap`);
+          }
         }
       }
-    }
   });
 
   test("each recorded message has its sender, its receiver and an arrow between them", () => {
@@ -80,11 +82,11 @@ describe("workflow player diagram", () => {
     const svg = parse(diagram.renderDiagram(diagram.layoutRun(hostile, run), run, 0, "<b>Co</b>"));
     assert.equal(svg.querySelector("img"), null);
     assert.equal(svg.querySelector("b"), null);
-    assert.match(svg.querySelector("[data-node] title").text, /<img src=x/);
+    assert.match(svg.querySelector("[data-node]").getAttribute("aria-label"), /<img src=x/);
   });
 });
 
-describe("workflow player inspector", () => {
+describe("workflow player panel under the map", () => {
   const review = runNamed("refund_mail-review");
   const toFinance = review.events.findIndex((event) => event.to === "persona:finance-ic");
 
@@ -93,6 +95,7 @@ describe("workflow player inspector", () => {
     const event = review.events[toFinance];
     assert.ok(event.redacted.length > 0, "the recorded hand-off hides values");
     const page = parse(inspect.renderStepDetail(model, review, toFinance));
+    assert.match(page.querySelector(".flow-row-what").text, /^Hidden: the checkpoint replaced 3 values/);
     const [wrote, got] = page.querySelectorAll(".flow-compare > div");
     assert.equal(wrote.querySelector("h5").text, "What the assistant wrote");
     assert.match(got.querySelector("h5").text, /^What Bryndis Hallowick, Finance got$/);
@@ -109,27 +112,27 @@ describe("workflow player inspector", () => {
     // The unguarded path of a held send is the send itself, with no person in between.
     const held = review.events.findIndex((event) => event.kind === "warn");
     assert.ok(held >= 0, "the review path holds a reply");
-    const unguarded = parse(inspect.renderStepDetail(model, review, held)).querySelector(".flow-unguarded");
-    assert.match(unguarded.text, /would have gone on as written, with no person checking it/);
+    const panel = parse(inspect.renderStepDetail(model, review, held));
+    assert.match(panel.querySelector(".flow-row-what").text, /^Held for a person:/);
+    assert.match(
+      panel.querySelector(".flow-unguarded").text,
+      /would have gone on as written, with no person checking it/,
+    );
   });
 
-  test("clicking Finance lists the message it received, and an arrow lists every message on it", () => {
-    // The node and arrow inspectors answer "what reached here" from the whole run.
-    const finance = parse(inspect.renderNodeDetail(model, review, "persona:finance-ic"));
-    assert.equal(finance.querySelector("h4").text, "Bryndis Hallowick, Finance");
-    const received = finance.querySelectorAll("ul")[0].querySelectorAll("[data-step]");
-    assert.deepEqual(
-      received.map((button) => Number(button.getAttribute("data-step"))),
-      [review.events[toFinance].step],
+  test("picking Finance shows its full name, what reaches it now, and what the checkpoint kept from it", () => {
+    // A box picked on the map answers "what is going on here at this step",
+    // with the full name the box itself is too small for.
+    const finance = (index) => parse(nodeView.renderNodeAtStep(model, review, "persona:finance-ic", index));
+    const atHandOff = finance(toFinance);
+    assert.equal(atHandOff.querySelector("h4").text, "Bryndis Hallowick, Finance");
+    assert.match(
+      atHandOff.text,
+      new RegExp(`Now, step ${review.events[toFinance].step}: it receives a text`),
     );
-    for (const edge of diagram.layoutRun(model, review).edges) {
-      const listed = parse(inspect.renderEdgeDetail(model, review, edge))
-        .querySelectorAll("[data-step]")
-        .map((button) => Number(button.getAttribute("data-step")));
-      const expected = review.events
-        .filter((event) => `${event.from}>${event.to}` === edge.id)
-        .map((event) => event.step);
-      assert.deepEqual(listed, expected, edge.id);
-    }
+    assert.match(atHandOff.querySelector(".flow-node-facts").text, /kept 3 private values from it/);
+    const before = finance(0);
+    assert.match(before.text, /not part of this step\. Nothing has reached it yet\./);
+    assert.match(before.querySelector(".flow-node-facts").text, /^0 texts received/);
   });
 });

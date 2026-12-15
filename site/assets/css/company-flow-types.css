@@ -1,0 +1,103 @@
+/*
+ * The kinds of box on the workflow player's map. Each type has one colour,
+ * the same in both themes and at least 3:1 against a box in either theme,
+ * highlighted or not. It colours only the box's stripe and icon: the text
+ * stays in the theme's text colour, and the icon and the word on the box say
+ * the type without colour. No type colour is the accent teal, so the
+ * highlight of the current step stays distinct. Also the assistant's memory
+ * and the tip on a box.
+ */
+
+.flow-d-type-outside_party {
+  --type: #9a7716;
+}
+
+.flow-d-type-gateway {
+  --type: #6b8096;
+}
+
+.flow-d-type-assistant,
+.flow-d-type-memory {
+  --type: #925fe0;
+}
+
+.flow-d-type-store {
+  --type: #46953c;
+}
+
+.flow-d-type-detector {
+  --type: #d0448c;
+}
+
+.flow-d-type-person {
+  --type: #c46a30;
+}
+
+.flow-d-type-model {
+  --type: #6670dc;
+}
+
+.flow-d-stripe {
+  stroke: var(--type);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.flow-d-icon {
+  fill: none;
+  stroke: var(--type);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- The assistant's memory: a place no step reaches, and no checkpoint ---------- */
+.flow-d-node-unchecked rect {
+  stroke: var(--warning);
+  stroke-dasharray: 2 4;
+}
+
+.flow-d-unchecked {
+  fill: var(--warning);
+  font-size: 12px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.flow-d-link {
+  fill: none;
+  stroke: var(--warning);
+  stroke-width: 2;
+  stroke-dasharray: 2 5;
+}
+
+.flow-d-arrow-link path {
+  fill: var(--warning);
+}
+
+/* ---------- The tip on a box ---------- */
+.flow-diagram {
+  position: relative;
+}
+
+.flow-tip {
+  position: absolute;
+  z-index: 1;
+  max-width: 17rem;
+  padding: 0.5rem 0.7rem;
+  background: var(--text);
+  color: var(--page-background);
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 25%);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+.flow-tip strong {
+  display: block;
+}
+
+.flow-tip[hidden] {
+  display: none;
+}

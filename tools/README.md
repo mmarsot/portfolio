@@ -8,4 +8,5 @@ repository ([docs/try-it-box.md](../docs/try-it-box.md)); CI never runs it.
 `build-flow-export.mjs` refreshes the workflow player's recorded runs from a
 checkout of the private workbench
 ([docs/workflow-player.md](../docs/workflow-player.md)); CI never runs it
-either.
+either. `flow-label-fit.js` is pasted into a browser's console on the player
+page to measure that every box label fits as drawn.

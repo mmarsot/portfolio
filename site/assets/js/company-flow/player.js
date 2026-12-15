@@ -1,19 +1,23 @@
 /**
- * The company workflow player page: an animated diagram of the made-up
- * company, where each message of a recorded run travels along its arrow.
- * The visitor plays, pauses or steps through a path, and clicks the message,
- * a node or an arrow to inspect it. The runs are a JSON file of this site,
+ * The company workflow player page: a step line above a map of the made-up
+ * company, where each message of a recorded run travels along its arrow. The
+ * visitor plays, pauses or picks a step, and picks a box on the map to see
+ * what is going on there at that step. The runs are a JSON file of this site,
  * loaded as a module; nothing else is loaded and no AI model is called.
  */
 import { readExport } from "./data.js";
 import { layoutRun, renderDiagram } from "./diagram.js";
-import { renderNodeAtStep, renderStepDetail } from "./inspect.js";
+import { renderStepDetail } from "./inspect.js";
+import { drawStrip, onKeys, redrawKeepingFocus, setStepButtons } from "./controls.js";
+import { moveMessage } from "./motion.js";
+import { renderNodeAtStep, renderNodeTip } from "./node-view.js";
+import { createPlayback } from "./playback.js";
+import { attachTips } from "./tips.js";
 import { renderBrief, renderStrip, statusText } from "./view.js";
 
 /** Time on each step while playing, and the part of it the message spends travelling. */
 const playStepMilliseconds = 2400;
 const travelMilliseconds = 1100;
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function setUp(root, bundle) {
   const model = readExport(bundle);
@@ -28,119 +32,66 @@ function setUp(root, bundle) {
   // The wide drawing on a desktop, the tall one on a phone.
   const narrow = window.matchMedia("(max-width: 40rem)");
   const shape = () => (narrow.matches ? "tall" : "wide");
-  const state = {
-    scenario: model.scenarios[0],
-    run: undefined,
-    layout: undefined,
-    index: 0,
-    focusNode: undefined,
-  };
-  let timer;
-  let frame;
-  let endTimer;
+  // The scenario and path shown, its layout, the current step, and the box picked on the map.
+  const state = { scenario: model.scenarios[0], index: 0 };
+  let cancelGlide = () => {};
+
+  const playback = createPlayback({
+    stepMilliseconds: playStepMilliseconds,
+    travelMilliseconds,
+    advance: () => show(state.index + 1, { animate: true }),
+    onChange: (playing) => {
+      playButton.textContent = playing ? "Pause" : "Play";
+      playButton.setAttribute("aria-pressed", String(playing));
+    },
+  });
+  const tips = attachTips(find("[data-diagram-holder]"), find("[data-tip]"), {
+    describe: (nodeId) => renderNodeTip(model, state.run, nodeId),
+    keepClear: () => [...diagram.querySelectorAll("[data-message], .flow-d-edge-current")],
+  });
 
   const option = (value, text) =>
     Object.assign(document.createElement("option"), { value, textContent: text });
   scenarioSelect.replaceChildren(...model.scenarios.map((scenario) => option(scenario.name, scenario.title)));
 
-  function stop() {
-    clearInterval(timer);
-    clearTimeout(endTimer);
-    cancelAnimationFrame(frame);
-    timer = undefined;
-    playButton.textContent = "Play";
-    playButton.setAttribute("aria-pressed", "false");
-  }
-
-  /** Moves the message along the current step's arrow, or puts it at the receiver. */
-  function moveMessage(animate) {
-    const event = state.run.events[state.index];
-    const line = [...diagram.querySelectorAll("[data-edge]")]
-      .find((edge) => edge.dataset.edge === `${event.from}>${event.to}`)
-      ?.querySelector(".flow-d-edge-line");
-    const message = diagram.querySelector("[data-message]");
-    if (!line || !message) return;
-    const length = line.getTotalLength();
-    const placeAt = (share) => {
-      const point = line.getPointAtLength(length * share);
-      message.setAttribute("transform", `translate(${point.x} ${point.y})`);
-    };
-    cancelAnimationFrame(frame);
-    if (!animate || reducedMotion()) return placeAt(1);
-    const start = performance.now();
-    const tick = (now) => {
-      const share = Math.min((now - start) / travelMilliseconds, 1);
-      placeAt(share);
-      if (share < 1) frame = requestAnimationFrame(tick);
-    };
-    placeAt(0);
-    frame = requestAnimationFrame(tick);
-  }
-
-  /** Redraws the diagram, keeping keyboard focus on the node or arrow that had it. */
-  function drawDiagram() {
-    const focused = document.activeElement?.closest?.("[data-node], [data-edge]");
-    const [key, id] = focused?.dataset.node
-      ? ["node", focused.dataset.node]
-      : ["edge", focused?.dataset.edge];
-    diagram.innerHTML = renderDiagram(state.layout, state.run, state.index, model.company);
-    if (id) diagram.querySelector(`[data-${key}="${CSS.escape(id)}"]`)?.focus();
-  }
-
-  /** Shows what is going on at a node picked on the map; it stays picked as the replay moves. */
-  function focusNode(nodeId) {
-    state.focusNode = state.focusNode === nodeId ? undefined : nodeId;
-    show(state.index);
-    find("[data-focus] h4")?.scrollIntoView({ block: "nearest" });
-  }
-
-  /** The panel under the map: the picked node at this step, or else the step itself. */
+  /** The panel under the map: the picked box at this step, or else the step itself. */
   function drawFocus() {
     if (state.focusNode) {
-      find("[data-focus-title]").textContent = "At this node";
+      find("[data-focus-title]").textContent = "At this box";
       focusPanel.innerHTML = renderNodeAtStep(model, state.run, state.focusNode, state.index);
       diagram.querySelector(`[data-node="${CSS.escape(state.focusNode)}"]`)?.classList.add("flow-d-selected");
     } else {
       find("[data-focus-title]").textContent = "This step";
-      focusPanel.innerHTML = renderStepDetail(model, state.run, state.index, { compact: true });
+      focusPanel.innerHTML = renderStepDetail(model, state.run, state.index);
     }
-  }
-
-  /** Scrolls the step line, not the page, so the current step is in view. */
-  function revealCurrentStep() {
-    const current = strip.querySelector("[aria-current]");
-    if (!current) return;
-    const box = current.getBoundingClientRect();
-    const frame = strip.getBoundingClientRect();
-    const left = strip.scrollLeft + box.left - frame.left - frame.width / 2 + box.width / 2;
-    strip.scrollTo({ left, behavior: reducedMotion() ? "auto" : "smooth" });
   }
 
   function show(index, { animate = false } = {}) {
     const { run } = state;
     state.index = Math.max(0, Math.min(index, run.events.length - 1));
+    const event = run.events[state.index];
     slider.value = String(state.index + 1);
-    drawDiagram();
-    moveMessage(animate);
+    redrawKeepingFocus(diagram, renderDiagram(state.layout, run, state.index, model.company));
+    cancelGlide();
+    cancelGlide = moveMessage(diagram, `${event.from}>${event.to}`, {
+      animate,
+      milliseconds: travelMilliseconds,
+    });
     drawFocus();
-    const hadFocus = strip.contains(document.activeElement);
-    strip.innerHTML = renderStrip(run, state.index);
-    if (hadFocus) strip.querySelector("[aria-current]")?.focus({ preventScroll: true });
-    revealCurrentStep();
+    tips.refresh();
+    drawStrip(strip, renderStrip(run, state.index));
     find("[data-status]").textContent = statusText(run, state.index);
-    const atStart = state.index === 0;
     const atEnd = state.index === run.events.length - 1;
-    for (const button of root.querySelectorAll("[data-action='first'], [data-action='back']"))
-      button.disabled = atStart;
-    for (const button of root.querySelectorAll("[data-action='next'], [data-action='last']"))
-      button.disabled = atEnd;
-    // A button disabled under the keyboard would drop focus to the page; Play stays usable.
-    if (document.activeElement?.disabled) playButton.focus();
-    if (atEnd && timer) endTimer = setTimeout(stop, travelMilliseconds);
+    setStepButtons(root, { atStart: state.index === 0, atEnd });
+    playback.arrived(atEnd);
   }
 
+  /** Any pick or move of the visitor stops the replay where it is. */
+  const pause = () => playback.stop();
+
   function loadRun(run) {
-    stop();
+    pause();
+    tips.hide();
     state.run = run;
     state.layout = layoutRun(model, run, shape());
     state.focusNode = undefined;
@@ -160,12 +111,10 @@ function setUp(root, bundle) {
   }
 
   function play() {
-    if (timer) return stop();
+    if (playback.playing()) return pause();
     if (state.index === state.run.events.length - 1) show(0);
-    playButton.textContent = "Pause";
-    playButton.setAttribute("aria-pressed", "true");
+    playback.play();
     show(state.index, { animate: true });
-    timer = setInterval(() => show(state.index + 1, { animate: true }), playStepMilliseconds);
   }
 
   const actions = {
@@ -176,33 +125,32 @@ function setUp(root, bundle) {
     play,
   };
 
-  /** A click on the diagram pauses the replay and opens what was clicked in the inspector. */
+  /** Picks a box: the panel follows it from step to step until it is picked again. */
+  function pickNode(nodeId) {
+    state.focusNode = state.focusNode === nodeId ? undefined : nodeId;
+    show(state.index);
+  }
+
+  /** A click on a step, a box, an arrow or the message pauses the replay and shows what was clicked. */
   function activate(target) {
     const button = target.closest("button");
     if (button?.dataset.action) return actions[button.dataset.action]();
     if (button?.dataset.step) {
-      stop();
-      show(Number(button.dataset.step) - 1, { animate: true });
-      return;
+      pause();
+      return show(Number(button.dataset.step) - 1, { animate: true });
     }
     const element = target.closest("[data-message], [data-node], [data-edge]");
     if (!element) return;
-    stop();
-    if (element.dataset.node) return focusNode(element.dataset.node);
-    const step = element.dataset.edge
-      ? (state.layout.edges
-          .find(({ id }) => id === element.dataset.edge)
-          .steps.find((item) => item >= state.run.events[state.index].step) ??
-        state.layout.edges.find(({ id }) => id === element.dataset.edge).steps[0])
-      : state.run.events[state.index].step;
-    show(step - 1);
+    pause();
+    if (element.dataset.node) return pickNode(element.dataset.node);
+    // An arrow shows its next step from here, or its first; the message shows the current step.
+    const steps = state.layout.edges.find(({ id }) => id === element.dataset.edge)?.steps;
+    const now = state.run.events[state.index].step;
+    show((steps ? (steps.find((step) => step >= now) ?? steps[0]) : now) - 1);
   }
+
   root.addEventListener("click", (event) => activate(event.target));
-  diagram.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    event.preventDefault();
-    activate(event.target);
-  });
+  onKeys(diagram, ["Enter", " "], (event) => activate(event.target));
   scenarioSelect.addEventListener("change", () =>
     loadScenario(model.scenarios.find(({ name }) => name === scenarioSelect.value)),
   );
@@ -210,12 +158,9 @@ function setUp(root, bundle) {
     loadRun(state.scenario.runs.find(({ name }) => name === runSelect.value)),
   );
   // Left and right arrows move along the step line.
-  strip.addEventListener("keydown", (event) => {
-    const move = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-    if (!move) return;
-    event.preventDefault();
-    stop();
-    show(state.index + move, { animate: true });
+  onKeys(strip, ["ArrowLeft", "ArrowRight"], (event) => {
+    pause();
+    show(state.index + (event.key === "ArrowLeft" ? -1 : 1), { animate: true });
     strip.querySelector("[aria-current]")?.focus({ preventScroll: true });
   });
   narrow.addEventListener("change", () => {
@@ -223,7 +168,7 @@ function setUp(root, bundle) {
     show(state.index);
   });
   slider.addEventListener("input", () => {
-    stop();
+    pause();
     show(Number(slider.value) - 1);
   });
 

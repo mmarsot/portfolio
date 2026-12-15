@@ -60,11 +60,6 @@
   stroke-dasharray: 6 4;
 }
 
-.flow-d-kind-detector rect {
-  fill: var(--accent-soft);
-  stroke: var(--accent);
-}
-
 .flow-d-kind {
   fill: var(--text-muted);
   font-size: 11px;
@@ -177,8 +172,8 @@
   stroke-width: 4;
 }
 
-/* ---------- The inspector's comparison ---------- */
-.flow-inspector h5 {
+/* ---------- The comparison before and after the checkpoint ---------- */
+.flow-focus h5 {
   margin: 1rem 0 0.4rem;
   font-size: 0.95rem;
 }

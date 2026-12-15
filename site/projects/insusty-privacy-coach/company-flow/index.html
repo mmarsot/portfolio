@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="../../../assets/css/company-flow-step.css" />
     <link rel="stylesheet" href="../../../assets/css/company-flow-diagram.css" />
     <link rel="stylesheet" href="../../../assets/css/company-flow-stage.css" />
+    <link rel="stylesheet" href="../../../assets/css/company-flow-types.css" />
     <script type="module" src="../../../assets/js/company-flow/player.js"></script>
   </head>
   <body>
@@ -92,11 +93,12 @@
           <div class="flow-strip-frame" data-strip></div>
           <p class="flow-status" role="status" data-status></p>
 
-          <figure class="flow-diagram">
+          <figure class="flow-diagram" data-diagram-holder>
             <div class="flow-diagram-frame" data-diagram></div>
+            <div class="flow-tip" id="flow-tip" role="tooltip" data-tip hidden></div>
             <figcaption class="muted">
-              The boxes taking part in the current step are highlighted. Click any person or system to see
-              what is going on there at this step.
+              The boxes taking part in the current step are highlighted. Point at a box for its full name, and
+              click or tap it to see what is going on there at this step.
             </figcaption>
           </figure>
           <section class="flow-panel flow-focus" aria-labelledby="focus-title">
@@ -110,10 +112,21 @@
         <h2 id="read-title">How to read it</h2>
         <ul>
           <li>
-            <strong>The diagram</strong> shows every person and system the run touches. Those inside the
-            company sit inside its border; the customer and the hosted AI model sit outside. Each message
-            travels along an arrow, and every send leaves the assistant through the privacy checkpoint. Arrows
-            already used are solid; a red border marks a receiver of a leak.
+            <strong>The step line</strong> above the map lists every step of the run; a dot marks a step where
+            the checkpoint held or hid something. Pick a step, or use the left and right arrow keys on it.
+          </li>
+          <li>
+            <strong>The map</strong> shows every person and system the run touches, as boxes with a short
+            name, a word and an icon for their kind, and a coloured stripe. Those inside the company sit
+            inside its border; the customer and the hosted AI model sit outside. Each message travels along an
+            arrow, and every send leaves the assistant through the privacy checkpoint. Arrows already used are
+            solid; a red border marks a receiver of a leak.
+          </li>
+          <li>
+            <strong>The assistant's memory</strong> is the box linked to the assistant by a dotted line. An
+            assistant may keep transcripts or notes of its work, and what it writes there does not pass the
+            checkpoint. The recordings do not show what this assistant stores, so no step reaches the box; it
+            marks a place private data can end up unchecked.
           </li>
           <li>
             <strong>Private values</strong> are the made-up customer names, addresses, accounts and mail
