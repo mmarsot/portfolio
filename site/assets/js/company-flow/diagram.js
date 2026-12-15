@@ -8,32 +8,58 @@
 import { esc } from "./html.js";
 import { zoneOf } from "./data.js";
 
-/** The drawing's size, in SVG units; the page scales it to its width. */
-export const viewBox = { width: 1000, height: 600 };
 /** Every node is a box of this size, centred on its position. */
-export const nodeSize = { width: 176, height: 58 };
-/** The company's border: everything outside it is outside the company. */
-const company = { x: 230, y: 16, width: 754, height: 568 };
+export const nodeSize = { width: 180, height: 62 };
 
 /**
- * Where each kind of node goes: a fixed spot for one-of-a-kind systems, a
- * column for the kinds a run can have several of. The checkpoint sits under
- * the assistant, so every send visibly leaves through it.
+ * The two drawings of the company. Wide, for a desktop: the mail comes in on
+ * the left, the assistant hands every text to the checkpoint on its right,
+ * and the hosted model sits outside on the far right. Tall, for a phone: the
+ * same places turned a quarter, the customer above the company and the
+ * hosted model below. Each gives the drawing's size, the company's border,
+ * where to write "Outside", and where each kind of node goes; a kind a run
+ * can have several of fills a row or column from its first spot.
  */
-const fixedSpots = {
-  assistant: { x: 530, y: 170 },
-  detector: { x: 530, y: 420 },
-  gateway: { x: 330, y: 170 },
-  local_model: { x: 330, y: 470 },
+export const layouts = {
+  wide: {
+    viewBox: { width: 1200, height: 560 },
+    company: { x: 205, y: 14, width: 800, height: 532 },
+    outside: [
+      { x: 16, y: 34, anchor: "start" },
+      { x: 1184, y: 34, anchor: "end" },
+    ],
+    spots: {
+      outside_party: { x: 105, y: 110, dx: 0, dy: 110 },
+      gateway: { x: 480, y: 100, dx: 0, dy: 0 },
+      store: { x: 310, y: 300, dx: 0, dy: 100 },
+      assistant: { x: 520, y: 300, dx: 0, dy: 0 },
+      local_model: { x: 310, y: 490, dx: 0, dy: 0 },
+      detector: { x: 800, y: 300, dx: 0, dy: 0 },
+      human_review: { x: 660, y: 470, dx: 0, dy: 0 },
+      staff: { x: 890, y: 470, dx: 0, dy: -340 },
+      provider: { x: 1100, y: 300, dx: 0, dy: 110 },
+    },
+  },
+  tall: {
+    viewBox: { width: 600, height: 880 },
+    company: { x: 8, y: 128, width: 584, height: 620 },
+    outside: [
+      { x: 584, y: 22, anchor: "end" },
+      { x: 584, y: 868, anchor: "end" },
+    ],
+    spots: {
+      outside_party: { x: 100, y: 60, dx: 200, dy: 0 },
+      gateway: { x: 100, y: 250, dx: 0, dy: 100 },
+      assistant: { x: 300, y: 310, dx: 0, dy: 0 },
+      store: { x: 500, y: 190, dx: 0, dy: 90 },
+      human_review: { x: 500, y: 440, dx: 0, dy: 90 },
+      detector: { x: 300, y: 570, dx: 0, dy: 0 },
+      staff: { x: 500, y: 640, dx: -400, dy: 0 },
+      local_model: { x: 100, y: 470, dx: 0, dy: 0 },
+      provider: { x: 300, y: 820, dx: 200, dy: 0 },
+    },
+  },
 };
-const columns = {
-  outside_party: { x: 115, y: 170, step: 110 },
-  provider: { x: 115, y: 470, step: -110 },
-  store: { x: 770, y: 66, step: 78 },
-  staff: { x: 890, y: 340, step: 84 },
-};
-const columnOf = (kind) =>
-  kind === "outside_party" || kind === "provider" || kind === "store" ? kind : "staff";
 
 /** A short word above each node's name, so a visitor tells a person from a system at a glance. */
 const kindWords = {
@@ -56,7 +82,9 @@ const kindWords = {
  * @returns {{ nodes: object[], edges: object[] }} nodes with x and y, and edges
  *   with the steps that travel along each.
  */
-export function layoutRun(model, run) {
+export function layoutRun(model, run, shape = "wide") {
+  const { spots } = layouts[shape];
+  const spotOf = (kind) => spots[kind] ?? spots.staff;
   const kinds = new Map();
   const edges = new Map();
   for (const event of run.events) {
@@ -72,17 +100,18 @@ export function layoutRun(model, run) {
   }
   const used = new Map();
   const nodes = [...kinds].map(([id, kind]) => {
-    const spot = fixedSpots[kind];
-    let position = spot;
-    if (!spot) {
-      const column = columns[columnOf(kind)];
-      const slot = used.get(column) ?? 0;
-      used.set(column, slot + 1);
-      position = { x: column.x, y: column.y + slot * column.step };
-    }
+    const spot = spotOf(kind);
+    const slot = used.get(spot) ?? 0;
+    used.set(spot, slot + 1);
+    const position = { x: spot.x + slot * spot.dx, y: spot.y + slot * spot.dy };
     return { id, kind, name: model.nodeName(id), zone: zoneOf(kind), ...position };
   });
-  return { nodes, edges: [...edges.values()] };
+  // A text that passed the checkpoint on its way (a model's draft) is drawn through it.
+  for (const edge of edges.values()) {
+    const via = run.events.find((event) => event.step === edge.steps[0]).via;
+    if (via && kinds.has(via) && via !== edge.from && via !== edge.to) edge.via = via;
+  }
+  return { shape, nodes, edges: [...edges.values()] };
 }
 
 /** The point where a line from a box's centre towards another point leaves the box. */
@@ -100,7 +129,8 @@ function boxExit(node, toward) {
  * The arrow's path: a gentle curve bent to the right of its direction, so the
  * two directions between the same nodes run side by side instead of on top.
  */
-export function edgePath(from, to) {
+export function edgePath(from, to, via) {
+  if (via) return throughPath(from, via, to);
   const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
   const bend = { x: ((to.y - from.y) / length) * -26, y: ((to.x - from.x) / length) * 26 };
   const middle = { x: (from.x + to.x) / 2 + bend.x, y: (from.y + to.y) / 2 + bend.y };
@@ -108,6 +138,24 @@ export function edgePath(from, to) {
   const end = boxExit(to, middle);
   const round = (value) => Math.round(value * 10) / 10;
   return `M${round(start.x)} ${round(start.y)} Q${round(middle.x)} ${round(middle.y)} ${round(end.x)} ${round(end.y)}`;
+}
+
+/**
+ * An arrow that passes through a node on its way, drawn beside the straight
+ * line so it does not sit on the other arrows; the node box hides its middle.
+ */
+function throughPath(from, via, to) {
+  // Beside the straight line, on the right of its direction.
+  const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+  const side = { x: ((from.y - to.y) / length) * 22, y: ((to.x - from.x) / length) * 22 };
+  const shift = (node) => ({ ...node, x: node.x - side.x, y: node.y - side.y });
+  const round = (value) => Math.round(value * 10) / 10;
+  const [a, b, c] = [shift(from), shift(via), shift(to)];
+  const start = boxExit(a, b);
+  const enter = boxExit(b, a);
+  const leave = boxExit(b, c);
+  const end = boxExit(c, b);
+  return `M${round(start.x)} ${round(start.y)} L${round(enter.x)} ${round(enter.y)} L${round(leave.x)} ${round(leave.y)} L${round(end.x)} ${round(end.y)}`;
 }
 
 /** Splits a node's name over two lines at most, at a comma or a space near the middle. */
@@ -138,7 +186,7 @@ export function renderDiagram(layout, run, index, companyName) {
   const byId = new Map(layout.nodes.map((node) => [node.id, node]));
   const leakedTo = new Set(run.leaks.filter((leak) => leak.step <= event.step).map((leak) => leak.node_id));
   const edges = layout.edges.map((edge) => {
-    const path = edgePath(byId.get(edge.from), byId.get(edge.to));
+    const path = edgePath(byId.get(edge.from), byId.get(edge.to), edge.via && byId.get(edge.via));
     const state = edge.steps.includes(event.step)
       ? "current"
       : edge.steps.some((step) => step < event.step)
@@ -158,7 +206,7 @@ export function renderDiagram(layout, run, index, companyName) {
     const top = node.y - nodeSize.height / 2;
     const lines = nameLines(node.name);
     const text = lines
-      .map((line, position) => `<tspan x="${node.x}" dy="${position === 0 ? 0 : 15}">${esc(line)}</tspan>`)
+      .map((line, position) => `<tspan x="${node.x}" dy="${position === 0 ? 0 : 17}">${esc(line)}</tspan>`)
       .join("");
     const nameY = node.y + (lines.length === 1 ? 12 : 5);
     const label = `${node.name}${role ? `, ${role} at this step` : ""}${leakedTo.has(node.id) ? ", received a leak" : ""}`;
@@ -170,6 +218,11 @@ export function renderDiagram(layout, run, index, companyName) {
         `<marker id="flow-arrow-${state}" class="flow-d-arrow-${state}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z"/></marker>`,
     )
     .join("");
-  const border = `<rect class="flow-d-company" x="${company.x}" y="${company.y}" width="${company.width}" height="${company.height}" rx="18"/><text class="flow-d-zone" x="${company.x + 16}" y="${company.y + 26}">${esc(companyName)}: inside the company</text><text class="flow-d-zone" x="20" y="${company.y + 26}">Outside</text>`;
+  const { viewBox, company, outside } = layouts[layout.shape ?? "wide"];
+  const outsideLabels = outside.map(
+    (spot) =>
+      `<text class="flow-d-zone" x="${spot.x}" y="${spot.y}" text-anchor="${spot.anchor}">Outside</text>`,
+  );
+  const border = `<rect class="flow-d-company" x="${company.x}" y="${company.y}" width="${company.width}" height="${company.height}" rx="18"/><text class="flow-d-zone" x="${company.x + company.width - 16}" y="${company.y + company.height - 14}" text-anchor="end">${esc(companyName)}</text>${outsideLabels.join("")}`;
   return `<svg class="flow-diagram-svg" viewBox="0 0 ${viewBox.width} ${viewBox.height}" role="group" aria-label="Diagram of the company and the run's messages"><defs>${markers}</defs>${border}<g class="flow-d-edges">${edges.join("")}</g><g class="flow-d-nodes">${nodes.join("")}</g><g class="flow-d-message" data-message tabindex="0" role="button" aria-label="The message of step ${event.step}: ${esc(event.title)}"><rect x="-17" y="-12" width="34" height="24" rx="5"/><path d="M-12 -6 L0 3 L12 -6"/></g></svg>`;
 }

@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="../../../assets/css/company-flow.css" />
     <link rel="stylesheet" href="../../../assets/css/company-flow-step.css" />
     <link rel="stylesheet" href="../../../assets/css/company-flow-diagram.css" />
+    <link rel="stylesheet" href="../../../assets/css/company-flow-stage.css" />
     <script type="module" src="../../../assets/js/company-flow/player.js"></script>
   </head>
   <body>
@@ -54,7 +55,7 @@
         </p>
       </section>
 
-      <section id="player" class="section page-width" aria-labelledby="player-title">
+      <section id="player" class="section page-width flow-wide" aria-labelledby="player-title">
         <h2 id="player-title">Replay a run</h2>
         <p class="muted" data-no-script>
           The player needs JavaScript, which is off in this browser. The
@@ -72,17 +73,9 @@
             <select id="flow-run"></select>
           </div>
           <p class="flow-scenario-text">
-            <span data-scenario-description></span> <span class="muted" data-run-summary></span>
+            <span data-scenario-description></span>
           </p>
-
-          <!-- The centrepiece: player.js draws the company and moves each message along its arrow. -->
-          <figure class="flow-diagram">
-            <div class="flow-diagram-frame" data-diagram></div>
-            <figcaption class="muted">
-              Press Play, or pause at any moment and click the travelling message, a person or system, or an
-              arrow to see what it carries. With a keyboard, Tab reaches each of them and Enter opens it.
-            </figcaption>
-          </figure>
+          <div class="flow-brief" data-brief></div>
 
           <div class="flow-controls" role="group" aria-label="Replay controls">
             <button type="button" data-action="first">First</button>
@@ -95,24 +88,21 @@
               <input id="flow-slider" type="range" min="1" max="1" value="1" />
             </label>
           </div>
+          <!-- The step line: every step in one row, scrolling sideways when the run is long. -->
+          <div class="flow-strip-frame" data-strip></div>
           <p class="flow-status" role="status" data-status></p>
 
-          <div class="flow-layout">
-            <section class="flow-panel flow-inspector" aria-labelledby="inspector-title">
-              <h3 id="inspector-title">Inspector</h3>
-              <div data-inspector></div>
-            </section>
-            <div class="flow-side">
-              <section class="flow-panel" aria-labelledby="outcome-title">
-                <h3 id="outcome-title">What the checkpoint did</h3>
-                <div data-outcome></div>
-              </section>
-              <section class="flow-panel" aria-labelledby="timeline-title">
-                <h3 id="timeline-title">All steps</h3>
-                <div data-timeline></div>
-              </section>
-            </div>
-          </div>
+          <figure class="flow-diagram">
+            <div class="flow-diagram-frame" data-diagram></div>
+            <figcaption class="muted">
+              The boxes taking part in the current step are highlighted. Click any person or system to see
+              what is going on there at this step.
+            </figcaption>
+          </figure>
+          <section class="flow-panel flow-focus" aria-labelledby="focus-title">
+            <h3 id="focus-title" data-focus-title>This step</h3>
+            <div data-focus></div>
+          </section>
         </div>
       </section>
 

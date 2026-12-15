@@ -7,8 +7,8 @@
  */
 import { readExport } from "./data.js";
 import { layoutRun, renderDiagram } from "./diagram.js";
-import { renderEdgeDetail, renderNodeDetail, renderStepDetail } from "./inspect.js";
-import { markCurrentStep, renderOutcome, renderTimeline, statusText } from "./view.js";
+import { renderNodeAtStep, renderStepDetail } from "./inspect.js";
+import { renderBrief, renderStrip, statusText } from "./view.js";
 
 /** Time on each step while playing, and the part of it the message spends travelling. */
 const playStepMilliseconds = 2400;
@@ -23,8 +23,18 @@ function setUp(root, bundle) {
   const slider = find("#flow-slider");
   const playButton = find("[data-action='play']");
   const diagram = find("[data-diagram]");
-  const inspector = find("[data-inspector]");
-  const state = { scenario: model.scenarios[0], run: undefined, layout: undefined, index: 0 };
+  const strip = find("[data-strip]");
+  const focusPanel = find("[data-focus]");
+  // The wide drawing on a desktop, the tall one on a phone.
+  const narrow = window.matchMedia("(max-width: 40rem)");
+  const shape = () => (narrow.matches ? "tall" : "wide");
+  const state = {
+    scenario: model.scenarios[0],
+    run: undefined,
+    layout: undefined,
+    index: 0,
+    focusNode: undefined,
+  };
   let timer;
   let frame;
   let endTimer;
@@ -77,17 +87,33 @@ function setUp(root, bundle) {
     if (id) diagram.querySelector(`[data-${key}="${CSS.escape(id)}"]`)?.focus();
   }
 
-  function select(selection) {
-    for (const element of diagram.querySelectorAll(".flow-d-selected"))
-      element.classList.remove("flow-d-selected");
-    if (selection.type === "step") inspector.innerHTML = renderStepDetail(model, state.run, state.index);
-    if (selection.type === "node")
-      inspector.innerHTML = renderNodeDetail(model, state.run, selection.element.dataset.node);
-    if (selection.type === "edge") {
-      const edge = state.layout.edges.find(({ id }) => id === selection.element.dataset.edge);
-      inspector.innerHTML = renderEdgeDetail(model, state.run, edge);
+  /** Shows what is going on at a node picked on the map; it stays picked as the replay moves. */
+  function focusNode(nodeId) {
+    state.focusNode = state.focusNode === nodeId ? undefined : nodeId;
+    show(state.index);
+    find("[data-focus] h4")?.scrollIntoView({ block: "nearest" });
+  }
+
+  /** The panel under the map: the picked node at this step, or else the step itself. */
+  function drawFocus() {
+    if (state.focusNode) {
+      find("[data-focus-title]").textContent = "At this node";
+      focusPanel.innerHTML = renderNodeAtStep(model, state.run, state.focusNode, state.index);
+      diagram.querySelector(`[data-node="${CSS.escape(state.focusNode)}"]`)?.classList.add("flow-d-selected");
+    } else {
+      find("[data-focus-title]").textContent = "This step";
+      focusPanel.innerHTML = renderStepDetail(model, state.run, state.index, { compact: true });
     }
-    selection.element?.classList.add("flow-d-selected");
+  }
+
+  /** Scrolls the step line, not the page, so the current step is in view. */
+  function revealCurrentStep() {
+    const current = strip.querySelector("[aria-current]");
+    if (!current) return;
+    const box = current.getBoundingClientRect();
+    const frame = strip.getBoundingClientRect();
+    const left = strip.scrollLeft + box.left - frame.left - frame.width / 2 + box.width / 2;
+    strip.scrollTo({ left, behavior: reducedMotion() ? "auto" : "smooth" });
   }
 
   function show(index, { animate = false } = {}) {
@@ -96,8 +122,11 @@ function setUp(root, bundle) {
     slider.value = String(state.index + 1);
     drawDiagram();
     moveMessage(animate);
-    select({ type: "step" });
-    markCurrentStep(find(".flow-timeline"), run.events[state.index].step);
+    drawFocus();
+    const hadFocus = strip.contains(document.activeElement);
+    strip.innerHTML = renderStrip(run, state.index);
+    if (hadFocus) strip.querySelector("[aria-current]")?.focus({ preventScroll: true });
+    revealCurrentStep();
     find("[data-status]").textContent = statusText(run, state.index);
     const atStart = state.index === 0;
     const atEnd = state.index === run.events.length - 1;
@@ -113,12 +142,11 @@ function setUp(root, bundle) {
   function loadRun(run) {
     stop();
     state.run = run;
-    state.layout = layoutRun(model, run);
+    state.layout = layoutRun(model, run, shape());
+    state.focusNode = undefined;
     runSelect.value = run.name;
-    find("[data-run-summary]").textContent = run.summary;
-    find("[data-outcome]").innerHTML = renderOutcome(model, run);
+    find("[data-brief]").innerHTML = renderBrief(model, run);
     slider.max = String(run.events.length);
-    find("[data-timeline]").innerHTML = renderTimeline(model, run, 0);
     show(0);
   }
 
@@ -155,14 +183,19 @@ function setUp(root, bundle) {
     if (button?.dataset.step) {
       stop();
       show(Number(button.dataset.step) - 1, { animate: true });
-      if (button.classList.contains("flow-step-link")) find("[data-inspector] h4")?.focus();
       return;
     }
     const element = target.closest("[data-message], [data-node], [data-edge]");
     if (!element) return;
     stop();
-    const type = element.dataset.node ? "node" : element.dataset.edge ? "edge" : "step";
-    select({ type, element: type === "step" ? undefined : element });
+    if (element.dataset.node) return focusNode(element.dataset.node);
+    const step = element.dataset.edge
+      ? (state.layout.edges
+          .find(({ id }) => id === element.dataset.edge)
+          .steps.find((item) => item >= state.run.events[state.index].step) ??
+        state.layout.edges.find(({ id }) => id === element.dataset.edge).steps[0])
+      : state.run.events[state.index].step;
+    show(step - 1);
   }
   root.addEventListener("click", (event) => activate(event.target));
   diagram.addEventListener("keydown", (event) => {
@@ -176,6 +209,19 @@ function setUp(root, bundle) {
   runSelect.addEventListener("change", () =>
     loadRun(state.scenario.runs.find(({ name }) => name === runSelect.value)),
   );
+  // Left and right arrows move along the step line.
+  strip.addEventListener("keydown", (event) => {
+    const move = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!move) return;
+    event.preventDefault();
+    stop();
+    show(state.index + move, { animate: true });
+    strip.querySelector("[aria-current]")?.focus({ preventScroll: true });
+  });
+  narrow.addEventListener("change", () => {
+    state.layout = layoutRun(model, state.run, shape());
+    show(state.index);
+  });
   slider.addEventListener("input", () => {
     stop();
     show(Number(slider.value) - 1);
