@@ -1,0 +1,146 @@
+/*
+ * The try-it box on the Insusty Privacy Coach page: the form, the highlighted
+ * findings and the redacted text. Colours come from the theme variables in
+ * site.css, so both themes work.
+ */
+
+.try-it {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+/* The form is hidden in the markup and revealed by try-it.js, so it never shows without JavaScript. */
+.try-it[hidden],
+.try-it-result[hidden] {
+  display: none;
+}
+
+.try-it-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.try-it-examples legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.try-it label {
+  font-weight: 600;
+}
+
+.try-it textarea {
+  width: 100%;
+  min-height: 10rem;
+  padding: 0.75rem;
+  background: var(--page-background);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font:
+    0.95rem/1.5 ui-monospace,
+    "SFMono-Regular",
+    Menlo,
+    Consolas,
+    monospace;
+  resize: vertical;
+}
+
+/* Buttons share the link buttons' look from components.css. */
+.try-it button {
+  justify-self: start;
+  padding: 0.45rem 0.9rem;
+  background: var(--surface-muted);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.try-it button:hover {
+  border-color: var(--accent);
+}
+
+.try-it button.button-primary {
+  padding: 0.6rem 1.1rem;
+  background: var(--accent);
+  color: var(--page-background);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.try-it button.button-primary:hover {
+  background: var(--accent-strong);
+}
+
+.try-it-status {
+  min-height: 1.6em;
+  margin: 0.75rem 0;
+  font-weight: 600;
+}
+
+/* Keeps the visitor's line breaks and wraps long keys on narrow screens. */
+.try-it-output {
+  margin: 0 0 1.5rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font:
+    0.95rem/1.8 ui-monospace,
+    "SFMono-Regular",
+    Menlo,
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* "clone" keeps the border and padding on every line of a value that wraps. */
+.finding,
+.placeholder {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.finding {
+  padding: 0.1rem 0.25rem;
+  background: var(--warning-soft);
+  color: var(--text);
+  border: 1px solid var(--warning);
+  border-radius: 4px;
+}
+
+.finding-kept {
+  border-style: dashed;
+}
+
+.finding-label {
+  padding: 0 0.3rem;
+  background: var(--warning);
+  color: var(--page-background);
+  border-radius: 3px;
+  font:
+    700 0.7rem/1.4 system-ui,
+    sans-serif;
+  letter-spacing: 0.02em;
+  vertical-align: 0.1em;
+}
+
+.placeholder {
+  padding: 0.1rem 0.25rem;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border-radius: 4px;
+  font-weight: 700;
+}

@@ -6,3 +6,5 @@ Pages about how this site works, for anyone changing it.
   a visitor, and why it has no build step.
 - [Adding a project page](adding-a-project.md): the steps to publish a new
   project, and what the checks expect from it.
+- [The try-it box](try-it-box.md): how the Insusty page runs the extension's
+  detector in the browser, and how to rebuild its bundle.

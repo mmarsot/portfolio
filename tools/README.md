@@ -2,4 +2,6 @@
 
 Scripts for working on the site. `check.sh` is the one check to run before a
 pull request (CI runs it too); `serve.sh` previews the site locally under the
-same `/portfolio/` base path as GitHub Pages.
+same `/portfolio/` base path as GitHub Pages. `build-detector.mjs` rebuilds the
+try-it box's detector bundle from a checkout of the private extension
+repository ([docs/try-it-box.md](../docs/try-it-box.md)); CI never runs it.

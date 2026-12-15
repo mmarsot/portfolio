@@ -14,7 +14,8 @@ check_file_lengths() {
   local failed=0 file lines soft hard
   while IFS= read -r file; do
     case "$file" in
-      package-lock.json) continue ;;
+      # Generated files: the lockfile, and the detector bundle with its licence texts.
+      package-lock.json | site/assets/js/detector/*) continue ;;
       docs/*.md | *.md) soft=150 hard=300 ;;
       *) soft=200 hard=300 ;;
     esac
@@ -47,7 +48,12 @@ cd "$repo_root"
 case "$mode" in
   lint) run_lint ;;
   test) run_tests ;;
-  all) run_lint && run_tests ;;
+  # Two plain commands, not "run_lint && run_tests": bash ignores set -e inside
+  # an && list, so a lint failure there would not fail the check.
+  all)
+    run_lint
+    run_tests
+    ;;
   *)
     echo "usage: tools/check.sh [lint|test]" >&2
     exit 2
