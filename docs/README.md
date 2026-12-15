@@ -8,3 +8,5 @@ Pages about how this site works, for anyone changing it.
   project, and what the checks expect from it.
 - [The try-it box](try-it-box.md): how the Insusty page runs the extension's
   detector in the browser, and how to rebuild its bundle.
+- [The workflow player](workflow-player.md): how the player page replays
+  recorded company runs, and how to refresh them.

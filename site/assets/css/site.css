@@ -18,6 +18,8 @@
   --accent-soft: #dff0ee;
   --warning: #9a4a00;
   --warning-soft: #fdf0e0;
+  --danger: #b3261e;
+  --danger-soft: #fbe5e3;
   --focus-ring: #2b59c3;
 }
 
@@ -34,6 +36,8 @@
     --accent-soft: #19332f;
     --warning: #f3b070;
     --warning-soft: #3a2714;
+    --danger: #ff8a80;
+    --danger-soft: #3d1a18;
     --focus-ring: #8fb1ff;
   }
 }

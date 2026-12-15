@@ -4,9 +4,10 @@ Portfolio site: projects and demos, served by GitHub Pages at
 <https://mmarsot.github.io/portfolio/>.
 
 It is a plain static site: hand-written HTML and CSS in `site/`, no build step,
-no server, no tracking and no third-party assets. The one script is the
+no server, no tracking and no third-party assets. The scripts are the
 Insusty page's try-it box, which runs the extension's compiled detector in the
-visitor's browser. The first project page
+visitor's browser, and the company workflow player, which replays recorded
+runs of an AI assistant passing a privacy checkpoint. The first project page
 presents Insusty Privacy Coach, a Chrome extension that redacts secrets and
 personal details before they reach an AI chatbot.
 
@@ -28,7 +29,7 @@ GitHub Pages, so a link that would break once deployed breaks locally too.
 ```sh
 tools/check.sh          # lint, then tests; must pass before a pull request
 tools/check.sh lint     # formatting, HTML and accessibility rules, file lengths
-tools/check.sh test     # link, privacy, project-list, try-it and bundle tests
+tools/check.sh test     # link, privacy, project-list, try-it, player and data tests
 ```
 
 ## Publish it

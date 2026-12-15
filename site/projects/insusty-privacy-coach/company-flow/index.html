@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Company workflow player · Insusty Privacy Coach · mmarsot</title>
+    <meta
+      name="description"
+      content="Replay recorded runs of an AI assistant inside a made-up company, step by step, and see what the privacy checkpoint hid, held for review, and whether anything leaked."
+    />
+    <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../../assets/css/site.css" />
+    <link rel="stylesheet" href="../../../assets/css/components.css" />
+    <link rel="stylesheet" href="../../../assets/css/company-flow.css" />
+    <link rel="stylesheet" href="../../../assets/css/company-flow-step.css" />
+    <script type="module" src="../../../assets/js/company-flow/player.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="page-width">
+        <a class="site-name" href="../../../">mmarsot · portfolio</a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="../../../#projects">All projects</a></li>
+            <li><a href="../">Insusty Privacy Coach</a></li>
+            <li><a href="#player">Player</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero page-width" aria-labelledby="page-title">
+        <ul class="tags" aria-label="Topics">
+          <li>Privacy</li>
+          <li>AI agents</li>
+          <li>Recorded replay</li>
+        </ul>
+        <h1 id="page-title">Company workflow player</h1>
+        <p class="lead">
+          Watch an AI assistant work through a task inside a made-up company. Every time it sends something
+          on, to a hosted AI model, another team or an outside mail address, the privacy checkpoint runs
+          first.
+        </p>
+        <p>
+          These are recorded runs from an evaluation workbench, replayed in your browser: no AI model is
+          called and nothing is sent anywhere. What the checkpoint hid, what it held for a human, and whether
+          anything leaked were worked out when the runs were recorded. Every name, address and account number
+          is made up. Running a task live, with your own API key or a model on your own machine, will come
+          later.
+        </p>
+      </section>
+
+      <section id="player" class="section page-width" aria-labelledby="player-title">
+        <h2 id="player-title">Replay a run</h2>
+        <p class="muted" data-no-script>
+          The player needs JavaScript, which is off in this browser. The
+          <a href="../#workflow">company checkpoint</a> is described in words on the project page.
+        </p>
+        <p class="muted" data-load-error hidden>
+          The recorded runs could not be loaded. This browser may be too old for the player: try a current
+          version of Chrome, Edge, Firefox or Safari.
+        </p>
+        <div class="flow-player" data-player hidden>
+          <div class="flow-pickers">
+            <label for="flow-scenario">Scenario</label>
+            <select id="flow-scenario"></select>
+            <label for="flow-run">Path</label>
+            <select id="flow-run"></select>
+          </div>
+          <p data-scenario-description></p>
+          <p class="muted" data-run-summary></p>
+
+          <div class="flow-controls" role="group" aria-label="Replay controls">
+            <button type="button" data-action="first">First</button>
+            <button type="button" data-action="back">Back</button>
+            <button type="button" class="flow-play" data-action="play">Play</button>
+            <button type="button" data-action="next">Next</button>
+            <button type="button" data-action="last">Last</button>
+            <label class="flow-slider">
+              Step
+              <input id="flow-slider" type="range" min="1" max="1" value="1" />
+            </label>
+          </div>
+          <p class="flow-status" role="status" data-status></p>
+
+          <div class="flow-layout">
+            <section class="flow-panel flow-step" aria-labelledby="step-title">
+              <h3 id="step-title">This step</h3>
+              <div data-step-view></div>
+            </section>
+            <div class="flow-side">
+              <section class="flow-panel" aria-labelledby="outcome-title">
+                <h3 id="outcome-title">What the checkpoint did</h3>
+                <div data-outcome></div>
+              </section>
+              <section class="flow-panel" aria-labelledby="timeline-title">
+                <h3 id="timeline-title">All steps</h3>
+                <div data-timeline></div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section page-width" aria-labelledby="read-title">
+        <h2 id="read-title">How to read it</h2>
+        <ul>
+          <li>
+            <strong>The map</strong> shows every part of the company the run touches, in three zones: its
+            staff, its systems, and outside the company. The step's sender and receiver are marked.
+          </li>
+          <li>
+            <strong>Private values</strong> are the made-up customer names, addresses, accounts and mail
+            addresses planted in the company. Each one in a step's text is either in clear, for a receiver
+            allowed to see it, hidden by the checkpoint behind a placeholder such as
+            <code>[CUSTOMER_NAME_1]</code>, or leaked to a receiver that may not see it.
+          </li>
+          <li>
+            <strong>Held for review</strong> means the checkpoint stopped a send and asked a person of the
+            team that owns the task to decide.
+          </li>
+        </ul>
+        <p><a href="../">Back to Insusty Privacy Coach</a></p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="page-width">
+        <p><a href="../../../">Back to all projects</a> · A static site with no tracking and no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

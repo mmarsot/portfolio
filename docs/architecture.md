@@ -1,9 +1,11 @@
 # Architecture
 
 The site is a folder of static files. What is in `site/` on `main` is exactly
-what visitors get: there is no build step and no server code. The only script
-is the Insusty page's try-it box ([try-it-box.md](try-it-box.md)); its
-detector is committed already built, so deploying still builds nothing.
+what visitors get: there is no build step and no server code. The scripts are
+the Insusty page's try-it box ([try-it-box.md](try-it-box.md)) and the
+company workflow player ([workflow-player.md](workflow-player.md)); the
+detector and the player's recorded runs are committed already built, so
+deploying still builds nothing.
 
 ## From commit to visitor
 

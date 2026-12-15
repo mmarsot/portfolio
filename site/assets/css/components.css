@@ -165,24 +165,3 @@
 .steps li {
   margin-bottom: 0.6rem;
 }
-
-/* ---------- "Coming soon" placeholder ---------- */
-.coming-soon {
-  padding: 1.5rem;
-  background: var(--warning-soft);
-  border: 2px dashed var(--warning);
-  border-radius: 12px;
-}
-
-.badge {
-  display: inline-block;
-  margin-bottom: 0.75rem;
-  padding: 0.15rem 0.7rem;
-  border-radius: 999px;
-  background: var(--warning);
-  color: var(--page-background);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
