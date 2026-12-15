@@ -1,44 +1,54 @@
 /*
- * Shared stylesheet for every page of the portfolio.
- * Colours are custom properties so the light and dark themes only swap values;
- * the dark theme follows the visitor's system setting (no script needed).
+ * Shared stylesheet for every page of the portfolio, in the "Warm Signal" look:
+ * cream and deep teal, with coral as decoration. Colours are custom properties
+ * so the light and dark themes only swap values; the dark theme follows the
+ * visitor's system setting (no script needed). Fonts and the type scale are in
+ * type.css, the look's shapes and motion in identity.css.
  */
 
 /* ---------- Theme colours ---------- */
 :root {
   color-scheme: light dark;
-  --page-background: #fbfaf7;
-  --surface: #ffffff;
-  --surface-muted: #f1efe9;
-  --text: #1d1d1f;
-  --text-muted: #55555c;
-  --border: #dcd8cf;
-  --accent: #1f6f6b;
-  --accent-strong: #134c49;
-  --accent-soft: #dff0ee;
-  --warning: #9a4a00;
-  --warning-soft: #fdf0e0;
-  --danger: #b3261e;
-  --danger-soft: #fbe5e3;
-  --focus-ring: #2b59c3;
+  --page-background: #f7f3ec;
+  --surface: #fffdf9;
+  --surface-muted: #efe8dc;
+  --text: #1f2a2a;
+  --text-muted: #566262;
+  --border: #e2d9ca;
+  --accent: #0b6e66;
+  --accent-strong: #07504a;
+  --accent-soft: #d7efe9;
+  --warning: #a3410f;
+  --warning-soft: #ffe6da;
+  --danger: #b42318;
+  --danger-soft: #fde4e1;
+  --focus-ring: #0b6e66;
+  /* Decoration only (hero shapes, heading bars): never text or a control's only cue. */
+  --coral: #ff7a59;
+  --shadow: 0 1px 2px rgb(31 42 42 / 0.06), 0 8px 24px -12px rgb(31 42 42 / 0.18);
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --page-background: #131416;
-    --surface: #1c1d20;
-    --surface-muted: #24262a;
-    --text: #ececef;
-    --text-muted: #a9a9b2;
-    --border: #3a3c42;
-    --accent: #6fd0c8;
-    --accent-strong: #9fe3dd;
-    --accent-soft: #19332f;
-    --warning: #f3b070;
-    --warning-soft: #3a2714;
-    --danger: #ff8a80;
-    --danger-soft: #3d1a18;
-    --focus-ring: #8fb1ff;
+    --page-background: #0f1a1a;
+    --surface: #152424;
+    --surface-muted: #1c2f2f;
+    --text: #eef3ef;
+    --text-muted: #a9bab6;
+    --border: #2b4040;
+    --accent: #5fd6c8;
+    --accent-strong: #9ae8de;
+    --accent-soft: #143b37;
+    --warning: #ffab85;
+    --warning-soft: #3d2216;
+    --danger: #ff8b80;
+    --danger-soft: #3f1a17;
+    --focus-ring: #5fd6c8;
+    --coral: #ff8f73;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px -14px rgb(0 0 0 / 0.6);
   }
 }
 
@@ -53,44 +63,16 @@ body {
   margin: 0;
   background: var(--page-background);
   color: var(--text);
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    "Helvetica Neue",
-    Arial,
-    sans-serif;
-  font-size: 1.0625rem;
-  line-height: 1.6;
+  font-family: var(--font-body);
+  font-size: 1.075rem;
+  line-height: 1.65;
 }
 
-/* Keeps line length readable on wide screens and adds side padding on phones. */
+/* A wide grid, so the try-it box fits beside its result, and side padding on phones. */
 .page-width {
-  max-width: 62rem;
+  max-width: 74rem;
   margin: 0 auto;
   padding: 0 1.25rem;
-}
-
-h1,
-h2,
-h3 {
-  line-height: 1.2;
-}
-
-h1 {
-  font-size: clamp(2rem, 5vw, 2.75rem);
-  margin: 0 0 0.75rem;
-}
-
-h2 {
-  font-size: 1.6rem;
-  margin: 0 0 1rem;
-}
-
-h3 {
-  font-size: 1.15rem;
-  margin: 0 0 0.5rem;
 }
 
 p {
@@ -143,18 +125,44 @@ a:hover {
   padding-bottom: 1rem;
 }
 
+/* Pinned while reading on wider screens; on a phone it would cover too much of the page. */
+@media (min-width: 48rem) {
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--page-background) 88%, transparent);
+    backdrop-filter: blur(8px);
+  }
+}
+
+/* Anchored sections stop below the pinned header. */
+:target,
+section[id] {
+  scroll-margin-top: 4.5rem;
+}
+
 .site-name {
-  font-weight: 700;
+  font-size: 1.15rem;
+  font-weight: 750;
   color: var(--text);
   text-decoration: none;
 }
 
+/* The links stay on one row and scroll sideways on a narrow phone. */
+.site-nav {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 .site-nav ul {
   display: flex;
-  gap: 1.25rem;
+  gap: 0.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
+  white-space: nowrap;
 }
 
 .site-footer {
@@ -169,14 +177,13 @@ a:hover {
 /* ---------- Sections ---------- */
 /* Only vertical padding here: the side padding comes from .page-width. */
 .hero {
-  padding-top: 3.5rem;
-  padding-bottom: 2rem;
+  padding-top: 5rem;
+  padding-bottom: 3rem;
 }
 
 .lead {
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   color: var(--text-muted);
-  max-width: 44rem;
 }
 
 .section {

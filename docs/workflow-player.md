@@ -19,17 +19,22 @@ for later pull requests.
 - **The brief.** Three short lines on the path: what happens, what the
   checkpoint held and hid, and whether anything leaked.
 - **The controls and the step line.** The two pickers (scenario and path),
-  First, Back, Play or Pause, Next, Last and a step slider, then every step
-  of the run as a button in one row. The row scrolls sideways when the run is
-  long and keeps the current step in its middle; a dot marks a step where the
-  checkpoint held, refused or hid something. The left and right arrow keys
-  move along it.
+  then one bar: icon buttons First, Back, Play or Pause, Next and Last (each
+  named for screen readers), a step slider, a step counter and a speed of
+  0.5×, 1× or 2×. Then every step of the run as a button in one row, which
+  scrolls sideways when the run is long and keeps the current step in its
+  middle; a dot marks a step where the checkpoint hid (teal), held (orange)
+  or refused or let leak (red) something, as the legend under it says. The
+  left and right arrow keys move along it. On a phone the bar, the step line
+  and the caption stay pinned while the map scrolls.
+- **The caption.** Right above the map, the current step's sentence, tinted
+  by what the checkpoint did: hidden, held, leaked or refused, or plain.
 - **The map.** One drawing for a desktop and a taller one for a phone, chosen
   by the screen's width. The customer and the hosted AI model sit outside the
   company's border; the mail gateway, the assistant, the checkpoint, the
   document stores and the staff inside. The boxes of the current step are
-  highlighted, arrows already used are solid, and a receiver of a leak gets a
-  red border.
+  highlighted and the others fade back, arrows already used are solid, and a
+  receiver of a leak gets a red border.
 - **The boxes.** Each box shows a word for its kind and a short name, such as
   "Customer" or "Finance", short enough never to leave the box; the full name
   or address is in the tip, the detail panel and the label a screen reader
@@ -82,17 +87,20 @@ project page's description of the company checkpoint.
     draws the map as SVG text;
   - `inspect.js` draws the panel for a step, and `node-view.js` the panel
     and the tip for a box, the memory's included;
-  - `view.js` draws the brief, the step line and the announced status;
+  - `view.js` draws the brief, the step line and the announced status, and
+    picks the caption's tint;
     `html.js` holds the escaping they all share, so every value from the
     export is shown as text;
   - `playback.js` is the replay clock, `motion.js` moves the message and the
     step line, `controls.js` keeps focus and the step buttons right across
-    redraws, and `tips.js` places and wires the tips;
+    redraws and wires Play and the speeds, and `tips.js` places and wires the
+    tips;
   - `player.js` wires them together and loads the export as a JSON module,
     so the page loads only files of the site.
 - `site/assets/css/company-flow.css`, `company-flow-step.css`,
-  `company-flow-diagram.css`, `company-flow-stage.css` and
-  `company-flow-types.css` style it, with the theme colours of `site.css`.
+  `company-flow-diagram.css`, `company-flow-stage.css`,
+  `company-flow-types.css` and `company-flow-dock.css` (the control bar,
+  legend and caption) style it, with the theme colours of `site.css`.
 
 ## Reading the export
 

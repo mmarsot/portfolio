@@ -5,12 +5,7 @@
  */
 
 .flow-value-label {
-  font:
-    700 0.8rem ui-monospace,
-    "SFMono-Regular",
-    Menlo,
-    Consolas,
-    monospace;
+  font: 700 0.8rem var(--font-mono);
 }
 
 /* ---------- The text that crossed ---------- */
@@ -22,12 +17,7 @@
   background: var(--page-background);
   border: 1px solid var(--border);
   border-radius: 8px;
-  font:
-    0.85rem/1.6 ui-monospace,
-    "SFMono-Regular",
-    Menlo,
-    Consolas,
-    monospace;
+  font: 0.85rem/1.6 var(--font-mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

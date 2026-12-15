@@ -39,6 +39,14 @@ project pages), a small generator can be introduced in its own pull request.
 - **Light and dark.** Colours are CSS custom properties in
   `site/assets/css/site.css`; the dark values apply through
   `prefers-color-scheme`. SVG diagrams carry their own light and dark styles.
+  Every text and control colour pair meets WCAG AA (4.5:1 for text, 3:1 for
+  shapes and controls) in both themes.
+- **One look.** The "Warm Signal" look: cream and deep teal, with coral as
+  decoration only (never text or a control's only cue). `type.css` holds the
+  three typefaces, served from `site/assets/fonts/` with their SIL Open Font
+  License texts, and the heading scale; `identity.css`, linked last, adds the
+  rounded cards, pill buttons, the colour shapes behind each title and the
+  one entrance motion, which runs only without `prefers-reduced-motion`.
 - **Accessible by default.** `html-validate` runs its recommended and
   accessibility rules; every page has a skip link, landmarks and visible focus.
 

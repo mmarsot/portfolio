@@ -1,0 +1,91 @@
+/*
+ * The home page's project cards. Each card is one link to its project, with a
+ * preview across the top. Colours come from the variables in site.css.
+ */
+
+.project-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Two cards a row from tablet width up, so each preview is wide enough to read. */
+@media (min-width: 48rem) {
+  .project-list {
+    grid-template-columns: repeat(auto-fill, minmax(26rem, 1fr));
+  }
+}
+
+/* The whole card is one link target: the title link's ::after covers it. */
+.project-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  padding: 0 1.25rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition:
+    border-color 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.project-card:hover,
+.project-card:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 6px 24px -12px var(--accent);
+}
+
+/* A preview of the project across the top of the card, edge to edge. */
+.project-thumb {
+  display: block;
+  width: calc(100% + 2.5rem);
+  height: 11rem;
+  margin: 0 -1.25rem 1rem;
+  object-fit: cover;
+  object-position: 30% 40%;
+  background: var(--surface-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.card-link {
+  text-decoration: none;
+}
+
+.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.card-link::before {
+  content: "→";
+  float: right;
+  margin-left: 0.5rem;
+  transition: transform 0.2s;
+}
+
+.project-card:hover .card-link::before {
+  transform: translateX(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card,
+  .card-link::before {
+    transition: none;
+  }
+}
+
+.project-card p {
+  color: var(--text-muted);
+}
+
+.project-card .tags {
+  margin-top: auto;
+}

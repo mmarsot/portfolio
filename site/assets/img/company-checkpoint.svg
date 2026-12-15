@@ -9,39 +9,39 @@
   </desc>
   <defs>
     <style>
-      .zone { fill: #f1efe9; stroke: #dcd8cf; stroke-width: 1.5; }
-      .zone-outside { fill: #f6f4ef; stroke-dasharray: 6 5; }
-      .node { fill: #ffffff; stroke: #b9b4a8; stroke-width: 1.5; }
-      .checkpoint { fill: #dff0ee; stroke: #1f6f6b; stroke-width: 3; }
-      .warn-node { fill: #fdf0e0; stroke: #9a4a00; stroke-width: 1.5; }
-      text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; fill: #1d1d1f; }
-      .zone-label { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; fill: #55555c; }
+      .zone { fill: #efe8dc; stroke: #e2d9ca; stroke-width: 1.5; }
+      .zone-outside { fill: #f7f3ec; stroke-dasharray: 6 5; }
+      .node { fill: #fffdf9; stroke: #c4b8a5; stroke-width: 1.5; }
+      .checkpoint { fill: #d7efe9; stroke: #0b6e66; stroke-width: 3; }
+      .warn-node { fill: #ffe6da; stroke: #a3410f; stroke-width: 1.5; }
+      text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; fill: #1f2a2a; }
+      .zone-label { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; fill: #566262; }
       .title { font-size: 15px; font-weight: 700; text-anchor: middle; }
-      .sub { font-size: 12.5px; fill: #55555c; text-anchor: middle; }
-      .label { font-size: 12.5px; fill: #55555c; }
-      .code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12.5px; fill: #1f6f6b; }
-      .flow { fill: none; stroke: #77746c; stroke-width: 2; }
-      .checked { fill: none; stroke: #1f6f6b; stroke-width: 3; }
-      .local { fill: none; stroke: #1f6f6b; stroke-width: 2; stroke-dasharray: 6 5; }
-      .inbound { fill: none; stroke: #9a4a00; stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; }
-      .head-flow { fill: #77746c; }
-      .head-checked { fill: #1f6f6b; }
-      .head-inbound { fill: #9a4a00; }
+      .sub { font-size: 12.5px; fill: #566262; text-anchor: middle; }
+      .label { font-size: 12.5px; fill: #566262; }
+      .code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12.5px; fill: #0b6e66; }
+      .flow { fill: none; stroke: #6c7472; stroke-width: 2; }
+      .checked { fill: none; stroke: #0b6e66; stroke-width: 3; }
+      .local { fill: none; stroke: #0b6e66; stroke-width: 2; stroke-dasharray: 6 5; }
+      .inbound { fill: none; stroke: #a3410f; stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; }
+      .head-flow { fill: #6c7472; }
+      .head-checked { fill: #0b6e66; }
+      .head-inbound { fill: #a3410f; }
       @media (prefers-color-scheme: dark) {
-        .zone { fill: #1c1d20; stroke: #3a3c42; }
-        .zone-outside { fill: #18191b; }
-        .node { fill: #24262a; stroke: #4a4d55; }
-        .checkpoint { fill: #19332f; stroke: #6fd0c8; }
-        .warn-node { fill: #3a2714; stroke: #f3b070; }
-        text { fill: #ececef; }
-        .zone-label, .sub, .label { fill: #a9a9b2; }
-        .code { fill: #6fd0c8; }
-        .flow { stroke: #8d8b85; }
-        .checked, .local { stroke: #6fd0c8; }
-        .inbound { stroke: #f3b070; }
-        .head-flow { fill: #8d8b85; }
-        .head-checked { fill: #6fd0c8; }
-        .head-inbound { fill: #f3b070; }
+        .zone { fill: #152424; stroke: #2b4040; }
+        .zone-outside { fill: #0f1a1a; }
+        .node { fill: #1c2f2f; stroke: #3d5555; }
+        .checkpoint { fill: #143b37; stroke: #5fd6c8; }
+        .warn-node { fill: #3d2216; stroke: #ffab85; }
+        text { fill: #eef3ef; }
+        .zone-label, .sub, .label { fill: #a9bab6; }
+        .code { fill: #5fd6c8; }
+        .flow { stroke: #8fa09c; }
+        .checked, .local { stroke: #5fd6c8; }
+        .inbound { stroke: #ffab85; }
+        .head-flow { fill: #8fa09c; }
+        .head-checked { fill: #5fd6c8; }
+        .head-inbound { fill: #ffab85; }
       }
     </style>
     <marker id="arrow-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">

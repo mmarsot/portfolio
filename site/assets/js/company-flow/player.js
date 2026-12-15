@@ -1,21 +1,29 @@
 /**
  * The company workflow player page: a step line above a map of the made-up
  * company, where each message of a recorded run travels along its arrow. The
- * visitor plays, pauses or picks a step, and picks a box on the map to see
+ * visitor plays, pauses or picks a step at one of three speeds, reads what
+ * the step did in a caption above the map, and picks a box on the map to see
  * what is going on there at that step. The runs are a JSON file of this site,
  * loaded as a module; nothing else is loaded and no AI model is called.
  */
 import { readExport } from "./data.js";
 import { layoutRun, renderDiagram } from "./diagram.js";
-import { renderStepDetail } from "./inspect.js";
-import { drawStrip, onKeys, redrawKeepingFocus, setStepButtons } from "./controls.js";
+import { renderStepDetail, whatHappened } from "./inspect.js";
+import {
+  drawStrip,
+  onKeys,
+  redrawKeepingFocus,
+  setPlayButton,
+  setSpeedButtons,
+  setStepButtons,
+} from "./controls.js";
 import { moveMessage } from "./motion.js";
 import { renderNodeAtStep, renderNodeTip } from "./node-view.js";
 import { createPlayback } from "./playback.js";
 import { attachTips } from "./tips.js";
-import { renderBrief, renderStrip, statusText } from "./view.js";
+import { renderBrief, renderStrip, statusText, stepTone } from "./view.js";
 
-/** Time on each step while playing, and the part of it the message spends travelling. */
+/** Time on each step while playing at 1×, and the part of it the message spends travelling. */
 const playStepMilliseconds = 2400;
 const travelMilliseconds = 1100;
 
@@ -36,14 +44,22 @@ function setUp(root, bundle) {
   const state = { scenario: model.scenarios[0], index: 0 };
   let cancelGlide = () => {};
 
-  const playback = createPlayback({
-    stepMilliseconds: playStepMilliseconds,
-    travelMilliseconds,
-    advance: () => show(state.index + 1, { animate: true }),
-    onChange: (playing) => {
-      playButton.textContent = playing ? "Pause" : "Play";
-      playButton.setAttribute("aria-pressed", String(playing));
-    },
+  // The speed buttons rebuild the clock at another pace, keeping it playing if it was.
+  let speed = 1;
+  const makePlayback = () =>
+    createPlayback({
+      stepMilliseconds: playStepMilliseconds / speed,
+      travelMilliseconds: travelMilliseconds / speed,
+      advance: () => show(state.index + 1, { animate: true }),
+      onChange: (playing) => setPlayButton(playButton, playing),
+    });
+  let playback = makePlayback();
+  setSpeedButtons(root, (picked) => {
+    const wasPlaying = playback.playing();
+    playback.stop();
+    speed = picked;
+    playback = makePlayback();
+    if (wasPlaying) playback.play();
   });
   const tips = attachTips(find("[data-diagram-holder]"), find("[data-tip]"), {
     describe: (nodeId) => renderNodeTip(model, state.run, nodeId),
@@ -75,12 +91,16 @@ function setUp(root, bundle) {
     cancelGlide();
     cancelGlide = moveMessage(diagram, `${event.from}>${event.to}`, {
       animate,
-      milliseconds: travelMilliseconds,
+      milliseconds: travelMilliseconds / speed,
     });
     drawFocus();
     tips.refresh();
     drawStrip(strip, renderStrip(run, state.index));
     find("[data-status]").textContent = statusText(run, state.index);
+    // The step's sentence sits right above the map, tinted by what the checkpoint did.
+    find("[data-caption]").innerHTML = whatHappened(model, event);
+    find("[data-caption-box]").dataset.tone = stepTone(event);
+    find("[data-count]").textContent = `${state.index + 1} / ${run.events.length}`;
     const atEnd = state.index === run.events.length - 1;
     setStepButtons(root, { atStart: state.index === 0, atEnd });
     playback.arrived(atEnd);

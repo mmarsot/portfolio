@@ -1,0 +1,92 @@
+/*
+ * The site's type: three typefaces served from this site (no font service),
+ * the heading scale and the line length of prose. The typefaces are the Latin
+ * subsets of Bricolage Grotesque (headings), Atkinson Hyperlegible (reading)
+ * and IBM Plex Mono (text the detector touches), all under the SIL Open Font
+ * License 1.1; the licence texts sit next to the files.
+ * "swap" shows the fallback font at once and changes it when the file arrives.
+ */
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../fonts/bricolage-grotesque.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("../fonts/atkinson-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("../fonts/atkinson-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../fonts/plex-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../fonts/plex-mono-600.woff2") format("woff2");
+  font-weight: 600 700;
+  font-display: swap;
+}
+
+/* ---------- Type scale: headings in the display face, code in the mono face ---------- */
+h1,
+h2,
+h3,
+.site-name {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 7vw, 4rem);
+  font-weight: 800;
+  line-height: 1;
+  margin: 0 0 0.75rem;
+}
+
+h2 {
+  font-size: clamp(1.7rem, 3.5vw, 2.2rem);
+  font-weight: 750;
+  margin: 0 0 1rem;
+}
+
+h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--font-mono);
+}
+
+/* Prose keeps a readable line length inside the wider grid. */
+.lead,
+.hero > p,
+.section > p,
+.section > .steps,
+.section > ul:not([class]) {
+  max-width: 46rem;
+}

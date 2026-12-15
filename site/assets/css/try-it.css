@@ -1,7 +1,7 @@
 /*
- * The try-it box on the Insusty Privacy Coach page: the form, the highlighted
- * findings and the redacted text. Colours come from the theme variables in
- * site.css, so both themes work.
+ * The try-it box on the Insusty Privacy Coach page: its tabs, the form and the
+ * check button (the result panel beside it is in try-it-result.css). Colours
+ * come from the theme variables in site.css, so both themes work.
  */
 
 .try-it {
@@ -13,9 +13,9 @@
   border-radius: 12px;
 }
 
-/* The form is hidden in the markup and revealed by try-it.js, so it never shows without JavaScript. */
+/* The box is hidden in the markup and revealed by try-it.js, so it never shows without JavaScript. */
 .try-it[hidden],
-.try-it-result[hidden] {
+.try-it-box[hidden] {
   display: none;
 }
 
@@ -46,12 +46,7 @@
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 8px;
-  font:
-    0.95rem/1.5 ui-monospace,
-    "SFMono-Regular",
-    Menlo,
-    Consolas,
-    monospace;
+  font: 0.95rem/1.5 var(--font-mono);
   resize: vertical;
 }
 
@@ -83,66 +78,42 @@
   background: var(--accent-strong);
 }
 
-.try-it-status {
-  min-height: 1.6em;
-  margin: 0.75rem 0;
-  font-weight: 600;
+/*
+ * The tab box is a grid: the tabs on top, then the shown tab's panel and the
+ * result panel side by side on wide screens, or the result under the panel on
+ * narrow ones. The result stays beside the Settings tab too, so a change
+ * there shows its effect at once.
+ */
+.try-it-box {
+  display: grid;
+  grid-template-areas: "tabs" "panel" "result";
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 1.25rem;
 }
 
-/* Keeps the visitor's line breaks and wraps long keys on narrow screens. */
-.try-it-output {
-  margin: 0 0 1.5rem;
-  padding: 1rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font:
-    0.95rem/1.8 ui-monospace,
-    "SFMono-Regular",
-    Menlo,
-    Consolas,
-    monospace;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+.try-it-tabs {
+  grid-area: tabs;
 }
 
-/* "clone" keeps the border and padding on every line of a value that wraps. */
-.finding,
-.placeholder {
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+.try-it-box > [role="tabpanel"] {
+  grid-area: panel;
 }
 
-.finding {
-  padding: 0.1rem 0.25rem;
-  background: var(--warning-soft);
-  color: var(--text);
-  border: 1px solid var(--warning);
-  border-radius: 4px;
+.try-it-pane {
+  grid-area: result;
 }
 
-.finding-kept {
-  border-style: dashed;
+@media (max-width: 63.99rem) {
+  .try-it-pane {
+    margin-top: 1.25rem;
+  }
 }
 
-.finding-label {
-  padding: 0 0.3rem;
-  background: var(--warning);
-  color: var(--page-background);
-  border-radius: 3px;
-  font:
-    700 0.7rem/1.4 system-ui,
-    sans-serif;
-  letter-spacing: 0.02em;
-  vertical-align: 0.1em;
-}
-
-.placeholder {
-  padding: 0.1rem 0.25rem;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-  border-radius: 4px;
-  font-weight: 700;
+@media (min-width: 64rem) {
+  .try-it-box {
+    grid-template-areas: "tabs ." "panel result";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
 }
 
 /* The tabs sit on the panel's top edge, the selected one joined to it. */
@@ -197,4 +168,63 @@
 
 .try-it-ai-status:empty {
   display: none;
+}
+
+/* The check button, with its keyboard hint beside it. */
+.try-it-submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.try-it button[data-check] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.try-it button[data-check]:disabled {
+  opacity: 0.85;
+  cursor: progress;
+}
+
+.try-it-hint kbd {
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+}
+
+/* No keyboard shortcut to tell about on a touch screen. */
+@media (pointer: coarse) {
+  .try-it-hint {
+    display: none;
+  }
+}
+
+/* While a check runs, a ring turns in the button; it stands still under reduced motion. */
+.try-it button[aria-busy="true"]::before {
+  content: "";
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: try-it-spin 0.8s linear infinite;
+}
+
+@keyframes try-it-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .try-it button[aria-busy="true"]::before {
+    border-right-color: currentColor;
+    opacity: 0.6;
+    animation: none;
+  }
 }

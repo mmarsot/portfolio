@@ -235,12 +235,7 @@
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 8px;
-  font:
-    0.95rem/1.5 ui-monospace,
-    "SFMono-Regular",
-    Menlo,
-    Consolas,
-    monospace;
+  font: 0.95rem/1.5 var(--font-mono);
 }
 
 .try-it-patterns {

@@ -62,3 +62,17 @@ export function renderBrief(model, run) {
     `<p class="flow-brief-result flow-brief-${summary.leaks.length ? "leak" : "clean"}">${result}</p>`,
   ].join("");
 }
+
+/**
+ * The tint of the caption above the map, in the order whatHappened reads a
+ * step: a leak or a refusal first, then a send held for a person, then values
+ * hidden by placeholders, else a plain step.
+ * @param {{ leaked: string[], redacted: string[], kind: string }} event - one step of a run.
+ * @returns {"leak" | "held" | "hidden" | "plain"}
+ */
+export function stepTone(event) {
+  if (event.leaked.length || event.kind === "blocked") return "leak";
+  if (event.kind === "warn") return "held";
+  if (event.redacted.length) return "hidden";
+  return "plain";
+}

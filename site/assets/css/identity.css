@@ -1,0 +1,179 @@
+/*
+ * The "Warm Signal" look, on top of the page and component styles: privacy
+ * that feels friendly, not scary. Pill-shaped links and buttons, soft rounded
+ * cards with a shadow, two blurred colour shapes behind each page's title and
+ * a coral bar under section headings. Coral is decoration only; the colours a
+ * visitor reads come from the theme variables in site.css. Motion runs only
+ * when the visitor has not asked for reduced motion.
+ */
+
+/* ---------- Header ---------- */
+.site-name::before {
+  content: "";
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.45em;
+  background: linear-gradient(135deg, var(--accent), var(--coral));
+  border-radius: 50%;
+  vertical-align: -0.02em;
+}
+
+.site-nav a {
+  display: inline-block;
+  padding: 0.3rem 0.75rem;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.site-nav a:hover {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+/* ---------- Hero: two soft colour shapes behind the title ---------- */
+.hero {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  right: -6rem;
+  z-index: -1;
+  width: 28rem;
+  height: 22rem;
+  background:
+    radial-gradient(closest-side, color-mix(in srgb, var(--coral) 35%, transparent), transparent) 0 0 / 60%
+      70% no-repeat,
+    radial-gradient(closest-side, color-mix(in srgb, var(--accent) 30%, transparent), transparent) 100% 100% /
+      70% 80% no-repeat;
+  filter: blur(20px);
+  opacity: 0.9;
+}
+
+/* The shapes may spill into the margins but never widen the page. */
+main {
+  overflow-x: clip;
+}
+
+/* A short coral bar marks each section heading. */
+.section > h2::after {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 4px;
+  margin-top: 0.5rem;
+  background: var(--coral);
+  border-radius: 999px;
+}
+
+/* ---------- Cards and buttons: rounded, with a soft shadow ---------- */
+.project-card,
+.feature-grid > li,
+.stat,
+.diagram,
+.try-it,
+.try-it-pane,
+.flow-panel,
+.flow-brief,
+.flow-diagram-frame,
+.flow-caption {
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.try-it-box .try-it {
+  border-top-left-radius: 0;
+}
+
+.button,
+.try-it button,
+.flow-player select {
+  border-radius: 999px;
+}
+
+.try-it-tabs [role="tab"] {
+  border-radius: 14px 14px 0 0;
+}
+
+.button,
+.try-it button.button-primary {
+  padding: 0.7rem 1.3rem;
+  font-weight: 700;
+}
+
+.try-it textarea,
+.try-it-output,
+.flow-payload {
+  border-radius: 12px;
+}
+
+.finding {
+  border-radius: 6px;
+}
+
+.tags li {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+/* A small colour tile above each feature, as a quiet visual anchor. */
+.feature-grid > li h3::before {
+  content: "";
+  display: block;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-bottom: 0.6rem;
+  background: var(--accent-soft);
+  border-radius: 12px;
+}
+
+.stat dd {
+  color: var(--accent-strong);
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 800;
+}
+
+.site-footer {
+  background: var(--surface-muted);
+  border-top: 0;
+}
+
+/* ---------- Motion: the title block rises in once, and cards lift on hover ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .hero > * {
+    animation: warm-enter 0.6s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+  }
+
+  .hero > :nth-child(2) {
+    animation-delay: 0.1s;
+  }
+
+  .hero > :nth-child(3) {
+    animation-delay: 0.2s;
+  }
+
+  .hero > :nth-child(4) {
+    animation-delay: 0.3s;
+  }
+
+  .project-card:hover,
+  .project-card:focus-within {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes warm-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}

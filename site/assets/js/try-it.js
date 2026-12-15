@@ -3,7 +3,8 @@
  * rule-based detector (./detector/detector.min.js, built output) on the
  * visitor's text in a worker of this page (./detector-worker.js), under the
  * settings of its Settings tab (./try-it-settings.js), then shows what was
- * found and what a chatbot would receive. The text is never sent anywhere.
+ * found and what a chatbot would receive in a result panel that never
+ * changes size (./try-it-result.js). The text is never sent anywhere.
  * If the visitor downloads the extension's on-device model and turns AI
  * redaction on (./try-it-private-ai.js), the model checks the text too, in
  * another worker of this page; that download is the only request the box
@@ -12,28 +13,12 @@
 import { createDetector } from "./detector-client.js";
 import { AI_TEXT_LIMIT, createPrivateAi, privateAiSupport } from "./private-ai-client.js";
 import { privateAiMarkup, setUpPrivateAi } from "./try-it-private-ai.js";
+import { examples } from "./try-it-examples.js";
+import { setBusy, showEmpty, showFailure, showResult } from "./try-it-result.js";
 import { setUpSettings } from "./try-it-settings.js";
 
-/**
- * Splits a text at its findings, in order, so each found value can be shown
- * highlighted and each redacted one replaced. Overlapping findings keep the
- * first one, as the redaction does.
- * @param {string} text - the text that was checked.
- * @param {{ start: number, end: number, label: string, redacted: boolean, replacement: string }[]} findings
- * @returns {({ text: string } | { text: string, finding: object })[]} parts covering the whole text.
- */
-export function splitAtFindings(text, findings) {
-  const parts = [];
-  let cursor = 0;
-  for (const finding of [...findings].sort((a, b) => a.start - b.start)) {
-    if (finding.start < cursor) continue;
-    if (finding.start > cursor) parts.push({ text: text.slice(cursor, finding.start) });
-    parts.push({ text: text.slice(finding.start, finding.end), finding });
-    cursor = finding.end;
-  }
-  if (cursor < text.length) parts.push({ text: text.slice(cursor) });
-  return parts;
-}
+// Re-exported for the tests, which check the highlighted and redacted views.
+export { splitAtFindings } from "./try-it-result.js";
 
 /** What the status line says when a check fails, by DetectorError reason. */
 const FAILURE_MESSAGES = {
@@ -42,42 +27,6 @@ const FAILURE_MESSAGES = {
   unavailable: "The detector could not be loaded. Reload the page and try again.",
   failed: "The check failed. Try again, or reset the settings.",
 };
-
-/** A highlighted finding: the value, then its label, so the label is read out too. */
-function findingMark(part) {
-  const mark = document.createElement("mark");
-  mark.className = part.finding.redacted ? "finding" : "finding finding-kept";
-  const label = document.createElement("span");
-  label.className = "finding-label";
-  label.textContent = part.finding.redacted ? part.finding.label : `${part.finding.label}, left visible`;
-  mark.append(part.text, " ", label);
-  return mark;
-}
-
-/** A placeholder in the redacted text, styled so it stands out from the kept text. */
-function placeholder(part) {
-  const element = document.createElement("span");
-  element.className = "placeholder";
-  element.textContent = part.finding.replacement;
-  return element;
-}
-
-/** Fills the two result panels and announces how many items were found, then the note on AI redaction if any. */
-function showResult(box, text, findings, aiNote = "") {
-  const parts = splitAtFindings(text, findings);
-  box
-    .querySelector("[data-found]")
-    .replaceChildren(...parts.map((part) => (part.finding ? findingMark(part) : part.text)));
-  box
-    .querySelector("[data-redacted]")
-    .replaceChildren(...parts.map((part) => (part.finding?.redacted ? placeholder(part) : part.text)));
-  const hidden = findings.filter((finding) => finding.redacted).length;
-  box.querySelector("[data-status]").textContent =
-    (hidden === 0
-      ? "Nothing to hide was found."
-      : `Found ${hidden} item${hidden === 1 ? "" : "s"} to hide.`) + aiNote;
-  box.querySelector("[data-result]").hidden = false;
-}
 
 /**
  * Makes the tab buttons switch panels, with the arrow, Home and End keys
@@ -118,6 +67,9 @@ function setUp(box) {
   const form = box.querySelector("form");
   const textArea = form.querySelector("textarea");
   const status = box.querySelector("[data-status]");
+  const pane = box.querySelector("[data-pane]");
+  const checkButton = form.querySelector("[data-check]");
+  const busy = (isBusy, label) => setBusy(checkButton, pane, isBusy, label);
   const settingsPanel = box.querySelector("[data-settings]");
   const detector = createDetector({
     startWorker: () => new Worker(new URL("./detector-worker.js", import.meta.url), { type: "module" }),
@@ -138,6 +90,7 @@ function setUp(box) {
     // Only the latest check is shown, when a settings change starts one before the last has ended.
     const thisCheck = ++latestCheck;
     status.textContent = "Checking…";
+    busy(true);
     try {
       // The rules run first in their own time-limited worker, so a slow custom
       // pattern is stopped there before the model's worker runs the same rules.
@@ -146,12 +99,13 @@ function setUp(box) {
       const { note, aiFindings } = await aiCheck(text, settings);
       if (thisCheck !== latestCheck) return;
       checkedText = text;
-      showResult(box, text, aiFindings ?? findings, note);
+      busy(false);
+      showResult(pane, text, aiFindings ?? findings, note);
     } catch (error) {
       if (thisCheck !== latestCheck) return;
       checkedText = undefined;
-      box.querySelector("[data-result]").hidden = true;
-      status.textContent = FAILURE_MESSAGES[error.reason] ?? FAILURE_MESSAGES.failed;
+      busy(false);
+      showFailure(pane, FAILURE_MESSAGES[error.reason] ?? FAILURE_MESSAGES.failed);
     }
   };
 
@@ -163,6 +117,7 @@ function setUp(box) {
         note: ` AI redaction checks texts up to ${AI_TEXT_LIMIT} characters, so this one had the rule-based check only.`,
       };
     status.textContent = "Checking with AI…";
+    busy(true, "Checking with AI…");
     try {
       return {
         aiFindings: (await aiClient.check(text, settings)).findings,
@@ -189,7 +144,7 @@ function setUp(box) {
       },
     ));
 
-  const exampleText = (button) => document.getElementById(button.dataset.example).content.textContent.trim();
+  const exampleText = (button) => examples[button.dataset.example];
   const exampleButtons = [...form.querySelectorAll("[data-example]")];
   for (const button of exampleButtons) {
     button.addEventListener("click", () => {
@@ -206,9 +161,17 @@ function setUp(box) {
     loadSettings();
     check(textArea.value);
   });
+  // Ctrl+Enter (Cmd+Enter on a Mac) checks the text, as in chat boxes; Enter alone still makes a new line.
+  textArea.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
   setUpTabs(box.querySelector('[role="tablist"]'), (tab) => {
     if (tab.getAttribute("aria-controls") === settingsPanel.id) loadSettings();
   });
+  showEmpty(pane);
   box.querySelector("[data-no-script]").hidden = true;
   box.querySelector("[data-box]").hidden = false;
 }
