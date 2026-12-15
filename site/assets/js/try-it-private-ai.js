@@ -94,6 +94,15 @@ export function setUpPrivateAi(panel, client, onChange) {
     if (saved) status.textContent = "The model is saved in this browser: loading it downloads nothing.";
   };
   client.saved().then(showSaved, () => {});
+  client.onStop = (error) => {
+    aiSwitch.checked = false;
+    aiSwitch.disabled = true;
+    summary.textContent = "Load the model again to turn this on.";
+    load.hidden = false;
+    client.saved().then(showSaved, () => {});
+    status.textContent = `The model stopped: ${error.message} Load it again to use AI redaction. The rule-based check still works.`;
+    onChange();
+  };
 
   const showProgress = ({ loaded, total, saved }) => {
     progress.value = Math.min(100, (loaded / total) * 100);

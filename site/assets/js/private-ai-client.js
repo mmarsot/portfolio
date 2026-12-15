@@ -89,6 +89,7 @@ export function createPrivateAi({ startWorker, caches = globalThis.caches, check
   let nextId = 0;
   const pending = new Map();
   let failLoad = () => {};
+  let onStop = () => {};
 
   /** Stops the worker, so the model leaves memory, and fails what waits on it. */
   function stop(error) {
@@ -100,7 +101,19 @@ export function createPrivateAi({ startWorker, caches = globalThis.caches, check
     pending.clear();
   }
 
+  /** Stops the loaded model because it failed, and tells whoever shows its state. */
+  function fail(error) {
+    const wasReady = ready;
+    stop(error);
+    if (wasReady) onStop(error);
+  }
+
   return {
+    /** Set to a function called with the error when a loaded model stops by itself: a check ran too long, or the worker crashed. */
+    set onStop(callback) {
+      onStop = callback;
+    },
+
     /** True once the model is loaded and checks can run. */
     get ready() {
       return ready;
@@ -138,7 +151,7 @@ export function createPrivateAi({ startWorker, caches = globalThis.caches, check
           }
         });
         session.addEventListener("error", (event) =>
-          stop(new Error(event?.message || "The model stopped: this browser may be out of memory.")),
+          fail(new Error(event?.message || "The model stopped: this browser may be out of memory.")),
         );
         session.postMessage({ load: CACHE_NAME });
       });
@@ -164,7 +177,7 @@ export function createPrivateAi({ startWorker, caches = globalThis.caches, check
       return new Promise((resolve, reject) => {
         const id = ++nextId;
         const timer = setTimeout(
-          () => stop(new Error(`The AI check took longer than ${checkTimeoutMs / 1000} s and was stopped.`)),
+          () => fail(new Error(`The AI check took longer than ${checkTimeoutMs / 1000} s and was stopped.`)),
           checkTimeoutMs,
         );
         const settle = (finish) => (value) => {

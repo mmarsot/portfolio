@@ -142,4 +142,28 @@ describe("private AI", () => {
       ]),
     );
   });
+
+  test("a model that stops after loading is reported, so the page can say AI redaction is off", async () => {
+    // A check that never finishes is cut off by the time limit: the check fails, the model
+    // is no longer ready and the page is told, instead of silently skipping the model.
+    const listeners = {};
+    const fakeWorker = {
+      addEventListener: (type, listener) => (listeners[type] = listener),
+      postMessage: (message) => {
+        if (message.load) queueMicrotask(() => listeners.message({ data: { loaded: {} } }));
+      },
+      terminate: () => {},
+    };
+    const ai = createPrivateAi({ startWorker: () => fakeWorker, caches: undefined, checkTimeoutMs: 20 });
+    const stops = [];
+    ai.onStop = (error) => stops.push(error.message);
+    await ai.load();
+    assert.equal(ai.ready, true);
+    await assert.rejects(ai.check("text", {}), /took longer/);
+    assert.equal(ai.ready, false);
+    assert.equal(stops.length, 1);
+    await ai.load();
+    ai.cancel();
+    assert.equal(stops.length, 1, "unloading on purpose is not a failure");
+  });
 });
