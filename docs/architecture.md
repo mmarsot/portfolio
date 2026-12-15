@@ -32,7 +32,10 @@ project pages), a small generator can be introduced in its own pull request.
   and the tests reject root-relative links.
 - **Nothing from another origin.** No fonts, scripts, images or analytics from
   elsewhere, so visitors are not tracked. The tests check pages, CSS, SVG and
-  scripts, and that no script opens a network connection.
+  scripts, and that no script opens a network connection. The one exception
+  is the try-it box's model, downloaded from Hugging Face only when a visitor
+  asks for it; its worker may fetch nothing else
+  ([Private AI in the try-it box](try-it-private-ai.md)).
 - **Light and dark.** Colours are CSS custom properties in
   `site/assets/css/site.css`; the dark values apply through
   `prefers-color-scheme`. SVG diagrams carry their own light and dark styles.

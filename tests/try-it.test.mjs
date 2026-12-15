@@ -13,7 +13,9 @@ import { readPage, siteRoot } from "./site-files.mjs";
 const page = readPage("projects/insusty-privacy-coach/index.html");
 const box = page.getElementById("try-it");
 const siteModule = (file) => import(pathToFileURL(path.join(siteRoot, file)).href);
-const { redact } = await siteModule("assets/js/detector/detector.min.js");
+const { configure, defaultSettings, redact } = await siteModule("assets/js/detector/detector.min.js");
+// The page applies the extension's defaults before the first check; so do these tests.
+configure(defaultSettings());
 const { splitAtFindings } = await siteModule("assets/js/try-it.js");
 
 /** Each example the box offers, by the label on its button. */
@@ -69,10 +71,23 @@ describe("try-it box", () => {
     assert.equal(redacted, text);
   });
 
-  test("without JavaScript the form stays hidden and a note says why", () => {
-    // A visitor with scripts off sees an explanation, not a box that does nothing.
-    assert.ok(box.querySelector("form")?.hasAttribute("hidden"), "the form is hidden in the markup");
+  test("without JavaScript the box stays hidden and a note says why", () => {
+    // A visitor with scripts off sees an explanation, not tabs and a form that do nothing.
+    assert.ok(
+      box.querySelector("[data-box]")?.hasAttribute("hidden"),
+      "the tabs and panels are hidden in the markup",
+    );
     const note = box.querySelector("[data-no-script]");
     assert.ok(note && !note.hasAttribute("hidden"), "the no-script note is visible in the markup");
+  });
+
+  test("every tab controls a panel of the box", () => {
+    // Clicking a tab shows its panel; a tab pointing nowhere would leave the box blank.
+    const tabs = box.querySelectorAll('[role="tab"]');
+    assert.ok(tabs.length >= 2, "the box has a Check and a Settings tab");
+    for (const tab of tabs) {
+      const panel = page.getElementById(tab.getAttribute("aria-controls"));
+      assert.equal(panel?.getAttribute("role"), "tabpanel", tab.text.trim());
+    }
   });
 });

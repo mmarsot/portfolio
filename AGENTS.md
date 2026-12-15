@@ -24,7 +24,10 @@ and `tools/check.sh test` run one half. Preview with `tools/serve.sh`.
 - Short files: about 200 lines, `tools/check.sh` fails above 300.
 - Explicit names; comments say why a block exists.
 - Every link and asset path is relative, so the site works under `/portfolio/`.
-- Nothing loads from another origin: no CDNs, web fonts or analytics.
+- Nothing loads from another origin: no CDNs, web fonts or analytics. The one
+  exception is the try-it box's model download, which a visitor must choose:
+  `site/assets/js/private-ai-worker.js` may fetch only the model files from
+  their pinned Hugging Face folder (`docs/try-it-private-ai.md`).
 - Light and dark themes come from the CSS variables in `site/assets/css/site.css`.
 - No secrets, no paid AI calls, and no code from the private Insusty projects.
 

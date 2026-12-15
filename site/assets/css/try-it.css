@@ -144,3 +144,57 @@
   border-radius: 4px;
   font-weight: 700;
 }
+
+/* The tabs sit on the panel's top edge, the selected one joined to it. */
+.try-it-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: -1px;
+}
+
+.try-it-tabs [role="tab"] {
+  padding: 0.5rem 1rem;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 8px 8px 0 0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.try-it-tabs [role="tab"][aria-selected="true"] {
+  background: var(--surface);
+  color: var(--text);
+  border-bottom-color: var(--surface);
+}
+
+.try-it-tabs [role="tab"]:hover {
+  color: var(--text);
+}
+
+.try-it-box .try-it {
+  border-top-left-radius: 0;
+}
+
+/* The model download of the Settings tab's AI redaction section: button, bar, then its status line. */
+.try-it-ai-load {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.try-it-ai-load progress {
+  flex: 1 1 12rem;
+  height: 0.75rem;
+  accent-color: var(--accent);
+}
+
+.try-it-ai-status {
+  flex-basis: 100%;
+}
+
+.try-it-ai-status:empty {
+  display: none;
+}
