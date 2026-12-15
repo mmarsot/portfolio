@@ -91,9 +91,14 @@ export function setUpPrivateAi(panel, client, onChange) {
   const showSaved = (saved) => {
     load.textContent = saved ? "Load the saved model" : DOWNLOAD_LABEL;
     remove.hidden = !saved;
-    if (saved) status.textContent = "The model is saved in this browser: loading it downloads nothing.";
   };
-  client.saved().then(showSaved, () => {});
+  client.saved().then(
+    (saved) => {
+      showSaved(saved);
+      if (saved) status.textContent = "The model is saved in this browser: loading it downloads nothing.";
+    },
+    () => {},
+  );
   client.onStop = (error) => {
     aiSwitch.checked = false;
     aiSwitch.disabled = true;
