@@ -14,8 +14,9 @@ check_file_lengths() {
   local failed=0 file lines soft hard
   while IFS= read -r file; do
     case "$file" in
-      # Generated files: the lockfile, and the two built bundles with their licence texts.
-      package-lock.json | site/assets/js/detector/* | site/assets/js/private-ai/*) continue ;;
+      # Generated files: the lockfile, the two built bundles with their licence
+      # texts, and the workflow player's recorded runs.
+      package-lock.json | site/assets/js/detector/* | site/assets/js/private-ai/* | site/assets/data/company-flow/*) continue ;;
       docs/*.md | *.md) soft=150 hard=300 ;;
       *) soft=200 hard=300 ;;
     esac

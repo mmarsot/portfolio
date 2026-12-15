@@ -1,0 +1,132 @@
+/*
+ * The workflow player's stage: the short brief, the step line that scrolls
+ * sideways when the run is long, the company map at full width under it, and
+ * the panel under the map for the current step or a picked node.
+ */
+
+/* The player gets more room than the reading text, so the map stays legible. */
+.flow-wide {
+  max-width: 80rem;
+}
+
+.flow-brief {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.flow-brief p {
+  margin: 0.25rem 0;
+}
+
+.flow-brief-clean strong {
+  color: var(--accent-strong);
+}
+
+.flow-brief-leak strong {
+  color: var(--danger);
+}
+
+/* ---------- The step line ---------- */
+.flow-strip-frame {
+  overflow-x: auto;
+  margin: 0.5rem 0 0.25rem;
+  padding: 0.25rem 0 0.5rem;
+  scroll-snap-type: x proximity;
+}
+
+.flow-strip {
+  display: flex;
+  gap: 0;
+  margin: 0;
+  padding: 0 0.25rem;
+  list-style: none;
+}
+
+.flow-strip li {
+  position: relative;
+  flex: none;
+  scroll-snap-align: center;
+}
+
+/* The line joining the steps. */
+.flow-strip li + li::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -0.5rem;
+  width: 0.5rem;
+  border-top: 2px solid var(--border);
+}
+
+.flow-strip li + li {
+  margin-left: 0.5rem;
+}
+
+.flow-player .flow-pill {
+  position: relative;
+  padding: 0.35rem 0.7rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.flow-pill-step {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+/* A dot on a step where the checkpoint held, refused or hid something. */
+.flow-pill-flag {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-left: 0.35rem;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.flow-kind-warn .flow-pill-flag {
+  background: var(--warning);
+}
+
+.flow-kind-blocked .flow-pill-flag,
+.flow-kind-leak .flow-pill-flag {
+  background: var(--danger);
+}
+
+.flow-player .flow-pill[aria-current="step"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--page-background);
+  font-weight: 700;
+}
+
+.flow-pill[aria-current="step"] .flow-pill-step {
+  color: inherit;
+}
+
+.flow-pill[aria-current="step"] .flow-pill-flag {
+  background: var(--page-background);
+}
+
+/* ---------- Under the map ---------- */
+.flow-focus {
+  margin-top: 1rem;
+}
+
+.flow-focus h3 {
+  margin: 0 0 0.5rem;
+}
+
+.flow-focus h4 {
+  margin-top: 0;
+}
+
+.flow-row-what {
+  margin: 0 0 0.5rem;
+}

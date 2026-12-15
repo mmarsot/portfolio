@@ -1,0 +1,73 @@
+/*
+ * The workflow player's texts: the private values and the marked text before
+ * and after the checkpoint. The layout and controls are in company-flow.css,
+ * the map in company-flow-diagram.css.
+ */
+
+.flow-value-label {
+  font:
+    700 0.8rem ui-monospace,
+    "SFMono-Regular",
+    Menlo,
+    Consolas,
+    monospace;
+}
+
+/* ---------- The text that crossed ---------- */
+.flow-payload {
+  max-height: 22rem;
+  margin: 0;
+  padding: 0.75rem;
+  overflow: auto;
+  background: var(--page-background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font:
+    0.85rem/1.6 ui-monospace,
+    "SFMono-Regular",
+    Menlo,
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.flow-payload mark {
+  padding: 0 0.15rem;
+  border-radius: 3px;
+  color: var(--text);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.flow-mark-placeholder {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.flow-payload .flow-mark-placeholder {
+  color: var(--accent-strong);
+}
+
+/* A value the checkpoint caught: in the assistant's text, before it was hidden. */
+.flow-mark-caught {
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+}
+
+.flow-mark-clear {
+  background: transparent;
+  border-bottom: 2px dotted var(--text-muted);
+}
+
+.flow-mark-leaked {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+}
+
+.flow-player .flow-step-link {
+  padding: 0 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}

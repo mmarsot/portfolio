@@ -1,0 +1,193 @@
+/*
+ * The workflow player's diagram: the company's border, its people and
+ * systems as boxes, the arrows the messages travel, and the moving message.
+ * Also the inspector's comparison of a text before and after the checkpoint.
+ * Colours come from the theme variables in site.css, so both themes work.
+ */
+
+.flow-diagram {
+  margin: 0 0 1rem;
+}
+
+/* On narrow screens the diagram keeps a readable size and scrolls sideways. */
+.flow-diagram-frame {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.flow-diagram-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: inherit;
+}
+
+.flow-diagram figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.flow-d-company {
+  fill: var(--surface-muted);
+  stroke: var(--border);
+  stroke-width: 2;
+}
+
+.flow-d-zone {
+  fill: var(--text-muted);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Nodes ---------- */
+.flow-d-node,
+.flow-d-edge,
+.flow-d-message {
+  cursor: pointer;
+}
+
+.flow-d-node rect {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 2;
+}
+
+.flow-d-node-outside rect {
+  stroke-dasharray: 6 4;
+}
+
+.flow-d-kind {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.flow-d-name {
+  fill: var(--text);
+  font-size: 14.5px;
+  text-anchor: middle;
+}
+
+.flow-d-node-sends rect {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.flow-d-node-receives rect {
+  fill: var(--accent-soft);
+  stroke: var(--accent-strong);
+  stroke-width: 3;
+}
+
+.flow-d-node-leaked rect {
+  stroke: var(--danger);
+  stroke-width: 4;
+}
+
+/* ---------- Arrows ---------- */
+/* A wide transparent twin of each arrow, so it is easy to click. */
+.flow-d-edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+}
+
+.flow-d-edge-line {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 2;
+}
+
+.flow-d-edge-later .flow-d-edge-line {
+  stroke: var(--border);
+  stroke-dasharray: 5 5;
+}
+
+.flow-d-edge-current .flow-d-edge-line {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+.flow-d-edge-warn.flow-d-edge-current .flow-d-edge-line {
+  stroke: var(--warning);
+}
+
+.flow-d-edge-leak .flow-d-edge-line,
+.flow-d-edge-blocked.flow-d-edge-current .flow-d-edge-line {
+  stroke: var(--danger);
+}
+
+.flow-d-arrow-current path {
+  fill: var(--accent);
+}
+
+.flow-d-arrow-used path {
+  fill: var(--text-muted);
+}
+
+.flow-d-arrow-later path {
+  fill: var(--border);
+}
+
+/* What the visitor opened in the inspector, and keyboard focus, stand out. */
+/* The diagram draws its own focus mark instead of the browser's box outline. */
+.flow-diagram-svg :focus-visible {
+  outline: none;
+}
+
+.flow-d-selected rect,
+.flow-d-node:focus-visible rect {
+  stroke: var(--focus-ring);
+  stroke-width: 4;
+}
+
+.flow-d-selected .flow-d-edge-line,
+.flow-d-edge:focus-visible .flow-d-edge-line {
+  stroke: var(--focus-ring);
+  stroke-width: 5;
+}
+
+/* ---------- The travelling message ---------- */
+.flow-d-message rect {
+  fill: var(--accent-strong);
+  stroke: var(--page-background);
+  stroke-width: 2;
+}
+
+.flow-d-message path {
+  fill: none;
+  stroke: var(--page-background);
+  stroke-width: 2;
+}
+
+.flow-d-message:focus-visible rect {
+  stroke: var(--focus-ring);
+  stroke-width: 4;
+}
+
+/* ---------- The comparison before and after the checkpoint ---------- */
+.flow-focus h5 {
+  margin: 1rem 0 0.4rem;
+  font-size: 0.95rem;
+}
+
+.flow-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+
+.flow-unguarded {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  background: var(--danger-soft);
+  border-left: 4px solid var(--danger);
+  border-radius: 4px;
+}

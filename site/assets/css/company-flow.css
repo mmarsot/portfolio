@@ -1,0 +1,93 @@
+/*
+ * The company workflow player: pickers, replay controls and the panel under
+ * the map. Colours come from the theme variables in site.css: accent for
+ * delivered and hidden, warning for held, danger for refused and leaked, so
+ * both themes work.
+ */
+
+/* The player is hidden in the markup and revealed by player.js, so it never shows without JavaScript. */
+.flow-player[hidden],
+[data-load-error][hidden] {
+  display: none;
+}
+
+.flow-pickers,
+.flow-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.flow-pickers label,
+.flow-slider {
+  font-weight: 600;
+}
+
+.flow-player select,
+.flow-player button {
+  padding: 0.45rem 0.8rem;
+  background: var(--surface-muted);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.flow-player button {
+  cursor: pointer;
+}
+
+.flow-player button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.flow-player button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.flow-controls .flow-play {
+  min-width: 5.5rem;
+  background: var(--accent);
+  color: var(--page-background);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.flow-slider {
+  display: flex;
+  flex: 1 1 12rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.flow-slider input {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+.flow-status {
+  min-height: 1.6em;
+  font-weight: 600;
+}
+
+.flow-panel {
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.flow-panel h4 {
+  margin: 1rem 0 0.4rem;
+  font-size: 1rem;
+}
+
+.flow-panel ul,
+.flow-panel ol {
+  margin: 0 0 0.5rem;
+  padding-left: 0;
+  list-style: none;
+}
