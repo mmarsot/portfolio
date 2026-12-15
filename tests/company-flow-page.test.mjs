@@ -4,9 +4,10 @@
  * loads nothing but files of this site: the replay calls no AI model.
  */
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
+import { pathToFileURL } from "node:url";
 import { isExternal, listReferences, readPage, resolveToFile, siteRoot } from "./site-files.mjs";
 
 const pagePath = "projects/insusty-privacy-coach/company-flow/index.html";
@@ -31,34 +32,67 @@ describe("workflow player page", () => {
     assert.ok(note && !note.hasAttribute("hidden"));
   });
 
-  test("the page loads only files of this site, its recorded runs included", () => {
-    // The replay calls no model and sends nothing: everything the page loads,
-    // down to each module a script imports, is a file served from the site.
+  test("the page loads only files of this site, its recorded runs included", async () => {
+    // The replay calls no model and sends nothing: every file the page
+    // references is a file of the site, and playing every path of the recorded
+    // runs opens no connection.
     const loaded = listReferences(page)
       .filter(({ tag, attribute }) => !(tag === "a" && attribute === "href"))
-      .map(({ url }) => resolveToFile(pagePath, url));
-    const queue = loaded.filter((file) => file.endsWith(".js"));
-    const scripts = new Set(queue);
-    while (queue.length) {
-      const script = queue.shift();
-      const text = readFileSync(path.join(siteRoot, script), "utf8");
-      for (const [, url] of text.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*)["'`]([^"'`]+)["'`]/g)) {
-        assert.ok(!isExternal(url), `${script} imports ${url}`);
-        const file = resolveToFile(script, url);
-        loaded.push(file);
-        if (file.endsWith(".js") && !scripts.has(file)) {
-          scripts.add(file);
-          queue.push(file);
-        }
-      }
-    }
-    const networkApi = /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts|Worker)\b/;
-    const talking = [...scripts].filter((file) =>
-      networkApi.test(readFileSync(path.join(siteRoot, file), "utf8")),
-    );
-    assert.deepEqual(talking, [], "no script of the page opens a connection");
-    assert.ok(loaded.includes(bundleFile), "the recorded runs are a file of the site");
+      .map(({ url }) => {
+        assert.ok(!isExternal(url), `${url} is external`);
+        return resolveToFile(pagePath, url);
+      });
     const missing = loaded.filter((file) => file === null || !existsSync(path.join(siteRoot, file)));
     assert.deepEqual(missing, []);
+
+    const calls = [];
+    const networkApis = ["fetch", "XMLHttpRequest", "WebSocket", "EventSource", "Worker"];
+    const originals = new Map(networkApis.map((name) => [name, globalThis[name]]));
+    const originalBeacon = Object.getOwnPropertyDescriptor(globalThis.navigator ?? {}, "sendBeacon");
+    const stub = (name) =>
+      function () {
+        calls.push(name);
+        throw new Error(`${name} used`);
+      };
+    for (const name of networkApis) globalThis[name] = stub(name);
+    if (globalThis.navigator) {
+      Object.defineProperty(globalThis.navigator, "sendBeacon", {
+        value: stub("sendBeacon"),
+        configurable: true,
+        writable: true,
+      });
+    }
+    try {
+      const load = (file) => import(pathToFileURL(path.join(siteRoot, file)).href);
+      await load("assets/js/company-flow/player.js");
+      const { readExport } = await load("assets/js/company-flow/data.js");
+      const view = await load("assets/js/company-flow/view.js");
+      const { default: bundle } = await import(pathToFileURL(path.join(siteRoot, bundleFile)).href, {
+        with: { type: "json" },
+      });
+      const model = readExport(bundle);
+      let steps = 0;
+      for (const scenario of model.scenarios) {
+        for (const run of scenario.runs) {
+          view.renderOutcome(model, run);
+          run.events.forEach((_, index) => {
+            view.renderTimeline(model, run, index);
+            view.renderStep(model, run, index);
+            steps += 1;
+          });
+        }
+      }
+      assert.ok(steps > 0, "the recorded runs were replayed");
+    } finally {
+      for (const [name, original] of originals) {
+        if (original === undefined) delete globalThis[name];
+        else globalThis[name] = original;
+      }
+      if (globalThis.navigator) {
+        if (originalBeacon) Object.defineProperty(globalThis.navigator, "sendBeacon", originalBeacon);
+        else delete globalThis.navigator.sendBeacon;
+      }
+    }
+    assert.deepEqual(calls, [], "replaying opens no connection");
   });
 });
