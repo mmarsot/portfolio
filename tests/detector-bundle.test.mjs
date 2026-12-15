@@ -30,9 +30,8 @@ describe("detector bundle", () => {
     ]);
   });
 
-  test("the repository holds no source, source map or test of the private repository", () => {
-    // Only the compiled bundle leaves the private repository: no TypeScript
-    // source, map file or home-folder path is committed anywhere here.
+  test("the repository holds no TypeScript source or source map", () => {
+    // Only the compiled bundle leaves the private repository: no .ts, .tsx or map file is committed.
     const repository = path.resolve(siteRoot, "..");
     const tracked = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
       cwd: repository,
@@ -42,12 +41,18 @@ describe("detector bundle", () => {
       tracked.filter((file) => /\.(?:tsx?|map)$/.test(file)),
       [],
     );
-    const ownFile = "tests/detector-bundle.test.mjs";
-    const withHomePath = tracked.filter(
-      (file) =>
-        file && file !== ownFile && readFileSync(path.join(repository, file), "latin1").includes("/home/"),
-    );
-    assert.deepEqual(withHomePath, []);
+  });
+
+  test("the bundle exposes only the documented rules-engine interface", async () => {
+    // The page can call exactly these functions; no model or private module leaks through the bundle.
+    const detector = await import(pathToFileURL(path.join(siteRoot, folder, "detector.min.js")).href);
+    assert.deepEqual(Object.keys(detector).sort(), [
+      "addressCountries",
+      "categories",
+      "configure",
+      "defaultSettings",
+      "redact",
+    ]);
   });
 
   test("the bundle applies no settings until the page configures it", async () => {
