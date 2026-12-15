@@ -113,4 +113,14 @@ describe("try-it settings", () => {
     assert.ok(ticks >= 10, `the page's thread kept running (${ticks} ticks)`);
     assert.deepEqual(await hiddenLabels(samples.EMAIL, defaults), ["EMAIL"]);
   });
+
+  test("a check started behind a slow one is not blamed for it", async () => {
+    // The visitor removes a slow pattern while its check still runs: only the slow
+    // check reports the time limit, the newer one gets its own answer.
+    const slow = changed({ apiProviders: { custom: [{ name: "Slow", pattern: "(a+)+$" }] } });
+    const slowCheck = detector.check(`${"a".repeat(40)}!`, slow);
+    const newerCheck = detector.check(samples.EMAIL, defaults);
+    await assert.rejects(slowCheck, { reason: "timeout" });
+    assert.equal((await newerCheck).redacted, "write to [EMAIL]");
+  });
 });
