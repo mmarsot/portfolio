@@ -3,10 +3,15 @@
  * rule-based detector (./detector/detector.min.js, built output) on the
  * visitor's text in a worker of this page (./detector-worker.js), under the
  * settings of its Settings tab (./try-it-settings.js), then shows what was
- * found and what a chatbot would receive. Nothing is sent anywhere: the
- * detector makes no network request, and only files of the site are loaded.
+ * found and what a chatbot would receive. The text is never sent anywhere.
+ * If the visitor downloads the extension's on-device model and turns AI
+ * redaction on (./try-it-private-ai.js), the model checks the text too, in
+ * another worker of this page; that download is the only request the box
+ * makes to another origin.
  */
 import { createDetector } from "./detector-client.js";
+import { AI_TEXT_LIMIT, createPrivateAi, privateAiSupport } from "./private-ai-client.js";
+import { privateAiMarkup, setUpPrivateAi } from "./try-it-private-ai.js";
 import { setUpSettings } from "./try-it-settings.js";
 
 /**
@@ -57,8 +62,8 @@ function placeholder(part) {
   return element;
 }
 
-/** Fills the two result panels and announces how many items were found. */
-function showResult(box, text, findings) {
+/** Fills the two result panels and announces how many items were found, then the note on AI redaction if any. */
+function showResult(box, text, findings, aiNote = "") {
   const parts = splitAtFindings(text, findings);
   box
     .querySelector("[data-found]")
@@ -68,7 +73,9 @@ function showResult(box, text, findings) {
     .replaceChildren(...parts.map((part) => (part.finding?.redacted ? placeholder(part) : part.text)));
   const hidden = findings.filter((finding) => finding.redacted).length;
   box.querySelector("[data-status]").textContent =
-    hidden === 0 ? "Nothing to hide was found." : `Found ${hidden} item${hidden === 1 ? "" : "s"} to hide.`;
+    (hidden === 0
+      ? "Nothing to hide was found."
+      : `Found ${hidden} item${hidden === 1 ? "" : "s"} to hide.`) + aiNote;
   box.querySelector("[data-result]").hidden = false;
 }
 
@@ -115,6 +122,12 @@ function setUp(box) {
   const detector = createDetector({
     startWorker: () => new Worker(new URL("./detector-worker.js", import.meta.url), { type: "module" }),
   });
+  // The model's worker starts only when the visitor chooses to download the model.
+  const aiSupport = privateAiSupport();
+  const aiClient = createPrivateAi({
+    startWorker: () => new Worker(new URL("./private-ai-worker.js", import.meta.url), { type: "module" }),
+  });
+  let privateAi = { active: () => false };
   // Until the Settings tab is built, checks use the extension's defaults.
   let readSettings = () => undefined;
   let settingsBuilt;
@@ -126,10 +139,14 @@ function setUp(box) {
     const thisCheck = ++latestCheck;
     status.textContent = "Checking…";
     try {
-      const { findings } = await detector.check(text, readSettings());
+      // The rules run first in their own time-limited worker, so a slow custom
+      // pattern is stopped there before the model's worker runs the same rules.
+      const settings = readSettings();
+      const { findings } = await detector.check(text, settings);
+      const { note, aiFindings } = await aiCheck(text, settings);
       if (thisCheck !== latestCheck) return;
       checkedText = text;
-      showResult(box, text, findings);
+      showResult(box, text, aiFindings ?? findings, note);
     } catch (error) {
       if (thisCheck !== latestCheck) return;
       checkedText = undefined;
@@ -138,13 +155,33 @@ function setUp(box) {
     }
   };
 
+  /** The model's check when AI redaction is on; a failure or a long text leaves the rules' result. */
+  const aiCheck = async (text, settings) => {
+    if (!privateAi.active()) return {};
+    if (text.length > AI_TEXT_LIMIT)
+      return {
+        note: ` AI redaction checks texts up to ${AI_TEXT_LIMIT} characters, so this one had the rule-based check only.`,
+      };
+    status.textContent = "Checking with AI…";
+    try {
+      return {
+        aiFindings: (await aiClient.check(text, settings)).findings,
+        note: " AI redaction checked it too.",
+      };
+    } catch (error) {
+      return { note: ` AI redaction failed, so this is the rule-based result: ${error.message}` };
+    }
+  };
+
   /** Builds the Settings tab once the detector says what it supports; a change re-checks the shown text. */
   const loadSettings = () =>
     (settingsBuilt ??= detector.load().then(
       (info) => {
-        readSettings = setUpSettings(settingsPanel, info, () => {
+        const recheck = () => {
           if (checkedText !== undefined) check(checkedText);
-        });
+        };
+        readSettings = setUpSettings(settingsPanel, info, recheck, privateAiMarkup(aiSupport));
+        if (aiSupport.supported) privateAi = setUpPrivateAi(settingsPanel, aiClient, recheck);
       },
       () => {
         settingsBuilt = undefined;

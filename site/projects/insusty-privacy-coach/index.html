@@ -222,9 +222,11 @@
           <div class="try-it-output" data-redacted></div>
         </div>
         <p class="muted">
-          The rules find things with a shape. Names and other free-form details are left: the extension finds
-          those with its optional on-device model, which this page does not load. The Settings tab starts at
-          the extension's defaults and is forgotten on reload. The detector is the extension's compiled code;
+          The rules find things with a shape. Names and other free-form details are left unless you turn on AI
+          redaction in Settings: on a laptop or desktop, the page can then download the extension's on-device
+          model from Hugging Face and run it here, so your text still never leaves your browser. The Settings
+          tab starts at the extension's defaults and is forgotten on reload; only a downloaded model is kept.
+          The detector is the extension's compiled code;
           <a href="../../assets/js/detector/THIRD_PARTY_NOTICES.txt"
             >the licences of the open-source parts it includes</a
           >.

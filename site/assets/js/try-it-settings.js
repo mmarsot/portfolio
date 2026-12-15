@@ -42,13 +42,14 @@ function element(tag, attributes = {}, ...children) {
  * @param {HTMLElement} panel - the tab panel.
  * @param {{ categories: string[], addressCountries: string[], defaults: object }} info - from the detector.
  * @param {(settings: object) => void} onChange
+ * @param {string} [aiSection] - the AI redaction section's markup, wired by the caller.
  * @returns {() => object} reads the current settings.
  */
-export function setUpSettings(panel, info, onChange) {
+export function setUpSettings(panel, info, onChange, aiSection) {
   // The markup holds only the page's own text and the detector's codes, escaped;
   // what a visitor types is only ever added as text (showPatterns).
   const template = document.createElement("template");
-  template.innerHTML = settingsMarkup(info);
+  template.innerHTML = settingsMarkup(info, aiSection);
   panel.replaceChildren(template.content);
   const inputs = (name) => [...panel.querySelectorAll(`input[name="${name}"]`)];
   const nameInput = panel.querySelector("#try-it-pattern-name");

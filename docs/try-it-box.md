@@ -2,7 +2,11 @@
 
 The Insusty Privacy Coach page has a box where a visitor types or pastes text
 and sees what the extension would hide before it reaches a chatbot. It runs
-entirely in the visitor's browser: no server, no network request, no AI call.
+entirely in the visitor's browser: no server, and the text is never sent
+anywhere. By default it runs the rules only and fetches nothing from another
+origin. A visitor on a laptop or desktop can choose to download the
+extension's on-device model and turn on AI redaction: see
+[Private AI in the try-it box](try-it-private-ai.md).
 
 ## What runs
 
@@ -28,20 +32,15 @@ entirely in the visitor's browser: no server, no network request, no AI call.
   detector's defaults, adds and removes custom API-key patterns, and re-checks
   the shown text after each change. Settings live in the page only; a reload
   restores the defaults.
-- The AI redaction section shows the extension's private AI settings at their
-  defaults (off, on this device, GLiNER2 PII (307M), the Name label), marked
-  "Available in the extension only", with every control disabled. The page
-  cannot run that model: it is a 446 MB download from Hugging Face, which
-  breaks this site's rule that nothing loads from another origin, and too
-  large for GitHub Pages to host. A switch that changed nothing would mislead,
-  so none of it can be used, and its note links to the extension.
+- `site/assets/js/try-it-private-ai.js` builds and wires the AI redaction
+  section ([Private AI in the try-it box](try-it-private-ai.md)).
 - `site/assets/js/detector/detector.min.js` is the extension's rule-based
   detection and redaction, compiled from the private `InsustyPromptCoach`
   repository. It exports `categories`, `addressCountries`,
   `defaultSettings()` (the extension's defaults), `configure(settings)` and
   `redact(text)`; the worker applies the panel's settings before every check.
-  Private AI, the optional on-device model, is not included, so names and
-  other free-form details are not found here.
+  Private AI, the optional on-device model, is not included: it is in a
+  separate bundle the page loads only after the visitor opts in.
 - The examples are `<template>` elements in the page; every value in them is
   made up or a documented test value.
 
@@ -60,29 +59,35 @@ A custom pattern is a visitor's regular expression, and some, such as
   next check. A worker was chosen over capping the input length because a
   cap does not bound a pattern that is exponential on a short text.
 
-## Refreshing the detector bundle
+## Refreshing the bundles
 
-The bundle is built output committed to this repository: the private source,
-its tests and source maps never are. To refresh it from a checkout of the
-extension with its `node_modules` installed:
+Both bundles, the detector and the private AI one, are built output
+committed to this repository: the private source, its tests and source maps
+never are. To refresh them from a checkout of the extension with its
+`node_modules` installed:
 
 ```sh
 node tools/build-detector.mjs /path/to/InsustyPromptCoach <commit sha>
 tools/check.sh
 ```
 
-The script uses the checkout's own esbuild and writes three files to
-`site/assets/js/detector/`: the minified bundle, `THIRD_PARTY_NOTICES.txt`
-(the licences of every bundled package and of the Betterleaks secret rules,
-linked from the page), and `README.md` with the source commit, build command,
-size and SHA-256. The same checkout and commit give a byte-identical bundle.
+The script uses the checkout's own esbuild, with the entries in
+`tools/detector-entries.mjs`, and writes `site/assets/js/detector/` and
+`site/assets/js/private-ai/`: each minified bundle, its
+`THIRD_PARTY_NOTICES.txt` (the licences of every bundled package and of the
+Betterleaks secret rules, linked from the page), and a `README.md` with the
+source commit, build command, size and SHA-256. The private AI folder also
+holds onnxruntime-web's published WebAssembly and loader. The same checkout
+and commit give byte-identical bundles.
 
-CI only checks the committed files (`tests/detector-bundle.test.mjs`): the
+CI only checks the committed files (`tests/detector-bundle.test.mjs`): each
 bundle has no source map, source path or comment beyond its licence banner,
-no TypeScript source or map file is committed, the bundle applies no settings
-until configured, and it matches the hash in its provenance note.
+exposes only its documented interface and matches the hashes in its
+provenance note; no TypeScript source or map file is committed; and the rules
+bundle applies no settings until configured.
 `tests/try-it-settings.test.mjs` drives the worker through the page's client,
 in a Node worker thread, to check each setting and the time limit.
 `tests/try-it-settings-panel.test.mjs` parses the Settings tab's markup to
-check that every supported setting has a named control, that no AI redaction
-control can be used, and that every "?" points at its help.
+check that every supported setting has a named control, that AI redaction
+offers only the explicit download where it can run and no usable control
+elsewhere, and that every "?" points at its help.

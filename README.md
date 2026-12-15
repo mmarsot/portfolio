@@ -6,7 +6,8 @@ Portfolio site: projects and demos, served by GitHub Pages at
 It is a plain static site: hand-written HTML and CSS in `site/`, no build step,
 no server, no tracking and no third-party assets. The one script is the
 Insusty page's try-it box, which runs the extension's compiled detector in the
-visitor's browser. The first project page
+visitor's browser; on request, it also downloads the extension's on-device
+model from Hugging Face and runs it there. The first project page
 presents Insusty Privacy Coach, a Chrome extension that redacts secrets and
 personal details before they reach an AI chatbot.
 

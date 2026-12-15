@@ -28,16 +28,12 @@ const CATEGORY_TEXT = {
   COMPANY_ID: ["Company ID", "French company numbers: SIREN, SIRET, and VAT (TVA) numbers."],
 };
 const COUNTRY_NAMES = { FR: "France", US: "United States", CA: "Canada", AU: "Australia" };
-/** The extension's on-device models, the default first, as its Model menu lists them. */
-const MODEL_NAMES = ["GLiNER2 PII (307M)", "GLiNER2 Multi (307M)", "Small (360M)"];
-const STORE_URL =
-  "https://chromewebstore.google.com/detail/insusty-privacy-coach/agifmckknghpkmdopklihblgpmbheagi";
-
 /** Escapes text for HTML, so no value can turn into markup. */
-const escape = (value) => String(value).replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
+export const escape = (value) =>
+  String(value).replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 
 /** A "?" button that shows the help beside a setting; screen readers read it as the setting's description. */
-const help = (id, about, text) => `
+export const help = (id, about, text) => `
   <span class="try-it-help">
     <button type="button" class="try-it-help-button" aria-label="About ${escape(about)}" aria-describedby="${id}">?</button>
     <span id="${id}" class="try-it-tooltip" role="tooltip">${escape(text)}</span>
@@ -55,7 +51,7 @@ function card(name, value, label, helpText) {
 }
 
 /** A switch card: a checkbox, its name in bold and one line under it. */
-function switchCard({ id, name, title, summary, helpText, disabled = false }) {
+export function switchCard({ id, name, title, summary, helpText, disabled = false }) {
   return `
     <div class="try-it-switch-row">
       <label class="try-it-switch" for="${id}">
@@ -116,40 +112,11 @@ const patternsSection = () => `
   </section>`;
 
 /**
- * Private AI, as the extension shows it at its defaults. This page does not
- * load the model, so every control is disabled and the section says so: no
- * control here may look as if it changed what the box finds.
- */
-const aiSection = () => `
-  <section class="try-it-section try-it-extension-only" aria-labelledby="try-it-ai-title" aria-describedby="try-it-ai-note">
-    <h3 id="try-it-ai-title">AI redaction <span class="try-it-badge">Available in the extension only</span></h3>
-    <p id="try-it-ai-note" class="try-it-note">This page runs the rule-based detector only. AI redaction runs a 446 MB model on your own device, so it is shown here as the extension has it, switched off. <a href="${STORE_URL}">Install the extension</a> to use it.</p>
-    <div class="try-it-panel">
-      ${switchCard({ id: "try-it-ai-enabled", title: "AI redaction", summary: "After the rule-based check, AI looks for your custom labels. It can only hide more, never less.", disabled: true })}
-      <fieldset class="try-it-runs-on" disabled>
-        <legend class="try-it-row-title">Where review runs</legend>
-        <label class="try-it-card"><input type="radio" name="try-it-ai-runs-on" checked /> On this device</label>
-        <label class="try-it-card"><input type="radio" name="try-it-ai-runs-on" /> Connected model <span class="try-it-badge">Sends prompts</span></label>
-      </fieldset>
-      <div class="try-it-row">
-        <label class="try-it-row-title" for="try-it-ai-model">Model</label>
-        <select id="try-it-ai-model" disabled>
-          ${MODEL_NAMES.map((model) => `<option>${escape(model)}</option>`).join("")}
-        </select>
-      </div>
-      <div class="try-it-row"><span class="try-it-row-title">Custom labels</span></div>
-      <div class="try-it-label-card">
-        <strong>Name</strong> <code>[NAME]</code>
-        <small>A person's name, such as Mr. Okafor.</small>
-      </div>
-    </div>
-  </section>`;
-
-/**
  * The Settings tab's markup.
  * @param {{ categories: string[], addressCountries: string[] }} info - what the detector supports.
+ * @param {string} [aiSection] - the AI redaction section (./try-it-private-ai.js).
  * @returns {string} HTML for the tab panel.
  */
-export const settingsMarkup = (info) =>
-  `${redactionSection(info)}${patternsSection()}${aiSection()}
+export const settingsMarkup = (info, aiSection = "") =>
+  `${redactionSection(info)}${patternsSection()}${aiSection}
   <button type="button" data-reset>Reset to the extension's defaults</button>`;

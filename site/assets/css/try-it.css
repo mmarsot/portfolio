@@ -176,3 +176,25 @@
 .try-it-box .try-it {
   border-top-left-radius: 0;
 }
+
+/* The model download of the Settings tab's AI redaction section: button, bar, then its status line. */
+.try-it-ai-load {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.try-it-ai-load progress {
+  flex: 1 1 12rem;
+  height: 0.75rem;
+  accent-color: var(--accent);
+}
+
+.try-it-ai-status {
+  flex-basis: 100%;
+}
+
+.try-it-ai-status:empty {
+  display: none;
+}
