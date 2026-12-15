@@ -76,7 +76,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1rem;
-  margin: 0 0 0.5rem;
+  margin: 0.5rem 0;
   padding: 0;
   list-style: none;
   color: var(--text-muted);
@@ -146,7 +146,7 @@
   background: var(--danger-soft);
 }
 
-/* ---------- On a phone, the controls and the step's sentence stay pinned while the tall map scrolls ---------- */
+/* ---------- On a phone, the controls, step line and the step's sentence stay pinned (the legend scrolls away) while the tall map scrolls ---------- */
 @media (max-width: 40rem) {
   .flow-dock {
     position: sticky;
@@ -163,19 +163,19 @@
   }
   .flow-slider {
     order: 3;
-    flex-basis: 100%;
+    flex: 1 1 8rem;
+    min-width: 0;
   }
   .flow-speed {
     margin-left: auto;
   }
   .flow-count {
-    display: none;
+    order: 4;
+    min-width: 2.75rem;
+    font-size: 0.9rem;
   }
   .flow-player .flow-transport button {
     min-width: 2.25rem;
-  }
-  .flow-legend {
-    display: none;
   }
   .flow-caption {
     padding: 0.45rem 0.75rem;

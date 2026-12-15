@@ -26,7 +26,7 @@ for later pull requests.
   middle; a dot marks a step where the checkpoint hid (teal), held (orange)
   or refused or let leak (red) something, as the legend under it says. The
   left and right arrow keys move along it. On a phone the bar, the step line
-  and the caption stay pinned while the map scrolls.
+  and the caption stay pinned while the map scrolls; the legend under them scrolls away.
 - **The caption.** Right above the map, the current step's sentence, tinted
   by what the checkpoint did: hidden, held, leaked or refused, or plain.
 - **The map.** One drawing for a desktop and a taller one for a phone, chosen
