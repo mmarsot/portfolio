@@ -16,15 +16,14 @@
   border-radius: 12px;
 }
 
-/* One line, always reserved: a long message ends in "…" rather than pushing the boxes down. */
+/* Two lines, always reserved: a longer message scrolls inside the line rather than pushing the boxes down. */
 .try-it-status {
-  min-height: 1.6em;
+  height: 3.2em;
   margin: 0 0 0.5rem;
-  overflow: hidden;
+  overflow-y: auto;
   font-size: 1.05rem;
   font-weight: 600;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  line-height: 1.6;
 }
 
 .try-it-status:empty::before {
