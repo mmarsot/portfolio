@@ -1,0 +1,43 @@
+# Architecture
+
+The site is a folder of static files. What is in `site/` on `main` is exactly
+what visitors get: there is no build step, no server code and no script that
+runs at page load.
+
+## From commit to visitor
+
+```mermaid
+flowchart LR
+    edit["Edit HTML/CSS in site/"] --> check["tools/check.sh<br/>(locally and in CI)"]
+    check -->|pull request| review["Review"]
+    review -->|merge to main| workflow["Pages workflow:<br/>check, then upload site/"]
+    workflow --> pages["GitHub Pages<br/>mmarsot.github.io/portfolio/"]
+    pages --> visitor["Visitor's browser"]
+```
+
+## Why plain HTML
+
+There is one shared stylesheet pair and a handful of pages. A static site
+generator would add a toolchain, templates and a build step to save a few
+repeated lines of header and footer. Once the repetition starts to hurt (many
+project pages), a small generator can be introduced in its own pull request.
+
+## Rules the pages follow
+
+- **Relative paths only.** The site is served under `/portfolio/`, so a link
+  such as `/assets/...` would point outside it. Pages link with `../../assets/...`
+  and the tests reject root-relative links.
+- **Nothing from another origin.** No fonts, scripts, images or analytics from
+  elsewhere, so visitors are not tracked. The tests check pages, CSS and SVG.
+- **Light and dark.** Colours are CSS custom properties in
+  `site/assets/css/site.css`; the dark values apply through
+  `prefers-color-scheme`. SVG diagrams carry their own light and dark styles.
+- **Accessible by default.** `html-validate` runs its recommended and
+  accessibility rules; every page has a skip link, landmarks and visible focus.
+
+## The company checkpoint diagram
+
+`site/assets/img/company-checkpoint.svg` is drawn by hand for the Insusty
+page. It shows a made-up company where every message an AI assistant sends on
+passes the privacy detector first. The page repeats its content as a numbered
+list, so the diagram is never the only way to read it.

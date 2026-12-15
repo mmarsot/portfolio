@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Portfolio · mmarsot</title>
+    <meta
+      name="description"
+      content="Projects and demos by mmarsot: privacy tools for AI chats and the experiments built around them."
+    />
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/css/site.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="page-width">
+        <a class="site-name" href="./">mmarsot · portfolio</a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="https://github.com/mmarsot">GitHub</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero page-width" aria-labelledby="page-title">
+        <h1 id="page-title">Projects and demos</h1>
+        <p class="lead">
+          Things I build, with a page for each: what the project does, how it works and where to find it. The
+          first one keeps secrets and personal details out of AI chatbots.
+        </p>
+      </section>
+
+      <!-- One list item per project page under projects/. Add new projects here. -->
+      <section id="projects" class="section page-width" aria-labelledby="projects-title">
+        <h2 id="projects-title">Projects</h2>
+        <ul class="project-list">
+          <li>
+            <article class="project-card">
+              <h3>
+                <a href="projects/insusty-privacy-coach/">Insusty Privacy Coach</a>
+              </h3>
+              <p>
+                A Chrome extension that finds secrets and personal details in what you send to ChatGPT, Claude
+                and Gemini, and redacts them on your own computer before they leave the browser. The page also
+                shows how the same detector could guard an AI assistant inside a company.
+              </p>
+              <ul class="tags" aria-label="Topics">
+                <li>Privacy</li>
+                <li>PII redaction</li>
+                <li>Chrome extension</li>
+              </ul>
+            </article>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="page-width">
+        <p>
+          A static site with no tracking and no cookies.
+          <a href="https://github.com/mmarsot/portfolio">Source on GitHub</a>.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+# Dependencies and logs
+node_modules/
+*.log
+
+# Secrets never belong in this repository
+.env
+.env.*
+
+# Local agent settings
+.claude/settings.local.json

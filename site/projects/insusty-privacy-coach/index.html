@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Insusty Privacy Coach · PII redaction for AI chats · mmarsot</title>
+    <meta
+      name="description"
+      content="Insusty Privacy Coach redacts secrets and personal details from what you send to AI chatbots, on your own computer. How it works, how it measures up, and how it could guard an AI assistant inside a company."
+    />
+    <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../assets/css/site.css" />
+    <link rel="stylesheet" href="../../assets/css/components.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="page-width">
+        <a class="site-name" href="../../">mmarsot · portfolio</a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="../../#projects">All projects</a></li>
+            <li><a href="#workflow">Company workflow</a></li>
+            <li><a href="#links">Links</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero page-width" aria-labelledby="page-title">
+        <ul class="tags" aria-label="Topics">
+          <li>Privacy</li>
+          <li>PII redaction</li>
+          <li>Chrome extension</li>
+        </ul>
+        <h1 id="page-title">Insusty Privacy Coach</h1>
+        <p class="lead">
+          A Chrome extension that checks what you send to ChatGPT, Claude and Gemini, and removes secrets and
+          personal details before they leave your browser. The checks run on your own computer.
+        </p>
+        <ul class="button-row">
+          <li>
+            <a
+              class="button button-primary"
+              href="https://chromewebstore.google.com/detail/insusty-privacy-coach/agifmckknghpkmdopklihblgpmbheagi"
+              >Install from the Chrome Web Store</a
+            >
+          </li>
+          <li>
+            <a class="button" href="https://github.com/mmarsot/InsustyPrivacyCoachEvaluation"
+              >See the open benchmark</a
+            >
+          </li>
+        </ul>
+      </section>
+
+      <section class="section page-width" aria-labelledby="what-title">
+        <h2 id="what-title">What it does</h2>
+        <p>
+          When you paste something into a chatbot, two things can go wrong: a password, an IBAN or a client's
+          name leaks, or harmless text gets hidden and gets in your way. The extension looks for both, in
+          three layers.
+        </p>
+        <ul class="feature-grid">
+          <li>
+            <h3>Rules for things with a shape</h3>
+            <p>
+              API keys and other secrets, card and bank numbers, national IDs, dates of birth, phone numbers,
+              e-mail and postal addresses.
+            </p>
+          </li>
+          <li>
+            <h3>Private AI for your own labels</h3>
+            <p>
+              Describe what else to hide, such as customer names or project code names, and an on-device model
+              looks for it. It adds to the rules and never replaces them.
+            </p>
+          </li>
+          <li>
+            <h3>Files, not only text</h3>
+            <p>
+              Attached documents are checked too, and a file that cannot be read is reported as such rather
+              than passed off as checked.
+            </p>
+          </li>
+        </ul>
+        <p class="muted">
+          By default the extension asks each time: it shows what it found in a review dialog before the prompt
+          is sent, so a false alarm costs a click, not a leak.
+        </p>
+      </section>
+
+      <section class="section page-width" aria-labelledby="results-title">
+        <h2 id="results-title">Measured in the open</h2>
+        <p>
+          A separate, public benchmark tests the extension against Microsoft Presidio on test data where every
+          name, number and key is made up. Headline results from the run of 14 December 2026:
+        </p>
+        <dl class="stat-grid">
+          <div class="stat">
+            <dt>Items redacted in realistic prompts</dt>
+            <dd>97.9% <small>Presidio: 66.7%</small></dd>
+          </div>
+          <div class="stat">
+            <dt>Secrets and API keys found</dt>
+            <dd>117 of 117 <small>Presidio: not supported</small></dd>
+          </div>
+          <div class="stat">
+            <dt>Redacted values really gone from files</dt>
+            <dd>662 of 662 <small>Presidio reads text only</small></dd>
+          </div>
+        </dl>
+        <p class="muted">
+          It does not win everywhere: on the Gretel finance dataset Presidio still finds more (61.8% against
+          49.3%), mainly street addresses and national IDs. The
+          <a href="https://github.com/mmarsot/InsustyPrivacyCoachEvaluation#results">benchmark's results</a>
+          give every number, its caveats and the commands to reproduce it.
+        </p>
+      </section>
+
+      <section id="workflow" class="section page-width" aria-labelledby="workflow-title">
+        <h2 id="workflow-title">What could be built around it: a company checkpoint</h2>
+        <p>
+          The same detector can guard more than one person's chat. Picture an AI assistant working inside a
+          company, and the detector as a mandatory checkpoint on everything the assistant sends on. This is a
+          design concept, shown here with a made-up company.
+        </p>
+        <figure class="diagram">
+          <!-- On narrow screens the diagram keeps a readable size and scrolls sideways. -->
+          <section class="diagram-scroll" aria-label="Company checkpoint diagram" tabindex="0">
+            <img
+              src="../../assets/img/company-checkpoint.svg"
+              width="960"
+              height="620"
+              alt="Diagram of the company checkpoint. The steps below describe it in full."
+            />
+          </section>
+          <figcaption>
+            Teams, the assistant and the checkpoint sit inside the company; the hosted AI model, customers and
+            unknown senders sit outside.
+            <a href="../../assets/img/company-checkpoint.svg">Open the diagram full size</a>.
+          </figcaption>
+        </figure>
+        <ol class="steps">
+          <li>
+            <strong>Someone asks.</strong> A person in a team asks the assistant to do a task, such as
+            answering a customer's refund request.
+          </li>
+          <li>
+            <strong>The assistant reads within its rights.</strong> It opens only the documents that person's
+            access rights allow. Reads stay inside the company and are not checked.
+          </li>
+          <li>
+            <strong>Every send goes through the checkpoint.</strong> Whenever the assistant sends information
+            on, to another team, to a hosted AI model or to an outside mail address, the detector runs first.
+            It is a fixed step, not a tool the assistant may choose to skip.
+          </li>
+          <li>
+            <strong>Each recipient gets only what it may see.</strong> The detector keeps the values the
+            recipient is entitled to and replaces the rest with placeholders such as
+            <code>[CUSTOMER_NAME_1]</code>. A hosted model gets ordinary details at most; secrets and company
+            strategy stay masked.
+          </li>
+          <li>
+            <strong>The check itself stays inside.</strong> Custom labels, such as customer names or deal
+            values, are found by a local model the company runs, so nothing leaves during the check.
+          </li>
+          <li>
+            <strong>Inbound mail is untrusted.</strong> Mail from an unknown sender can hide instructions
+            aimed at the assistant. If such an instruction makes it try to mail data out, the checkpoint still
+            masks what that address may not see.
+          </li>
+        </ol>
+      </section>
+
+      <section class="section page-width" aria-labelledby="soon-title">
+        <div class="coming-soon">
+          <p class="badge">Coming soon</p>
+          <h2 id="soon-title">Try it yourself</h2>
+          <p>Two interactive demos are planned for this page:</p>
+          <ul>
+            <li>
+              <strong>A try-it box:</strong> paste some text and see what would be redacted, right in your
+              browser.
+            </li>
+            <li>
+              <strong>A company workflow player:</strong> run tasks in the made-up company above and watch
+              each send pass the checkpoint. It will run with your own AI subscription (your own API key), a
+              model on your own machine through Ollama, or a recorded replay, never at the author's cost.
+            </li>
+          </ul>
+          <p class="muted">Neither is live yet: this page is static.</p>
+        </div>
+      </section>
+
+      <section id="links" class="section page-width" aria-labelledby="links-title">
+        <h2 id="links-title">Links</h2>
+        <ul>
+          <li>
+            <a
+              href="https://chromewebstore.google.com/detail/insusty-privacy-coach/agifmckknghpkmdopklihblgpmbheagi"
+              >Insusty Privacy Coach on the Chrome Web Store</a
+            >
+          </li>
+          <li>
+            <a href="https://github.com/mmarsot/InsustyPrivacyCoachEvaluation"
+              >InsustyReviewBench, the open benchmark, on GitHub</a
+            >
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="page-width">
+        <p><a href="../../">Back to all projects</a> · A static site with no tracking and no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "portfolio",
+  "private": true,
+  "description": "Static portfolio site served by GitHub Pages at https://mmarsot.github.io/portfolio",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "tools/check.sh",
+    "serve": "tools/serve.sh"
+  },
+  "devDependencies": {
+    "html-validate": "11.29.0",
+    "node-html-parser": "9.0.22",
+    "prettier": "3.10.3"
+  }
+}
