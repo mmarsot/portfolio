@@ -27,6 +27,7 @@ function setUp(root, bundle) {
   const state = { scenario: model.scenarios[0], run: undefined, layout: undefined, index: 0 };
   let timer;
   let frame;
+  let endTimer;
 
   const option = (value, text) =>
     Object.assign(document.createElement("option"), { value, textContent: text });
@@ -34,6 +35,7 @@ function setUp(root, bundle) {
 
   function stop() {
     clearInterval(timer);
+    clearTimeout(endTimer);
     cancelAnimationFrame(frame);
     timer = undefined;
     playButton.textContent = "Play";
@@ -105,7 +107,7 @@ function setUp(root, bundle) {
       button.disabled = atEnd;
     // A button disabled under the keyboard would drop focus to the page; Play stays usable.
     if (document.activeElement?.disabled) playButton.focus();
-    if (atEnd && timer) setTimeout(stop, travelMilliseconds);
+    if (atEnd && timer) endTimer = setTimeout(stop, travelMilliseconds);
   }
 
   function loadRun(run) {
