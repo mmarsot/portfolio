@@ -1,0 +1,192 @@
+/*
+ * Reusable page components: project cards, link buttons, figures, stat tiles
+ * and the "Coming soon" panel. Colours come from the variables in site.css.
+ */
+
+/* ---------- Project cards (home page list) ---------- */
+.project-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.25rem 1.25rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.project-card p {
+  color: var(--text-muted);
+}
+
+.project-card .tags {
+  margin-top: auto;
+}
+
+/* Small labels such as "Chrome extension" or "Privacy". */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.tags li {
+  padding: 0.1rem 0.6rem;
+  background: var(--surface-muted);
+  border-radius: 999px;
+  color: var(--text-muted);
+}
+
+/* ---------- Link buttons ---------- */
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button-primary {
+  background: var(--accent);
+  color: var(--page-background);
+}
+
+.button-primary:hover {
+  background: var(--accent-strong);
+  color: var(--page-background);
+}
+
+/* ---------- Feature list (three layers of protection) ---------- */
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.feature-grid > li {
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.feature-grid p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* ---------- Stat tiles (benchmark headline numbers) ---------- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+  margin: 0 0 1rem;
+}
+
+.stat {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.stat dt {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.stat dd {
+  margin: 0.25rem 0 0;
+  font-size: 1.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat dd small {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+/* ---------- Diagram figure ---------- */
+.diagram {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+/* Scrolls sideways when the screen is narrower than the diagram's readable size. */
+.diagram-scroll {
+  overflow-x: auto;
+}
+
+.diagram img {
+  display: block;
+  width: 100%;
+  min-width: 44rem;
+  height: auto;
+}
+
+.diagram figcaption {
+  margin-top: 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.steps li {
+  margin-bottom: 0.6rem;
+}
+
+/* ---------- "Coming soon" placeholder ---------- */
+.coming-soon {
+  padding: 1.5rem;
+  background: var(--warning-soft);
+  border: 2px dashed var(--warning);
+  border-radius: 12px;
+}
+
+.badge {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  background: var(--warning);
+  color: var(--page-background);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.coming-soon ul {
+  padding-left: 1.25rem;
+}

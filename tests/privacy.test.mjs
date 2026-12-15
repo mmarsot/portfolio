@@ -1,0 +1,47 @@
+/**
+ * Privacy checks: the site promises "no tracking and no cookies", so no page or
+ * image may load anything from another origin, and no page may run a script
+ * that is not part of the site.
+ */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, test } from "node:test";
+import { isExternal, listPages, listReferences, listSiteFiles, readPage, siteRoot } from "./site-files.mjs";
+
+/** Elements whose URL is fetched automatically when the page loads. */
+const loadingReferences = listPages().flatMap((page) =>
+  listReferences(readPage(page))
+    .filter(({ tag, attribute }) => !(tag === "a" && attribute === "href"))
+    .map((reference) => ({ page, ...reference })),
+);
+
+describe("no third-party loading", () => {
+  test("pages load stylesheets, icons, images and scripts only from the site", () => {
+    // Anything fetched from another origin could track visitors.
+    const external = loadingReferences.filter(({ url }) => isExternal(url) && !url.startsWith("data:"));
+    assert.deepEqual(external, []);
+  });
+
+  test("pages have no inline scripts", () => {
+    // Every script the site runs must be a file in the repository that review can see.
+    const inlineScripts = listPages().filter((page) =>
+      readPage(page)
+        .querySelectorAll("script")
+        .some((script) => !script.getAttribute("src")),
+    );
+    assert.deepEqual(inlineScripts, []);
+  });
+
+  test("images and stylesheets pull in nothing from another origin", () => {
+    // An SVG or CSS file can fetch fonts or images itself; only the SVG namespace URL is allowed.
+    const offenders = listSiteFiles()
+      .filter((file) => file.endsWith(".svg") || file.endsWith(".css"))
+      .filter((file) => {
+        const text = readFileSync(path.join(siteRoot, file), "utf8");
+        const urls = text.match(/(?:https?:)?\/\/[^\s"')]+/g) ?? [];
+        return urls.some((url) => url !== "http://www.w3.org/2000/svg");
+      });
+    assert.deepEqual(offenders, []);
+  });
+});

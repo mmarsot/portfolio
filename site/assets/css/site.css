@@ -1,0 +1,185 @@
+/*
+ * Shared stylesheet for every page of the portfolio.
+ * Colours are custom properties so the light and dark themes only swap values;
+ * the dark theme follows the visitor's system setting (no script needed).
+ */
+
+/* ---------- Theme colours ---------- */
+:root {
+  color-scheme: light dark;
+  --page-background: #fbfaf7;
+  --surface: #ffffff;
+  --surface-muted: #f1efe9;
+  --text: #1d1d1f;
+  --text-muted: #55555c;
+  --border: #dcd8cf;
+  --accent: #1f6f6b;
+  --accent-strong: #134c49;
+  --accent-soft: #dff0ee;
+  --warning: #9a4a00;
+  --warning-soft: #fdf0e0;
+  --focus-ring: #2b59c3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page-background: #131416;
+    --surface: #1c1d20;
+    --surface-muted: #24262a;
+    --text: #ececef;
+    --text-muted: #a9a9b2;
+    --border: #3a3c42;
+    --accent: #6fd0c8;
+    --accent-strong: #9fe3dd;
+    --accent-soft: #19332f;
+    --warning: #f3b070;
+    --warning-soft: #3a2714;
+    --focus-ring: #8fb1ff;
+  }
+}
+
+/* ---------- Base layout and type ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page-background);
+  color: var(--text);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+/* Keeps line length readable on wide screens and adds side padding on phones. */
+.page-width {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  margin: 0 0 0.75rem;
+}
+
+h2 {
+  font-size: 1.6rem;
+  margin: 0 0 1rem;
+}
+
+h3 {
+  font-size: 1.15rem;
+  margin: 0 0 0.5rem;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  color: var(--accent-strong);
+}
+
+/* A visible focus outline for keyboard users on every interactive element. */
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Lets keyboard users jump past the header straight to the content. */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ---------- Header and footer ---------- */
+.site-header {
+  border-bottom: 1px solid var(--border);
+}
+
+.site-header .page-width {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.site-name {
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.site-nav ul {
+  display: flex;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer {
+  margin-top: 4rem;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+/* ---------- Sections ---------- */
+/* Only vertical padding here: the side padding comes from .page-width. */
+.hero {
+  padding-top: 3.5rem;
+  padding-bottom: 2rem;
+}
+
+.lead {
+  font-size: 1.2rem;
+  color: var(--text-muted);
+  max-width: 44rem;
+}
+
+.section {
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+
+.muted {
+  color: var(--text-muted);
+}
