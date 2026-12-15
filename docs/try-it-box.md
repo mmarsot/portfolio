@@ -65,7 +65,7 @@ size and SHA-256. The same checkout and commit give a byte-identical bundle.
 
 CI only checks the committed files (`tests/detector-bundle.test.mjs`): the
 bundle has no source map, source path or comment beyond its licence banner,
-no TypeScript source, map file or home-folder path is committed anywhere,
+no TypeScript source or map file is committed anywhere,
 the bundle applies no settings until configured, and it matches the hash in
 its provenance note. `tests/try-it-settings.test.mjs` drives the worker
 through the page's client, in a Node worker thread, to check each setting and
