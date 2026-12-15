@@ -18,6 +18,9 @@ on a device that can take it, once the visitor asks for it.
 - **On a phone or tablet**, or a browser that cannot run the model, the
   section is greyed out and marked "Available in the extension only", with the
   reason and a link to the extension. Nothing in it can be used.
+- If the loaded model stops (a check takes over 60 seconds, or the worker
+  crashes), the AI switch turns off, the status line says why and offers
+  "Load" again; the rule-based check keeps working.
 - Reset turns AI redaction off, the extension's default. The model checks
   texts up to 5,000 characters; a longer one gets the rule-based check, and
   the result says so.
