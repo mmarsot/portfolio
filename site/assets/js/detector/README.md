@@ -4,8 +4,9 @@ Built output, not source: do not edit these files by hand.
 
 - `detector.min.js`: the rule-based detection and redaction of Insusty
   Privacy Coach, as one minified ES module for the try-it box
-  (`../try-it.js`). Private AI (the on-device model) is off, as in the
-  extension's default settings, so no model is included.
+  (`../detector-worker.js`). It exports `categories`, `addressCountries`,
+  `defaultSettings()` (the extension's defaults), `configure(settings)` and
+  `redact(text)`. Private AI (the on-device model) is not included.
 - `THIRD_PARTY_NOTICES.txt`: the licences of what the bundle includes.
 
 ## Provenance
@@ -13,5 +14,5 @@ Built output, not source: do not edit these files by hand.
 - Source: the private repository `InsustyPromptCoach`, commit `183f230`.
 - Built with: `node tools/build-detector.mjs <checkout> 183f230` (esbuild
   0.28.1, minified, no source map).
-- Size: 372635 bytes; SHA-256 `5e8ab8965981602bc6082f627e537d40411e95319009569499ac88859d420de5`.
+- Size: 373409 bytes; SHA-256 `4536ba491c51c2370c0bee52a8fe633cdb8c5d26ff9ff2ffc24ed95e42d2c5dc`.
 - Bundled packages: `addressit`, `cog`, `ibantools`, `libphonenumber-js`, `stdnum`, `validator`.

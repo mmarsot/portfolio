@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="../../assets/css/site.css" />
     <link rel="stylesheet" href="../../assets/css/components.css" />
     <link rel="stylesheet" href="../../assets/css/try-it.css" />
+    <link rel="stylesheet" href="../../assets/css/try-it-settings.css" />
     <script type="module" src="../../assets/js/try-it.js"></script>
   </head>
   <body>
@@ -189,17 +190,30 @@
           The try-it box needs JavaScript, which is off in this browser. The rest of the page works without
           it.
         </p>
-        <form class="try-it" hidden>
-          <fieldset class="try-it-examples">
-            <legend>Load a made-up example</legend>
-            <button type="button" data-example="example-customer">Customer e-mail</button>
-            <button type="button" data-example="example-code">Code with keys</button>
-            <button type="button" data-example="example-payroll">Payroll note</button>
-          </fieldset>
-          <label for="try-it-text">Text to check</label>
-          <textarea id="try-it-text" rows="9" spellcheck="false"></textarea>
-          <button type="submit" class="button button-primary">Check the text</button>
-        </form>
+        <div class="try-it-box" data-box hidden>
+          <div class="try-it-tabs" role="tablist" aria-label="Try-it box">
+            <button type="button" role="tab" aria-controls="try-it-check" aria-selected="true">
+              Check text
+            </button>
+            <button type="button" role="tab" aria-controls="try-it-settings" aria-selected="false">
+              Settings
+            </button>
+          </div>
+          <form id="try-it-check" class="try-it" role="tabpanel" aria-label="Check text">
+            <fieldset class="try-it-examples">
+              <legend>Load a made-up example</legend>
+              <button type="button" data-example="example-customer">Customer e-mail</button>
+              <button type="button" data-example="example-code">Code with keys</button>
+              <button type="button" data-example="example-payroll">Payroll note</button>
+            </fieldset>
+            <label for="try-it-text">Text to check</label>
+            <textarea id="try-it-text" rows="9" spellcheck="false"></textarea>
+            <button type="submit" class="button button-primary">Check the text</button>
+          </form>
+          <div id="try-it-settings" class="try-it" role="tabpanel" aria-label="Settings" data-settings hidden>
+            <p class="muted">Loading the detector's settings…</p>
+          </div>
+        </div>
         <p class="try-it-status" role="status" data-status></p>
         <div class="try-it-result" data-result hidden>
           <h3>What it found</h3>
@@ -208,10 +222,11 @@
           <div class="try-it-output" data-redacted></div>
         </div>
         <p class="muted">
-          The rules find things with a shape. Names and other free-form details are left: the extension finds
-          those with its optional on-device model, which this page does not load. As in the extension's
-          default settings, IP addresses and company IDs stay visible and postal addresses are checked in the
-          French format. The detector is the extension's compiled code;
+          The rules find things with a shape. Names and other free-form details are left unless you turn on AI
+          redaction in Settings: on a laptop or desktop, the page can then download the extension's on-device
+          model from Hugging Face and run it here, so your text still never leaves your browser. The Settings
+          tab starts at the extension's defaults and is forgotten on reload; only a downloaded model is kept.
+          The detector is the extension's compiled code;
           <a href="../../assets/js/detector/THIRD_PARTY_NOTICES.txt"
             >the licences of the open-source parts it includes</a
           >.

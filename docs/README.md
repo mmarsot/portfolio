@@ -7,4 +7,6 @@ Pages about how this site works, for anyone changing it.
 - [Adding a project page](adding-a-project.md): the steps to publish a new
   project, and what the checks expect from it.
 - [The try-it box](try-it-box.md): how the Insusty page runs the extension's
-  detector in the browser, and how to rebuild its bundle.
+  detector in the browser, and how to rebuild its bundles.
+- [Private AI in the try-it box](try-it-private-ai.md): the opt-in model
+  download, what it may fetch, and how fast it runs.

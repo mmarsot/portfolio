@@ -1,21 +1,24 @@
 #!/usr/bin/env node
 /**
- * Rebuilds the try-it box's detector from a checkout of the private
+ * Rebuilds the try-it box's two bundles from a checkout of the private
  * InsustyPromptCoach repository:
  *
  *   node tools/build-detector.mjs <checkout> <commit>
  *
- * The checkout needs its node_modules installed. Only the built output is
- * written to the site (site/assets/js/detector/): one minified ESM bundle of
- * the rule-based detection and redaction, the licence notices of what it
- * bundles, and a provenance note. No source, source map or test leaves the
- * checkout, so CI never needs the private repository.
+ * The checkout needs its node_modules installed. Only built output is written
+ * to the site: site/assets/js/detector/ (the rule-based detection and
+ * redaction) and site/assets/js/private-ai/ (the same with the extension's
+ * on-device model runtime, plus onnxruntime-web's WebAssembly and loader), each with
+ * the licence notices of what it bundles and a provenance note. No source,
+ * source map or test leaves the checkout, so CI never needs the private
+ * repository. The entries are in tools/detector-entries.mjs.
  */
 import { createHash } from "node:crypto";
-import { readFile, rm, mkdir, writeFile } from "node:fs/promises";
+import { copyFile, readFile, rm, mkdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { privateAiEntry, rulesEntry } from "./detector-entries.mjs";
 
 const [checkoutArgument, commit] = process.argv.slice(2);
 if (!checkoutArgument || !/^[0-9a-f]{7,40}$/.test(commit ?? "")) {
@@ -23,108 +26,135 @@ if (!checkoutArgument || !/^[0-9a-f]{7,40}$/.test(commit ?? "")) {
   process.exit(2);
 }
 const checkout = path.resolve(checkoutArgument);
-const outputFolder = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../site/assets/js/detector");
-
-// The entry the demo needs: the extension's redaction module with the rules
-// engine only and the extension's default settings (Private AI off), so no
-// model, worker or weights are bundled. Kept here, not in the checkout, so
-// the checkout stays read-only.
-const entry = `
-import { DEFAULT_CONFIG } from "./src/config/config";
-import { toRedactionConfig } from "./src/redaction/config";
-import { createRedactionModule } from "./src/redaction/module";
-import { replacementOf } from "./src/redaction/numbering";
-import { rulesEngine } from "./src/detection/rules-engine";
-
-const module = createRedactionModule({
-  info: { name: "insusty-prompt-coach", version: ${JSON.stringify(commit)} },
-  rules: rulesEngine,
-});
-module.configure(toRedactionConfig(DEFAULT_CONFIG));
-
-export async function redact(text) {
-  const result = await module.redactText(text);
-  return {
-    redacted: result.redacted ?? text,
-    findings: result.spans.map((span) => ({
-      start: span.start,
-      end: span.end,
-      label: span.label,
-      redacted: span.redacted,
-      replacement: replacementOf(span),
-    })),
-  };
-}
-`;
+const scripts = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../site/assets/js");
 
 // The checkout's own esbuild, at the version its lockfile pins, so the
 // portfolio needs no bundler of its own.
 const require = createRequire(path.join(checkout, "package.json"));
 const esbuild = require("esbuild");
-const licences = await import(pathToFileURL(path.join(checkout, "scripts/bundle-licenses.mjs")).href);
+const checkoutModule = (file) => import(pathToFileURL(path.join(checkout, file)).href);
+const licences = await checkoutModule("scripts/bundle-licenses.mjs");
+const { DEFAULT_MODEL_HOST } = await checkoutModule("scripts/bundle-options.mjs");
+const sha256Of = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
-await rm(outputFolder, { recursive: true, force: true });
-await mkdir(outputFolder, { recursive: true });
-const bundleFile = path.join(outputFolder, "detector.min.js");
-const result = await esbuild.build({
-  stdin: { contents: entry, resolveDir: checkout, sourcefile: "entry.ts", loader: "ts" },
-  absWorkingDir: checkout,
-  outfile: bundleFile,
-  bundle: true,
-  format: "esm",
-  platform: "browser",
-  target: "es2022",
-  minify: true,
-  sourcemap: false,
-  // The only comment kept: where the licences of the bundled packages are.
-  legalComments: "none",
-  banner: {
-    js: "/*! Insusty Privacy Coach rule-based detector, built output. Licences: THIRD_PARTY_NOTICES.txt */",
-  },
-  charset: "utf8",
-  metafile: true,
-  logLevel: "warning",
-});
+/** Bundles one entry, minified with no source map, and writes its licence notices. */
+async function bundle({ folder, file, entry, banner, define }) {
+  const outputFolder = path.join(scripts, folder);
+  await rm(outputFolder, { recursive: true, force: true });
+  await mkdir(outputFolder, { recursive: true });
+  const bundleFile = path.join(outputFolder, file);
+  const result = await esbuild.build({
+    stdin: { contents: entry, resolveDir: checkout, sourcefile: "entry.ts", loader: "ts" },
+    absWorkingDir: checkout,
+    outfile: bundleFile,
+    bundle: true,
+    format: "esm",
+    platform: "browser",
+    target: "es2022",
+    minify: true,
+    sourcemap: false,
+    // The only comment kept: where the licences of the bundled packages are.
+    legalComments: "none",
+    banner: { js: `/*! ${banner}, built output. Licences: THIRD_PARTY_NOTICES.txt */` },
+    charset: "utf8",
+    define,
+    metafile: true,
+    logLevel: "warning",
+  });
 
-// Minifying drops licence comments, so every bundled package's licence and
-// notice files go in one notices file, as the extension's build does.
-const packages = licences.bundledPackages([result.metafile]).map((folder) => path.join(checkout, folder));
-const { copies, missing } = await licences.licenseCopies(packages, {
-  vendored: path.join(checkout, "third-party-licenses"),
-});
-if (missing.length) throw new Error(`no licence file for: ${missing.join(", ")}`);
-const extensionNotices = await readFile(path.join(checkout, "THIRD_PARTY_NOTICES.md"), "utf8");
-const betterleaks = /## Betterleaks secret rules[\s\S]*?```\n([\s\S]*?)```/.exec(extensionNotices);
-if (!betterleaks) throw new Error("Betterleaks licence not found in THIRD_PARTY_NOTICES.md");
-const sections = [
-  "Third-party notices for detector.min.js\n\nThe bundle includes the following work. Each section names a package\n(or rule set) and gives its licence and notice files verbatim.",
-  `== Betterleaks secret rules (https://github.com/betterleaks/betterleaks)\nThe secret rules are translated from Betterleaks' rule set.\n\n${betterleaks[1].trim()}`,
-];
-for (const { from, to } of copies) {
-  sections.push(`== ${to}\n\n${(await readFile(from, "utf8")).trim()}`);
+  // Minifying drops licence comments, so every bundled package's licence and
+  // notice files go in one notices file, as the extension's build does.
+  const packages = licences.bundledPackages([result.metafile]).map((name) => path.join(checkout, name));
+  const { copies, missing } = await licences.licenseCopies(packages, {
+    vendored: path.join(checkout, "third-party-licenses"),
+  });
+  if (missing.length) throw new Error(`no licence file for: ${missing.join(", ")}`);
+  const extensionNotices = await readFile(path.join(checkout, "THIRD_PARTY_NOTICES.md"), "utf8");
+  const betterleaks = /## Betterleaks secret rules[\s\S]*?```\n([\s\S]*?)```/.exec(extensionNotices);
+  if (!betterleaks) throw new Error("Betterleaks licence not found in THIRD_PARTY_NOTICES.md");
+  const sections = [
+    `Third-party notices for ${file}\n\nThe bundle includes the following work. Each section names a package\n(or rule set) and gives its licence and notice files verbatim.`,
+    `== Betterleaks secret rules (https://github.com/betterleaks/betterleaks)\nThe secret rules are translated from Betterleaks' rule set.\n\n${betterleaks[1].trim()}`,
+  ];
+  for (const { from, to } of copies) sections.push(`== ${to}\n\n${(await readFile(from, "utf8")).trim()}`);
+  await writeFile(path.join(outputFolder, "THIRD_PARTY_NOTICES.txt"), `${sections.join("\n\n")}\n`);
+
+  const bytes = await readFile(bundleFile);
+  const packageList = [...new Set(copies.map(({ to }) => to.split("/").slice(0, -1).join("/")))];
+  console.log(`${folder}/${file}: ${bytes.length} bytes, sha256 ${sha256Of(bytes)}`);
+  return { outputFolder, provenance: provenanceOf(file, bytes, packageList) };
 }
-await writeFile(path.join(outputFolder, "THIRD_PARTY_NOTICES.txt"), `${sections.join("\n\n")}\n`);
 
-const bundle = await readFile(bundleFile);
-const sha256 = createHash("sha256").update(bundle).digest("hex");
-const packageList = [...new Set(copies.map(({ to }) => to.split("/").slice(0, -1).join("/")))];
-const readme = `# Detector bundle
+/** The provenance lines of a bundle's README. */
+const provenanceOf = (file, bytes, packageList) => `## Provenance
+
+- Source: the private repository \`InsustyPromptCoach\`, commit \`${commit}\`.
+- Built with: \`node tools/build-detector.mjs <checkout> ${commit}\` (esbuild
+  ${esbuild.version}, minified, no source map).
+- Size: ${bytes.length} bytes; SHA-256 \`${sha256Of(bytes)}\`.
+- Bundled packages: ${packageList.map((name) => `\`${name}\``).join(", ")}.
+`;
+
+const rules = await bundle({
+  folder: "detector",
+  file: "detector.min.js",
+  entry: rulesEntry(commit),
+  banner: "Insusty Privacy Coach rule-based detector",
+});
+await writeFile(
+  path.join(rules.outputFolder, "README.md"),
+  `# Detector bundle
 
 Built output, not source: do not edit these files by hand.
 
 - \`detector.min.js\`: the rule-based detection and redaction of Insusty
   Privacy Coach, as one minified ES module for the try-it box
-  (\`../try-it.js\`). Private AI (the on-device model) is off, as in the
-  extension's default settings, so no model is included.
+  (\`../detector-worker.js\`). It exports \`categories\`, \`addressCountries\`,
+  \`defaultSettings()\` (the extension's defaults), \`configure(settings)\` and
+  \`redact(text)\`. Private AI (the on-device model) is not included.
 - \`THIRD_PARTY_NOTICES.txt\`: the licences of what the bundle includes.
 
-## Provenance
+${rules.provenance}`,
+);
 
-- Source: the private repository \`InsustyPromptCoach\`, commit \`${commit}\`.
-- Built with: \`node tools/build-detector.mjs <checkout> ${commit}\` (esbuild
-  ${esbuild.version}, minified, no source map).
-- Size: ${bundle.length} bytes; SHA-256 \`${sha256}\`.
-- Bundled packages: ${packageList.map((name) => `\`${name}\``).join(", ")}.
-`;
-await writeFile(path.join(outputFolder, "README.md"), readme);
-console.log(`detector.min.js: ${bundle.length} bytes, sha256 ${sha256}`);
+// onnxruntime-web's own compiled WebAssembly and the loader it imports at run
+// time, the two files the extension ships beside its model worker.
+const runtimeFiles = ["ort-wasm-simd-threaded.jsep.mjs", "ort-wasm-simd-threaded.jsep.wasm"];
+const privateAi = await bundle({
+  folder: "private-ai",
+  file: "private-ai.min.js",
+  entry: privateAiEntry(commit, DEFAULT_MODEL_HOST),
+  banner: "Insusty Privacy Coach rule-based detector and on-device model runtime",
+  define: { __INSUSTY_MODEL_HOST__: JSON.stringify(DEFAULT_MODEL_HOST) },
+});
+const runtimeLines = [];
+for (const file of runtimeFiles) {
+  const to = path.join(privateAi.outputFolder, file);
+  await copyFile(path.join(checkout, "node_modules/onnxruntime-web/dist", file), to);
+  const bytes = await readFile(to);
+  runtimeLines.push(`  - \`${file}\`: ${bytes.length} bytes; SHA-256 \`${sha256Of(bytes)}\`.`);
+}
+await writeFile(
+  path.join(privateAi.outputFolder, "README.md"),
+  `# Private AI bundle
+
+Built output, not source: do not edit these files by hand. The page loads
+these files only after a visitor chooses to download the model.
+
+- \`private-ai.min.js\`: the rule-based detection and redaction of Insusty
+  Privacy Coach with its on-device model runtime (GLiNER2 on onnxruntime-web),
+  as one minified ES module for \`../private-ai-worker.js\`. It exports the
+  detector's interface (\`categories\`, \`addressCountries\`,
+  \`defaultSettings()\`, \`configure(settings)\`, \`redact(text)\`) with Private
+  AI on, and \`model\`, \`labels\`, \`modelHost\` and \`loadModel({ fetch, cache })\`.
+  The model weights are not here: \`loadModel\` downloads them from
+  \`modelHost\` (${DEFAULT_MODEL_HOST}),
+  the extension's pinned Hugging Face folder, and checks each file against the
+  hash the extension pins. The model is GLiNER2 PII, licensed Apache-2.0.
+- onnxruntime-web's compiled WebAssembly and its loader, as published (MIT,
+  listed in the notices):
+${runtimeLines.join("\n")}
+- \`THIRD_PARTY_NOTICES.txt\`: the licences of what the bundle includes.
+
+${privateAi.provenance}`,
+);

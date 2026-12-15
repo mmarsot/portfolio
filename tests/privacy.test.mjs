@@ -1,7 +1,9 @@
 /**
  * Privacy checks: the site promises "no tracking and no cookies", so no page or
  * image may load anything from another origin, and no page may run a script
- * that is not part of the site.
+ * that is not part of the site. The one request to another origin is the
+ * try-it box's model download, which a visitor has to ask for; its worker is
+ * checked in tests/private-ai.test.mjs.
  */
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -47,20 +49,33 @@ describe("no third-party loading", () => {
 
   test("scripts send nothing anywhere and load only files of the site", () => {
     // The try-it box promises that what a visitor types never leaves the browser:
-    // no script may open a connection, and every module a script loads is a site file.
-    const networkApi = /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts|Worker)\b/;
+    // no script may open a connection, and every module or worker a script loads is a site file.
+    // The exception is the model's worker and the built bundle it runs, which are loaded only
+    // after the visitor chooses to download the model; that worker lets out nothing but
+    // model file downloads (tests/private-ai.test.mjs).
+    const modelWorker = "assets/js/private-ai-worker.js";
+    const modelBundle = (file) => file.startsWith("assets/js/private-ai/");
+    const networkApi = /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)\b/;
+    // A worker is allowed only in the form whose URL can be checked: a relative path from the script.
+    const siteWorker = /\bnew\s+Worker\(\s*new\s+URL\(\s*["'`]([^"'`]+)["'`]\s*,\s*import\.meta\.url\s*\)/g;
     const offenders = listSiteFiles()
-      .filter((file) => file.endsWith(".js"))
+      .filter((file) => file.endsWith(".js") && !modelBundle(file))
       .flatMap((file) => {
         const text = readFileSync(path.join(siteRoot, file), "utf8");
         const imports = [...text.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*)["'`]([^"'`]+)["'`]/g)].map(
           (match) => match[1],
         );
-        const broken = imports.filter(
+        const workers = [...text.matchAll(siteWorker)].map((match) => match[1]);
+        const broken = [...imports, ...workers].filter(
           (url) => isExternal(url) || !existsSync(path.join(siteRoot, path.posix.dirname(file), url)),
         );
-        const network = networkApi.exec(text)?.[0];
-        return [...broken.map((url) => ({ file, url })), ...(network ? [{ file, network }] : [])];
+        const network = file === modelWorker ? undefined : networkApi.exec(text)?.[0];
+        const otherWorkers = (text.match(/\b(?:Shared)?Worker\s*\(/g) ?? []).length - workers.length;
+        return [
+          ...broken.map((url) => ({ file, url })),
+          ...(network ? [{ file, network }] : []),
+          ...(otherWorkers > 0 ? [{ file, network: "a worker whose URL is not a site file" }] : []),
+        ];
       });
     assert.ok(
       listSiteFiles().some((file) => file.endsWith(".js")),

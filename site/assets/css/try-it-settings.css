@@ -1,0 +1,274 @@
+/*
+ * The try-it box's Settings tab (try-it-settings-markup.js). The
+ * tab follows the extension's settings: titled sections, each a rounded panel
+ * of bordered cards, with a "?" beside a setting that needs explaining.
+ * Colours come from the theme variables in site.css, so both themes work.
+ */
+
+.try-it-section h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.try-it-panel {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  background: var(--page-background);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.try-it p {
+  margin: 0;
+}
+
+.try-it-note {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* A setting's name with its "?", above the cards it names. */
+.try-it-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.try-it .try-it-row-title {
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* Two columns of cards, as the extension lays out its categories; one on phones. */
+.try-it-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.4rem;
+}
+
+.try-it-card {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.try-it-card label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.try-it input[type="checkbox"],
+.try-it input[type="radio"] {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* A switch card: the checkbox, its name in bold and one line under it. */
+.try-it-switch-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.try-it .try-it-switch {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.try-it-switch input {
+  margin-top: 0.2rem;
+}
+
+.try-it-switch strong,
+.try-it-switch small {
+  display: block;
+}
+
+.try-it-switch small,
+.try-it-label-card small {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* The "?" and its help, shown while the "?" is hovered or focused. */
+.try-it-help {
+  position: relative;
+  display: inline-flex;
+}
+
+.try-it .try-it-help-button {
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  background: var(--warning-soft);
+  color: var(--text);
+  border: 1px solid var(--warning);
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.try-it-tooltip {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  display: none;
+  width: min(18rem, 70vw);
+  padding: 0.6rem 0.75rem;
+  background: var(--text);
+  color: var(--page-background);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.try-it-help:hover .try-it-tooltip,
+.try-it-help:focus-within .try-it-tooltip {
+  display: block;
+}
+
+.try-it-badge {
+  padding: 0.1rem 0.5rem;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The section the page cannot run: its controls are disabled and look it. */
+.try-it-extension-only h3 .try-it-badge {
+  background: var(--warning-soft);
+  color: var(--text);
+  border-color: var(--warning);
+}
+
+.try-it-extension-only .try-it-panel {
+  border-style: dashed;
+}
+
+.try-it-extension-only .try-it-panel > :not(.try-it-row) {
+  opacity: 0.65;
+}
+
+.try-it-extension-only .try-it-note {
+  margin-bottom: 0.5rem;
+}
+
+.try-it .try-it-runs-on {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.try-it-runs-on legend {
+  margin-bottom: 0.4rem;
+}
+
+.try-it-runs-on .try-it-card {
+  font-weight: 400;
+}
+
+.try-it select {
+  padding: 0.4rem 0.6rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.try-it-label-card {
+  padding: 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.try-it-label-card small {
+  display: block;
+}
+
+.try-it-pattern-fields {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.try-it input[type="text"] {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font:
+    0.95rem/1.5 ui-monospace,
+    "SFMono-Regular",
+    Menlo,
+    Consolas,
+    monospace;
+}
+
+.try-it-patterns {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.try-it-patterns:empty {
+  display: none;
+}
+
+.try-it-patterns li {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+
+.try-it-patterns button {
+  margin-left: auto;
+}
+
+.try-it-error {
+  color: var(--warning);
+  font-weight: 600;
+}
+
+.try-it-error:empty {
+  display: none;
+}
