@@ -5,10 +5,12 @@
  * provenance note must describe the file actually served.
  */
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
+import { pathToFileURL } from "node:url";
 import { listSiteFiles, siteRoot } from "./site-files.mjs";
 
 const folder = "assets/js/detector";
@@ -26,6 +28,35 @@ describe("detector bundle", () => {
       `${folder}/THIRD_PARTY_NOTICES.txt`,
       `${folder}/detector.min.js`,
     ]);
+  });
+
+  test("the repository holds no source, source map or test of the private repository", () => {
+    // Only the compiled bundle leaves the private repository: no TypeScript
+    // source, map file or home-folder path is committed anywhere here.
+    const repository = path.resolve(siteRoot, "..");
+    const tracked = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
+      cwd: repository,
+      encoding: "utf8",
+    }).split("\n");
+    assert.deepEqual(
+      tracked.filter((file) => /\.(?:tsx?|map)$/.test(file)),
+      [],
+    );
+    const ownFile = "tests/detector-bundle.test.mjs";
+    const withHomePath = tracked.filter(
+      (file) =>
+        file && file !== ownFile && readFileSync(path.join(repository, file), "latin1").includes("/home/"),
+    );
+    assert.deepEqual(withHomePath, []);
+  });
+
+  test("the bundle applies no settings until the page configures it", async () => {
+    // The page owns the settings: the bundle offers the extension's defaults
+    // and applies whatever the Settings tab hands to configure().
+    const detector = await import(pathToFileURL(path.join(siteRoot, folder, "detector.min.js")).href);
+    await assert.rejects(detector.redact("ann@example.com"), /configure/i);
+    detector.configure(detector.defaultSettings());
+    assert.equal((await detector.redact("ann@example.com")).redacted, "[EMAIL]");
   });
 
   test("the bundle carries no source map, source path or comment beyond its licence banner", () => {

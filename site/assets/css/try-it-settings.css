@@ -1,0 +1,117 @@
+/*
+ * The try-it box's tabs and its Settings tab (built by try-it-settings.js).
+ * Colours come from the theme variables in site.css, so both themes work.
+ */
+
+/* The tabs sit on the panel's top edge, the selected one joined to it. */
+.try-it-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: -1px;
+}
+
+.try-it-tabs [role="tab"] {
+  padding: 0.5rem 1rem;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 8px 8px 0 0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.try-it-tabs [role="tab"][aria-selected="true"] {
+  background: var(--surface);
+  color: var(--text);
+  border-bottom-color: var(--surface);
+}
+
+.try-it-tabs [role="tab"]:hover {
+  color: var(--text);
+}
+
+.try-it-box .try-it {
+  border-top-left-radius: 0;
+}
+
+.try-it fieldset:not(.try-it-examples) {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.try-it fieldset legend {
+  padding: 0 0.25rem;
+  font-weight: 600;
+}
+
+/* A checkbox, its name, then its help on the next line, aligned with the name. */
+.try-it-option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.5rem;
+  align-items: baseline;
+}
+
+.try-it .try-it-option label {
+  font-weight: 400;
+}
+
+.try-it-option small {
+  grid-column: 2;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.try-it input[type="text"] {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  background: var(--page-background);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font:
+    0.95rem/1.5 ui-monospace,
+    "SFMono-Regular",
+    Menlo,
+    Consolas,
+    monospace;
+}
+
+.try-it-patterns {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.try-it-patterns:empty {
+  display: none;
+}
+
+.try-it-patterns li {
+  overflow-wrap: anywhere;
+}
+
+.try-it-patterns button {
+  margin-left: 0.5rem;
+}
+
+.try-it-error {
+  margin: 0;
+  color: var(--warning);
+  font-weight: 600;
+}
+
+.try-it-error:empty {
+  display: none;
+}
+
+.try-it p {
+  margin: 0;
+}

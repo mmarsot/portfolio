@@ -26,11 +26,13 @@ const checkout = path.resolve(checkoutArgument);
 const outputFolder = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../site/assets/js/detector");
 
 // The entry the demo needs: the extension's redaction module with the rules
-// engine only and the extension's default settings (Private AI off), so no
-// model, worker or weights are bundled. Kept here, not in the checkout, so
-// the checkout stays read-only.
+// engine only, so no model, worker or weights are bundled. It exports the
+// settings the rules read (categories, numbered placeholders, address
+// countries, custom API-key patterns) with the extension's defaults, and
+// configure() to apply them; Private AI stays off. Kept here, not in the
+// checkout, so the checkout stays read-only.
 const entry = `
-import { DEFAULT_CONFIG } from "./src/config/config";
+import { CATEGORIES, DEFAULT_CONFIG, SUPPORTED_ADDRESS_COUNTRIES } from "./src/config/config";
 import { toRedactionConfig } from "./src/redaction/config";
 import { createRedactionModule } from "./src/redaction/module";
 import { replacementOf } from "./src/redaction/numbering";
@@ -40,10 +42,40 @@ const module = createRedactionModule({
   info: { name: "insusty-prompt-coach", version: ${JSON.stringify(commit)} },
   rules: rulesEngine,
 });
-module.configure(toRedactionConfig(DEFAULT_CONFIG));
 
+export const categories = [...CATEGORIES];
+export const addressCountries = [...SUPPORTED_ADDRESS_COUNTRIES];
+
+export function defaultSettings() {
+  return {
+    categories: { ...DEFAULT_CONFIG.categories },
+    pseudonymization: DEFAULT_CONFIG.pseudonymization,
+    addressCountries: [...DEFAULT_CONFIG.addressCountries],
+    apiProviders: { custom: DEFAULT_CONFIG.apiProviders.custom.map(({ name, pattern }) => ({ name, pattern })) },
+  };
+}
+
+// A setting left out keeps the extension's default; unknown countries are dropped.
+export function configure(settings = {}) {
+  const defaults = defaultSettings();
+  const custom = settings.apiProviders?.custom ?? defaults.apiProviders.custom;
+  module.configure(
+    toRedactionConfig({
+      ...DEFAULT_CONFIG,
+      categories: { ...defaults.categories, ...settings.categories },
+      pseudonymization: settings.pseudonymization ?? defaults.pseudonymization,
+      addressCountries: (settings.addressCountries ?? defaults.addressCountries).filter((country) =>
+        addressCountries.includes(country),
+      ),
+      apiProviders: { custom: custom.map(({ name, pattern }) => ({ name: String(name).trim(), pattern: String(pattern) })) },
+    }),
+  );
+}
+
+// Each check is its own conversation, so numbered placeholders start at 1.
+let checks = 0;
 export async function redact(text) {
-  const result = await module.redactText(text);
+  const result = await module.redactText(text, { conversation: "check-" + ++checks });
   return {
     redacted: result.redacted ?? text,
     findings: result.spans.map((span) => ({
@@ -114,8 +146,9 @@ Built output, not source: do not edit these files by hand.
 
 - \`detector.min.js\`: the rule-based detection and redaction of Insusty
   Privacy Coach, as one minified ES module for the try-it box
-  (\`../try-it.js\`). Private AI (the on-device model) is off, as in the
-  extension's default settings, so no model is included.
+  (\`../detector-worker.js\`). It exports \`categories\`, \`addressCountries\`,
+  \`defaultSettings()\` (the extension's defaults), \`configure(settings)\` and
+  \`redact(text)\`. Private AI (the on-device model) is not included.
 - \`THIRD_PARTY_NOTICES.txt\`: the licences of what the bundle includes.
 
 ## Provenance
