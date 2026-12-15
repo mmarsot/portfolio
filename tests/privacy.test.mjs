@@ -4,7 +4,7 @@
  * that is not part of the site.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
 import { isExternal, listPages, listReferences, listSiteFiles, readPage, siteRoot } from "./site-files.mjs";
@@ -42,6 +42,30 @@ describe("no third-party loading", () => {
         const urls = text.match(/(?:https?:)?\/\/[^\s"')]+/g) ?? [];
         return urls.some((url) => url !== "http://www.w3.org/2000/svg");
       });
+    assert.deepEqual(offenders, []);
+  });
+
+  test("scripts send nothing anywhere and load only files of the site", () => {
+    // The try-it box promises that what a visitor types never leaves the browser:
+    // no script may open a connection, and every module a script loads is a site file.
+    const networkApi = /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts|Worker)\b/;
+    const offenders = listSiteFiles()
+      .filter((file) => file.endsWith(".js"))
+      .flatMap((file) => {
+        const text = readFileSync(path.join(siteRoot, file), "utf8");
+        const imports = [...text.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*)["'`]([^"'`]+)["'`]/g)].map(
+          (match) => match[1],
+        );
+        const broken = imports.filter(
+          (url) => isExternal(url) || !existsSync(path.join(siteRoot, path.posix.dirname(file), url)),
+        );
+        const network = networkApi.exec(text)?.[0];
+        return [...broken.map((url) => ({ file, url })), ...(network ? [{ file, network }] : [])];
+      });
+    assert.ok(
+      listSiteFiles().some((file) => file.endsWith(".js")),
+      "the site has scripts to check",
+    );
     assert.deepEqual(offenders, []);
   });
 });

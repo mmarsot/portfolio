@@ -1,2 +1,4 @@
 package-lock.json
 node_modules/
+# Built by tools/build-detector.mjs; formatting it would change the bundle its README hashes.
+site/assets/js/detector/

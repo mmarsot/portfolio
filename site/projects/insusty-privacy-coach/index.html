@@ -11,6 +11,8 @@
     <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../../assets/css/site.css" />
     <link rel="stylesheet" href="../../assets/css/components.css" />
+    <link rel="stylesheet" href="../../assets/css/try-it.css" />
+    <script type="module" src="../../assets/js/try-it.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -21,6 +23,7 @@
         <nav class="site-nav" aria-label="Main">
           <ul>
             <li><a href="../../#projects">All projects</a></li>
+            <li><a href="#try-it">Try it</a></li>
             <li><a href="#workflow">Company workflow</a></li>
             <li><a href="#links">Links</a></li>
           </ul>
@@ -175,23 +178,79 @@
         </ol>
       </section>
 
+      <section id="try-it" class="section page-width" aria-labelledby="try-it-title">
+        <h2 id="try-it-title">Try it yourself</h2>
+        <p>
+          Type or paste some text, or start from a made-up example, and see what the extension would hide
+          before it reaches a chatbot. The box runs the extension's own rule-based detector inside this page:
+          what you type never leaves your browser.
+        </p>
+        <p class="muted" data-no-script>
+          The try-it box needs JavaScript, which is off in this browser. The rest of the page works without
+          it.
+        </p>
+        <form class="try-it" hidden>
+          <fieldset class="try-it-examples">
+            <legend>Load a made-up example</legend>
+            <button type="button" data-example="example-customer">Customer e-mail</button>
+            <button type="button" data-example="example-code">Code with keys</button>
+            <button type="button" data-example="example-payroll">Payroll note</button>
+          </fieldset>
+          <label for="try-it-text">Text to check</label>
+          <textarea id="try-it-text" rows="9" spellcheck="false"></textarea>
+          <button type="submit" class="button button-primary">Check the text</button>
+        </form>
+        <p class="try-it-status" role="status" data-status></p>
+        <div class="try-it-result" data-result hidden>
+          <h3>What it found</h3>
+          <div class="try-it-output" data-found></div>
+          <h3>What the chatbot would get</h3>
+          <div class="try-it-output" data-redacted></div>
+        </div>
+        <p class="muted">
+          The rules find things with a shape. Names and other free-form details are left: the extension finds
+          those with its optional on-device model, which this page does not load. As in the extension's
+          default settings, IP addresses and company IDs stay visible and postal addresses are checked in the
+          French format. The detector is the extension's compiled code;
+          <a href="../../assets/js/detector/THIRD_PARTY_NOTICES.txt"
+            >the licences of the open-source parts it includes</a
+          >.
+        </p>
+        <!-- The examples are made up: every name, number and key is fake or a documented test value. -->
+        <template id="example-customer">
+          <pre>
+Hi, can you draft a polite reply to this customer?
+
+"Hello, I was charged twice for order 48213. Please refund my account FR76 3000 6000 0112 3456 7890 189. You can call me on 06 12 34 56 78 or write to camille.martin@example.com. Thanks, Camille, 8 rue des Lilas, 69003 Lyon."</pre>
+        </template>
+        <template id="example-code">
+          <pre>
+Why does this script fail with a 403?
+
+import boto3
+s3 = boto3.client("s3", aws_access_key_id="AKIAIOSFODNN7EXAMPLE",
+    aws_secret_access_key="wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY")
+s3.download_file("reports", "q3.csv", "/tmp/q3.csv")
+# alerts go to ops-team@example.org, server 10.20.30.40</pre>
+        </template>
+        <template id="example-payroll">
+          <pre>
+Summarise this onboarding note for the payroll team:
+
+New hire: Jordan Lee, born 02/11/1990. Social Security number 123-45-6789, card 4111 1111 1111 1111 for travel expenses. Home: 15 avenue Victor Hugo, 33000 Bordeaux. Phone +1 (555) 010-4477.</pre>
+        </template>
+      </section>
+
       <section class="section page-width" aria-labelledby="soon-title">
         <div class="coming-soon">
           <p class="badge">Coming soon</p>
-          <h2 id="soon-title">Try it yourself</h2>
-          <p>Two interactive demos are planned for this page:</p>
-          <ul>
-            <li>
-              <strong>A try-it box:</strong> paste some text and see what would be redacted, right in your
-              browser.
-            </li>
-            <li>
-              <strong>A company workflow player:</strong> run tasks in the made-up company above and watch
-              each send pass the checkpoint. It will run with your own AI subscription (your own API key), a
-              model on your own machine through Ollama, or a recorded replay, never at the author's cost.
-            </li>
-          </ul>
-          <p class="muted">Neither is live yet: this page is static.</p>
+          <h2 id="soon-title">A company workflow player</h2>
+          <p>
+            Run tasks in the made-up company above and watch each send pass the checkpoint. It will run with
+            your own AI subscription (your own API key), a model on your own machine through Ollama, or a
+            recorded replay, never at the author's cost.
+          </p>
+          <p class="muted">It is not live yet.</p>
         </div>
       </section>
 

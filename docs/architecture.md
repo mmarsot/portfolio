@@ -1,8 +1,9 @@
 # Architecture
 
 The site is a folder of static files. What is in `site/` on `main` is exactly
-what visitors get: there is no build step, no server code and no script that
-runs at page load.
+what visitors get: there is no build step and no server code. The only script
+is the Insusty page's try-it box ([try-it-box.md](try-it-box.md)); its
+detector is committed already built, so deploying still builds nothing.
 
 ## From commit to visitor
 
@@ -28,7 +29,8 @@ project pages), a small generator can be introduced in its own pull request.
   such as `/assets/...` would point outside it. Pages link with `../../assets/...`
   and the tests reject root-relative links.
 - **Nothing from another origin.** No fonts, scripts, images or analytics from
-  elsewhere, so visitors are not tracked. The tests check pages, CSS and SVG.
+  elsewhere, so visitors are not tracked. The tests check pages, CSS, SVG and
+  scripts, and that no script opens a network connection.
 - **Light and dark.** Colours are CSS custom properties in
   `site/assets/css/site.css`; the dark values apply through
   `prefers-color-scheme`. SVG diagrams carry their own light and dark styles.
