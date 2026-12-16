@@ -1,0 +1,50 @@
+# The site's pages
+
+The home page (`site/index.html`) presents Mathieu: an introduction, the four
+areas of work with a figure and the public work that shows each, the skills,
+and three cards leading to the sections. Each section has its own page:
+
+| Page     | File                       | What it holds                                                       |
+| -------- | -------------------------- | ------------------------------------------------------------------- |
+| Research | `site/research/index.html` | The PhD thesis card, then one card per paper                        |
+| Blog     | `site/blog/index.html`     | One card per post, newest first                                     |
+| Projects | `site/projects/index.html` | One card per project page ([adding a project](adding-a-project.md)) |
+
+Every page has the same header: the name leads home and the menu reaches
+Research, Blog and Projects. On the home, Research, Blog and Projects pages the
+footer links to GitHub, Google Scholar and LinkedIn. The site never shows an
+email address; the tests check it.
+
+## Content rules
+
+The pages are a profile: research, public projects and the blog. They name no
+employer, client or sector, carry no CV figures and state only confirmed,
+public facts. Research figures come from the thesis and the papers' arXiv
+versions, with their source under each one.
+
+## Research
+
+- The thesis PDF is served from `site/assets/docs/`, compressed to about 5 MB,
+  so it stays readable if the archive moves. The defence slides sit beside it
+  as a PDF export without speaker notes.
+- Each paper card leads with its free full text (arXiv or HAL), then the
+  publisher's version, code and BibTeX. The 2020 journal paper has no free
+  copy, so its publisher's page comes first. Code hosted by INRIA is credited
+  to INRIA on the card.
+- Each paper's BibTeX is a file in `site/assets/docs/bibtex/`; its title must
+  match the card's title, which the tests check.
+
+## Blog
+
+A post that is still being written is a card with the `post-in-progress`
+class: no link and no page. When the post is published, give it a page at
+`site/blog/<post-name>/index.html` and turn its card into a link. The newest
+card spans the full width; later ones sit three to a row with a figure on top.
+
+## The portrait
+
+Until a photo is added, the home page shows a decorative circle with initials
+(`.portrait`, hidden from screen readers). To add the photo, replace that
+element with an `<img class="portrait">` stored in `site/assets/img/`, with a
+short `alt` text, and keep it square. The placeholder, and the photo after it,
+sits small above the introduction on narrow screens and beside it from 56rem up.

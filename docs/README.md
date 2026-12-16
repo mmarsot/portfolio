@@ -4,6 +4,8 @@ Pages about how this site works, for anyone changing it.
 
 - [Architecture](architecture.md): what the site is made of, how a page reaches
   a visitor, and why it has no build step.
+- [The site's pages](pages.md): the home page, Research, Blog and Projects,
+  what each holds, and the rules for their content.
 - [Adding a project page](adding-a-project.md): the steps to publish a new
   project, and what the checks expect from it.
 - [The try-it box](try-it-box.md): how the Insusty page runs the extension's

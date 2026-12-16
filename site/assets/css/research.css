@@ -1,0 +1,183 @@
+/*
+ * The Research page: the thesis card with its figures beside it, then one
+ * card per paper with its figure on top and its links at the bottom.
+ * Badges are in components.css.
+ */
+
+/* ---------- Thesis ---------- */
+.thesis-card {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+@media (min-width: 56rem) {
+  .thesis-card {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}
+
+.thesis-when {
+  margin: 0 0 0.3rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.thesis-card h3 {
+  font-size: 1.5rem;
+}
+
+.thesis-card h4 {
+  margin: 1rem 0 0.3rem;
+  color: var(--accent-strong);
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.thesis-card ul:not([class]) {
+  margin: 0 0 0.75rem;
+  padding-left: 1.2rem;
+}
+
+/* The three contributions, each led by its chapter number. */
+.chapters {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+
+.chapters dt {
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.chapters dd {
+  margin: 0;
+}
+
+.chapters a {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.key-result {
+  padding: 0.75rem 1rem;
+  background: var(--accent-soft);
+  border-radius: 12px;
+}
+
+.thesis-media {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+/* Research figures are drawn on white, so they keep a white ground in both themes. */
+.paper-figure {
+  margin: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.paper-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.paper-figure figcaption {
+  padding: 0.4rem 0.75rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* ---------- Papers ---------- */
+.paper-list {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .paper-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.paper-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow: hidden;
+  padding: 0 1.25rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+/* The paper's figure, or its year when it has none, edge to edge across the top. */
+.paper-card > img,
+.paper-year {
+  display: block;
+  width: calc(100% + 2.5rem);
+  height: 10rem;
+  margin: 0 -1.25rem 0.5rem;
+  object-fit: cover;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+
+.paper-card > img.figure-contain {
+  object-fit: contain;
+}
+
+.paper-year {
+  display: grid;
+  place-items: center;
+  background: var(--surface-muted);
+  color: var(--accent-strong);
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-weight: 800;
+}
+
+.paper-card h3,
+.paper-card p {
+  margin: 0;
+}
+
+.paper-card p {
+  color: var(--text-muted);
+}
+
+.paper-card .figure-source {
+  font-size: 0.8rem;
+}
+
+/* The links sit at the bottom of the card, so cards of one row line up. */
+.paper-card .paper-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.paper-card .paper-actions .button {
+  padding: 0.4rem 0.9rem;
+  font-size: 0.9rem;
+}

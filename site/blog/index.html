@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blog · Mathieu Marsot</title>
+    <meta
+      name="description"
+      content="Write-ups of what Mathieu Marsot is exploring: explainability, 3D data and small models, with interactive figures where they help."
+    />
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../assets/css/site.css" />
+    <link rel="stylesheet" href="../assets/css/type.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/blog.css" />
+    <link rel="stylesheet" href="../assets/css/identity.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="page-width">
+        <a class="site-name" href="../">Mathieu Marsot</a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="../research/">Research</a></li>
+            <li><a href="./" aria-current="page">Blog</a></li>
+            <li><a href="../projects/">Projects</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero page-width" aria-labelledby="page-title">
+        <h1 id="page-title">Blog</h1>
+        <p class="lead">
+          Write-ups of what I am exploring: explainability, 3D data and small models, with interactive figures
+          where they help.
+        </p>
+      </section>
+
+      <!--
+        One card per post, newest first: the newest spans the full width with its figure, later ones
+        sit three to a row. A post still being written is a card with no link and no page of its own.
+      -->
+      <section id="posts" class="section page-width" aria-labelledby="posts-title">
+        <h2 id="posts-title">Posts</h2>
+        <ul class="post-list">
+          <li class="post-card post-in-progress">
+            <div>
+              <p class="badge badge-wip">In progress · first post</p>
+              <h3>Explaining a 3D point-cloud classifier</h3>
+              <p>
+                What does a modern point-cloud classifier look at when it names an object? The post fine-tunes
+                a pretrained Point Transformer V3 encoder (Utonia-small) on ScanObjectNN, a dataset of real
+                scanned objects, then studies its latent space and its attributions.
+              </p>
+              <ul>
+                <li><strong>Done:</strong> training and experiment tracking.</li>
+                <li>
+                  <strong>Being built:</strong> an interactive viewer that shows, step by step, what happens
+                  to a point cloud inside the model. It uses synthetic shapes only.
+                </li>
+                <li><strong>Next:</strong> the attribution experiments, then the write-up.</li>
+              </ul>
+              <p class="post-caveat">
+                <strong>Caveat, stated up front.</strong> Utonia was pretrained on the raw ScanObjectNN scans,
+                without labels, test objects included. Accuracy on this benchmark will be optimistic, and the
+                post will say so.
+              </p>
+              <p class="post-meta">
+                Started December 2026 · no page yet: this card turns into a link when the post is published.
+              </p>
+            </div>
+            <figure class="post-figure">
+              <img
+                src="../assets/img/attribution-sketch.svg"
+                width="420"
+                height="210"
+                alt="A chair drawn as a point cloud. Points on the backrest are coloured coral, for high importance; the floor and seat are teal, for low importance."
+              />
+              <figcaption>
+                Illustration drawn for this page, not a result. The post's first real figure replaces it.
+              </figcaption>
+            </figure>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="page-width">
+        <p>
+          <a href="https://github.com/mmarsot">GitHub</a> ·
+          <a href="https://scholar.google.com/citations?user=PIYIsuUAAAAJ">Google Scholar</a> ·
+          <a href="https://www.linkedin.com/in/mathieu-marsot-469069206/">LinkedIn</a>
+        </p>
+        <p>
+          A static site with no tracking and no cookies.
+          <a href="https://github.com/mmarsot/portfolio">Source on GitHub</a>.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

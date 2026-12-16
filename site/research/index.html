@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Research · Mathieu Marsot</title>
+    <meta
+      name="description"
+      content="Mathieu Marsot's PhD thesis and five papers on 3D human motion: how to represent it, generate it and transfer it between bodies."
+    />
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../assets/css/site.css" />
+    <link rel="stylesheet" href="../assets/css/type.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/research.css" />
+    <link rel="stylesheet" href="../assets/css/identity.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="page-width">
+        <a class="site-name" href="../">Mathieu Marsot</a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="./" aria-current="page">Research</a></li>
+            <li><a href="../blog/">Blog</a></li>
+            <li><a href="../projects/">Projects</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero page-width" aria-labelledby="page-title">
+        <h1 id="page-title">Research</h1>
+        <p class="lead">
+          My PhD thesis and five papers on 3D human motion: how to represent it, generate it and transfer it
+          between bodies.
+        </p>
+        <ul class="button-row">
+          <li>
+            <a class="button" href="https://scholar.google.com/citations?user=PIYIsuUAAAAJ">Google Scholar</a>
+          </li>
+          <li><a class="button" href="https://theses.hal.science/tel-04193175">HAL</a></li>
+        </ul>
+      </section>
+
+      <section id="thesis" class="section page-width" aria-labelledby="thesis-title">
+        <h2>PhD thesis</h2>
+        <article class="thesis-card">
+          <div>
+            <p class="thesis-when">
+              PhD thesis · Université Grenoble Alpes, prepared at INRIA · defended 12 May 2023
+            </p>
+            <h3 id="thesis-title">Data driven representation and synthesis of 3D human motion</h3>
+            <p>How body shape changes the way people move, and how to learn it from dense 3D captures.</p>
+            <h4>The problem</h4>
+            <p>
+              Most motion models work on skeletons or sparse markers. This thesis models dense 3D bodies in
+              motion: a pose that changes over time, and how it interacts with body shape.
+            </p>
+            <h4>Three challenges</h4>
+            <ul>
+              <li>Motion data is high-dimensional, in space and in time.</li>
+              <li>Motion and body shape depend on each other.</li>
+              <li>
+                There is no formal definition of a realistic motion, so it is hard to turn into a training
+                objective.
+              </li>
+            </ul>
+            <h4>Three contributions</h4>
+            <dl class="chapters">
+              <dt>Ch. 4</dt>
+              <dd>
+                One latent vector per motion segment, with a Gaussian prior. It generates new motions and
+                completes sparse, noisy data. <a href="#paper-3dv-2022">3DV 2022</a>
+              </dd>
+              <dt>Ch. 5</dt>
+              <dd>
+                Longer motions as a sequence of latent vectors. Much more accurate, especially for completion.
+                <a href="#paper-preprint-2022">Preprint 2022</a>
+              </dd>
+              <dt>Ch. 6</dt>
+              <dd>
+                Motion transfer from one body to another, on both the dense surface and a skeleton.
+                <a href="#paper-3dv-2024">3DV 2024</a> (first author, equal contribution)
+              </dd>
+            </dl>
+            <p class="key-result">
+              <strong>Key result.</strong> On a cartwheel captured as sparse point clouds, it was the only
+              method tested to recover the body's global orientation.
+            </p>
+            <p class="muted">
+              Supervised by Stefanie Wuhrer (INRIA) and Jean-Sébastien Franco (Université Grenoble Alpes).
+            </p>
+            <ul class="button-row">
+              <li>
+                <a class="button button-primary" href="../assets/docs/marsot-2023-phd-thesis.pdf"
+                  >Read the thesis (PDF, 5 MB)</a
+                >
+              </li>
+              <li><a class="button" href="https://theses.hal.science/tel-04193175">HAL archive</a></li>
+              <li>
+                <a class="button" href="../assets/docs/marsot-2023-phd-defense-slides.pdf"
+                  >Defense slides (PDF, 4 MB)</a
+                >
+              </li>
+            </ul>
+          </div>
+          <div class="thesis-media">
+            <figure class="paper-figure">
+              <img
+                src="../assets/img/thesis-cartwheel.jpg"
+                width="800"
+                height="878"
+                alt="A cartwheel given as sparse point clouds, and the body reconstructed by five methods."
+              />
+              <figcaption>
+                A cartwheel from sparse point clouds: input, this thesis's method, then four prior methods.
+                Source: PhD thesis, Fig. 5.8.
+              </figcaption>
+            </figure>
+            <figure class="paper-figure">
+              <img
+                src="../assets/img/thesis-fit-walk.jpg"
+                width="1000"
+                height="369"
+                alt="A template body mesh fitted to a walking sequence of unaligned point clouds."
+              />
+              <figcaption>
+                Fitting a body model to unaligned point clouds. Source: PhD thesis, Fig. 1.2.
+              </figcaption>
+            </figure>
+          </div>
+        </article>
+      </section>
+
+      <!-- One card per paper: free full text first, then the publisher's version, code and BibTeX. -->
+      <section id="papers" class="section page-width" aria-labelledby="papers-title">
+        <h2 id="papers-title">Papers</h2>
+        <ul class="paper-list">
+          <li id="paper-3dv-2024" class="paper-card">
+            <img src="../assets/img/retarget-teaser.jpg" width="1400" height="818" alt="" />
+            <p class="badges">
+              <span class="badge badge-venue">3DV 2024</span>
+              <span class="badge">First author, equal contribution</span>
+              <span class="badge">Thesis ch. 6</span>
+            </p>
+            <h3>Correspondence-free online human motion retargeting</h3>
+            <p>
+              Animates any target body shape with a motion captured as raw point clouds, without
+              correspondences between frames.
+            </p>
+            <p class="figure-source">Figure: arXiv:2302.00556, Fig. 1</p>
+            <p class="paper-actions">
+              <a class="button button-primary" href="https://arxiv.org/abs/2302.00556">Read (free, arXiv)</a>
+              <a class="button" href="https://doi.org/10.1109/3DV62453.2024.00032"
+                >Published version (IEEE)</a
+              >
+              <a class="button" href="../assets/docs/bibtex/rekik-2024-3dv.bib">BibTeX</a>
+            </p>
+          </li>
+          <li id="paper-3dv-2022" class="paper-card">
+            <img src="../assets/img/motionspace-intro.jpg" width="1131" height="509" alt="" />
+            <p class="badges">
+              <span class="badge badge-venue">3DV 2022</span> <span class="badge">First author</span>
+              <span class="badge">Thesis ch. 4</span>
+            </p>
+            <h3>A structured latent space for human body motion generation</h3>
+            <p>
+              A generative model that outputs a sequence of dense 3D meshes from one latent vector. Its
+              structured latent space supports interpolation and motion completion.
+            </p>
+            <p class="figure-source">Figure: arXiv:2106.04387, Fig. 1</p>
+            <p class="figure-source">The code belongs to INRIA and is hosted on INRIA's GitLab.</p>
+            <p class="paper-actions">
+              <a class="button button-primary" href="https://arxiv.org/abs/2106.04387">Read (free, arXiv)</a>
+              <a class="button" href="https://doi.org/10.1109/3DV57658.2022.00066"
+                >Published version (IEEE)</a
+              >
+              <a class="button" href="https://gitlab.inria.fr/mmarsot/a-structured-latent-space"
+                >Code · INRIA GitLab</a
+              >
+              <a class="button" href="../assets/docs/bibtex/marsot-2022-3dv.bib">BibTeX</a>
+            </p>
+          </li>
+          <li id="paper-preprint-2022" class="paper-card">
+            <img
+              class="figure-contain"
+              src="../assets/img/primitives-result.jpg"
+              width="647"
+              height="543"
+              alt=""
+            />
+            <p class="badges">
+              <span class="badge badge-venue">Preprint 2022</span> <span class="badge">First author</span>
+              <span class="badge">Thesis ch. 5</span>
+            </p>
+            <h3>
+              Representing motion as a sequence of latent primitives, a flexible approach for human motion
+              modelling
+            </h3>
+            <p>
+              Encodes a motion as a sequence of latent primitives of flexible duration, so the model handles
+              sequences longer than those seen in training.
+            </p>
+            <p class="figure-source">Figure: arXiv:2206.13142, comparison figure</p>
+            <p class="paper-actions">
+              <a class="button button-primary" href="https://arxiv.org/abs/2206.13142">Read (free, arXiv)</a>
+              <a class="button" href="../assets/docs/bibtex/marsot-2022-primitives.bib">BibTeX</a>
+            </p>
+          </li>
+          <li id="paper-cviu-2023" class="paper-card">
+            <img src="../assets/img/outfit-stage.jpg" width="1000" height="502" alt="" />
+            <p class="badges">
+              <span class="badge badge-venue">CVIU 2023</span> <span class="badge">Co-author</span>
+            </p>
+            <h3>
+              4DHumanOutfit: a multi-subject 4D dataset of human motion sequences in varying outfits
+              exhibiting large displacements
+            </h3>
+            <p>A dataset of 4D captures of actors in several outfits.</p>
+            <p class="figure-source">Figure: arXiv:2306.07399, Fig. 2</p>
+            <p class="paper-actions">
+              <a class="button button-primary" href="https://arxiv.org/abs/2306.07399">Read (free, arXiv)</a>
+              <a class="button" href="https://doi.org/10.1016/j.cviu.2023.103836"
+                >Published version (Elsevier)</a
+              >
+              <a class="button" href="../assets/docs/bibtex/armando-2023-cviu.bib">BibTeX</a>
+            </p>
+          </li>
+          <li id="paper-compag-2020" class="paper-card">
+            <span class="paper-year" aria-hidden="true">2020</span>
+            <p class="badges">
+              <span class="badge badge-venue">Computers and Electronics in Agriculture 2020</span>
+              <span class="badge">First author</span>
+            </p>
+            <h3>An adaptive pig face recognition approach using convolutional neural networks</h3>
+            <p>Recognising individual pigs from images of their faces with convolutional neural networks.</p>
+            <p class="paper-actions">
+              <a
+                class="button button-primary"
+                href="https://www.sciencedirect.com/science/article/pii/S0168169920300673"
+                >Published version (Elsevier)</a
+              >
+              <a class="button" href="../assets/docs/bibtex/marsot-2020-compag.bib">BibTeX</a>
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <section id="in-progress" class="section page-width" aria-labelledby="in-progress-title">
+        <h2 id="in-progress-title">In progress</h2>
+        <p>Explainability for 3D point clouds: the first post on the <a href="../blog/">blog</a>.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="page-width">
+        <p>
+          <a href="https://github.com/mmarsot">GitHub</a> ·
+          <a href="https://scholar.google.com/citations?user=PIYIsuUAAAAJ">Google Scholar</a> ·
+          <a href="https://www.linkedin.com/in/mathieu-marsot-469069206/">LinkedIn</a>
+        </p>
+        <p>
+          A static site with no tracking and no cookies.
+          <a href="https://github.com/mmarsot/portfolio">Source on GitHub</a>.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

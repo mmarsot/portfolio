@@ -1,6 +1,7 @@
 /*
- * Reusable page components: tags, link buttons, figures, stat tiles and the
- * "Coming soon" panel (the home page's project cards are in cards.css). Colours come from the variables in site.css.
+ * Reusable page components: tags, badges, link buttons, a project's own menu,
+ * figures, stat tiles and the "Coming soon" panel (project cards are in
+ * cards.css). Colours come from the variables in site.css.
  */
 
 /* Small labels such as "Chrome extension" or "Privacy". */
@@ -19,6 +20,30 @@
   background: var(--surface-muted);
   border-radius: 999px;
   color: var(--text-muted);
+}
+
+/* Short labels on a card: where a paper appeared, the author's role, a post's state. */
+.badge {
+  display: inline-block;
+  margin: 0;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.badge-venue {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--page-background);
+}
+
+.badge-wip {
+  background: var(--warning-soft);
+  border-color: var(--warning);
+  color: var(--warning);
 }
 
 /* ---------- Link buttons ---------- */
@@ -48,6 +73,16 @@
 .button-primary:hover {
   background: var(--accent-strong);
   color: var(--page-background);
+}
+
+/* A project page's own sections, under the site menu. */
+.page-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+  font-weight: 700;
 }
 
 /* ---------- Feature list (three layers of protection) ---------- */

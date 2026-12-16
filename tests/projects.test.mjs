@@ -1,10 +1,13 @@
 /**
- * Project list checks: the home page is the way into every project page, so a
- * new page under projects/ must be listed there and must lead back home.
+ * Project list checks: the Projects page is the way into every project page,
+ * so a new page under projects/ must be listed there and must lead back to it.
  */
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { listPages, listReferences, readPage, resolveToFile } from "./site-files.mjs";
+
+/** The page that lists every project. */
+const listPage = "projects/index.html";
 
 /** Every project page: one index.html per folder under projects/. */
 const projectPages = listPages().filter((page) => /^projects\/[^/]+\/index\.html$/.test(page));
@@ -28,22 +31,20 @@ describe("project pages", () => {
     assert.ok(projectPages.length > 0);
   });
 
-  test("the home page project list links to every project page", () => {
-    // A visitor can reach every project from the home page.
-    const homeList = readPage("index.html").querySelector("#projects");
-    assert.ok(homeList, "the home page has a #projects section");
+  test("the Projects page list links to every project page", () => {
+    // A visitor can reach every project from the Projects page.
+    const list = readPage(listPage).querySelector("#projects");
+    assert.ok(list, "the Projects page has a #projects section");
     const listed = new Set(
-      homeList
-        .querySelectorAll("a")
-        .map((link) => resolveToFile("index.html", link.getAttribute("href") ?? "")),
+      list.querySelectorAll("a").map((link) => resolveToFile(listPage, link.getAttribute("href") ?? "")),
     );
     const unlisted = projectPages.filter((page) => !listed.has(page));
-    assert.deepEqual(unlisted, [], "add each project to the list in site/index.html");
+    assert.deepEqual(unlisted, [], "add each project to the list in site/projects/index.html");
   });
 
-  test("every project page links back to the home page", () => {
+  test("every project page links back to the Projects page", () => {
     // A visitor who lands on a project page from a search can find the others.
-    const deadEnds = projectPages.filter((page) => !linkedPages(page).has("index.html"));
+    const deadEnds = projectPages.filter((page) => !linkedPages(page).has(listPage));
     assert.deepEqual(deadEnds, []);
   });
 });
