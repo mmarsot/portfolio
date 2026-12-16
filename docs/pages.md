@@ -27,13 +27,12 @@ versions, with their source under each one.
 "What I work on" presents one card per research theme, the way a researcher
 presents a domain: the foundation first (the PhD on 3D humans in motion), then
 the current focus (explainable AI, then LLMs in production). Each card has a
-figure, a stage label, the domain's question in a sentence or two, and a
-"Selected work" list whose items each carry their kind (paper, post,
+figure, a stage label, a short paragraph that opens on the domain's question,
+and a "Selected work" list whose items each carry their kind (paper, post,
 project...). The prose names the domain, not the work: each item's title says
 what it is, and a project is described on its own page. Work still being
 written is listed without a link and marked in progress. Private code is
-marked as such, never linked. Styles are in
-`site/assets/css/themes.css`.
+marked as such, never linked. Styles are in `site/assets/css/themes.css`.
 
 ## Research
 
