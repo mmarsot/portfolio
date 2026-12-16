@@ -2,10 +2,12 @@
 
 The site is a folder of static files. What is in `site/` on `main` is exactly
 what visitors get: there is no build step and no server code. The scripts are
-the Insusty page's try-it box ([try-it-box.md](try-it-box.md)) and the
-company workflow player ([workflow-player.md](workflow-player.md)); the
-detector and the player's recorded runs are committed already built, so
-deploying still builds nothing.
+the Insusty page's try-it box ([try-it-box.md](try-it-box.md)), the
+company workflow player ([workflow-player.md](workflow-player.md)) and the
+blog's point-cloud explorer
+([blog-point-cloud-post.md](blog-point-cloud-post.md)); the detector, the
+player's recorded runs and the explorer's viewer are committed already built,
+so deploying still builds nothing.
 
 ## From commit to visitor
 
@@ -40,7 +42,9 @@ project pages), a small generator can be introduced in its own pull request.
   ([the point-cloud classifier post](blog-point-cloud-post.md)).
 - **Light and dark.** Colours are CSS custom properties in
   `site/assets/css/site.css`; the dark values apply through
-  `prefers-color-scheme`. SVG diagrams carry their own light and dark styles.
+  `prefers-color-scheme`. SVG diagrams carry their own light and dark styles,
+  except the blog post's figures, which are drawn on white and sit on white
+  cards in both themes.
   Every text and control colour pair meets WCAG AA (4.5:1 for text, 3:1 for
   shapes and controls) in both themes.
 - **One look.** The "Warm Signal" look: cream and deep teal, with coral as
