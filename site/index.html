@@ -86,124 +86,137 @@
           putting large language models (LLMs) into real products.
         </p>
         <ol class="theme-list">
-          <li id="theme-3d-motion" class="theme-card">
-            <figure>
-              <img
-                src="assets/img/motionspace-intro.jpg"
-                width="1131"
-                height="509"
-                alt="Walking motions of people with different body shapes and their positions in a learned latent space."
-              />
-              <figcaption>Figure: 3DV 2022 paper (arXiv:2106.04387), Fig. 1</figcaption>
-            </figure>
-            <div class="theme-body">
-              <p class="theme-stage">Foundation · PhD</p>
-              <h3>3D humans in motion</h3>
-              <p>
-                How can a model describe and generate the motion of real 3D human bodies? My PhD focused on
-                generative models that represent motion as sequences of dense 3D meshes, and that complete a
-                motion or transfer it from one body shape to another. It also gave me hands-on experience with
-                noisy real-world 3D data and the acquisition pipeline of 3D computer vision: multi-camera
-                capture, point clouds and meshes, and fitting a body model to them.
-              </p>
-              <h4>Selected work</h4>
-              <ul class="work-list">
-                <li>
-                  <span class="work-kind">Thesis</span>
+          <li id="theme-3d-motion" class="theme">
+            <p class="theme-stage">Foundation · PhD</p>
+            <h3>3D humans in motion</h3>
+            <p class="theme-intro">
+              How can a model describe and generate the motion of real 3D human bodies? My PhD focused on
+              generative models that represent motion as sequences of dense 3D meshes, and that complete a
+              motion or transfer it from one body shape to another. It also gave me hands-on experience with
+              noisy real-world 3D data and the acquisition pipeline of 3D computer vision: multi-camera
+              capture, point clouds and meshes, and fitting a body model to them.
+            </p>
+            <ul class="work-grid" aria-label="Selected work: 3D humans in motion">
+              <li class="work-card">
+                <img src="assets/img/thesis-fit-walk.jpg" width="1000" height="369" alt="" />
+                <p class="figure-source">Figure: PhD thesis, Fig. 1.2</p>
+                <p class="work-meta"><span class="work-kind">Thesis</span></p>
+                <h4>
                   <a href="research/#thesis">Data driven representation and synthesis of 3D human motion</a>
-                </li>
-                <li>
-                  <span class="work-kind">Paper</span>
+                </h4>
+                <p>How body shape changes the way people move, and how to learn it from dense 3D captures.</p>
+              </li>
+              <li class="work-card">
+                <img src="assets/img/motionspace-intro.jpg" width="1131" height="509" alt="" />
+                <p class="figure-source">Figure: arXiv:2106.04387, Fig. 1</p>
+                <p class="work-meta"><span class="work-kind">Paper</span> <span>3DV 2022</span></p>
+                <h4>
                   <a href="research/#paper-3dv-2022"
                     >A structured latent space for human body motion generation</a
                   >
-                  <span class="work-note">3DV 2022</span>
-                </li>
-                <li>
-                  <span class="work-kind">Paper</span>
+                </h4>
+                <p>
+                  Generates a sequence of dense 3D meshes from one latent vector; the structured latent space
+                  supports interpolation and motion completion.
+                </p>
+              </li>
+              <li class="work-card">
+                <img src="assets/img/retarget-teaser.jpg" width="1400" height="818" alt="" />
+                <p class="figure-source">Figure: arXiv:2302.00556, Fig. 1</p>
+                <p class="work-meta"><span class="work-kind">Paper</span> <span>3DV 2024</span></p>
+                <h4>
                   <a href="research/#paper-3dv-2024">Correspondence-free online human motion retargeting</a>
-                  <span class="work-note">3DV 2024</span>
-                </li>
-                <li>
-                  <span class="work-kind">Preprint</span>
+                </h4>
+                <p>
+                  Animates any target body shape with a motion captured as raw point clouds, without
+                  correspondences between frames.
+                </p>
+              </li>
+              <li class="work-card">
+                <img src="assets/img/primitives-result.jpg" width="647" height="543" alt="" />
+                <p class="figure-source">Figure: arXiv:2206.13142, comparison figure</p>
+                <p class="work-meta"><span class="work-kind">Preprint</span> <span>2022</span></p>
+                <h4>
                   <a href="research/#paper-preprint-2022"
                     >Representing motion as a sequence of latent primitives</a
                   >
-                  <span class="work-note">2022</span>
-                </li>
-                <li>
-                  <span class="work-kind">Dataset</span>
+                </h4>
+                <p>
+                  Encodes a motion as latent primitives of flexible duration, so the model handles sequences
+                  longer than those seen in training.
+                </p>
+              </li>
+              <li class="work-card">
+                <img src="assets/img/outfit-stage.jpg" width="1000" height="502" alt="" />
+                <p class="figure-source">Figure: arXiv:2306.07399, Fig. 2</p>
+                <p class="work-meta"><span class="work-kind">Dataset</span> <span>CVIU 2023</span></p>
+                <h4>
                   <a href="research/#paper-cviu-2023"
                     >4DHumanOutfit, 4D captures of people in varying outfits</a
                   >
-                  <span class="work-note">CVIU 2023</span>
-                </li>
-              </ul>
-            </div>
+                </h4>
+                <p>A dataset of 4D captures of actors in several outfits.</p>
+              </li>
+            </ul>
           </li>
-          <li id="theme-explainable-ai" class="theme-card">
-            <figure>
-              <img
-                src="assets/img/attribution-sketch.svg"
-                width="420"
-                height="210"
-                alt="A chair drawn as a point cloud. Points on the backrest are coloured coral, for high importance; the floor and seat are teal, for low importance."
-              />
-              <figcaption>Illustration drawn for this page, not a result.</figcaption>
-            </figure>
-            <div class="theme-body">
-              <p class="theme-stage">Now · research</p>
-              <h3>Explainable AI</h3>
-              <p>
-                Can we understand what a model has really learned, beyond how well it scores? I study
-                explainability as a research domain: diagnosing a model's failure modes, and understanding how
-                it reasons and how it abstracts the data it was trained on, with tools that range from
-                attribution methods to mechanistic interpretability. As AI systems grow more capable,
-                understanding what we put in production becomes vital, all the more because external
-                performance evaluations can be gamed by the models themselves.
-              </p>
-              <h4>Selected work</h4>
-              <ul class="work-list">
-                <li class="work-in-progress">
+          <li id="theme-explainable-ai" class="theme">
+            <p class="theme-stage">Now · research</p>
+            <h3>Explainable AI</h3>
+            <p class="theme-intro">
+              Can we understand what a model has really learned, beyond how well it scores? I study
+              explainability as a research domain: diagnosing a model's failure modes, and understanding how
+              it reasons and how it abstracts the data it was trained on, with tools that range from
+              attribution methods to mechanistic interpretability. As AI systems grow more capable,
+              understanding what we put in production becomes vital, all the more because external performance
+              evaluations can be gamed by the models themselves.
+            </p>
+            <ul class="work-grid" aria-label="Selected work: Explainable AI">
+              <li class="work-card work-in-progress">
+                <img src="assets/img/attribution-sketch.svg" width="420" height="210" alt="" />
+                <p class="figure-source">Illustration drawn for this page, not a result.</p>
+                <p class="work-meta">
                   <span class="work-kind">Blog post</span>
-                  <span>Explaining a 3D point-cloud classifier</span>
                   <span class="badge badge-wip">First write-up, in progress</span>
-                </li>
-                <li class="work-to-come">The first post in a series: more will follow.</li>
-              </ul>
-            </div>
+                </p>
+                <h4>Explaining a 3D point-cloud classifier</h4>
+                <p>
+                  Fine-tunes a pretrained point-cloud encoder on real scanned objects, then studies its latent
+                  space and its attributions.
+                </p>
+              </li>
+              <li class="work-card work-to-come">More posts will follow: this is the first in a series.</li>
+            </ul>
           </li>
-          <li id="theme-llm-production" class="theme-card">
-            <figure>
-              <img
-                src="assets/img/company-checkpoint.svg"
-                width="960"
-                height="620"
-                alt="Diagram of an AI assistant inside a made-up company, with a privacy checkpoint on everything it sends on."
-              />
-              <figcaption>Figure: from the Privacy Coach project page on this site</figcaption>
-            </figure>
-            <div class="theme-body">
-              <p class="theme-stage">Now · in products</p>
-              <h3>LLMs in production</h3>
-              <p>
-                What does it take for an LLM to work inside a real product? It must connect to the right tools
-                and documents, find the right information, keep private data private, and be tested before
-                anyone trusts it.
-              </p>
-              <h4>Selected work</h4>
-              <ul class="work-list">
-                <li>
-                  <span class="work-kind">Project</span>
-                  <a href="projects/insusty-privacy-coach/">Insusty Privacy Coach</a>
-                </li>
-                <li>
-                  <span class="work-kind">Project</span>
-                  <span>AI evaluation workbench: Inspect evaluations of a RAG agent</span>
-                  <span class="badge">Private code</span>
-                </li>
-              </ul>
-            </div>
+          <li id="theme-llm-production" class="theme">
+            <p class="theme-stage">Now · in products</p>
+            <h3>LLMs in production</h3>
+            <p class="theme-intro">
+              What does it take for an LLM to work inside a real product? It must connect to the right tools
+              and documents, find the right information, keep private data private, and be tested before
+              anyone trusts it.
+            </p>
+            <ul class="work-grid" aria-label="Selected work: LLMs in production">
+              <li class="work-card">
+                <img src="assets/img/company-checkpoint.svg" width="960" height="620" alt="" />
+                <p class="figure-source">Figure: from the project page on this site</p>
+                <p class="work-meta"><span class="work-kind">Project</span></p>
+                <h4><a href="projects/insusty-privacy-coach/">Insusty Privacy Coach</a></h4>
+                <p>
+                  A Chrome extension that finds secrets and personal details in what you send to AI chats, and
+                  redacts them on your own computer.
+                </p>
+              </li>
+              <li class="work-card">
+                <p class="work-meta">
+                  <span class="work-kind">Project</span> <span class="badge">Private code</span>
+                </p>
+                <h4>AI evaluation workbench</h4>
+                <p>
+                  Inspect evaluations of a RAG agent: an AI assistant working through tasks inside a made-up
+                  company.
+                </p>
+              </li>
+            </ul>
           </li>
         </ol>
       </section>
