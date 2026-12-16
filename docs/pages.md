@@ -11,8 +11,9 @@ and three cards leading to the sections. Each section has its own page:
 | Projects | `site/projects/index.html` | One card per project page ([adding a project](adding-a-project.md)) |
 
 Every page has the same header: the name leads home and the menu reaches
-Research, Blog and Projects. The footer links to GitHub, Google Scholar and
-LinkedIn. The site never shows an email address; the tests check it.
+Research, Blog and Projects. On the home, Research, Blog and Projects pages the
+footer links to GitHub, Google Scholar and LinkedIn. The site never shows an
+email address; the tests check it.
 
 ## Content rules
 
@@ -45,4 +46,5 @@ card spans the full width; later ones sit three to a row with a figure on top.
 Until a photo is added, the home page shows a decorative circle with initials
 (`.portrait`, hidden from screen readers). To add the photo, replace that
 element with an `<img class="portrait">` stored in `site/assets/img/`, with a
-short `alt` text, and keep it square.
+short `alt` text, and keep it square. The placeholder, and the photo after it,
+sits small above the introduction on narrow screens and beside it from 56rem up.

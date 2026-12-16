@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { listPages, readPage } from "./site-files.mjs";
+import { listPages, readPage, resolveToFile } from "./site-files.mjs";
 
 const page = readPage("blog/index.html");
 
@@ -23,6 +23,9 @@ describe("blog page", () => {
     // Each finished post has its own page under blog/, reached from its card.
     const posts = page.querySelectorAll(".post-card:not(.post-in-progress)");
     const postPages = new Set(listPages().filter((file) => /^blog\/.+\/index\.html$/.test(file)));
-    assert.equal(posts.length, postPages.size, "one card per post page");
+    const targets = posts.map((post) =>
+      resolveToFile("blog/index.html", post.querySelector("a")?.getAttribute("href") ?? ""),
+    );
+    assert.deepEqual(targets.sort(), [...postPages].sort(), "one card linking to each post page");
   });
 });
