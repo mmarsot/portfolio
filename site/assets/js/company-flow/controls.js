@@ -1,7 +1,8 @@
 /**
  * The workflow player's controls: the step line and the map, which keep
  * keyboard focus where it was when they are redrawn, the step buttons, which
- * turn off at either end of a run, and the keys that drive them.
+ * turn off at either end of a run, the Play/Pause and speed buttons, and the
+ * keys that drive them.
  */
 import { revealCurrentStep } from "./motion.js";
 
@@ -41,4 +42,23 @@ export function onKeys(element, keys, handler) {
     event.preventDefault();
     handler(event);
   });
+}
+
+/** Play and Pause are one icon button: its name, tooltip and pressed state follow the replay. */
+export function setPlayButton(button, playing) {
+  const name = playing ? "Pause" : "Play";
+  button.setAttribute("aria-label", name);
+  button.title = name;
+  button.setAttribute("aria-pressed", String(playing));
+}
+
+/** Wires the speed buttons: one is pressed at a time, and onPick gets its speed (1 is normal). */
+export function setSpeedButtons(root, onPick) {
+  const buttons = [...root.querySelectorAll("[data-speed]")];
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      for (const other of buttons) other.setAttribute("aria-pressed", String(other === button));
+      onPick(Number(button.dataset.speed));
+    });
+  }
 }

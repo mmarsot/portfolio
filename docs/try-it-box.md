@@ -13,9 +13,18 @@ extension's on-device model and turn on AI redaction: see
 - `site/assets/js/try-it.js` is the page's script, written by hand. It reveals
   the box (the tabs and panels are `hidden` in the markup, so without
   JavaScript a note shows instead), wires the Check text and Settings tabs,
-  and draws two views: the text with each finding highlighted and labelled,
-  and the text with placeholders such as `[EMAIL]`, which is what the
-  extension would send.
+  and checks the text on the button or on Ctrl+Enter (Cmd+Enter on a Mac).
+- `site/assets/js/try-it-result.js` draws the result panel beside the form
+  (under it on a narrow screen). The panel is in the box from the start, at a
+  fixed size, like the output side of a translation page: a note in each view
+  says what will show there, a check only replaces what is inside, and long
+  results scroll inside their views, so pressing Check never moves or resizes
+  the page. It shows the outcome first (a status line read out to screen
+  readers and one chip per kind of finding), then the text with placeholders
+  such as `[EMAIL]`, which is what the extension would send, then the text
+  with each finding highlighted and labelled. While a check runs the button
+  shows a spinner and "Checking…", and the views shimmer in place; with
+  reduced motion set, nothing moves.
 - `site/assets/js/detector-worker.js` runs the detector in a Web Worker, and
   `site/assets/js/detector-client.js` is the page's side of it. The worker
   starts on first use, so visitors who never try the box download nothing.
@@ -41,7 +50,7 @@ extension's on-device model and turn on AI redaction: see
   `redact(text)`; the worker applies the panel's settings before every check.
   Private AI, the optional on-device model, is not included: it is in a
   separate bundle the page loads only after the visitor opts in.
-- The examples are `<template>` elements in the page; every value in them is
+- The examples are in `site/assets/js/try-it-examples.js`; every value in them is
   made up or a documented test value.
 
 ## Custom patterns cannot freeze the page

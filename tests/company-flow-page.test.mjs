@@ -32,6 +32,32 @@ describe("workflow player page", () => {
     assert.ok(note && !note.hasAttribute("hidden"));
   });
 
+  test("every replay control has a name a screen reader can say", () => {
+    // The transport buttons show icons only, so each needs a name; the speed
+    // buttons say which one is on, and exactly one is on at the start.
+    const player = page.getElementById("player");
+    for (const action of ["first", "back", "play", "next", "last"]) {
+      const button = player.querySelector(`[data-action="${action}"]`);
+      assert.ok(button?.getAttribute("aria-label"), `${action} has a name`);
+    }
+    const speeds = player.querySelectorAll("[data-speed]");
+    assert.ok(speeds.length > 1, "there is a choice of speeds");
+    assert.deepEqual(
+      speeds.filter((button) => button.getAttribute("aria-pressed") === "true").map((b) => b.text.trim()),
+      ["1×"],
+    );
+  });
+
+  test("the step's sentence and the controls come before the map", () => {
+    // A visitor reads what the step did right above the map, with the
+    // controls in reach, instead of scrolling under the map to find it.
+    const player = page.getElementById("player");
+    const order = player
+      .querySelectorAll(".flow-controls, [data-caption], [data-diagram]")
+      .map((element) => element.getAttribute("class")?.split(" ")[0] ?? "");
+    assert.deepEqual(order, ["flow-controls", "flow-caption-text", "flow-diagram-frame"]);
+  });
+
   test("the page loads only files of this site, its recorded runs included", async () => {
     // The replay calls no model and sends nothing: every file the page
     // references is a file of the site, and playing every path of the recorded

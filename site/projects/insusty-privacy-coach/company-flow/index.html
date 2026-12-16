@@ -10,12 +10,15 @@
     />
     <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../../../assets/css/site.css" />
+    <link rel="stylesheet" href="../../../assets/css/type.css" />
     <link rel="stylesheet" href="../../../assets/css/components.css" />
     <link rel="stylesheet" href="../../../assets/css/company-flow.css" />
     <link rel="stylesheet" href="../../../assets/css/company-flow-step.css" />
     <link rel="stylesheet" href="../../../assets/css/company-flow-diagram.css" />
     <link rel="stylesheet" href="../../../assets/css/company-flow-stage.css" />
     <link rel="stylesheet" href="../../../assets/css/company-flow-types.css" />
+    <link rel="stylesheet" href="../../../assets/css/company-flow-dock.css" />
+    <link rel="stylesheet" href="../../../assets/css/identity.css" />
     <script type="module" src="../../../assets/js/company-flow/player.js"></script>
   </head>
   <body>
@@ -68,30 +71,81 @@
         </p>
         <div class="flow-player" data-player hidden>
           <div class="flow-pickers">
-            <label for="flow-scenario">Scenario</label>
-            <select id="flow-scenario"></select>
-            <label for="flow-run">Path</label>
-            <select id="flow-run"></select>
+            <div>
+              <label for="flow-scenario">Scenario</label>
+              <select id="flow-scenario"></select>
+            </div>
+            <div>
+              <label for="flow-run">Path</label>
+              <select id="flow-run"></select>
+            </div>
           </div>
           <p class="flow-scenario-text">
             <span data-scenario-description></span>
           </p>
           <div class="flow-brief" data-brief></div>
 
-          <div class="flow-controls" role="group" aria-label="Replay controls">
-            <button type="button" data-action="first">First</button>
-            <button type="button" data-action="back">Back</button>
-            <button type="button" class="flow-play" data-action="play" aria-pressed="false">Play</button>
-            <button type="button" data-action="next">Next</button>
-            <button type="button" data-action="last">Last</button>
-            <label class="flow-slider">
-              Step
-              <input id="flow-slider" type="range" min="1" max="1" value="1" />
-            </label>
+          <div class="flow-dock">
+            <div class="flow-controls" role="group" aria-label="Replay controls">
+              <div class="flow-transport">
+                <button type="button" data-action="first" aria-label="First" title="First">
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path d="M6 5v14M18 5l-9 7 9 7z" />
+                  </svg>
+                </button>
+                <button type="button" data-action="back" aria-label="Back" title="Back">
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path d="M15 5l-8 7 8 7z" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="flow-play"
+                  data-action="play"
+                  aria-pressed="false"
+                  aria-label="Play"
+                  title="Play"
+                >
+                  <svg class="flow-i-play" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path d="M7 4l13 8-13 8z" /></svg
+                  ><svg class="flow-i-pause" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
+                  </svg>
+                </button>
+                <button type="button" data-action="next" aria-label="Next" title="Next">
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path d="M9 5l8 7-8 7z" />
+                  </svg>
+                </button>
+                <button type="button" data-action="last" aria-label="Last" title="Last">
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path d="M18 5v14M6 5l9 7-9 7z" />
+                  </svg>
+                </button>
+              </div>
+              <label class="flow-slider">
+                <span class="flow-sr">Step</span>
+                <input id="flow-slider" type="range" min="1" max="1" value="1" />
+              </label>
+              <span class="flow-count" data-count></span>
+              <div class="flow-speed" role="group" aria-label="Speed">
+                <button type="button" data-speed="0.5" aria-pressed="false">0.5×</button>
+                <button type="button" data-speed="1" aria-pressed="true">1×</button>
+                <button type="button" data-speed="2" aria-pressed="false">2×</button>
+              </div>
+            </div>
+            <!-- The step line: every step in one row, scrolling sideways when the run is long. -->
+            <div class="flow-strip-frame" data-strip></div>
+            <div class="flow-caption" data-caption-box>
+              <p class="flow-status" role="status" data-status></p>
+              <p class="flow-caption-text" data-caption></p>
+            </div>
           </div>
-          <!-- The step line: every step in one row, scrolling sideways when the run is long. -->
-          <div class="flow-strip-frame" data-strip></div>
-          <p class="flow-status" role="status" data-status></p>
+          <ul class="flow-legend" aria-label="Step marks">
+            <li><span class="flow-legend-dot flow-legend-hidden"></span>hid values</li>
+            <li><span class="flow-legend-dot flow-legend-held"></span>held for review</li>
+            <li><span class="flow-legend-dot flow-legend-leak"></span>refused or leaked</li>
+          </ul>
 
           <figure class="flow-diagram" data-diagram-holder>
             <div class="flow-diagram-frame" data-diagram></div>

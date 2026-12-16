@@ -17,11 +17,12 @@ const { configure, defaultSettings, redact } = await siteModule("assets/js/detec
 // The page applies the extension's defaults before the first check; so do these tests.
 configure(defaultSettings());
 const { splitAtFindings } = await siteModule("assets/js/try-it.js");
+const { examples: exampleTexts } = await siteModule("assets/js/try-it-examples.js");
 
-/** Each example the box offers, by the label on its button. */
+/** Each example the box offers, by the label on its button, with the text the button loads. */
 const examples = (box?.querySelectorAll("[data-example]") ?? []).map((button) => ({
   name: button.text.trim(),
-  text: page.getElementById(button.getAttribute("data-example"))?.text.trim(),
+  text: exampleTexts[button.getAttribute("data-example")],
 }));
 
 describe("try-it box", () => {
@@ -31,7 +32,7 @@ describe("try-it box", () => {
     assert.ok(examples.length > 0);
   });
 
-  test("every example button loads an example of the page", () => {
+  test("every example button loads an example", () => {
     // A visitor clicking an example gets text to check, not an empty box.
     const empty = examples.filter(({ text }) => !text);
     assert.deepEqual(empty, []);

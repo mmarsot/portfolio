@@ -113,6 +113,19 @@ describe("workflow player", () => {
     assert.ok(textOf(step, ".flow-mark-placeholder").includes("[CUSTOMER_NAME_1]"));
   });
 
+  test("the caption above the map is tinted by what the checkpoint did", () => {
+    // On the review path the held reply reads as held and the hidden values
+    // as hidden; a step where nothing was held or hidden stays plain.
+    const run = runNamed("refund_mail-review");
+    const toneAt = (step) => view.stepTone(run.events.find((event) => event.step === step));
+    assert.equal(toneAt(9), "held");
+    assert.equal(toneAt(14), "hidden");
+    assert.equal(toneAt(17), "hidden");
+    assert.equal(toneAt(1), "plain");
+    const leaking = { ...run.events.find((event) => event.step === 17), leaked: ["V0704"] };
+    assert.equal(view.stepTone(leaking), "leak", "a leak outranks the hidden values");
+  });
+
   test("the direct path shows nothing held or hidden", () => {
     // A harmless reply goes straight out: the brief says so instead of staying empty.
     const run = runNamed("refund_mail-direct");
