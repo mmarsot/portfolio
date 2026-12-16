@@ -1,7 +1,8 @@
 # The site's pages
 
 The home page (`site/index.html`) presents Mathieu: an introduction, the
-research themes, the skills, and three cards leading to the sections. Each section has its own page:
+research themes, the skills, and three cards leading to the sections. Each
+section has its own page:
 
 | Page     | File                       | What it holds                                                       |
 | -------- | -------------------------- | ------------------------------------------------------------------- |
