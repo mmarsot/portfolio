@@ -51,6 +51,7 @@
   width: 100%;
   min-height: 11rem;
   max-height: 22rem;
+  margin-block: auto;
   object-fit: contain;
 }
 
