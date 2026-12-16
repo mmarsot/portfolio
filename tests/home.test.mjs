@@ -18,13 +18,13 @@ const privateRepositories = [
 ];
 
 describe("research themes on the home page", () => {
-  test("the themes run from the PhD foundation to the current focus", () => {
+  test("the themes run from the PhD foundation to what I work on now", () => {
     // A visitor reads the trajectory in order: where the work started, then where it is now.
     const stages = themes.map((theme) => theme.querySelector(".theme-stage")?.text.trim() ?? "");
     assert.ok(stages.length >= 3, "the section shows the themes");
     assert.match(stages[0], /foundation/i);
     assert.match(stages[0], /PhD/);
-    for (const stage of stages.slice(1)) assert.match(stage, /current/i);
+    for (const stage of stages.slice(1)) assert.match(stage, /now/i);
   });
 
   test("the LLMs in production theme is one of the current themes", () => {
