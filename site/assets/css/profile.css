@@ -1,0 +1,221 @@
+/*
+ * The home page, which presents Mathieu: the introduction beside a portrait,
+ * the four areas of work with a figure each, the skills, and three cards that
+ * lead to Research, Blog and Projects. Colours come from the variables in site.css.
+ */
+
+/* ---------- Introduction and portrait ---------- */
+.profile-grid {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+
+@media (min-width: 56rem) {
+  .profile-grid {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+  }
+}
+
+.profile-grid p {
+  max-width: 46rem;
+}
+
+/* The areas of work, as small pills under the name. */
+.role-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.role-list li {
+  padding: 0.15rem 0.75rem;
+  background: var(--accent-soft);
+  border-radius: 999px;
+  color: var(--accent-strong);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.profile-links {
+  margin-top: 0.75rem;
+}
+
+/* Holds the place of the portrait until a photo is added; decorative, so hidden from screen readers. */
+.portrait {
+  display: none;
+  place-items: center;
+  aspect-ratio: 1;
+  background:
+    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--coral) 55%, transparent), transparent 60%),
+    linear-gradient(135deg, var(--accent), var(--accent-strong));
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+  color: var(--page-background);
+  font-family: var(--font-display);
+  font-size: 3.5rem;
+  font-weight: 800;
+}
+
+@media (min-width: 56rem) {
+  .portrait {
+    display: grid;
+  }
+}
+
+/* ---------- Areas of work: one card each, with its figure on top ---------- */
+.domain-list,
+.door-list {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .domain-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .door-list,
+  .skill-groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.domain-card,
+.door-card,
+.skill-groups > div {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.domain-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 1.25rem 1rem;
+}
+
+/* Figures are white-backed research images, so they keep a white ground in both themes. */
+.domain-card figure {
+  margin: 0 -1.25rem 1rem;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+
+.domain-card img {
+  display: block;
+  width: 100%;
+  height: 11rem;
+  object-fit: cover;
+}
+
+.domain-card .figure-contain img {
+  object-fit: contain;
+}
+
+.domain-card figcaption {
+  padding: 0.3rem 1.25rem;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.domain-card p {
+  color: var(--text-muted);
+}
+
+/* Where the area can be seen, pinned to the bottom of the card. */
+.domain-card .shown-in {
+  margin: auto 0 0;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+/* ---------- Skills, grouped, without levels ---------- */
+.skill-groups {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+}
+
+.skill-groups > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 0.4rem;
+  padding: 1rem 1.1rem;
+}
+
+.skill-groups dt {
+  width: 100%;
+  margin-bottom: 0.2rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.skill-groups dd {
+  margin: 0;
+  padding: 0.1rem 0.6rem;
+  background: var(--surface-muted);
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+
+/* ---------- Where to go next: each card is one link (cards.css .card-link) ---------- */
+.door-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  overflow: hidden;
+  padding: 0 1.25rem 1rem;
+}
+
+.door-card:hover,
+.door-card:focus-within {
+  border-color: var(--accent);
+}
+
+.door-thumb {
+  display: block;
+  width: calc(100% + 2.5rem);
+  height: 9rem;
+  margin: 0 -1.25rem 0.6rem;
+  object-fit: cover;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+
+/* The blog's card has no figure yet: a striped band says the post is still being written. */
+.door-thumb-wip {
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(45deg, var(--warning-soft) 0 10px, var(--surface) 10px 20px);
+  color: var(--warning);
+  font-weight: 700;
+}
+
+.door-kicker {
+  color: var(--accent-strong);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.door-card h3 {
+  margin: 0;
+}
+
+.door-card p {
+  margin: 0;
+  color: var(--text-muted);
+}

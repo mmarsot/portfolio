@@ -17,6 +17,8 @@ check_file_lengths() {
       # Generated files: the lockfile, the two built bundles with their licence
       # texts, and the workflow player's recorded runs.
       package-lock.json | site/assets/js/detector/* | site/assets/js/private-ai/* | site/assets/data/company-flow/*) continue ;;
+      # Binary files: images, fonts and PDFs have no lines to count.
+      *.jpg | *.png | *.pdf | *.woff2) continue ;;
       docs/*.md | *.md) soft=150 hard=300 ;;
       *) soft=200 hard=300 ;;
     esac

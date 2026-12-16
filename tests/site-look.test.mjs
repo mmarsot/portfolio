@@ -1,7 +1,7 @@
 /**
  * Look and layout checks: the site's fonts are files of the site (no font
- * service) and come with their licences, the home page's project card is one
- * link with a decorative preview, and the try-it box comes right after the
+ * service) and come with their licences, each project card and each card on
+ * the home page leading to a section is one link with a decorative preview, and the try-it box comes right after the
  * project page's introduction, where a visitor finds it without scrolling far.
  */
 import assert from "node:assert/strict";
@@ -41,11 +41,14 @@ describe("site look", () => {
     }
   });
 
-  test("each home page project card is one link with a decorative preview", () => {
-    // The whole card opens the project, so it has exactly one link; its
+  test("each project card and home page section card is one link with a decorative preview", () => {
+    // The whole card opens its page, so it has exactly one link; its
     // preview picture repeats the title, so screen readers skip it.
-    const cards = readPage("index.html").querySelectorAll(".project-card");
-    assert.ok(cards.length > 0, "the home page has project cards");
+    const projectCards = readPage("projects/index.html").querySelectorAll(".project-card");
+    const sectionCards = readPage("index.html").querySelectorAll(".door-card");
+    assert.ok(projectCards.length > 0, "the Projects page has project cards");
+    assert.equal(sectionCards.length, 3, "the home page leads to Research, Blog and Projects");
+    const cards = [...projectCards, ...sectionCards];
     for (const card of cards) {
       assert.equal(card.querySelectorAll("a").length, 1, "one link per card");
       for (const image of card.querySelectorAll("img")) assert.equal(image.getAttribute("alt"), "");

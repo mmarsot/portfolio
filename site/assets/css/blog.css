@@ -1,0 +1,91 @@
+/*
+ * The Blog page: an index of cards, newest first. The newest post spans the
+ * full width with its figure beside the text; later posts sit three to a row,
+ * each with its figure on top. A post still being written has a dashed border
+ * and no link. Colours come from the variables in site.css.
+ */
+
+.post-list {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .post-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .post-list > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.post-card {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+@media (min-width: 56rem) {
+  .post-list > :first-child {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+}
+
+/* Not published yet: the dashed border says the card leads nowhere. */
+.post-in-progress {
+  border: 2px dashed var(--warning);
+}
+
+.post-card h3 {
+  margin-top: 0.5rem;
+  font-size: 1.4rem;
+}
+
+.post-card ul {
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
+}
+
+.post-caveat {
+  padding: 0.6rem 0.85rem;
+  background: var(--surface-muted);
+  border-radius: 12px;
+}
+
+.post-meta {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* The figure keeps its own size instead of stretching to the text's height. */
+.post-figure {
+  align-self: start;
+  margin: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.post-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.post-figure figcaption {
+  padding: 0.4rem 0.75rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}

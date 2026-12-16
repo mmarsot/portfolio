@@ -4,8 +4,12 @@ Tests of the published site, run by `tools/check.sh test` with Node's built-in
 test runner. They read the pages in `site/` the way a browser would (through
 `site-files.mjs`) and check behaviour a visitor relies on: links work under the
 `/portfolio/` base path, nothing loads from another origin or sends anything
-anywhere (but the model a visitor asks for), every project page is listed on
-the home page as one card link, the site's own fonts load and carry their
+anywhere (but the model a visitor asks for), every page's menu reaches Research,
+Blog and Projects and no page shows an email address, every project page is
+listed on the Projects page as one card link, every paper leads with its free
+full text and cites itself correctly, code is credited to INRIA, the thesis and its
+defence slides are served by the site, a post in progress is
+not a link, the site's own fonts load and carry their
 licences, the try-it box comes right after the project's introduction, hides
 what its examples contain and fills a result panel that is there from the
 start, outcome first, its Settings tab

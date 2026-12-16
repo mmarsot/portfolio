@@ -29,7 +29,8 @@
   font-weight: 700;
 }
 
-.site-nav a:hover {
+.site-nav a:hover,
+.site-nav a[aria-current="page"] {
   background: var(--accent-soft);
   color: var(--accent-strong);
 }

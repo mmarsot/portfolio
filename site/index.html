@@ -3,16 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Portfolio · mmarsot</title>
+    <title>Mathieu Marsot · Machine learning, 3D vision and explainable AI</title>
     <meta
       name="description"
-      content="Projects and demos by mmarsot: privacy tools for AI chats and the experiments built around them."
+      content="Mathieu Marsot works on machine learning for 3D data and on explaining what models do: a PhD on generative models of 3D human motion, research papers, a blog and projects."
     />
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="assets/css/site.css" />
     <link rel="stylesheet" href="assets/css/type.css" />
     <link rel="stylesheet" href="assets/css/components.css" />
     <link rel="stylesheet" href="assets/css/cards.css" />
+    <link rel="stylesheet" href="assets/css/profile.css" />
     <link rel="stylesheet" href="assets/css/identity.css" />
   </head>
   <body>
@@ -20,11 +21,12 @@
 
     <header class="site-header">
       <div class="page-width">
-        <a class="site-name" href="./">mmarsot · portfolio</a>
+        <a class="site-name" href="./" aria-current="page">Mathieu Marsot</a>
         <nav class="site-nav" aria-label="Main">
           <ul>
-            <li><a href="#projects">Projects</a></li>
-            <li><a href="https://github.com/mmarsot">GitHub</a></li>
+            <li><a href="research/">Research</a></li>
+            <li><a href="blog/">Blog</a></li>
+            <li><a href="projects/">Projects</a></li>
           </ul>
         </nav>
       </div>
@@ -32,40 +34,182 @@
 
     <main id="main">
       <section class="hero page-width" aria-labelledby="page-title">
-        <h1 id="page-title">Projects and demos</h1>
-        <p class="lead">
-          Things I build, with a page for each: what the project does, how it works and where to find it. The
-          first one keeps secrets and personal details out of AI chatbots.
-        </p>
+        <div class="profile-grid">
+          <div>
+            <h1 id="page-title">Mathieu Marsot</h1>
+            <ul class="role-list" aria-label="Areas">
+              <li>Machine learning</li>
+              <li>3D vision</li>
+              <li>Explainable AI</li>
+            </ul>
+            <p class="lead">I work on machine learning for 3D data, and on explaining what models do.</p>
+            <p>
+              I did my PhD at Université Grenoble Alpes, prepared at INRIA, on generative models of 3D human
+              motion.
+            </p>
+            <p>
+              I like working where innovative research meets production: turning ideas into models that hold
+              up in real products. I evaluate them rigorously, because when you deliver AI, understanding it
+              is not optional.
+            </p>
+            <p>
+              This site gathers that research, the projects I build, and a blog where I write up what I am
+              exploring now.
+            </p>
+            <ul class="button-row">
+              <li><a class="button button-primary" href="research/">Research</a></li>
+              <li><a class="button" href="blog/">Blog</a></li>
+              <li><a class="button" href="projects/">Projects</a></li>
+            </ul>
+            <ul class="button-row profile-links" aria-label="Profiles">
+              <li><a class="button" href="https://github.com/mmarsot">GitHub</a></li>
+              <li>
+                <a class="button" href="https://scholar.google.com/citations?user=PIYIsuUAAAAJ"
+                  >Google Scholar</a
+                >
+              </li>
+              <li>
+                <a class="button" href="https://www.linkedin.com/in/mathieu-marsot-469069206/">LinkedIn</a>
+              </li>
+            </ul>
+          </div>
+          <!-- Holds the place of a portrait until one is added (docs/pages.md). -->
+          <div class="portrait" aria-hidden="true">MM</div>
+        </div>
       </section>
 
-      <!-- One list item per project page under projects/. Add new projects here. -->
-      <section id="projects" class="section page-width" aria-labelledby="projects-title">
-        <h2 id="projects-title">Projects</h2>
-        <ul class="project-list">
-          <li>
-            <article class="project-card">
+      <section id="work" class="section page-width" aria-labelledby="work-title">
+        <h2 id="work-title">What I work on</h2>
+        <p class="muted">Each area links to public work that shows it.</p>
+        <ul class="domain-list">
+          <li class="domain-card">
+            <figure>
               <img
-                class="project-thumb"
+                src="assets/img/motionspace-intro.jpg"
+                width="1131"
+                height="509"
+                alt="Walking motions of people with different body shapes and their positions in a learned latent space."
+              />
+              <figcaption>Figure: arXiv:2106.04387, Fig. 1</figcaption>
+            </figure>
+            <h3>Generative models of 3D human motion</h3>
+            <p>
+              Models that generate and complete sequences of dense 3D bodies, and transfer a motion from one
+              body shape to another.
+            </p>
+            <p class="shown-in">
+              <strong>Shown in:</strong> <a href="research/#thesis">PhD thesis</a> ·
+              <a href="research/#paper-3dv-2022">3DV 2022</a>, <a href="research/#paper-3dv-2024">3DV 2024</a>
+            </p>
+          </li>
+          <li class="domain-card">
+            <figure>
+              <img
+                src="assets/img/thesis-fit-walk.jpg"
+                width="1000"
+                height="369"
+                alt="A template body mesh fitted to a walking sequence of unaligned point clouds."
+              />
+              <figcaption>Figure: PhD thesis, Fig. 1.2</figcaption>
+            </figure>
+            <h3>3D data: point clouds and body models</h3>
+            <p>
+              Fitting body models to sparse, noisy point clouds without correspondences, and capturing people
+              in motion in a multi-camera studio.
+            </p>
+            <p class="shown-in">
+              <strong>Shown in:</strong> <a href="research/#thesis">PhD thesis</a> ·
+              <a href="research/#paper-cviu-2023">4DHumanOutfit dataset</a>
+            </p>
+          </li>
+          <li class="domain-card">
+            <figure class="figure-contain">
+              <img
+                src="assets/img/attribution-sketch.svg"
+                width="420"
+                height="210"
+                alt="A chair drawn as a point cloud. Points on the backrest are coloured coral, for high importance; the floor and seat are teal, for low importance."
+              />
+              <figcaption>Illustration drawn for this page, not a result.</figcaption>
+            </figure>
+            <h3>Explainable AI</h3>
+            <p>
+              Methods that show what a model relies on when it decides. My first blog post applies them to a
+              classifier of 3D point clouds.
+            </p>
+            <p class="shown-in">
+              <strong>Shown in:</strong> <a href="blog/">first blog post (in progress)</a>
+            </p>
+          </li>
+          <li class="domain-card">
+            <figure class="figure-contain">
+              <img
                 src="assets/img/company-checkpoint.svg"
                 width="960"
                 height="620"
-                alt=""
+                alt="Diagram of a checkpoint that removes personal details before a message reaches an AI assistant."
               />
-              <h3>
-                <a class="card-link" href="projects/insusty-privacy-coach/">Insusty Privacy Coach</a>
-              </h3>
-              <p>
-                A Chrome extension that finds secrets and personal details in what you send to ChatGPT, Claude
-                and Gemini, and redacts them on your own computer before they leave the browser. The page also
-                shows how the same detector could guard an AI assistant inside a company.
-              </p>
-              <ul class="tags" aria-label="Topics">
-                <li>Privacy</li>
-                <li>PII redaction</li>
-                <li>Chrome extension</li>
-              </ul>
-            </article>
+              <figcaption>Figure: from the project page on this site</figcaption>
+            </figure>
+            <h3>Private, on-device AI</h3>
+            <p>
+              Small models that run in the browser, so personal details are found and removed before a message
+              leaves the computer.
+            </p>
+            <p class="shown-in"><strong>Shown in:</strong> <a href="projects/">Projects</a></p>
+          </li>
+        </ul>
+      </section>
+
+      <section id="skills" class="section page-width" aria-labelledby="skills-title">
+        <h2 id="skills-title">Skills</h2>
+        <dl class="skill-groups">
+          <div>
+            <dt>Machine learning</dt>
+            <dd>PyTorch</dd>
+            <dd>VAEs</dd>
+            <dd>Transformers</dd>
+            <dd>Fine-tuning pretrained encoders</dd>
+            <dd>Experiment tracking (MLflow)</dd>
+          </div>
+          <div>
+            <dt>3D and vision</dt>
+            <dd>Point clouds</dd>
+            <dd>Meshes</dd>
+            <dd>SMPL body model</dd>
+            <dd>Multi-view capture</dd>
+            <dd>Point Transformer V3</dd>
+          </div>
+          <div>
+            <dt>On-device AI</dt>
+            <dd>ONNX Runtime Web</dd>
+            <dd>Transformers.js</dd>
+            <dd>Web Workers</dd>
+            <dd>Chrome extensions</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section id="next" class="section page-width" aria-labelledby="next-title">
+        <h2 id="next-title">Where to go next</h2>
+        <ul class="door-list">
+          <li class="door-card">
+            <img class="door-thumb" src="assets/img/thesis-cartwheel.jpg" width="800" height="878" alt="" />
+            <span class="door-kicker">Research</span>
+            <h3><a class="card-link" href="research/">PhD thesis and five papers</a></h3>
+            <p>3D human motion: generation, completion and retargeting.</p>
+          </li>
+          <li class="door-card">
+            <span class="door-thumb door-thumb-wip" aria-hidden="true">First post in progress</span>
+            <span class="door-kicker">Blog</span>
+            <h3><a class="card-link" href="blog/">Explaining a 3D point-cloud classifier</a></h3>
+            <p>In progress. What does a point-cloud classifier look at?</p>
+          </li>
+          <li class="door-card">
+            <img class="door-thumb" src="assets/img/company-checkpoint.svg" width="960" height="620" alt="" />
+            <span class="door-kicker">Projects</span>
+            <h3><a class="card-link" href="projects/">Insusty Privacy Coach</a></h3>
+            <p>Redacts personal details from AI chats, in the browser.</p>
           </li>
         </ul>
       </section>
@@ -73,6 +217,11 @@
 
     <footer class="site-footer">
       <div class="page-width">
+        <p>
+          <a href="https://github.com/mmarsot">GitHub</a> ·
+          <a href="https://scholar.google.com/citations?user=PIYIsuUAAAAJ">Google Scholar</a> ·
+          <a href="https://www.linkedin.com/in/mathieu-marsot-469069206/">LinkedIn</a>
+        </p>
         <p>
           A static site with no tracking and no cookies.
           <a href="https://github.com/mmarsot/portfolio">Source on GitHub</a>.
