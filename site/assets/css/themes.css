@@ -69,6 +69,11 @@
   background: #fff;
 }
 
+/* A diagram drawn in both colour themes sits on the card itself, not on a white ground. */
+.work-card img.figure-themed {
+  background: none;
+}
+
 /* The figure's source, as a strip under the image. */
 .work-card .figure-source {
   margin: 0 -1.1rem 0.75rem;

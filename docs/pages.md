@@ -1,8 +1,11 @@
 # The site's pages
 
 The home page (`site/index.html`) presents Mathieu: an introduction, the
-research themes, the skills, and three cards leading to the sections. Each
-section has its own page:
+research themes, the skills, and three cards leading to the sections. The
+introduction names the three themes, as pills that jump to their cards, and
+ends with one row of profile links; it does not repeat the menu's links. The
+skills are grouped under the theme names, beside one general machine learning
+group. Each section has its own page:
 
 | Page     | File                       | What it holds                                                       |
 | -------- | -------------------------- | ------------------------------------------------------------------- |
@@ -20,7 +23,9 @@ email address; the tests check it.
 The pages are a profile: research, public projects and the blog. They name no
 employer, client or sector, carry no CV figures and state only confirmed,
 public facts. Research figures come from the thesis and the papers' arXiv
-versions, with their source under each one.
+versions, with their source under each one, named in words ("From the 3DV
+2022 paper, Fig. 1"). No sentence describes the site itself ("this site
+gathers..."); the tests check it.
 
 ## Research themes
 
@@ -30,9 +35,12 @@ on now (explainable AI, then LLMs in production). Each theme opens with a stage
 label, a title and a short intro on the domain's question, on its own and
 without a figure. A grid of the theme's projects follows. Each project card has
 its kind (paper, post, project...), a title, a sentence on what was done and,
-when there is a public figure, that figure with its source. Work still being
-written is a card without a link, marked in progress; a dashed card says more
-posts will follow. Private code is marked as such, never linked. Styles are in
+when there is a public figure, that figure with its source, named in words. A
+paper's card also states the author's role, worded as on its Research card.
+Work still being written is a card without a link, marked in progress; a dashed
+card says more posts will follow. Private code is marked as such, never linked.
+A figure drawn in both colour themes (the `figure-themed` class) sits on the
+card; research images keep a white ground. Styles are in
 `site/assets/css/themes.css`.
 
 ## Research
@@ -46,6 +54,9 @@ posts will follow. Private code is marked as such, never linked. Styles are in
   to INRIA on the card.
 - Each paper's BibTeX is a file in `site/assets/docs/bibtex/`; its title must
   match the card's title, which the tests check.
+- The introduction counts the 3D human motion papers; keep the count right
+  when a paper is added. The page ends with "Since the PhD", one line per later
+  theme under its home page name.
 
 ## Blog
 
@@ -53,6 +64,13 @@ A post that is still being written is a card with the `post-in-progress`
 class: no link and no page. When the post is published, give it a page at
 `site/blog/<post-name>/index.html` and turn its card into a link. The newest
 card spans the full width; later ones sit three to a row with a figure on top.
+The Blog introduction names the home page's themes.
+
+## Projects
+
+Each project card is one link to its page. A card may add a status line
+(`project-status`) whose own links, such as a benchmark or a demo, are drawn
+above the card-wide link so each stays clickable.
 
 ## The portrait
 

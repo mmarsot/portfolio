@@ -29,7 +29,8 @@ project pages), a small generator can be introduced in its own pull request.
 
 - **Relative paths only.** The site is served under `/portfolio/`, so a link
   such as `/assets/...` would point outside it. Pages link with `../../assets/...`
-  and the tests reject root-relative links.
+  and the tests reject root-relative links. The one exception is the link
+  preview tags (below), whose `og:url` and `og:image` must be absolute.
 - **Nothing from another origin.** No fonts, scripts, images or analytics from
   elsewhere, so visitors are not tracked. The tests check pages, CSS, SVG and
   scripts, and that no script opens a network connection. The one exception
@@ -56,3 +57,23 @@ project pages), a small generator can be introduced in its own pull request.
 page. It shows a made-up company where every message an AI assistant sends on
 passes the privacy detector first. The page repeats its content as a numbered
 list, so the diagram is never the only way to read it.
+`company-checkpoint-focus.svg` is the same drawing with a narrower `viewBox`,
+centred on the assistant, the checkpoint and the recipients, so it stays
+readable as the home page's small theme figure. Change both files together.
+
+## Link previews
+
+Every page's `<head>` carries Open Graph tags (`og:title`, `og:description`,
+`og:url`, `og:image`), `twitter:card` and a light and a dark `theme-color`, so
+a link shared on LinkedIn or in a chat shows the page's title, summary and the
+share picture. Preview services read `og:url` and `og:image` only as absolute
+URLs; `tests/previews.test.mjs` pins both to `https://mmarsot.github.io/portfolio/`,
+checks that the picture is a file of the site and that the title and summary
+repeat the page's own. A page loads nothing from these tags. There is no
+canonical link and no JSON-LD: one would be an absolute `href`, the other an
+inline script, and the site allows neither.
+
+`site/assets/img/share-card.png` (1200 × 630) is a screenshot of
+`tools/share-card.html`, which uses the site's fonts, colours and point-cloud
+drawing, and no photo of a person. To change it, edit that file, open it in a
+browser with a 1200 × 630 viewport and save a screenshot over the PNG.

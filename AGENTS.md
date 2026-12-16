@@ -24,6 +24,9 @@ and `tools/check.sh test` run one half. Preview with `tools/serve.sh`.
 - Short files: about 200 lines, `tools/check.sh` fails above 300.
 - Explicit names; comments say why a block exists.
 - Every link and asset path is relative, so the site works under `/portfolio/`.
+  The one exception is the link-preview tags `og:url` and `og:image`, which
+  preview services need absolute; `tests/previews.test.mjs` pins them to
+  `https://mmarsot.github.io/portfolio/` (`docs/architecture.md`).
 - Nothing loads from another origin: no CDNs, web fonts or analytics. The one
   exception is the try-it box's model download, which a visitor must choose:
   `site/assets/js/private-ai-worker.js` may fetch only the model files from

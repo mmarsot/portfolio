@@ -89,6 +89,8 @@ describe("try-it box", () => {
     for (const tab of tabs) {
       const panel = page.getElementById(tab.getAttribute("aria-controls"));
       assert.equal(panel?.getAttribute("role"), "tabpanel", tab.text.trim());
+      // A form cannot take the tab panel role: screen readers would announce it as neither.
+      assert.notEqual(panel.tagName, "FORM", `${tab.text.trim()} panel is not the form itself`);
     }
   });
 });

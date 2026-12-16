@@ -8,6 +8,19 @@
       name="description"
       content="Insusty Privacy Coach redacts secrets and personal details from what you send to AI chatbots, on your own computer. How it works, how it measures up, and how it could guard an AI assistant inside a company."
     />
+    <!-- Link previews need absolute URLs, the one exception to relative paths (AGENTS.md). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Insusty Privacy Coach · PII redaction for AI chats · mmarsot" />
+    <meta
+      property="og:description"
+      content="Insusty Privacy Coach redacts secrets and personal details from what you send to AI chatbots, on your own computer. How it works, how it measures up, and how it could guard an AI assistant inside a company."
+    />
+    <meta property="og:url" content="https://mmarsot.github.io/portfolio/projects/insusty-privacy-coach/" />
+    <meta property="og:image" content="https://mmarsot.github.io/portfolio/assets/img/share-card.png" />
+    <meta property="og:image:alt" content="Mathieu Marsot, his three research themes and a chair drawing" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1a1a" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../../assets/css/site.css" />
     <link rel="stylesheet" href="../../assets/css/type.css" />
@@ -86,20 +99,22 @@
               Settings
             </button>
           </div>
-          <form id="try-it-check" class="try-it" role="tabpanel" aria-label="Check text">
-            <fieldset class="try-it-examples">
-              <legend>Load a made-up example</legend>
-              <button type="button" data-example="example-customer">Customer e-mail</button>
-              <button type="button" data-example="example-code">Code with keys</button>
-              <button type="button" data-example="example-payroll">Payroll note</button>
-            </fieldset>
-            <label for="try-it-text">Text to check</label>
-            <textarea id="try-it-text" rows="9" spellcheck="false"></textarea>
-            <div class="try-it-submit">
-              <button type="submit" class="button button-primary" data-check>Check the text</button>
-              <span class="try-it-hint muted"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
-            </div>
-          </form>
+          <div id="try-it-check" class="try-it" role="tabpanel" aria-label="Check text">
+            <form class="try-it-form">
+              <fieldset class="try-it-examples">
+                <legend>Load a made-up example</legend>
+                <button type="button" data-example="example-customer">Customer e-mail</button>
+                <button type="button" data-example="example-code">Code with keys</button>
+                <button type="button" data-example="example-payroll">Payroll note</button>
+              </fieldset>
+              <label for="try-it-text">Text to check</label>
+              <textarea id="try-it-text" rows="9" spellcheck="false"></textarea>
+              <div class="try-it-submit">
+                <button type="submit" class="button button-primary" data-check>Check the text</button>
+                <span class="try-it-hint muted"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+              </div>
+            </form>
+          </div>
           <div id="try-it-settings" class="try-it" role="tabpanel" aria-label="Settings" data-settings hidden>
             <p class="muted">Loading the detector's settings…</p>
           </div>
