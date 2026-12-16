@@ -29,10 +29,10 @@ domain: the foundation first (the PhD on 3D humans in motion), then what I work
 on now (explainable AI, then LLMs in production). Each theme opens with a stage
 label, a title and a short intro on the domain's question, on its own and
 without a figure. A grid of the theme's projects follows. Each project card has
-the project's figure with its source, its kind (paper, post, project...), a
-title and a sentence on what was done. Work still being written is a card
-without a link, marked in progress; a dashed card says more posts will follow.
-Private code is marked as such, never linked. Styles are in
+its kind (paper, post, project...), a title, a sentence on what was done and,
+when there is a public figure, that figure with its source. Work still being
+written is a card without a link, marked in progress; a dashed card says more
+posts will follow. Private code is marked as such, never linked. Styles are in
 `site/assets/css/themes.css`.
 
 ## Research
