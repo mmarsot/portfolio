@@ -63,9 +63,10 @@ project pages), a small generator can be introduced in its own pull request.
 page. It shows a made-up company where every message an AI assistant sends on
 passes the privacy detector first. The page repeats its content as a numbered
 list, so the diagram is never the only way to read it.
-`company-checkpoint-focus.svg` is the same drawing with a narrower `viewBox`,
-centred on the assistant, the checkpoint and the recipients, so it stays
-readable as the home page's small theme figure. Change both files together.
+`company-checkpoint-focus.svg` is a smaller drawing of one path of it: AI
+assistant, privacy checkpoint, then the recipients outside the company. It is
+the figure on the home page's Privacy Coach project card, drawn at the card's
+own size so its titles stay readable there.
 
 ## Link previews
 
