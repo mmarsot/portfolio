@@ -24,8 +24,8 @@ The pages are a profile: research, public projects and the blog. They name no
 employer, client or sector, carry no CV figures and state only confirmed,
 public facts. Research figures come from the thesis and the papers' arXiv
 versions, with their source under each one, named in words ("From the 3DV
-2022 paper, Fig. 1"). No sentence describes the site itself ("this site
-gathers..."); the tests check it.
+2022 paper, Fig. 1"). No page narrates its own sections (sentences like "This
+site gathers..." or "a page for each..."); the tests check it.
 
 ## Research themes
 

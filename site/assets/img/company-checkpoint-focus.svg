@@ -1,145 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="244 44 696 246" role="img" aria-labelledby="diagram-title diagram-desc">
-  <title id="diagram-title">The privacy checkpoint between an AI assistant and its recipients</title>
-  <desc id="diagram-desc">
-    A crop of the company diagram on the Insusty Privacy Coach page. An AI assistant sends what it produces through
-    the privacy checkpoint, the Insusty detector, before it reaches another team, a hosted AI model, or customers
-    and partners outside the company.
-  </desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 160">
+  <title>An AI assistant sends through the privacy checkpoint to recipients outside the company</title>
   <defs>
     <style>
-      .zone { fill: #efe8dc; stroke: #e2d9ca; stroke-width: 1.5; }
-      .zone-outside { fill: #f7f3ec; stroke-dasharray: 6 5; }
+      .zone { fill: #f7f3ec; stroke: #e2d9ca; stroke-width: 1.5; stroke-dasharray: 6 5; }
       .node { fill: #fffdf9; stroke: #c4b8a5; stroke-width: 1.5; }
-      .checkpoint { fill: #d7efe9; stroke: #0b6e66; stroke-width: 3; }
-      .warn-node { fill: #ffe6da; stroke: #a3410f; stroke-width: 1.5; }
-      text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; fill: #1f2a2a; }
-      .zone-label { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; fill: #566262; }
-      .title { font-size: 15px; font-weight: 700; text-anchor: middle; }
-      .sub { font-size: 12.5px; fill: #566262; text-anchor: middle; }
-      .label { font-size: 12.5px; fill: #566262; }
-      .code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12.5px; fill: #0b6e66; }
+      .checkpoint { fill: #d7efe9; stroke: #0b6e66; stroke-width: 2.5; }
+      text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-weight: 700; text-anchor: middle; fill: #1f2a2a; }
+      .zone-label { fill: #566262; }
       .flow { fill: none; stroke: #6c7472; stroke-width: 2; }
-      .checked { fill: none; stroke: #0b6e66; stroke-width: 3; }
-      .local { fill: none; stroke: #0b6e66; stroke-width: 2; stroke-dasharray: 6 5; }
-      .inbound { fill: none; stroke: #a3410f; stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; }
+      .checked { fill: none; stroke: #0b6e66; stroke-width: 2.5; }
       .head-flow { fill: #6c7472; }
       .head-checked { fill: #0b6e66; }
-      .head-inbound { fill: #a3410f; }
       @media (prefers-color-scheme: dark) {
-        .zone { fill: #152424; stroke: #2b4040; }
-        .zone-outside { fill: #0f1a1a; }
+        .zone { fill: #0f1a1a; stroke: #2b4040; }
         .node { fill: #1c2f2f; stroke: #3d5555; }
         .checkpoint { fill: #143b37; stroke: #5fd6c8; }
-        .warn-node { fill: #3d2216; stroke: #ffab85; }
         text { fill: #eef3ef; }
-        .zone-label, .sub, .label { fill: #a9bab6; }
-        .code { fill: #5fd6c8; }
+        .zone-label { fill: #a9bab6; }
         .flow { stroke: #8fa09c; }
-        .checked, .local { stroke: #5fd6c8; }
-        .inbound { stroke: #ffab85; }
+        .checked { stroke: #5fd6c8; }
         .head-flow { fill: #8fa09c; }
         .head-checked { fill: #5fd6c8; }
-        .head-inbound { fill: #ffab85; }
       }
     </style>
-    <marker id="arrow-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <marker id="arrow-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">
       <path class="head-flow" d="M0 0 L10 5 L0 10 z" />
     </marker>
-    <marker id="arrow-checked" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+    <marker id="arrow-checked" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
       <path class="head-checked" d="M0 0 L10 5 L0 10 z" />
-    </marker>
-    <marker id="arrow-inbound" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path class="head-inbound" d="M0 0 L10 5 L0 10 z" />
     </marker>
   </defs>
 
-  <!-- Zones: the company boundary and the outside world. -->
-  <rect class="zone" x="12" y="40" width="652" height="520" rx="16" />
-  <text class="zone-label" x="32" y="70">INSIDE THE COMPANY</text>
-  <rect class="zone zone-outside" x="684" y="40" width="264" height="520" rx="16" />
-  <text class="zone-label" x="704" y="70">OUTSIDE THE COMPANY</text>
+  <rect class="zone" x="166" y="4" width="102" height="152" rx="10" />
+  <text class="zone-label" font-size="11" x="217" y="19">Outside the</text>
+  <text class="zone-label" font-size="11" x="217" y="33">company</text>
 
-  <!-- Teams and the documents they own. -->
-  <text class="label" x="40" y="104">Teams and their people</text>
-  <rect class="node" x="40" y="116" width="150" height="44" rx="8" />
-  <text class="title" x="115" y="143">Sales</text>
-  <rect class="node" x="40" y="170" width="150" height="44" rx="8" />
-  <text class="title" x="115" y="197">Support</text>
-  <rect class="node" x="40" y="224" width="150" height="44" rx="8" />
-  <text class="title" x="115" y="251">Finance</text>
-  <rect class="node" x="40" y="278" width="150" height="44" rx="8" />
-  <text class="title" x="115" y="305">Engineering</text>
+  <rect class="node" x="3" y="68" width="60" height="52" rx="8" />
+  <text font-size="12" x="33" y="91">AI</text>
+  <text font-size="12" x="33" y="106">assistant</text>
 
-  <rect class="node" x="40" y="390" width="150" height="100" rx="8" />
-  <text class="title" x="115" y="420">Document stores</text>
-  <text class="sub" x="115" y="444">each team opens</text>
-  <text class="sub" x="115" y="462">only what it</text>
-  <text class="sub" x="115" y="480">is allowed to</text>
+  <rect class="checkpoint" x="76" y="62" width="82" height="64" rx="10" />
+  <text font-size="12" x="117" y="91">Privacy</text>
+  <text font-size="12" x="117" y="106">checkpoint</text>
 
-  <!-- The assistant, the checkpoint and the local model. -->
-  <rect class="node" x="256" y="196" width="150" height="72" rx="10" />
-  <text class="title" x="331" y="226">AI assistant</text>
-  <text class="sub" x="331" y="249">does the task</text>
+  <rect class="node" x="171" y="42" width="92" height="50" rx="8" />
+  <text font-size="12" x="217" y="64">Hosted</text>
+  <text font-size="12" x="217" y="79">AI model</text>
 
-  <rect class="checkpoint" x="470" y="186" width="182" height="92" rx="12" />
-  <text class="title" x="561" y="216">Privacy checkpoint</text>
-  <text class="sub" x="561" y="238">Insusty detector,</text>
-  <text class="sub" x="561" y="258">on every send</text>
+  <rect class="node" x="171" y="98" width="92" height="50" rx="8" />
+  <text font-size="12" x="217" y="120">Customers</text>
+  <text font-size="12" x="217" y="135">and partners</text>
 
-  <rect class="node" x="470" y="96" width="182" height="48" rx="8" />
-  <text class="title" x="561" y="125">Another team</text>
-
-  <rect class="node" x="470" y="420" width="182" height="64" rx="10" />
-  <text class="title" x="561" y="447">Local model</text>
-  <text class="sub" x="561" y="469">checks custom labels</text>
-
-  <!-- Outside the company. -->
-  <rect class="node" x="704" y="96" width="224" height="72" rx="10" />
-  <text class="title" x="816" y="126">Hosted AI model</text>
-  <text class="sub" x="816" y="149">provider under contract</text>
-  <rect class="node" x="704" y="206" width="224" height="72" rx="10" />
-  <text class="title" x="816" y="236">Customers and partners</text>
-  <text class="sub" x="816" y="259">outside mail recipients</text>
-  <rect class="warn-node" x="704" y="400" width="224" height="72" rx="10" />
-  <text class="title" x="816" y="430">Unknown sender</text>
-  <text class="sub" x="816" y="453">mail may hide instructions</text>
-
-  <!-- Flows that are not checked: asking, and reading within access rights. -->
-  <path class="flow" d="M190 192 C 228 192, 222 224, 254 224" marker-end="url(#arrow-flow)" />
-  <text class="label" x="200" y="178">asks</text>
-  <path class="flow" d="M300 270 V 440 H 192" marker-end="url(#arrow-flow)" />
-  <text class="label" x="312" y="330">reads only what</text>
-  <text class="label" x="312" y="348">it may open</text>
-  <text class="label" x="312" y="366">(reads stay inside,</text>
-  <text class="label" x="312" y="384">not checked)</text>
-
-  <!-- Every send passes the checkpoint first. -->
-  <path class="flow" d="M406 232 H 468" marker-end="url(#arrow-flow)" />
-  <text class="label" x="416" y="222">sends</text>
-
-  <!-- What leaves the checkpoint is redacted for its recipient. -->
-  <path class="checked" d="M561 186 V 147" marker-end="url(#arrow-checked)" />
-  <path class="checked" d="M652 206 C 680 206, 674 132, 701 132" marker-end="url(#arrow-checked)" />
-  <path class="checked" d="M652 242 H 701" marker-end="url(#arrow-checked)" />
-  <text class="label" x="478" y="304">keeps what the</text>
-  <text class="label" x="478" y="322">recipient may see,</text>
-  <text class="label" x="478" y="340">masks the rest:</text>
-  <text class="code" x="478" y="362">[CUSTOMER_NAME_1]</text>
-
-  <!-- The detector's own model check never leaves the company. -->
-  <path class="local" d="M630 278 V 417" marker-end="url(#arrow-checked)" />
-
-  <!-- Untrusted inbound mail. -->
-  <path class="inbound" d="M816 472 V 530 H 115 V 493" marker-end="url(#arrow-inbound)" />
-  <text class="label" x="300" y="522">inbound mail lands in team documents</text>
-
-  <!-- Legend. -->
-  <path class="flow" d="M24 592 H 64" />
-  <text class="label" x="72" y="596">data flow, not checked</text>
-  <path class="checked" d="M240 592 H 280" />
-  <text class="label" x="288" y="596">redacted for its recipient</text>
-  <path class="local" d="M470 592 H 510" />
-  <text class="label" x="518" y="596">check stays inside</text>
-  <path class="inbound" d="M668 592 H 708" />
-  <text class="label" x="716" y="596">untrusted inbound mail</text>
+  <path class="flow" d="M63 94 H 75" marker-end="url(#arrow-flow)" />
+  <path class="checked" d="M158 82 C 166 82, 162 67, 170 67" marker-end="url(#arrow-checked)" />
+  <path class="checked" d="M158 106 C 166 106, 162 123, 170 123" marker-end="url(#arrow-checked)" />
 </svg>

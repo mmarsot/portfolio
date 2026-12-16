@@ -2,7 +2,7 @@
  * One story across the site: the home page introduction names the research
  * themes and leads to them, the skills and the other pages use the same theme
  * names, every paper states the author's role the same way everywhere, and no
- * page spends a sentence describing the site itself.
+ * page spends a sentence narrating its own sections.
  */
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
@@ -108,7 +108,7 @@ describe("papers and figures", () => {
 });
 
 describe("wording", () => {
-  test("no page describes the site itself", () => {
+  test("no page narrates its own sections", () => {
     // Visitors come for the work; sentences such as "this site gathers…" or "a page for each" spend their attention.
     const offenders = listPages().filter((page) => {
       const document = readPage(page);
