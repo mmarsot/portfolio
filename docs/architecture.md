@@ -35,7 +35,9 @@ project pages), a small generator can be introduced in its own pull request.
   scripts, and that no script opens a network connection. The one exception
   is the try-it box's model, downloaded from Hugging Face only when a visitor
   asks for it; its worker may fetch nothing else
-  ([Private AI in the try-it box](try-it-private-ai.md)).
+  ([Private AI in the try-it box](try-it-private-ai.md)). The blog's point-cloud
+  explorer fetches too, but only its own bundles from this site
+  ([the point-cloud classifier post](blog-point-cloud-post.md)).
 - **Light and dark.** Colours are CSS custom properties in
   `site/assets/css/site.css`; the dark values apply through
   `prefers-color-scheme`. SVG diagrams carry their own light and dark styles.

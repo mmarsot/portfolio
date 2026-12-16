@@ -1,0 +1,141 @@
+/*
+ * A blog post page: prose at a readable width, figures on white cards (the
+ * charts and sketches are static images drawn for a light background), a
+ * three-up row of sketches that stacks on phones, notes and data tables.
+ * Colours come from the variables in site.css.
+ */
+
+/* Prose and lists keep the line length of the rest of the site. */
+.post > p,
+.post > ul,
+.post > h3 {
+  max-width: 46rem;
+}
+
+.post > h3 {
+  margin-top: 2.25rem;
+}
+
+.post > ul {
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
+}
+
+.post li {
+  margin-bottom: 0.35rem;
+}
+
+/* A side remark the reader should not miss: caveats and known limits. */
+.note {
+  padding: 0.75rem 1rem;
+  background: var(--surface-muted);
+  border-left: 4px solid var(--warning);
+  border-radius: 8px;
+}
+
+/* Figures: white cards in both themes, because the images are drawn on white. */
+.post-figure {
+  max-width: 46rem;
+  margin: 1.25rem 0 1.5rem;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.post-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Charts and diagrams stay near their drawn size instead of growing past it. */
+.figure-wide img {
+  max-width: 36rem;
+  margin: 0 auto;
+}
+
+.post-figure figcaption {
+  padding: 0.5rem 0.85rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.explorer-preview {
+  box-shadow: var(--shadow);
+}
+
+.explorer-preview figcaption {
+  font-size: 1rem;
+}
+
+/* The three step sketches: side by side on wide screens, stacked on phones. */
+.sketch-grid {
+  display: grid;
+  gap: 1rem;
+  max-width: 62rem;
+  margin: 1.25rem 0 1.5rem;
+}
+
+.sketch-grid .post-figure {
+  margin: 0;
+}
+
+.sketch-grid .post-figure img {
+  max-width: 20rem;
+  margin: 0 auto;
+}
+
+@media (min-width: 48rem) {
+  .sketch-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* A table wider than a phone scrolls sideways inside its box, not the page. */
+.table-scroll {
+  max-width: 46rem;
+  margin: 0 0 1.25rem;
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table caption {
+  padding-bottom: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.data-table th:first-child {
+  text-align: left;
+}
+
+.data-table thead th {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.references li {
+  margin-bottom: 0.6rem;
+}
+
+.post-meta {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}

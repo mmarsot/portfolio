@@ -1,0 +1,24 @@
+# Pipeline explorer
+
+Built output, not source: do not edit these files by hand.
+
+- `viewer.js`: the static 3D viewer of the pointcloud-xai explorer, as one
+  minified ES module with three.js inside. The page
+  `blog/point-cloud-classifier-part-1/explorer/` loads it; it reads only the
+  bundles in that page's `bundles/blog/` folder, with a same-origin `fetch`.
+- `THIRD_PARTY_NOTICES.txt`: the licence of what the viewer bundles.
+
+## Provenance
+
+- Source: the repository `mmarsot/pointcloud-xai`, folder `web/`, commit `2426f80`.
+- Built with: `npm ci --ignore-scripts` then `node build.mjs` in that folder
+  (esbuild 0.28.2, minified, no source map). `viewer.js` and the published
+  bundles are copied from its `dist/` folder.
+- Size: 581825 bytes; SHA-256 `c247aa0fbc4e30a7c83e69731dd01202474eb009cdf435fc66e56c4a6e3dd44e`.
+- Bundled packages: `three`.
+- Bundles: `chair.json`, `mug.json` and `table.json`, from
+  `python -m pointcloud_xai.explore synthetic` at the same commit. They are
+  synthetic objects built from solids, never dataset points.
+  - `chair.json`: 2078986 bytes; SHA-256 `2217e4ea754a2c26a3d7467f5905d65a5fe2107e089d291f698e4badfed6341a`
+  - `mug.json`: 2187299 bytes; SHA-256 `b530ca876c149c4114f68e38e59c139cc6636d8aa8945d41c1dd18ead756ca58`
+  - `table.json`: 2029056 bytes; SHA-256 `68fb6670ba142ab8f98b59e8b17864ba39640260cb1ed8c9db4e5203d722152f`

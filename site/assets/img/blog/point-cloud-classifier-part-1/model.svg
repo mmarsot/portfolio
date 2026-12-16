@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 496" width="540" height="496" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+<title>The model, from points to class scores</title>
+<desc>2,048 points become 1,988 rows of 9 numbers for the synthetic chair. The pretrained Utonia-small encoder has five levels at 1, 2, 4, 8 and 16 cm, with 36, 72, 144, 288, 432 channels; the chair keeps 1,988, 1,805, 1,282, 527, 130 rows. The mean of the last level's rows is a 432-number latent, and a new head maps it through 256 and 128 to 15 class scores. Later posts study the latent space and which points drive the score.</desc>
+<rect width="540" height="496" fill="#ffffff"/>
+<rect x="20" y="10" width="340" height="36" rx="10" fill="#f3eee5" stroke="#e2d9ca"/>
+<text x="190" y="32" font-size="14" fill="#1f2a2a" text-anchor="middle" font-weight="700">2,048 points (x, y, z)</text>
+<path d="M190,48 v18 m-6,-7 l6,7 l6,-7" fill="none" stroke="#566262" stroke-width="2"/>
+<text x="202" y="62" font-size="13" fill="#566262">steps 1 to 7</text>
+<rect x="20" y="70" width="340" height="56" rx="10" fill="#f3eee5" stroke="#e2d9ca"/>
+<text x="190" y="92" font-size="14" fill="#1f2a2a" text-anchor="middle" font-weight="700">1,988 rows × 9 numbers</text>
+<text x="190" y="111" font-size="13" fill="#566262" text-anchor="middle">position · colour (all zero) · normal</text>
+<path d="M366,98 h14" stroke="#d9622b" stroke-width="2"/>
+<text x="386" y="103" font-size="13" fill="#d9622b" font-weight="700">later: which points</text>
+<text x="386" y="120" font-size="13" fill="#d9622b" font-weight="400">drive the score</text>
+<path d="M190,128 v18 m-6,-7 l6,7 l6,-7" fill="none" stroke="#566262" stroke-width="2"/>
+<rect x="20" y="150" width="340" height="196" rx="10" fill="#eef7f5" stroke="#00897b"/>
+<text x="190" y="172" font-size="14" fill="#1f2a2a" text-anchor="middle" font-weight="700">Encoder: Utonia-small (pretrained)</text>
+<text x="40" y="203" font-size="13" fill="#1f2a2a">level 0 · 1 cm</text>
+<rect x="132" y="191" width="8" height="16" rx="4" fill="#00897b"/>
+<text x="238" y="203" font-size="12" fill="#566262">36 ch · 1,988 rows</text>
+<text x="40" y="233" font-size="13" fill="#1f2a2a">level 1 · 2 cm</text>
+<rect x="132" y="221" width="16" height="16" rx="4" fill="#00897b"/>
+<text x="238" y="233" font-size="12" fill="#566262">72 ch · 1,805 rows</text>
+<text x="40" y="263" font-size="13" fill="#1f2a2a">level 2 · 4 cm</text>
+<rect x="132" y="251" width="32" height="16" rx="4" fill="#00897b"/>
+<text x="238" y="263" font-size="12" fill="#566262">144 ch · 1,282 rows</text>
+<text x="40" y="293" font-size="13" fill="#1f2a2a">level 3 · 8 cm</text>
+<rect x="132" y="281" width="64" height="16" rx="4" fill="#00897b"/>
+<text x="238" y="293" font-size="12" fill="#566262">288 ch · 527 rows</text>
+<text x="40" y="323" font-size="13" fill="#1f2a2a">level 4 · 16 cm</text>
+<rect x="132" y="311" width="96" height="16" rx="4" fill="#00897b"/>
+<text x="238" y="323" font-size="12" fill="#566262">432 ch · 130 rows</text>
+<path d="M190,348 v18 m-6,-7 l6,7 l6,-7" fill="none" stroke="#566262" stroke-width="2"/>
+<text x="202" y="362" font-size="13" fill="#566262">mean of the last rows</text>
+<rect x="20" y="370" width="340" height="36" rx="10" fill="#f3eee5" stroke="#e2d9ca"/>
+<text x="190" y="392" font-size="14" fill="#1f2a2a" text-anchor="middle" font-weight="700">Latent: 432 numbers per object</text>
+<path d="M366,388 h14" stroke="#d9622b" stroke-width="2"/>
+<text x="386" y="393" font-size="13" fill="#d9622b" font-weight="700">later: the latent space,</text>
+<text x="386" y="410" font-size="13" fill="#d9622b" font-weight="400">frozen vs fine-tuned</text>
+<path d="M190,408 v18 m-6,-7 l6,7 l6,-7" fill="none" stroke="#566262" stroke-width="2"/>
+<rect x="20" y="430" width="340" height="56" rx="10" fill="#f3eee5" stroke="#e2d9ca"/>
+<text x="190" y="452" font-size="14" fill="#1f2a2a" text-anchor="middle" font-weight="700">Head (new): 432 → 256 → 128 → 15</text>
+<text x="190" y="471" font-size="13" fill="#566262" text-anchor="middle">one score per class</text>
+</svg>

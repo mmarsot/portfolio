@@ -22,7 +22,8 @@ describe("blog page", () => {
   test("every published post card opens a page of the blog", () => {
     // Each finished post has its own page under blog/, reached from its card.
     const posts = page.querySelectorAll(".post-card:not(.post-in-progress)");
-    const postPages = new Set(listPages().filter((file) => /^blog\/.+\/index\.html$/.test(file)));
+    // A post's own pages (such as its explorer) sit below its folder and are reached from the post.
+    const postPages = new Set(listPages().filter((file) => /^blog\/[^/]+\/index\.html$/.test(file)));
     const targets = posts.map((post) =>
       resolveToFile("blog/index.html", post.querySelector("a")?.getAttribute("href") ?? ""),
     );

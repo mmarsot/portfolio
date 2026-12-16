@@ -1,0 +1,243 @@
+/*
+ * The pipeline explorer page: the pointcloud-xai viewer's layout (one 3D view
+ * with a step bar and a slider, knobs beside it) in the site's look. The 3D
+ * view stays dark in both themes, because the viewer draws light points and a
+ * grey floor grid on it. Other colours come from the variables in site.css.
+ */
+
+.explorer {
+  padding-top: 1.5rem;
+}
+
+.explorer h1 {
+  font-size: clamp(2rem, 5vw, 2.8rem);
+}
+
+.explorer-back {
+  margin-bottom: 0.75rem;
+}
+
+.explorer-intro {
+  max-width: 46rem;
+  color: var(--text-muted);
+}
+
+.explorer-credit {
+  margin-top: 1rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+}
+
+.layout {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+@media (min-width: 56rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+  }
+}
+
+.explorer button,
+.explorer select,
+.explorer input[type="file"] {
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+/* A file picker keeps the browser's long default width; on a phone it must still fit the screen. */
+.source .file {
+  max-width: 100%;
+}
+
+.explorer input[type="file"] {
+  max-width: 100%;
+}
+
+.explorer select {
+  max-width: 100%;
+  padding: 0.2rem 0.4rem;
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-bottom: 0.5rem;
+}
+
+.steps button {
+  padding: 0.15rem 0.6rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.steps button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--page-background);
+}
+
+/* The 3D view: dark in both themes, sized to stay in view with the slider below it. */
+.view {
+  position: relative;
+  height: min(62vh, 560px);
+  min-height: 300px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #232733, #111318);
+  border-radius: 12px;
+}
+
+.view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.view-title,
+.view-note {
+  position: absolute;
+  left: 0.75rem;
+  pointer-events: none;
+}
+
+.view-title {
+  top: 0.5rem;
+  color: #eef3ef;
+  font-weight: 700;
+}
+
+.view-note {
+  top: 2.1rem;
+  color: #a9bab6;
+  font-size: 0.85rem;
+}
+
+#step {
+  width: 100%;
+  margin: 0.5rem 0;
+  accent-color: var(--accent);
+}
+
+.caption p {
+  margin: 0 0 0.4rem;
+}
+
+.legend {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.gradient {
+  display: inline-block;
+  width: 90px;
+  height: 9px;
+  margin-right: 8px;
+  border-radius: 3px;
+  vertical-align: middle;
+}
+
+.gradient[hidden] {
+  display: none;
+}
+
+.glossary,
+.stats {
+  padding: 0.5rem 0.75rem;
+  background: var(--surface-muted);
+  border-radius: 10px;
+}
+
+.glossary {
+  margin-top: 0.5rem;
+}
+
+.glossary summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.glossary dl {
+  display: grid;
+  grid-template-columns: minmax(6rem, auto) 1fr;
+  gap: 0.25rem 0.75rem;
+  margin: 0.5rem 0 0;
+}
+
+.glossary dt {
+  font-weight: 700;
+}
+
+.glossary dd {
+  margin: 0;
+}
+
+.knobs fieldset {
+  margin: 0 0 0.6rem;
+  padding: 0.35rem 0.7rem 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.knobs legend {
+  padding: 0 0.25rem;
+  font-weight: 700;
+}
+
+.knobs output {
+  margin-left: 0.25rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.knobs select,
+.knobs input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.knobs label {
+  display: block;
+  font-size: 0.95rem;
+}
+
+/* The heatmap toggle on a step without a heatmap. */
+.knobs .off {
+  opacity: 0.45;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.1rem 0.75rem;
+  margin: 0;
+}
+
+.stats dt {
+  color: var(--text-muted);
+}
+
+.stats dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.status {
+  min-height: 1.5em;
+  color: var(--warning);
+}

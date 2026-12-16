@@ -14,12 +14,16 @@ check_file_lengths() {
   local failed=0 file lines soft hard
   while IFS= read -r file; do
     case "$file" in
-      # Generated files: the lockfile, the two built bundles with their licence
-      # texts, and the workflow player's recorded runs.
+      # Generated files: the lockfile, the built bundles with their licence
+      # texts, the workflow player's recorded runs and the explorer's bundles.
       package-lock.json | site/assets/js/detector/* | site/assets/js/private-ai/* | site/assets/data/company-flow/*) continue ;;
+      site/assets/js/pointcloud-explorer/* | site/blog/*/explorer/bundles/*) continue ;;
       # Binary files: images, fonts and PDFs have no lines to count.
-      *.jpg | *.png | *.pdf | *.woff2) continue ;;
+      *.jpg | *.png | *.webp | *.pdf | *.woff2) continue ;;
       docs/*.md | *.md) soft=150 hard=300 ;;
+      # A blog post is one long page of prose read top to bottom; splitting it
+      # into files would split the reader's page too.
+      site/blog/*/index.html) soft=400 hard=600 ;;
       *) soft=200 hard=300 ;;
     esac
     lines=$(wc -l < "$repo_root/$file")

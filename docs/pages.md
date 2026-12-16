@@ -54,6 +54,11 @@ class: no link and no page. When the post is published, give it a page at
 `site/blog/<post-name>/index.html` and turn its card into a link. The newest
 card spans the full width; later ones sit three to a row with a figure on top.
 
+The first post, part 1 of "Explaining a 3D point-cloud classifier", is out as a
+draft and the card for part 2 is in progress. The post has its own figures and
+an interactive explorer page
+([the point-cloud classifier post](blog-point-cloud-post.md)).
+
 ## The portrait
 
 Until a photo is added, the home page shows a decorative circle with initials

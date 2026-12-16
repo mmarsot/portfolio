@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 346" width="300" height="346" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+<title>Ordering puts the cubes in a list</title>
+<desc>A 4 by 4 grid. A z-shaped path visits every square once and numbers them 0 to 15, so squares close in the list are close in space. The list is cut into two groups of 8, teal and orange; the model uses groups of 1,024.</desc>
+<rect width="300" height="346" fill="#ffffff"/>
+<rect x="18" y="216" width="66" height="66" fill="#d7efe9" stroke="#ffffff" stroke-width="2"/>
+<rect x="84" y="216" width="66" height="66" fill="#d7efe9" stroke="#ffffff" stroke-width="2"/>
+<rect x="18" y="150" width="66" height="66" fill="#d7efe9" stroke="#ffffff" stroke-width="2"/>
+<rect x="84" y="150" width="66" height="66" fill="#d7efe9" stroke="#ffffff" stroke-width="2"/>
+<rect x="150" y="216" width="66" height="66" fill="#d7efe9" stroke="#ffffff" stroke-width="2"/>
+<rect x="216" y="216" width="66" height="66" fill="#d7efe9" stroke="#ffffff" stroke-width="2"/>
+<rect x="150" y="150" width="66" height="66" fill="#d7efe9" stroke="#ffffff" stroke-width="2"/>
+<rect x="216" y="150" width="66" height="66" fill="#d7efe9" stroke="#ffffff" stroke-width="2"/>
+<rect x="18" y="84" width="66" height="66" fill="#fbe3d6" stroke="#ffffff" stroke-width="2"/>
+<rect x="84" y="84" width="66" height="66" fill="#fbe3d6" stroke="#ffffff" stroke-width="2"/>
+<rect x="18" y="18" width="66" height="66" fill="#fbe3d6" stroke="#ffffff" stroke-width="2"/>
+<rect x="84" y="18" width="66" height="66" fill="#fbe3d6" stroke="#ffffff" stroke-width="2"/>
+<rect x="150" y="84" width="66" height="66" fill="#fbe3d6" stroke="#ffffff" stroke-width="2"/>
+<rect x="216" y="84" width="66" height="66" fill="#fbe3d6" stroke="#ffffff" stroke-width="2"/>
+<rect x="150" y="18" width="66" height="66" fill="#fbe3d6" stroke="#ffffff" stroke-width="2"/>
+<rect x="216" y="18" width="66" height="66" fill="#fbe3d6" stroke="#ffffff" stroke-width="2"/>
+<polyline points="51,249 117,249 51,183 117,183 183,249 249,249 183,183 249,183 51,117 117,117 51,51 117,51 183,117 249,117 183,51 249,51" fill="none" stroke="#566262" stroke-width="2"/>
+<circle cx="51" cy="249" r="13" fill="#00897b"/>
+<text x="51" y="254" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">0</text>
+<circle cx="117" cy="249" r="13" fill="#00897b"/>
+<text x="117" y="254" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">1</text>
+<circle cx="51" cy="183" r="13" fill="#00897b"/>
+<text x="51" y="188" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">2</text>
+<circle cx="117" cy="183" r="13" fill="#00897b"/>
+<text x="117" y="188" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">3</text>
+<circle cx="183" cy="249" r="13" fill="#00897b"/>
+<text x="183" y="254" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">4</text>
+<circle cx="249" cy="249" r="13" fill="#00897b"/>
+<text x="249" y="254" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">5</text>
+<circle cx="183" cy="183" r="13" fill="#00897b"/>
+<text x="183" y="188" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">6</text>
+<circle cx="249" cy="183" r="13" fill="#00897b"/>
+<text x="249" y="188" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">7</text>
+<circle cx="51" cy="117" r="13" fill="#d9622b"/>
+<text x="51" y="122" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">8</text>
+<circle cx="117" cy="117" r="13" fill="#d9622b"/>
+<text x="117" y="122" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">9</text>
+<circle cx="51" cy="51" r="13" fill="#d9622b"/>
+<text x="51" y="56" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">10</text>
+<circle cx="117" cy="51" r="13" fill="#d9622b"/>
+<text x="117" y="56" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">11</text>
+<circle cx="183" cy="117" r="13" fill="#d9622b"/>
+<text x="183" y="122" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">12</text>
+<circle cx="249" cy="117" r="13" fill="#d9622b"/>
+<text x="249" y="122" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">13</text>
+<circle cx="183" cy="51" r="13" fill="#d9622b"/>
+<text x="183" y="56" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">14</text>
+<circle cx="249" cy="51" r="13" fill="#d9622b"/>
+<text x="249" y="56" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">15</text>
+<text x="18" y="312" font-size="13" fill="#1f2a2a">Numbers: place in the list.</text>
+<text x="18" y="332" font-size="13" fill="#1f2a2a">Teal: group 1 (places 0–7) · orange: group 2</text>
+</svg>

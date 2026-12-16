@@ -54,6 +54,9 @@ describe("no third-party loading", () => {
     // after the visitor chooses to download the model; that worker lets out nothing but
     // model file downloads (tests/private-ai.test.mjs).
     const modelWorker = "assets/js/private-ai-worker.js";
+    // The pipeline explorer's viewer fetches its own bundles from its page's folder, a same-origin
+    // read; tests/explorer.test.mjs checks that this is the only request it can make.
+    const explorerViewer = "assets/js/pointcloud-explorer/viewer.js";
     const modelBundle = (file) => file.startsWith("assets/js/private-ai/");
     const networkApi = /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)\b/;
     // A worker is allowed only in the form whose URL can be checked: a relative path from the script.
@@ -69,7 +72,7 @@ describe("no third-party loading", () => {
         const broken = [...imports, ...workers].filter(
           (url) => isExternal(url) || !existsSync(path.join(siteRoot, path.posix.dirname(file), url)),
         );
-        const network = file === modelWorker ? undefined : networkApi.exec(text)?.[0];
+        const network = [modelWorker, explorerViewer].includes(file) ? undefined : networkApi.exec(text)?.[0];
         const otherWorkers = (text.match(/\b(?:Shared)?Worker\s*\(/g) ?? []).length - workers.length;
         return [
           ...broken.map((url) => ({ file, url })),
