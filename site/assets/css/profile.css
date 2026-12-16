@@ -1,7 +1,8 @@
 /*
  * The home page, which presents Mathieu: the introduction beside a portrait,
- * the four areas of work with a figure each, the skills, and three cards that
- * lead to Research, Blog and Projects. Colours come from the variables in site.css.
+ * the skills, and three cards that lead to Research, Blog and Projects. The
+ * research themes have their own file, themes.css. Colours come from the
+ * variables in site.css.
  */
 
 /* ---------- Introduction and portrait ---------- */
@@ -72,8 +73,7 @@
   }
 }
 
-/* ---------- Areas of work: one card each, with its figure on top ---------- */
-.domain-list,
+/* ---------- Lists of cards: the section doors, three to a row ---------- */
 .door-list {
   display: grid;
   gap: 1.25rem;
@@ -83,66 +83,18 @@
 }
 
 @media (min-width: 48rem) {
-  .domain-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .door-list,
   .skill-groups {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-.domain-card,
 .door-card,
 .skill-groups > div {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 18px;
   box-shadow: var(--shadow);
-}
-
-.domain-card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  padding: 0 1.25rem 1rem;
-}
-
-/* Figures are white-backed research images, so they keep a white ground in both themes. */
-.domain-card figure {
-  margin: 0 -1.25rem 1rem;
-  background: #fff;
-  border-bottom: 1px solid var(--border);
-}
-
-.domain-card img {
-  display: block;
-  width: 100%;
-  height: 11rem;
-  object-fit: cover;
-}
-
-.domain-card .figure-contain img {
-  object-fit: contain;
-}
-
-.domain-card figcaption {
-  padding: 0.3rem 1.25rem;
-  background: var(--surface);
-  color: var(--text-muted);
-  font-size: 0.8rem;
-}
-
-.domain-card p {
-  color: var(--text-muted);
-}
-
-/* Where the area can be seen, pinned to the bottom of the card. */
-.domain-card .shown-in {
-  margin: auto 0 0;
-  color: var(--text);
-  font-size: 0.95rem;
 }
 
 /* ---------- Skills, grouped, without levels ---------- */

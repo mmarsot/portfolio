@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="assets/css/components.css" />
     <link rel="stylesheet" href="assets/css/cards.css" />
     <link rel="stylesheet" href="assets/css/profile.css" />
+    <link rel="stylesheet" href="assets/css/themes.css" />
     <link rel="stylesheet" href="assets/css/identity.css" />
   </head>
   <body>
@@ -80,9 +81,12 @@
 
       <section id="work" class="section page-width" aria-labelledby="work-title">
         <h2 id="work-title">What I work on</h2>
-        <p class="muted">Each area links to public work that shows it.</p>
-        <ul class="domain-list">
-          <li class="domain-card">
+        <p class="lead">
+          My research began with 3D humans in motion. It now turns to AI that people can rely on: models whose
+          decisions can be explained, and language models that hold up in real products.
+        </p>
+        <ol class="theme-list">
+          <li id="theme-3d-motion" class="theme-card">
             <figure>
               <img
                 src="assets/img/motionspace-intro.jpg"
@@ -92,39 +96,53 @@
               />
               <figcaption>Figure: arXiv:2106.04387, Fig. 1</figcaption>
             </figure>
-            <h3>Generative models of 3D human motion</h3>
-            <p>
-              Models that generate and complete sequences of dense 3D bodies, and transfer a motion from one
-              body shape to another.
-            </p>
-            <p class="shown-in">
-              <strong>Shown in:</strong> <a href="research/#thesis">PhD thesis</a> ·
-              <a href="research/#paper-3dv-2022">3DV 2022</a>,
-              <a href="research/#paper-3dv-2024">3DV 2024</a> (first author, equal contribution)
-            </p>
+            <div class="theme-body">
+              <p class="theme-stage">Foundation · PhD</p>
+              <h3>3D humans in motion</h3>
+              <p>
+                How can a model learn to generate, complete and transfer the motion of a real 3D body, when
+                the data are sparse, noisy scans with no correspondences between frames? My PhD built
+                generative models of dense 3D human motion and fitted body models to point clouds captured in
+                a multi-camera studio. Learning from messy real-world 3D data is the base the rest of my work
+                builds on.
+              </p>
+              <h4>Selected work</h4>
+              <ul class="work-list">
+                <li>
+                  <span class="work-kind">Thesis</span>
+                  <a href="research/#thesis">Data driven representation and synthesis of 3D human motion</a>
+                </li>
+                <li>
+                  <span class="work-kind">Paper</span>
+                  <a href="research/#paper-3dv-2022"
+                    >A structured latent space for human body motion generation</a
+                  >
+                  <span class="work-note">3DV 2022</span>
+                </li>
+                <li>
+                  <span class="work-kind">Paper</span>
+                  <a href="research/#paper-3dv-2024">Correspondence-free online human motion retargeting</a>
+                  <span class="work-note">3DV 2024, first author, equal contribution</span>
+                </li>
+                <li>
+                  <span class="work-kind">Preprint</span>
+                  <a href="research/#paper-preprint-2022"
+                    >Representing motion as a sequence of latent primitives</a
+                  >
+                  <span class="work-note">2022</span>
+                </li>
+                <li>
+                  <span class="work-kind">Dataset</span>
+                  <a href="research/#paper-cviu-2023"
+                    >4DHumanOutfit, 4D captures of people in varying outfits</a
+                  >
+                  <span class="work-note">CVIU 2023, co-author</span>
+                </li>
+              </ul>
+            </div>
           </li>
-          <li class="domain-card">
+          <li id="theme-explainable-ai" class="theme-card">
             <figure>
-              <img
-                src="assets/img/thesis-fit-walk.jpg"
-                width="1000"
-                height="369"
-                alt="A template body mesh fitted to a walking sequence of unaligned point clouds."
-              />
-              <figcaption>Figure: PhD thesis, Fig. 1.2</figcaption>
-            </figure>
-            <h3>3D data: point clouds and body models</h3>
-            <p>
-              Fitting body models to sparse, noisy point clouds without correspondences, and capturing people
-              in motion in a multi-camera studio.
-            </p>
-            <p class="shown-in">
-              <strong>Shown in:</strong> <a href="research/#thesis">PhD thesis</a> ·
-              <a href="research/#paper-cviu-2023">4DHumanOutfit dataset</a>
-            </p>
-          </li>
-          <li class="domain-card">
-            <figure class="figure-contain">
               <img
                 src="assets/img/attribution-sketch.svg"
                 width="420"
@@ -133,33 +151,72 @@
               />
               <figcaption>Illustration drawn for this page, not a result.</figcaption>
             </figure>
-            <h3>Explainable AI</h3>
-            <p>
-              Methods that show what a model relies on when it decides. My first blog post applies them to a
-              classifier of 3D point clouds.
-            </p>
-            <p class="shown-in">
-              <strong>Shown in:</strong> <a href="blog/">first blog post (in progress)</a>
-            </p>
+            <div class="theme-body">
+              <p class="theme-stage">Current focus</p>
+              <h3>Explainable AI</h3>
+              <p>
+                When a model makes a decision, what in its input did it rely on? Explainability methods answer
+                by attributing the decision to parts of the input, which matters wherever a model's output
+                feeds a real choice. I start with 3D point clouds, where the answer can be shown directly on
+                the shape.
+              </p>
+              <h4>Selected work</h4>
+              <ul class="work-list">
+                <li class="work-in-progress">
+                  <span class="work-kind">Blog post</span>
+                  <span>Explaining a 3D point-cloud classifier</span>
+                  <span class="badge badge-wip">First write-up, in progress</span>
+                </li>
+                <li class="work-to-come">More posts will follow as the work goes on.</li>
+              </ul>
+            </div>
           </li>
-          <li class="domain-card">
-            <figure class="figure-contain">
+          <li id="theme-llm-production" class="theme-card">
+            <figure>
               <img
                 src="assets/img/company-checkpoint.svg"
                 width="960"
                 height="620"
-                alt="Diagram of a checkpoint that removes personal details before a message reaches an AI assistant."
+                alt="Diagram of an AI assistant inside a made-up company, with a privacy checkpoint on everything it sends on."
               />
-              <figcaption>Figure: from the project page on this site</figcaption>
+              <figcaption>Figure: from the Privacy Coach project page on this site</figcaption>
             </figure>
-            <h3>Private, on-device AI</h3>
-            <p>
-              Small models that run in the browser, so personal details are found and removed before a message
-              leaves the computer.
-            </p>
-            <p class="shown-in"><strong>Shown in:</strong> <a href="projects/">Projects</a></p>
+            <div class="theme-body">
+              <p class="theme-stage">Current focus</p>
+              <h3>LLMs in production</h3>
+              <p>
+                What does it take for a language model to work inside a real product? It has to be integrated
+                with the tools and documents it relies on, retrieve the right information, keep private data
+                where it belongs, and be evaluated before anyone trusts it. I build private AI that runs on
+                the user's own device, and evaluations that replay an AI assistant through realistic scenarios
+                and check what got through.
+              </p>
+              <h4>Selected work</h4>
+              <ul class="work-list">
+                <li>
+                  <span class="work-kind">Project</span>
+                  <a href="projects/insusty-privacy-coach/">Insusty Privacy Coach</a>
+                  <span class="work-note">Redacts what you send to AI chats, on your own computer</span>
+                </li>
+                <li>
+                  <span class="work-kind">Benchmark</span>
+                  <a href="https://github.com/mmarsot/InsustyPrivacyCoachEvaluation">InsustyReviewBench</a>
+                  <span class="work-note">The open benchmark of the Privacy Coach's detector</span>
+                </li>
+                <li>
+                  <span class="work-kind">Evaluation</span>
+                  <span>AI evaluation workbench</span>
+                  <span class="work-note">Inspect evaluations coupled with a RAG agent; private code</span>
+                </li>
+                <li>
+                  <span class="work-kind">Demo</span>
+                  <a href="projects/insusty-privacy-coach/company-flow/">Company workflow player</a>
+                  <span class="work-note">Recorded runs from the workbench, replayed in your browser</span>
+                </li>
+              </ul>
+            </div>
           </li>
-        </ul>
+        </ol>
       </section>
 
       <section id="skills" class="section page-width" aria-labelledby="skills-title">

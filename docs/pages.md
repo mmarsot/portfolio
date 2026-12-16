@@ -1,8 +1,7 @@
 # The site's pages
 
-The home page (`site/index.html`) presents Mathieu: an introduction, the four
-areas of work with a figure and the public work that shows each, the skills,
-and three cards leading to the sections. Each section has its own page:
+The home page (`site/index.html`) presents Mathieu: an introduction, the
+research themes, the skills, and three cards leading to the sections. Each section has its own page:
 
 | Page     | File                       | What it holds                                                       |
 | -------- | -------------------------- | ------------------------------------------------------------------- |
@@ -21,6 +20,17 @@ The pages are a profile: research, public projects and the blog. They name no
 employer, client or sector, carry no CV figures and state only confirmed,
 public facts. Research figures come from the thesis and the papers' arXiv
 versions, with their source under each one.
+
+## Research themes
+
+"What I work on" presents one card per research theme, the way a researcher
+presents a domain: the foundation first (the PhD on 3D humans in motion), then
+the current focus (explainable AI, then LLMs in production). Each card has a
+figure, a stage label, a few sentences on the question and why it matters, and
+a "Selected work" list whose items each carry their kind (paper, post,
+project...). Work still being written is listed without a link and marked in
+progress. Private code is described, never linked. Styles are in
+`site/assets/css/themes.css`.
 
 ## Research
 
