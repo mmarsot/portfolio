@@ -1,6 +1,7 @@
 /*
- * The home page's project cards. Each card is one link to its project, with a
- * preview across the top. Colours come from the variables in site.css.
+ * The Projects page's cards. Each card is one link to its project, with a
+ * preview across the top; the home page reuses .card-link for its section
+ * cards. Colours come from the variables in site.css.
  */
 
 .project-list {

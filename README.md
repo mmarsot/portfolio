@@ -1,6 +1,7 @@
 # portfolio
 
-Portfolio site: projects and demos, served by GitHub Pages at
+Mathieu Marsot's portfolio: an about-me home page with Research, Blog and
+Projects pages, served by GitHub Pages at
 <https://mmarsot.github.io/portfolio/>.
 
 It is a plain static site: hand-written HTML and CSS in `site/`, no build step,
