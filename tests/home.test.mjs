@@ -78,6 +78,19 @@ describe("research themes on the home page", () => {
     }
   });
 
+  test("wherever the made-up chair drawing appears, the page says it is not a result", () => {
+    // The drawing has an importance legend, so a visitor must be told beside it that it is an
+    // illustration, not an attribution anyone measured.
+    const drawings = listPages().flatMap((page) =>
+      readPage(page)
+        .querySelectorAll("img")
+        .filter((image) => image.getAttribute("src").endsWith("attribution-sketch.svg"))
+        .map((image) => ({ page, around: image.parentNode.text.replace(/\s+/g, " ") })),
+    );
+    assert.ok(drawings.length > 0, "the drawing is shown");
+    for (const { page, around } of drawings) assert.match(around, /illustration .*not a result/i, page);
+  });
+
   test("the Privacy Coach card's diagram has titles large enough to read", () => {
     // On a desktop screen the card is about 270 px wide and its picture 160 px tall; a visitor
     // reads every label of the diagram there, at 11 px or more.
