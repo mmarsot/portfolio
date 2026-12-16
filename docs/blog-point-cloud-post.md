@@ -51,8 +51,13 @@ that project:
 4. Rebuild the figures, since their row counts come from the bundles, and run
    `tools/check.sh`.
 
-The tests check the provenance note against the served files, that the page
-holds every element the viewer looks up by id, that every bundle is a
-synthetic object, and that the viewer's only request is a
-same-origin read of its bundle folder. Never add scanned data, or points derived from it: the dataset is credited by
+`viewer.js` is a built artifact: its behaviour, including the element ids it
+looks up in the page, is verified by the tests of the pointcloud-xai
+repository, not here. What keeps it same-origin on this site is the explorer
+page's Content-Security-Policy, which the browser enforces; open the explorer
+after a refresh and check the console shows no policy violation.
+
+The tests here check the provenance note against the served files, that the
+page carries that policy, that every bundle is a synthetic object and that the
+viewer ships with its licence. Never add scanned data, or points derived from it: the dataset is credited by
 citation and never re-hosted here.

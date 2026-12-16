@@ -54,11 +54,11 @@ describe("no third-party loading", () => {
     // after the visitor chooses to download the model; that worker lets out nothing but
     // model file downloads (tests/private-ai.test.mjs).
     const modelWorker = "assets/js/private-ai-worker.js";
-    // The pipeline explorer's viewer fetches its own bundles from its page's folder, a same-origin
-    // read; tests/explorer.test.mjs checks that this is the only request it can make.
+    // The pipeline explorer's viewer may use fetch, and no other network API, to read its bundles:
+    // its page's Content-Security-Policy keeps that same-origin (tests/explorer.test.mjs).
     const explorerViewer = "assets/js/pointcloud-explorer/viewer.js";
     const modelBundle = (file) => file.startsWith("assets/js/private-ai/");
-    const networkApi = /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)\b/;
+    const networkApi = /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)\b/g;
     // A worker is allowed only in the form whose URL can be checked: a relative path from the script.
     const siteWorker = /\bnew\s+Worker\(\s*new\s+URL\(\s*["'`]([^"'`]+)["'`]\s*,\s*import\.meta\.url\s*\)/g;
     const offenders = listSiteFiles()
@@ -72,7 +72,10 @@ describe("no third-party loading", () => {
         const broken = [...imports, ...workers].filter(
           (url) => isExternal(url) || !existsSync(path.join(siteRoot, path.posix.dirname(file), url)),
         );
-        const network = [modelWorker, explorerViewer].includes(file) ? undefined : networkApi.exec(text)?.[0];
+        const network =
+          file === modelWorker
+            ? undefined
+            : text.match(networkApi)?.find((api) => !(file === explorerViewer && api === "fetch"));
         const otherWorkers = (text.match(/\b(?:Shared)?Worker\s*\(/g) ?? []).length - workers.length;
         return [
           ...broken.map((url) => ({ file, url })),

@@ -81,7 +81,7 @@
       <section id="explorer" class="section page-width post" aria-labelledby="explorer-title">
         <h2 id="explorer-title">Explore the pipeline yourself</h2>
         <p>
-          Before the model sees an object, nine steps prepare it. The explorer shows one object going through
+          Nine steps lead from a scan to what the model works on. The explorer shows one object going through
           each of them in 3D: turn it, zoom, and change the knobs (up axis, random stretch, voxel size,
           pooling level) to see what each step does. A heatmap shows what changed at a step, where that makes
           sense. The objects are a chair, a table and a mug built from simple solids. No scanned data is
@@ -349,9 +349,9 @@
         <p>
           Validation reads higher than test on every variant. The epoch is the best of 300 validation scores,
           the validation set is small (348 objects), and on PB_T50_RS the leak above adds a little. Only the
-          test numbers are unbiased. Training has nothing left to learn well before the end: training accuracy
-          reaches 99.9 % by about epoch 100 on all three variants, and validation then moves by about half a
-          point.
+          test numbers are free of the epoch-selection bias. Training has nothing left to learn well before
+          the end: training accuracy reaches 99.9 % by about epoch 100 on all three variants, and validation
+          then moves by about half a point.
         </p>
         <p>The mistakes are not spread evenly. On the PB_T50_RS test set, five pairs of classes stand out:</p>
         <figure class="post-figure figure-wide">

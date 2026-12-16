@@ -2,11 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- The built viewer may load nothing from another origin; the browser enforces it. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Pipeline explorer: from scan to network input · Mathieu Marsot</title>
     <meta
       name="description"
-      content="An interactive 3D explorer: one synthetic object through every step that prepares it for a point-cloud transformer."
+      content="An interactive 3D explorer: one synthetic object through every step from a scan to what a point-cloud transformer works on."
     />
     <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../../../assets/css/site.css" />
@@ -37,9 +39,9 @@
       <p class="explorer-back"><a href="../">← Back to the post</a></p>
       <h1>From scan to network input</h1>
       <p class="explorer-intro">
-        One object through every step that prepares it for a point-cloud transformer. Drag to turn it, scroll
-        or pinch to zoom, and use the knobs to see what each step does. The objects are built from simple
-        solids: no scanned data is published here.
+        One object through every step from a scan to what a point-cloud transformer works on. Drag to turn it,
+        scroll or pinch to zoom, and use the knobs to see what each step does. The objects are built from
+        simple solids: no scanned data is published here.
       </p>
       <div class="source">
         <label

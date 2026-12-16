@@ -1,8 +1,7 @@
 /*
- * A blog post page: prose at a readable width, figures on white cards (the
- * charts and sketches are static images drawn for a light background), a
- * three-up row of sketches that stacks on phones, notes and data tables.
- * Colours come from the variables in site.css.
+ * A blog post page: prose at a readable width, figure sizes (the card itself is
+ * in components.css), a three-up row of sketches that stacks on phones, notes
+ * and data tables. Colours come from the variables in site.css.
  */
 
 /* Prose and lists keep the line length of the rest of the site. */
@@ -33,20 +32,9 @@
   border-radius: 8px;
 }
 
-/* Figures: white cards in both themes, because the images are drawn on white. */
 .post-figure {
   max-width: 46rem;
   margin: 1.25rem 0 1.5rem;
-  overflow: hidden;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-
-.post-figure img {
-  display: block;
-  width: 100%;
-  height: auto;
 }
 
 /* Charts and diagrams stay near their drawn size instead of growing past it. */
@@ -57,9 +45,6 @@
 
 .post-figure figcaption {
   padding: 0.5rem 0.85rem;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  color: var(--text-muted);
   font-size: 0.9rem;
 }
 
@@ -133,9 +118,4 @@
 
 .references li {
   margin-bottom: 0.6rem;
-}
-
-.post-meta {
-  color: var(--text-muted);
-  font-size: 0.9rem;
 }

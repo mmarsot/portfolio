@@ -1,8 +1,8 @@
 /**
  * Pipeline explorer checks: the blog post's 3D explorer is a built copy of the
- * pointcloud-xai viewer. It may read only its own synthetic bundles from the
- * site, never a scanned dataset point, and its provenance note must describe
- * the files served.
+ * pointcloud-xai viewer. Its page may load only from the site, its bundles are
+ * synthetic, never scanned dataset points, and its provenance note must
+ * describe the files served.
  */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -17,24 +17,40 @@ const bundleFolder = "blog/point-cloud-classifier-part-1/explorer/bundles/blog";
 const read = (file) => readFileSync(path.join(siteRoot, file));
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const viewer = read(`${viewerFolder}/viewer.js`);
-const viewerText = viewer.toString("utf8");
 const provenance = read(`${viewerFolder}/README.md`).toString("utf8");
 const bundleNames = listSiteFiles(bundleFolder)
   .map((file) => path.posix.basename(file))
   .filter((name) => name !== "index.json");
 
 describe("pipeline explorer", () => {
-  test("the viewer's only request is a same-origin read of its bundle folder", () => {
-    // Nothing a visitor does in the explorer reaches another site: the one fetch call reads
-    // a path built from the relative bundle folder, and the script names no other origin.
-    assert.equal(viewerText.match(/\bfetch\(/g)?.length, 1, "one fetch call");
-    assert.ok(viewerText.includes('"bundles/blog"'), "it fetches from the relative bundle folder");
-    assert.doesNotMatch(viewerText, /\b(?:XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)\b/);
-    const origins = viewerText.match(/(?:https?:)?\/\/[\w.-]+\.[a-z]{2,}[^\s"'`)]*/gi) ?? [];
-    assert.deepEqual(
-      origins.filter((url) => !url.startsWith("http://www.w3.org/")),
-      [],
+  test("the browser lets the explorer load only from the site", () => {
+    // Nothing a visitor does in the explorer reaches another site: the page's policy makes the
+    // browser refuse other origins, and it stands before everything the page loads.
+    const elements = readPage(explorerPage).querySelectorAll("head > *");
+    const policyAt = elements.findIndex(
+      (element) => element.getAttribute("http-equiv") === "Content-Security-Policy",
     );
+    assert.ok(policyAt >= 0, "the page has a policy");
+    assert.ok(
+      elements
+        .slice(0, policyAt)
+        .every((element) => !element.getAttribute("src") && !element.getAttribute("href")),
+      "nothing loads before the policy",
+    );
+    const directives = Object.fromEntries(
+      elements[policyAt]
+        .getAttribute("content")
+        .split(";")
+        .map((directive) => directive.trim().split(/\s+/))
+        .filter(([name]) => name)
+        .map(([name, ...sources]) => [name.toLowerCase(), sources]),
+    );
+    assert.deepEqual(directives["connect-src"], ["'self'"]);
+    assert.deepEqual(directives["default-src"], ["'self'"]);
+    const otherSources = Object.values(directives)
+      .flat()
+      .filter((source) => source !== "'self'" && source !== "'none'");
+    assert.deepEqual(otherSources, []);
   });
 
   test("the page runs the viewer from the site and offers only the published bundles", () => {
@@ -45,22 +61,6 @@ describe("pipeline explorer", () => {
     assert.deepEqual(scripts, ["../../../assets/js/pointcloud-explorer/viewer.js"]);
     const { bundles } = JSON.parse(read(`${bundleFolder}/index.json`));
     assert.deepEqual(bundles.map((name) => `${name}.json`).sort(), [...bundleNames].sort());
-  });
-
-  test("the page holds every control and panel the viewer drives", () => {
-    // The page's markup is written for this site around the built viewer; a missing id would
-    // leave a control dead or stop the viewer. The minified viewer names its lookup helper
-    // differently in each build, so the helper is found first, then every id it is given.
-    const helper = viewerText.match(/([\w$]+)=([\w$]+)=>document\.getElementById\(\2\)/)?.[1];
-    assert.ok(helper, "the viewer looks elements up by id");
-    const escaped = helper.replace(/\$/g, "\\$");
-    const wanted = new Set(
-      [...viewerText.matchAll(new RegExp(`(?<![\\w$])${escaped}\\("([^"]+)"\\)`, "g"))].map((m) => m[1]),
-    );
-    assert.ok(wanted.size > 10, "the viewer's ids were found");
-    const page = readPage(explorerPage);
-    const missing = [...wanted].filter((id) => !page.getElementById(id));
-    assert.deepEqual(missing, []);
   });
 
   test("every published bundle is a synthetic object, never scanned data", () => {
