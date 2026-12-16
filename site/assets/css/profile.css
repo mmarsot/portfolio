@@ -175,6 +175,13 @@
   object-fit: contain;
 }
 
+.door-card .figure-source {
+  margin: -0.95rem -1.25rem 0;
+  padding: 0.3rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+
 .door-kicker {
   color: var(--accent-strong);
   font-size: 0.8rem;
