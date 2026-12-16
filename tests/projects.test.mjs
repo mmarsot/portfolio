@@ -42,6 +42,21 @@ describe("project pages", () => {
     assert.deepEqual(unlisted, [], "add each project to the list in site/projects/index.html");
   });
 
+  test("the Privacy Coach card links its open benchmark and its company workflow player", () => {
+    // A visitor finds the project's public companions from the list, without opening the project first.
+    const card = readPage(listPage)
+      .querySelectorAll(".project-card")
+      .find((item) => /Privacy Coach/.test(item.querySelector("h3")?.text));
+    const status = card?.querySelectorAll(".project-status a").map((link) => link.getAttribute("href")) ?? [];
+    assert.ok(status.includes("https://github.com/mmarsot/InsustyPrivacyCoachEvaluation"), "open benchmark");
+    assert.ok(
+      status.some(
+        (href) => resolveToFile(listPage, href) === "projects/insusty-privacy-coach/company-flow/index.html",
+      ),
+      "company workflow player",
+    );
+  });
+
   test("every project page links back to the Projects page", () => {
     // A visitor who lands on a project page from a search can find the others.
     const deadEnds = projectPages.filter((page) => !linkedPages(page).has(listPage));

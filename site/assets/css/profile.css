@@ -41,8 +41,26 @@
   font-weight: 700;
 }
 
+/* Each pill jumps to its theme card below. */
+.role-list a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.role-list a:hover,
+.role-list a:focus-visible {
+  text-decoration: underline;
+}
+
+/* The public profiles: one quiet row of text links, since the header already leads to the sections. */
 .profile-links {
-  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  font-weight: 700;
+  list-style: none;
 }
 
 /* Holds the place of the portrait until a photo is added; decorative, so hidden from screen readers. */
@@ -152,13 +170,9 @@
   border-bottom: 1px solid var(--border);
 }
 
-/* The blog's card has no figure yet: a striped band says the post is still being written. */
-.door-thumb-wip {
-  display: grid;
-  place-items: center;
-  background: repeating-linear-gradient(45deg, var(--warning-soft) 0 10px, var(--surface) 10px 20px);
-  color: var(--warning);
-  font-weight: 700;
+/* The blog's card shows the post's line drawing whole, not cropped. */
+.door-card-sketch .door-thumb {
+  object-fit: contain;
 }
 
 .door-kicker {

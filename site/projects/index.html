@@ -6,8 +6,21 @@
     <title>Projects · Mathieu Marsot</title>
     <meta
       name="description"
-      content="Things Mathieu Marsot builds, with a page for each: what the project does, how it works and where to find it."
+      content="Software Mathieu Marsot builds and ships, from a browser extension to its open benchmark."
     />
+    <!-- Link previews need absolute URLs, the one exception to relative paths (AGENTS.md). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Projects · Mathieu Marsot" />
+    <meta
+      property="og:description"
+      content="Software Mathieu Marsot builds and ships, from a browser extension to its open benchmark."
+    />
+    <meta property="og:url" content="https://mmarsot.github.io/portfolio/projects/" />
+    <meta property="og:image" content="https://mmarsot.github.io/portfolio/assets/img/share-card.png" />
+    <meta property="og:image:alt" content="Mathieu Marsot, his three research themes and a chair drawing" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1a1a" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../assets/css/site.css" />
     <link rel="stylesheet" href="../assets/css/type.css" />
@@ -34,9 +47,7 @@
     <main id="main">
       <section class="hero page-width" aria-labelledby="page-title">
         <h1 id="page-title">Projects</h1>
-        <p class="lead">
-          Things I build, with a page for each: what the project does, how it works and where to find it.
-        </p>
+        <p class="lead">Software I build and ship, from a browser extension to its open benchmark.</p>
       </section>
 
       <!-- One list item per project page under projects/. Add new projects here. -->
@@ -57,6 +68,12 @@
                 A Chrome extension that finds secrets and personal details in what you send to ChatGPT, Claude
                 and Gemini, and redacts them on your own computer before they leave the browser. The page also
                 shows how the same detector could guard an AI assistant inside a company.
+              </p>
+              <!-- Sits above the card-wide link (cards.css), so its own links stay clickable. -->
+              <p class="project-status">
+                Live on the Chrome Web Store · with its
+                <a href="https://github.com/mmarsot/InsustyPrivacyCoachEvaluation">open benchmark</a> and a
+                <a href="insusty-privacy-coach/company-flow/">company workflow player</a>
               </p>
               <ul class="tags" aria-label="Topics">
                 <li>Privacy</li>
