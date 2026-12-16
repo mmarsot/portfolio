@@ -22,8 +22,8 @@
   box-shadow: var(--shadow);
 }
 
-/* From tablet width up, the figure sits beside the text instead of above it. */
-@media (min-width: 48rem) {
+/* On wide screens the figure sits beside the text instead of above it. */
+@media (min-width: 64rem) {
   .theme-card {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
@@ -38,7 +38,7 @@
   border-bottom: 1px solid var(--border);
 }
 
-@media (min-width: 48rem) {
+@media (min-width: 64rem) {
   .theme-card figure {
     border-right: 1px solid var(--border);
     border-bottom: 0;

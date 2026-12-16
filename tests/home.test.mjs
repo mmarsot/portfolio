@@ -31,8 +31,13 @@ describe("research themes on the home page", () => {
     // The newest theme groups the Privacy Coach and the evaluation workbench under one heading.
     const theme = themes.find((card) => /LLMs in production/i.test(card.querySelector("h3")?.text));
     assert.ok(theme, "the theme is shown");
-    assert.match(theme.text, /Privacy Coach/);
-    assert.match(theme.text, /evaluation workbench/i);
+    const work = theme.querySelectorAll(".work-list > li").map((item) => item.text);
+    for (const name of [/Privacy Coach/, /evaluation workbench/i]) {
+      assert.ok(
+        work.some((text) => name.test(text)),
+        `selected work lists ${name}`,
+      );
+    }
   });
 
   test("every theme explains its question and lists selected work, each tagged by kind", () => {
