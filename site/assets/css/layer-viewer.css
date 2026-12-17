@@ -1,0 +1,168 @@
+/*
+ * The layer viewer inside a blog post: the pointcloud-xai viewer's own pieces
+ * (map, scrub bar, class key, score curve) on top of explorer.css, in the
+ * site's look. The map stays light in both themes, because the class colours
+ * are the study's palette, chosen for a light background.
+ */
+
+/* In a post the viewer sits under the section text, not at the top of a page. */
+.post > .layer-viewer {
+  padding-top: 0.5rem;
+}
+
+.layer-viewer .data-note {
+  color: var(--accent);
+}
+
+.layer-viewer .data-note:empty {
+  display: none;
+}
+
+/* The long dataset names must not push the menu past a phone's screen. */
+.layer-viewer .source label {
+  max-width: 100%;
+}
+
+/* The map is square under its title: on a phone it is only as tall as the screen is wide. */
+.map-view {
+  height: min(70vh, 640px, calc(100vw + 3rem));
+  background: #fbfbf9;
+}
+
+.map-view .view-title {
+  color: #191919;
+}
+
+.map-view .view-note {
+  color: #555b66;
+}
+
+/* A finger on the map still scrolls the page up and down; a tap names the dot under it. */
+.map-view canvas {
+  touch-action: pan-y;
+}
+
+.tooltip {
+  position: absolute;
+  padding: 0.1rem 0.5rem;
+  background: #191919;
+  color: #fbfbf9;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.tooltip[hidden] {
+  display: none;
+}
+
+.scrub {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.5rem 0;
+}
+
+.scrub button {
+  padding: 0.15rem 0.6rem;
+  cursor: pointer;
+}
+
+.scrub #lv-play {
+  min-width: 5em;
+}
+
+.scrub input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+.states label {
+  margin: 0.15rem 0;
+}
+
+.states small {
+  color: var(--text-muted);
+}
+
+.classes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.15rem 0.25rem;
+  margin: 0 0 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.classes button {
+  width: 100%;
+  padding: 0.05rem 0.25rem;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: #fbfbf9;
+  color: #191919;
+  border-color: transparent;
+}
+
+.classes button.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.classes svg {
+  vertical-align: -1px;
+}
+
+.curve {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.curve-frame {
+  fill: none;
+  stroke: var(--border);
+}
+
+.curve-place {
+  stroke: var(--text-muted);
+  stroke-dasharray: 2 3;
+}
+
+.curve-line {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+}
+
+.curve-before {
+  stroke-dasharray: 5 4;
+}
+
+.curve-line.current {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.curve-dot {
+  fill: var(--accent);
+}
+
+.curve-key {
+  color: var(--text-muted);
+}
+
+.layer-viewer .stats dt.current,
+.layer-viewer .stats dd.current {
+  color: var(--accent);
+}
+
+.layer-viewer .stats dd {
+  white-space: nowrap;
+}

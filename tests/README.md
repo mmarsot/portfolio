@@ -22,7 +22,10 @@ not a link, every post ends with references linked where the text cites them,
 the point-cloud blog post's figures are exactly what its generator
 draws and its scores match the recorded results, its explorer page may load
 only from the site, serves only synthetic objects and matches its provenance
-note, the site's own fonts load and carry their
+note, part 2's layer viewer may load only from the site, serves only 2-D maps,
+classes and scores in an order that is not the dataset's, and matches its provenance note, part 2's edge-case figures are what
+its generator draws and each case is an object of its stated class on the maps,
+part 2 shows real scans only as a few credited static renders with a notice quoting the dataset's terms, the site's own fonts load and carry their
 licences, the try-it box comes right after the project's introduction, hides
 what its examples contain and fills a result panel that is there from the
 start, outcome first, its Settings tab

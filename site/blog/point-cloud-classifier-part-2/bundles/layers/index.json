@@ -1,0 +1,1 @@
+{"bundles": ["layers-obj_bg", "layers-obj_only", "layers-pb_t50_rs"], "titles": {"layers-obj_bg": "OBJ_BG: scanned objects with their background", "layers-obj_only": "OBJ_ONLY: scanned objects alone", "layers-pb_t50_rs": "PB_T50_RS: shifted, turned and rescaled scans"}}

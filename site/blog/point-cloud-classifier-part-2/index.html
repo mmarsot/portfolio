@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- The built layer viewer may load nothing from another origin; the browser enforces it. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Explaining a point-cloud classifier, part 2 · Mathieu Marsot</title>
+    <meta
+      name="description"
+      content="Part 2 of a series on explaining a 3D point-cloud classifier: the feature space, layer by layer, before and after fine-tuning, in an interactive viewer."
+    />
+    <!-- Link previews need absolute URLs, the one exception to relative paths (AGENTS.md). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Explaining a point-cloud classifier, part 2 · Mathieu Marsot" />
+    <meta
+      property="og:description"
+      content="Part 2 of a series on explaining a 3D point-cloud classifier: the feature space, layer by layer, before and after fine-tuning, in an interactive viewer."
+    />
+    <meta
+      property="og:url"
+      content="https://mmarsot.github.io/portfolio/blog/point-cloud-classifier-part-2/"
+    />
+    <meta property="og:image" content="https://mmarsot.github.io/portfolio/assets/img/share-card.png" />
+    <meta property="og:image:alt" content="Mathieu Marsot, his three research themes and a chair drawing" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1a1a" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../assets/css/site.css" />
+    <link rel="stylesheet" href="../../assets/css/type.css" />
+    <link rel="stylesheet" href="../../assets/css/components.css" />
+    <link rel="stylesheet" href="../../assets/css/post.css" />
+    <link rel="stylesheet" href="../../assets/css/explorer.css" />
+    <link rel="stylesheet" href="../../assets/css/layer-viewer.css" />
+    <link rel="stylesheet" href="../../assets/css/identity.css" />
+    <!-- Built from the pointcloud-xai layer viewer; see assets/js/pointcloud-layers/README.md. -->
+    <script type="module" src="../../assets/js/pointcloud-layers/layers.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="page-width">
+        <a class="site-name" href="../../">Mathieu Marsot</a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="../../research/">Research</a></li>
+            <li><a href="../">Blog</a></li>
+            <li><a href="../../projects/">Projects</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero page-width" aria-labelledby="page-title">
+        <p class="badge badge-wip">Draft · part 2 of a series</p>
+        <h1 id="page-title">Explaining a 3D point-cloud classifier, part 2: inside the model</h1>
+        <p class="lead">
+          <a href="../point-cloud-classifier-part-1/">Part 1</a> set the stage: the
+          <a href="https://arxiv.org/abs/2603.03283">Utonia-small</a> encoder with a small head, fine-tuned on
+          the three variants of <a href="https://arxiv.org/abs/1908.04616">ScanObjectNN</a>. This part opens
+          the model, starting with the comparison part 1 announced: the same encoder kept frozen, with only
+          the head trained, against the fine-tuned one. Part 1's caveat holds here too: the encoder saw the
+          test shapes, without their labels, during pretraining.
+        </p>
+        <nav class="page-nav" aria-label="This post">
+          <a href="#feature-space">Feature space</a> <a href="#edge-cases">Edge cases</a>
+          <a href="#references">References</a>
+        </nav>
+      </section>
+
+      <section id="feature-space" class="section page-width post" aria-labelledby="feature-space-title">
+        <h2 id="feature-space-title">Feature-space investigation</h2>
+        <p>
+          <strong>Where does the model lose track of a box?</strong> To find out, look at its feature space:
+          at each layer, the network describes every object by a long list of numbers, and objects with
+          similar lists are, to the network, similar objects. The viewer below flattens each layer's lists
+          into a map, one dot per test object. Step through the layers, and switch between the network before
+          and after fine-tuning.
+        </p>
+        <p class="note">
+          A map is a guide, not a measurement. UMAP keeps who is next to whom but stretches distances, so two
+          groups far apart on the map are not necessarily far apart for the network. Every number in this
+          section is computed on the full features, never on the map.
+        </p>
+        <!-- The element ids below are the viewer's: it fills the menus, map, texts and scores by id. -->
+        <div id="lv-root" class="explorer layer-viewer" data-bundles="bundles/layers">
+          <p id="lv-data-note" class="data-note"></p>
+          <div class="source">
+            <label
+              >Dataset
+              <select id="lv-variant"></select
+            ></label>
+            <label class="file"
+              >Open a bundle file <input id="lv-file" type="file" accept=".json,application/json"
+            /></label>
+          </div>
+          <div class="layout">
+            <div class="view-column">
+              <nav id="lv-layers" class="steps" aria-label="Layers"></nav>
+              <div class="view map-view" id="lv-view">
+                <div class="view-title" id="lv-title"></div>
+                <div class="view-note" id="lv-note"></div>
+                <div class="tooltip" id="lv-tooltip" hidden></div>
+              </div>
+              <div class="scrub">
+                <button id="lv-previous" type="button" aria-label="Previous layer">&#9664;</button>
+                <input id="lv-layer" type="range" min="0" max="7" step="0.01" value="0" aria-label="Layer" />
+                <button id="lv-next" type="button" aria-label="Next layer">&#9654;</button>
+                <button id="lv-play" type="button">Play</button>
+              </div>
+              <div class="caption">
+                <p id="lv-text"></p>
+                <p id="lv-state-text" class="legend"></p>
+                <p id="lv-reading" class="legend"></p>
+              </div>
+              <details class="glossary">
+                <summary>Glossary</summary>
+                <dl id="lv-glossary"></dl>
+              </details>
+            </div>
+            <!-- A group, not a form: the controls only redraw the map and never submit. -->
+            <div id="lv-knobs" class="knobs" role="group" aria-label="Controls">
+              <fieldset>
+                <legend>Network</legend>
+                <div id="lv-states" class="states"></div>
+              </fieldset>
+              <fieldset>
+                <legend>Classes <small>(point to one, click to keep it)</small></legend>
+                <ul id="lv-classes" class="classes"></ul>
+                <label><input id="lv-names" type="checkbox" checked /> names on the map</label>
+              </fieldset>
+              <fieldset>
+                <legend>Neighbour vote, layer by layer</legend>
+                <svg id="lv-curve" class="curve" role="img" aria-label="Neighbour vote at every layer"></svg>
+                <small class="curve-key">dashed: before fine-tuning · solid: after</small>
+              </fieldset>
+              <dl id="lv-stats" class="stats"></dl>
+            </div>
+          </div>
+          <p id="lv-status" class="status" role="status"></p>
+        </div>
+        <p>
+          One dot per test object, at each of the network's eight layers: the encoder's five stages, the
+          head's two hidden layers and the class scores. Each layer's numbers are flattened into a
+          <a href="https://arxiv.org/abs/1802.03426">UMAP</a> map, so objects with similar numbers sit close
+          together; the axes mean nothing. <em>Before</em> is the pretrained encoder kept frozen with only the
+          head trained; <em>after</em> is the encoder and head trained together. Two scores, computed on each
+          layer's full numbers rather than on the map, say how well the classes separate. The neighbour vote
+          (kNN accuracy) is the share of test objects whose class is the most common among their 5 most
+          similar validation objects. The
+          <a href="https://doi.org/10.1016/0377-0427(87)90125-7">silhouette</a> runs from −1 to 1, and is high
+          when each object is closer to its own class than to the next one.
+        </p>
+
+        <h3 id="separation">Where the classes come apart</h3>
+        <p>
+          Fine-tuning pays off: on the 581 OBJ_BG test objects, the classifier is right 84.3&nbsp;% of the
+          time with the frozen encoder and 90.9&nbsp;% fine-tuned. The neighbour vote shows where it happens.
+          Fine-tuned, it jumps from 46&nbsp;% at stage 2 to 90&nbsp;% at stage 3, and stays there. Frozen, it
+          reaches 67&nbsp;% at stages 3 and 4, and only the head brings it to 83&nbsp;%.
+        </p>
+
+        <h3 id="edge-cases">Four edge cases</h3>
+        <p>
+          Averages hide the objects that go wrong. Some classes overlap on every map: bag, box and bin; table
+          and desk; sink and cabinet. From that region I picked four test objects that the fine-tuned network
+          gets wrong and whose neighbours mix classes, and followed each through the layers.
+        </p>
+        <figure class="post-figure figure-scroll">
+          <div class="figure-scroll-box">
+            <img
+              src="../../assets/img/blog/point-cloud-classifier-part-2/edge-maps.svg"
+              width="1034"
+              height="488"
+              alt="Four rows of eight small maps, one row per edge case, with the case ringed on each layer's map after fine-tuning. Teal marks its own class and coral the class it is taken for."
+            />
+          </div>
+          <figcaption>
+            Each row follows one edge case, ringed, across the eight maps after fine-tuning: its own class in
+            teal, the class the network takes it for in coral.
+          </figcaption>
+        </figure>
+        <figure class="post-figure figure-scroll">
+          <div class="figure-scroll-box">
+            <img
+              src="../../assets/img/blog/point-cloud-classifier-part-2/edge-votes.svg"
+              width="1034"
+              height="268"
+              alt="For each edge case, before and after fine-tuning, five squares per layer: the classes of its five nearest validation objects, its own class in teal and the class it is taken for in coral."
+            />
+          </div>
+          <figcaption>
+            The number behind the picture: at each layer, the classes of each case's 5 nearest validation
+            objects, measured on the full features.
+          </figcaption>
+        </figure>
+        <ul>
+          <li>
+            <strong>1, a bag taken for a box.</strong> Fine-tuned, 4 of its 5 neighbours are boxes at stage 3
+            and all 5 from stage 4 to the head's second layer. Before fine-tuning, boxes never had more than
+            one vote.
+          </li>
+          <li>
+            <strong>2, a box taken for a bin.</strong> Fine-tuned, bins lead its neighbourhood at every layer
+            but stage 1, where two shelves outnumber its single bin: 3 of 5 at stage 0, 4 of 5 at stage 3 and
+            in the head.
+          </li>
+          <li>
+            <strong>3, a table taken for a desk.</strong> Fine-tuned, it starts among tables, 4 of 5 at stage
+            0, and loses them on the way: 4 desks at stage 3, all 5 from stage 4.
+          </li>
+          <li>
+            <strong>4, a sink taken for a cabinet.</strong> Fine-tuned, a single sink appears among its
+            neighbours, at stage 2; from stage 4 on, all 5 are cabinets.
+          </li>
+        </ul>
+        <p>
+          Three of the four are taken over by the wrong class at stage 3 or 4: the step that sorts most
+          objects also pulls these into the wrong group.
+        </p>
+
+        <h3 id="frozen-versus-fine-tuned">Frozen versus fine-tuned, on the same cases</h3>
+        <p>
+          The frozen network gets cases 1 and 2 right, and fine-tuning loses them. That is a trade, not a
+          decline: fine-tuning fixes 64 test objects and breaks 26. Bags stay at 14 of 17 right, with 2 lost
+          and 2 gained; boxes go from 19 to 20 of 28, with 4 lost and 5 gained. Neither network gets cases 3
+          and 4: both call the table a desk, and the sink is a table to the frozen network and a cabinet to
+          the fine-tuned one.
+        </p>
+
+        <h3 id="three-kinds">Three kinds of edge case</h3>
+        <p>
+          Looking at each scan beside its nearest validation object of each class (at stage 4, after
+          fine-tuning) suggests three different problems, each with its own fix.
+        </p>
+        <!-- scans:begin. The only pictures of real ScanObjectNN scans: a few static renders, each credited,
+             kept in assets/img/blog/scanobjectnn-renders/ under the dataset's terms (see its NOTICE.md). -->
+        <p>
+          The pictures below are renders of ScanObjectNN scans, shown under the dataset's terms of use
+          (non-commercial research and education); no licence of the portfolio covers them. To work with the
+          scans themselves, fill in the dataset's agreement form from
+          <a href="https://hkust-vgd.github.io/scanobjectnn/">its page</a>.
+        </p>
+        <div class="sketch-grid">
+          <figure class="post-figure">
+            <img
+              src="../../assets/img/blog/scanobjectnn-renders/edge-1.webp"
+              width="824"
+              height="558"
+              alt="Edge case 1 as points, stood upright: the object in pale cream, its background in grey."
+            />
+            <figcaption>
+              <strong>Case 1</strong>, labelled a bag, taken for a box.
+              <small
+                >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
+                terms of use.</small
+              >
+            </figcaption>
+          </figure>
+          <figure class="post-figure">
+            <img
+              src="../../assets/img/blog/scanobjectnn-renders/edge-1-same.webp"
+              width="824"
+              height="558"
+              alt="The nearest validation bag to case 1, as points."
+            />
+            <figcaption>
+              Nearest bag.
+              <small
+                >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
+                terms of use.</small
+              >
+            </figcaption>
+          </figure>
+          <figure class="post-figure">
+            <img
+              src="../../assets/img/blog/scanobjectnn-renders/edge-1-other.webp"
+              width="824"
+              height="558"
+              alt="The nearest validation box to case 1, as points."
+            />
+            <figcaption>
+              Nearest box.
+              <small
+                >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
+                terms of use.</small
+              >
+            </figcaption>
+          </figure>
+        </div>
+        <div class="sketch-grid">
+          <figure class="post-figure">
+            <img
+              src="../../assets/img/blog/scanobjectnn-renders/edge-2.webp"
+              width="824"
+              height="558"
+              alt="Edge case 2 as points, stood upright: the object in pale cream, its background in grey."
+            />
+            <figcaption>
+              <strong>Case 2</strong>, labelled a box, taken for a bin.
+              <small
+                >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
+                terms of use.</small
+              >
+            </figcaption>
+          </figure>
+          <figure class="post-figure">
+            <img
+              src="../../assets/img/blog/scanobjectnn-renders/edge-2-same.webp"
+              width="824"
+              height="558"
+              alt="The nearest validation box to case 2, as points."
+            />
+            <figcaption>
+              Nearest box.
+              <small
+                >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
+                terms of use.</small
+              >
+            </figcaption>
+          </figure>
+          <figure class="post-figure">
+            <img
+              src="../../assets/img/blog/scanobjectnn-renders/edge-2-other.webp"
+              width="824"
+              height="558"
+              alt="The nearest validation bin to case 2, as points: the dataset marks most of the scan as background, drawn in grey."
+            />
+            <figcaption>
+              Nearest bin. The dataset marks most of this scan, 94&nbsp;% of its points, as background, so it
+              shows almost all grey.
+              <small
+                >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
+                terms of use.</small
+              >
+            </figcaption>
+          </figure>
+        </div>
+        <div class="sketch-grid">
+          <figure class="post-figure">
+            <img
+              src="../../assets/img/blog/scanobjectnn-renders/edge-3.webp"
+              width="824"
+              height="558"
+              alt="Edge case 3 as points, stood upright: the object in pale cream, its background in grey."
+            />
+            <figcaption>
+              <strong>Case 3</strong>, labelled a table, taken for a desk.
+              <small
+                >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
+                terms of use.</small
+              >
+            </figcaption>
+          </figure>
+          <figure class="post-figure">
+            <img
+              src="../../assets/img/blog/scanobjectnn-renders/edge-3-same.webp"
+              width="824"
+              height="558"
+              alt="The nearest validation table to case 3, as points."
+            />
+            <figcaption>
+              Nearest table.
+              <small
+                >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
+                terms of use.</small
+              >
+            </figcaption>
+          </figure>
+          <figure class="post-figure">
+            <img
+              src="../../assets/img/blog/scanobjectnn-renders/edge-3-other.webp"
+              width="824"
+              height="558"
+              alt="The nearest validation desk to case 3, as points."
+            />
+            <figcaption>
+              Nearest desk.
+              <small
+                >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
+                terms of use.</small
+              >
+            </figcaption>
+          </figure>
+        </div>
+        <div class="sketch-grid">
+          <figure class="post-figure">
+            <img
+              src="../../assets/img/blog/scanobjectnn-renders/edge-4.webp"
+              width="824"
+              height="558"
+              alt="Edge case 4 as points, stood upright: the object in pale cream, its background in grey."
+            />
+            <figcaption>
+              <strong>Case 4</strong>, labelled a sink, taken for a cabinet.
+              <small
+                >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
+                terms of use.</small
+              >
+            </figcaption>
+          </figure>
+          <figure class="post-figure">
+            <img
+              src="../../assets/img/blog/scanobjectnn-renders/edge-4-same.webp"
+              width="824"
+              height="558"
+              alt="The nearest validation sink to case 4, as points."
+            />
+            <figcaption>
+              Nearest sink.
+              <small
+                >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
+                terms of use.</small
+              >
+            </figcaption>
+          </figure>
+          <figure class="post-figure">
+            <img
+              src="../../assets/img/blog/scanobjectnn-renders/edge-4-other.webp"
+              width="824"
+              height="558"
+              alt="The nearest validation cabinet to case 4, as points."
+            />
+            <figcaption>
+              Nearest cabinet.
+              <small
+                >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
+                terms of use.</small
+              >
+            </figcaption>
+          </figure>
+        </div>
+        <!-- scans:end -->
+        <ul>
+          <li>
+            <strong>Ambiguous shape: cases 1 and 2.</strong> Case 1 is labelled a bag but has flat sides and a
+            raised flap: the nearest bag is a soft, rounded heap, while the nearest box, like case 1, has
+            straighter walls. Case 2 is a box with its flaps open, an open-topped container like a bin. The
+            shape alone barely decides. Fix: more such objects in training, or a network that can say it is
+            unsure between two classes.
+          </li>
+          <li>
+            <strong>Label issue: case 3.</strong> Whether an object is a table or a desk depends on how it is
+            used more than on its shape, so the label itself is the ambiguity. Fix: review the table and desk
+            labels, merge the two classes, or count a mix-up between them as a minor error.
+          </li>
+          <li>
+            <strong>Model weakness: case 4.</strong> Labelled a sink, it is a cabinet-like box whose basin is
+            hard to make out in the scan. From this angle it looks much like both its nearest sink and its
+            nearest cabinet, yet at stage 4 the features put it far nearer the cabinet (cosine similarity
+            0.89) than the sink (0.70). Fix: more sinks of this kind in training. One guess, not yet tested:
+            the basin is a small detail, lost when the network pools points into coarser blocks.
+          </li>
+        </ul>
+        <p>
+          This is where a map becomes actionable. Scores say how well the classes separate; following a few
+          edge cases through the layers says where each one goes wrong, and whether it needs more data,
+          cleaner labels or a change to the model.
+        </p>
+      </section>
+
+      <section id="references" class="section page-width post" aria-labelledby="references-title">
+        <h2 id="references-title">References</h2>
+        <ul class="references">
+          <li>
+            ScanObjectNN: M. A. Uy, Q.-H. Pham, B.-S. Hua, D. T. Nguyen and S.-K. Yeung,
+            <a href="https://arxiv.org/abs/1908.04616"
+              >Revisiting Point Cloud Classification: A New Benchmark Dataset and Classification Model on
+              Real-World Data</a
+            >, ICCV 2019. Used under the non-commercial terms of its official form. Twelve of its scans are
+            shown here as static renders, under the dataset's terms of use rather than any licence of the
+            portfolio; none of its data files is published.
+          </li>
+          <li>
+            Utonia: Y. Zhang et al.,
+            <a href="https://arxiv.org/abs/2603.03283">Utonia: Toward One Encoder for All Point Clouds</a>,
+            ICML 2026.
+          </li>
+          <li>
+            UMAP: L. McInnes, J. Healy and J. Melville,
+            <a href="https://arxiv.org/abs/1802.03426"
+              >UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction</a
+            >, 2018.
+          </li>
+          <li>
+            Silhouette: P. J. Rousseeuw,
+            <a href="https://doi.org/10.1016/0377-0427(87)90125-7"
+              >Silhouettes: a graphical aid to the interpretation and validation of cluster analysis</a
+            >, Journal of Computational and Applied Mathematics, 1987.
+          </li>
+        </ul>
+        <p>
+          The viewer is the layer viewer of the
+          <a href="https://github.com/mmarsot/pointcloud-xai">pointcloud-xai</a> project, copied here. Its
+          maps and scores are computed from the study's runs: they hold a 2-D position per test object, its
+          class and the scores per layer, never a point of a scan.
+        </p>
+        <p class="post-meta">Draft, December 2026. The rest of part 2 is being written.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="page-width">
+        <p>
+          <a href="https://github.com/mmarsot">GitHub</a> ·
+          <a href="https://scholar.google.com/citations?user=PIYIsuUAAAAJ">Google Scholar</a> ·
+          <a href="https://www.linkedin.com/in/mathieu-marsot-469069206/">LinkedIn</a>
+        </p>
+        <p>A static site with no tracking and no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>
