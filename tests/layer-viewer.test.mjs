@@ -81,6 +81,17 @@ describe("layer viewer in part 2", () => {
     assert.deepEqual(bundles.map((name) => `${name}.json`).sort(), [...bundleNames].sort());
   });
 
+  test("the post offers no visible file picker", () => {
+    // Visitors see only the published maps. The viewer's script still needs its file input, so the
+    // input stays in the page, out of sight.
+    const pickers = post.querySelectorAll('input[type="file"]');
+    assert.deepEqual(
+      pickers.map((input) => input.getAttribute("id")),
+      ["lv-file"],
+    );
+    assert.ok(pickers[0].closest("[hidden]"), "the picker is hidden");
+  });
+
   test("every bundle holds only 2-D map positions, classes and layer scores", () => {
     // The study's maps may be published, but never the scans behind them: no 3-D point, no object
     // id or dataset index, no file path or link, and nothing marked as data not to publish.

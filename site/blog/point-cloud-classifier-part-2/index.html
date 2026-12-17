@@ -81,9 +81,9 @@
           and after fine-tuning.
         </p>
         <p class="note">
-          A map is a guide, not a measurement. UMAP keeps who is next to whom but stretches distances, so two
-          groups far apart on the map are not necessarily far apart for the network. Every number in this
-          section is computed on the full features, never on the map.
+          A map is a guide, not a measurement. UMAP tries to keep neighbours together but stretches distances,
+          so two groups far apart on the map are not necessarily far apart for the network. Every number in
+          this section is computed on the full features, never on the map.
         </p>
         <!-- The element ids below are the viewer's: it fills the menus, map, texts and scores by id. -->
         <div id="lv-root" class="explorer layer-viewer" data-bundles="bundles/layers">
@@ -93,7 +93,7 @@
               >Dataset
               <select id="lv-variant"></select
             ></label>
-            <label class="file"
+            <label class="file" hidden
               >Open a bundle file <input id="lv-file" type="file" accept=".json,application/json"
             /></label>
           </div>
@@ -145,12 +145,12 @@
         <p>
           One dot per test object, at each of the network's eight layers: the encoder's five stages, the
           head's two hidden layers and the class scores. Each layer's numbers are flattened into a
-          <a href="https://arxiv.org/abs/1802.03426">UMAP</a> map, so objects with similar numbers sit close
-          together; the axes mean nothing. <em>Before</em> is the pretrained encoder kept frozen with only the
-          head trained; <em>after</em> is the encoder and head trained together. Two scores, computed on each
-          layer's full numbers rather than on the map, say how well the classes separate. The neighbour vote
-          (kNN accuracy) is the share of test objects whose class is the most common among their 5 most
-          similar validation objects. The
+          <a href="https://arxiv.org/abs/1802.03426">UMAP</a> map, so objects with similar numbers tend to sit
+          close together; the axes mean nothing. <em>Before</em> is the pretrained encoder kept frozen with
+          only the head trained; <em>after</em> is the encoder and head trained together. Two scores, computed
+          on each layer's full numbers rather than on the map, say how well the classes separate. The
+          neighbour vote (kNN accuracy) is the share of test objects whose class is the most common among
+          their 5 most similar validation objects. The
           <a href="https://doi.org/10.1016/0377-0427(87)90125-7">silhouette</a> runs from −1 to 1, and is high
           when each object is closer to its own class than to the next one.
         </p>
