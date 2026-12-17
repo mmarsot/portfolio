@@ -8,7 +8,13 @@ anywhere (but the model a visitor asks for), every page's menu reaches Research,
 Blog and Projects and no page shows an email address or links to a private
 repository, the home page's research themes run from the PhD foundation to what I
 work on now, each listing projects that say their kind and what was done, with
-every figure credited, every project page is
+every figure credited, the home page's introduction names those themes and
+leads to them without repeating the menu, the skills, Research and Blog pages
+use the same theme names, every paper states its author's role as on Research,
+figure credits are in words, the made-up chair drawing is labelled as not a
+result wherever it appears, the Privacy Coach card's diagram titles are large
+enough to read, no page narrates its own sections, every page
+carries link-preview tags pinned to the published address, every project page is
 listed on the Projects page as one card link, every paper leads with its free
 full text and cites itself correctly, code is credited to INRIA, the thesis and its
 defence slides are served by the site, a post in progress is

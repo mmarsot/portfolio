@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 160">
+  <title>An AI assistant sends through the privacy checkpoint to recipients outside the company</title>
+  <defs>
+    <style>
+      .zone { fill: #f7f3ec; stroke: #e2d9ca; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .node { fill: #fffdf9; stroke: #c4b8a5; stroke-width: 1.5; }
+      .checkpoint { fill: #d7efe9; stroke: #0b6e66; stroke-width: 2.5; }
+      text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-weight: 700; text-anchor: middle; fill: #1f2a2a; }
+      .zone-label { fill: #566262; }
+      .flow { fill: none; stroke: #6c7472; stroke-width: 2; }
+      .checked { fill: none; stroke: #0b6e66; stroke-width: 2.5; }
+      .head-flow { fill: #6c7472; }
+      .head-checked { fill: #0b6e66; }
+      @media (prefers-color-scheme: dark) {
+        .zone { fill: #0f1a1a; stroke: #2b4040; }
+        .node { fill: #1c2f2f; stroke: #3d5555; }
+        .checkpoint { fill: #143b37; stroke: #5fd6c8; }
+        text { fill: #eef3ef; }
+        .zone-label { fill: #a9bab6; }
+        .flow { stroke: #8fa09c; }
+        .checked { stroke: #5fd6c8; }
+        .head-flow { fill: #8fa09c; }
+        .head-checked { fill: #5fd6c8; }
+      }
+    </style>
+    <marker id="arrow-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">
+      <path class="head-flow" d="M0 0 L10 5 L0 10 z" />
+    </marker>
+    <marker id="arrow-checked" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path class="head-checked" d="M0 0 L10 5 L0 10 z" />
+    </marker>
+  </defs>
+
+  <rect class="zone" x="166" y="4" width="102" height="152" rx="10" />
+  <text class="zone-label" font-size="11" x="217" y="19">Outside the</text>
+  <text class="zone-label" font-size="11" x="217" y="33">company</text>
+
+  <rect class="node" x="3" y="68" width="60" height="52" rx="8" />
+  <text font-size="12" x="33" y="91">AI</text>
+  <text font-size="12" x="33" y="106">assistant</text>
+
+  <rect class="checkpoint" x="76" y="62" width="82" height="64" rx="10" />
+  <text font-size="12" x="117" y="91">Privacy</text>
+  <text font-size="12" x="117" y="106">checkpoint</text>
+
+  <rect class="node" x="171" y="42" width="92" height="50" rx="8" />
+  <text font-size="12" x="217" y="64">Hosted</text>
+  <text font-size="12" x="217" y="79">AI model</text>
+
+  <rect class="node" x="171" y="98" width="92" height="50" rx="8" />
+  <text font-size="12" x="217" y="120">Customers</text>
+  <text font-size="12" x="217" y="135">and partners</text>
+
+  <path class="flow" d="M63 94 H 75" marker-end="url(#arrow-flow)" />
+  <path class="checked" d="M158 82 C 166 82, 162 67, 170 67" marker-end="url(#arrow-checked)" />
+  <path class="checked" d="M158 106 C 166 106, 162 123, 170 123" marker-end="url(#arrow-checked)" />
+</svg>

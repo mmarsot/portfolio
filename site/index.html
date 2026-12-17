@@ -3,11 +3,27 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Mathieu Marsot · Machine learning, 3D vision and explainable AI</title>
+    <title>Mathieu Marsot · 3D human motion, explainable AI, LLMs in production</title>
     <meta
       name="description"
-      content="Mathieu Marsot works on machine learning for 3D data and on explaining what models do: a PhD on generative models of 3D human motion, research papers, a blog and projects."
+      content="Mathieu Marsot works on machine learning: a PhD on generative models of 3D human motion, then explainable AI and large language models in production. Research papers, a blog and projects."
     />
+    <!-- Link previews need absolute URLs, the one exception to relative paths (AGENTS.md). -->
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="Mathieu Marsot · 3D human motion, explainable AI, LLMs in production"
+    />
+    <meta
+      property="og:description"
+      content="Mathieu Marsot works on machine learning: a PhD on generative models of 3D human motion, then explainable AI and large language models in production. Research papers, a blog and projects."
+    />
+    <meta property="og:url" content="https://mmarsot.github.io/portfolio/" />
+    <meta property="og:image" content="https://mmarsot.github.io/portfolio/assets/img/share-card.png" />
+    <meta property="og:image:alt" content="Mathieu Marsot, his three research themes and a chair drawing" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1a1a" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="assets/css/site.css" />
     <link rel="stylesheet" href="assets/css/type.css" />
@@ -39,39 +55,20 @@
           <div>
             <h1 id="page-title">Mathieu Marsot</h1>
             <ul class="role-list" aria-label="Areas">
-              <li>Machine learning</li>
-              <li>3D vision</li>
-              <li>Explainable AI</li>
+              <li><a href="#theme-3d-motion">3D humans in motion</a></li>
+              <li><a href="#theme-explainable-ai">Explainable AI</a></li>
+              <li><a href="#theme-llm-production">LLMs in production</a></li>
             </ul>
-            <p class="lead">I work on machine learning for 3D data, and on explaining what models do.</p>
-            <p>
-              I did my PhD at Université Grenoble Alpes, prepared at INRIA, on generative models of 3D human
-              motion.
-            </p>
-            <p>
-              I like working where innovative research meets production: turning ideas into models that hold
-              up in real products. I evaluate them rigorously, because when you deliver AI, understanding it
+            <p class="lead">
+              My PhD was on 3D humans in motion. Today I work on understanding what AI models have learned,
+              and on putting large language models (LLMs) into real products. I like working where research
+              meets production, and I evaluate what I build rigorously: when you deliver AI, understanding it
               is not optional.
             </p>
-            <p>
-              This site gathers that research, the projects I build, and a blog where I write up what I am
-              exploring now.
-            </p>
-            <ul class="button-row">
-              <li><a class="button button-primary" href="research/">Research</a></li>
-              <li><a class="button" href="blog/">Blog</a></li>
-              <li><a class="button" href="projects/">Projects</a></li>
-            </ul>
-            <ul class="button-row profile-links" aria-label="Profiles">
-              <li><a class="button" href="https://github.com/mmarsot">GitHub</a></li>
-              <li>
-                <a class="button" href="https://scholar.google.com/citations?user=PIYIsuUAAAAJ"
-                  >Google Scholar</a
-                >
-              </li>
-              <li>
-                <a class="button" href="https://www.linkedin.com/in/mathieu-marsot-469069206/">LinkedIn</a>
-              </li>
+            <ul class="profile-links" aria-label="Profiles">
+              <li><a href="https://github.com/mmarsot">GitHub</a></li>
+              <li><a href="https://scholar.google.com/citations?user=PIYIsuUAAAAJ">Google Scholar</a></li>
+              <li><a href="https://www.linkedin.com/in/mathieu-marsot-469069206/">LinkedIn</a></li>
             </ul>
           </div>
           <!-- Holds the place of a portrait until one is added (docs/pages.md). -->
@@ -81,10 +78,6 @@
 
       <section id="work" class="section page-width" aria-labelledby="work-title">
         <h2 id="work-title">What I work on</h2>
-        <p class="lead">
-          My PhD was on 3D humans in motion. Today I work on understanding what AI models have learned, and on
-          putting large language models (LLMs) into real products.
-        </p>
         <ol class="theme-list">
           <li id="theme-3d-motion" class="theme">
             <p class="theme-stage">Foundation · PhD</p>
@@ -99,7 +92,7 @@
             <ul class="work-grid" aria-label="Selected work: 3D humans in motion">
               <li class="work-card">
                 <img src="assets/img/thesis-fit-walk.jpg" width="1000" height="369" alt="" />
-                <p class="figure-source">Figure: PhD thesis, Fig. 1.2</p>
+                <p class="figure-source">From the PhD thesis, Fig. 1.2</p>
                 <p class="work-meta"><span class="work-kind">Thesis</span></p>
                 <h4>
                   <a href="research/#thesis">Data driven representation and synthesis of 3D human motion</a>
@@ -108,8 +101,8 @@
               </li>
               <li class="work-card">
                 <img src="assets/img/motionspace-intro.jpg" width="1131" height="509" alt="" />
-                <p class="figure-source">Figure: arXiv:2106.04387, Fig. 1</p>
-                <p class="work-meta"><span class="work-kind">Paper</span> <span>3DV 2022</span></p>
+                <p class="figure-source">From the 3DV 2022 paper, Fig. 1</p>
+                <p class="work-meta"><span class="work-kind">Paper</span> 3DV 2022 · first author</p>
                 <h4>
                   <a href="research/#paper-3dv-2022"
                     >A structured latent space for human body motion generation</a
@@ -122,8 +115,10 @@
               </li>
               <li class="work-card">
                 <img src="assets/img/retarget-teaser.jpg" width="1400" height="818" alt="" />
-                <p class="figure-source">Figure: arXiv:2302.00556, Fig. 1</p>
-                <p class="work-meta"><span class="work-kind">Paper</span> <span>3DV 2024</span></p>
+                <p class="figure-source">From the 3DV 2024 paper, Fig. 1</p>
+                <p class="work-meta">
+                  <span class="work-kind">Paper</span> 3DV 2024 · first author, equal contribution
+                </p>
                 <h4>
                   <a href="research/#paper-3dv-2024">Correspondence-free online human motion retargeting</a>
                 </h4>
@@ -134,8 +129,8 @@
               </li>
               <li class="work-card">
                 <img src="assets/img/primitives-result.jpg" width="647" height="543" alt="" />
-                <p class="figure-source">Figure: arXiv:2206.13142, comparison figure</p>
-                <p class="work-meta"><span class="work-kind">Preprint</span> <span>2022</span></p>
+                <p class="figure-source">From the 2022 preprint, comparison figure</p>
+                <p class="work-meta"><span class="work-kind">Preprint</span> 2022 · first author</p>
                 <h4>
                   <a href="research/#paper-preprint-2022"
                     >Representing motion as a sequence of latent primitives</a
@@ -148,8 +143,8 @@
               </li>
               <li class="work-card">
                 <img src="assets/img/outfit-stage.jpg" width="1000" height="502" alt="" />
-                <p class="figure-source">Figure: arXiv:2306.07399, Fig. 2</p>
-                <p class="work-meta"><span class="work-kind">Dataset</span> <span>CVIU 2023</span></p>
+                <p class="figure-source">From the CVIU 2023 paper, Fig. 2</p>
+                <p class="work-meta"><span class="work-kind">Dataset</span> CVIU 2023 · co-author</p>
                 <h4>
                   <a href="research/#paper-cviu-2023"
                     >4DHumanOutfit, 4D captures of people in varying outfits</a
@@ -197,8 +192,14 @@
             </p>
             <ul class="work-grid" aria-label="Selected work: LLMs in production">
               <li class="work-card">
-                <img src="assets/img/company-checkpoint.svg" width="960" height="620" alt="" />
-                <p class="figure-source">Figure: from the project page on this site</p>
+                <img
+                  class="figure-themed"
+                  src="assets/img/company-checkpoint-focus.svg"
+                  width="270"
+                  height="160"
+                  alt=""
+                />
+                <p class="figure-source">From the Privacy Coach project page</p>
                 <p class="work-meta"><span class="work-kind">Project</span></p>
                 <h4><a href="projects/insusty-privacy-coach/">Insusty Privacy Coach</a></h4>
                 <p>
@@ -225,26 +226,27 @@
         <h2 id="skills-title">Skills</h2>
         <dl class="skill-groups">
           <div>
-            <dt>Machine learning</dt>
-            <dd>PyTorch</dd>
-            <dd>VAEs</dd>
-            <dd>Transformers</dd>
-            <dd>Fine-tuning pretrained encoders</dd>
-            <dd>Experiment tracking (MLflow)</dd>
-          </div>
-          <div>
-            <dt>3D and vision</dt>
+            <dt>3D humans in motion</dt>
             <dd>Point clouds</dd>
             <dd>Meshes</dd>
             <dd>SMPL body model</dd>
             <dd>Multi-view capture</dd>
-            <dd>Point Transformer V3</dd>
+            <dd>Generative models (VAEs)</dd>
           </div>
           <div>
-            <dt>On-device AI</dt>
+            <dt>Machine learning</dt>
+            <dd>PyTorch</dd>
+            <dd>Transformers</dd>
+            <dd>Fine-tuning pretrained encoders</dd>
+            <dd>Point Transformer V3</dd>
+            <dd>Experiment tracking (MLflow)</dd>
+          </div>
+          <div>
+            <dt>LLMs in production</dt>
+            <dd>Evaluations with Inspect</dd>
+            <dd>RAG agents</dd>
             <dd>ONNX Runtime Web</dd>
             <dd>Transformers.js</dd>
-            <dd>Web Workers</dd>
             <dd>Chrome extensions</dd>
           </div>
         </dl>
@@ -259,8 +261,9 @@
             <h3><a class="card-link" href="research/">PhD thesis and five papers</a></h3>
             <p>3D human motion: generation, completion and retargeting.</p>
           </li>
-          <li class="door-card">
-            <span class="door-thumb door-thumb-wip" aria-hidden="true">First post in progress</span>
+          <li class="door-card door-card-sketch">
+            <img class="door-thumb" src="assets/img/attribution-sketch.svg" width="420" height="210" alt="" />
+            <p class="figure-source">Illustration drawn for this page, not a result.</p>
             <span class="door-kicker">Blog</span>
             <h3><a class="card-link" href="blog/">Explaining a 3D point-cloud classifier</a></h3>
             <p>In progress. What does a point-cloud classifier look at?</p>

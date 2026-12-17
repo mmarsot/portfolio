@@ -148,6 +148,12 @@
   border-top-left-radius: 0;
 }
 
+/* The Check tab's form lays out its fields like the panel around it. */
+.try-it-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
 /* The model download of the Settings tab's AI redaction section: button, bar, then its status line. */
 .try-it-ai-load {
   display: flex;

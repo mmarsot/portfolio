@@ -8,7 +8,7 @@
  */
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { listPages, readPage } from "./site-files.mjs";
+import { listPages, readPage, resolveToFile } from "./site-files.mjs";
 
 const home = readPage("index.html");
 const themes = home.querySelectorAll("#work .theme");
@@ -75,6 +75,36 @@ describe("research themes on the home page", () => {
     assert.ok(cards.length > 0, "the projects show figures");
     for (const card of cards) {
       assert.ok(card.querySelector(".figure-source")?.text.trim(), card.querySelector("h4")?.text);
+    }
+  });
+
+  test("wherever the made-up chair drawing appears, the page says it is not a result", () => {
+    // The drawing has an importance legend, so a visitor must be told beside it that it is an
+    // illustration, not an attribution anyone measured.
+    const drawings = listPages().flatMap((page) =>
+      readPage(page)
+        .querySelectorAll("img")
+        .filter((image) => image.getAttribute("src").endsWith("attribution-sketch.svg"))
+        .map((image) => ({ page, around: image.parentNode.text.replace(/\s+/g, " ") })),
+    );
+    assert.ok(drawings.length > 0, "the drawing is shown");
+    for (const { page, around } of drawings) assert.match(around, /illustration .*not a result/i, page);
+  });
+
+  test("the Privacy Coach card's diagram has titles large enough to read", () => {
+    // On a desktop screen the card is about 270 px wide and its picture 160 px tall; a visitor
+    // reads every label of the diagram there, at 11 px or more.
+    const card = themes
+      .flatMap(projects)
+      .find((item) => /Privacy Coach/.test(item.querySelector("h4")?.text));
+    const file = resolveToFile("index.html", card.querySelector("img").getAttribute("src"));
+    const diagram = readPage(file).querySelector("svg");
+    const [, , width, height] = diagram.getAttribute("viewBox").split(" ").map(Number);
+    const scale = Math.min(270 / width, 160 / height);
+    const labels = diagram.querySelectorAll("text");
+    assert.ok(labels.length > 0, "the diagram has labels");
+    for (const label of labels) {
+      assert.ok(Number(label.getAttribute("font-size")) * scale >= 11, label.text);
     }
   });
 

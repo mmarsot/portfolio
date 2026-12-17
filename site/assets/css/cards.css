@@ -90,3 +90,11 @@
 .project-card .tags {
   margin-top: auto;
 }
+
+/* The status line's own links sit above the card-wide link, so each opens its own page. */
+.project-status {
+  position: relative;
+  z-index: 1;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}

@@ -6,8 +6,21 @@
     <title>Research · Mathieu Marsot</title>
     <meta
       name="description"
-      content="Mathieu Marsot's PhD thesis and five papers on 3D human motion: how to represent it, generate it and transfer it between bodies."
+      content="Mathieu Marsot's PhD thesis and four papers on 3D human motion: how to represent it, generate it and transfer it between bodies."
     />
+    <!-- Link previews need absolute URLs, the one exception to relative paths (AGENTS.md). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Research · Mathieu Marsot" />
+    <meta
+      property="og:description"
+      content="Mathieu Marsot's PhD thesis and four papers on 3D human motion: how to represent it, generate it and transfer it between bodies."
+    />
+    <meta property="og:url" content="https://mmarsot.github.io/portfolio/research/" />
+    <meta property="og:image" content="https://mmarsot.github.io/portfolio/assets/img/share-card.png" />
+    <meta property="og:image:alt" content="Mathieu Marsot, his three research themes and a chair drawing" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1a1a" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../assets/css/site.css" />
     <link rel="stylesheet" href="../assets/css/type.css" />
@@ -35,7 +48,7 @@
       <section class="hero page-width" aria-labelledby="page-title">
         <h1 id="page-title">Research</h1>
         <p class="lead">
-          My PhD thesis and five papers on 3D human motion: how to represent it, generate it and transfer it
+          My PhD thesis and four papers on 3D human motion: how to represent it, generate it and transfer it
           between bodies.
         </p>
         <ul class="button-row">
@@ -141,7 +154,7 @@
         <h2 id="papers-title">Papers</h2>
         <ul class="paper-list">
           <li id="paper-3dv-2024" class="paper-card">
-            <img src="../assets/img/retarget-teaser.jpg" width="1400" height="818" alt="" />
+            <img loading="lazy" src="../assets/img/retarget-teaser.jpg" width="1400" height="818" alt="" />
             <p class="badges">
               <span class="badge badge-venue">3DV 2024</span>
               <span class="badge">First author, equal contribution</span>
@@ -152,7 +165,7 @@
               Animates any target body shape with a motion captured as raw point clouds, without
               correspondences between frames.
             </p>
-            <p class="figure-source">Figure: arXiv:2302.00556, Fig. 1</p>
+            <p class="figure-source">From the 3DV 2024 paper, Fig. 1</p>
             <p class="paper-actions">
               <a class="button button-primary" href="https://arxiv.org/abs/2302.00556">Read (free, arXiv)</a>
               <a class="button" href="https://doi.org/10.1109/3DV62453.2024.00032"
@@ -162,7 +175,7 @@
             </p>
           </li>
           <li id="paper-3dv-2022" class="paper-card">
-            <img src="../assets/img/motionspace-intro.jpg" width="1131" height="509" alt="" />
+            <img loading="lazy" src="../assets/img/motionspace-intro.jpg" width="1131" height="509" alt="" />
             <p class="badges">
               <span class="badge badge-venue">3DV 2022</span> <span class="badge">First author</span>
               <span class="badge">Thesis ch. 4</span>
@@ -172,7 +185,7 @@
               A generative model that outputs a sequence of dense 3D meshes from one latent vector. Its
               structured latent space supports interpolation and motion completion.
             </p>
-            <p class="figure-source">Figure: arXiv:2106.04387, Fig. 1</p>
+            <p class="figure-source">From the 3DV 2022 paper, Fig. 1</p>
             <p class="figure-source">The code belongs to INRIA and is hosted on INRIA's GitLab.</p>
             <p class="paper-actions">
               <a class="button button-primary" href="https://arxiv.org/abs/2106.04387">Read (free, arXiv)</a>
@@ -187,6 +200,7 @@
           </li>
           <li id="paper-preprint-2022" class="paper-card">
             <img
+              loading="lazy"
               class="figure-contain"
               src="../assets/img/primitives-result.jpg"
               width="647"
@@ -205,14 +219,14 @@
               Encodes a motion as a sequence of latent primitives of flexible duration, so the model handles
               sequences longer than those seen in training.
             </p>
-            <p class="figure-source">Figure: arXiv:2206.13142, comparison figure</p>
+            <p class="figure-source">From the 2022 preprint, comparison figure</p>
             <p class="paper-actions">
               <a class="button button-primary" href="https://arxiv.org/abs/2206.13142">Read (free, arXiv)</a>
               <a class="button" href="../assets/docs/bibtex/marsot-2022-primitives.bib">BibTeX</a>
             </p>
           </li>
           <li id="paper-cviu-2023" class="paper-card">
-            <img src="../assets/img/outfit-stage.jpg" width="1000" height="502" alt="" />
+            <img loading="lazy" src="../assets/img/outfit-stage.jpg" width="1000" height="502" alt="" />
             <p class="badges">
               <span class="badge badge-venue">CVIU 2023</span> <span class="badge">Co-author</span>
             </p>
@@ -221,7 +235,7 @@
               exhibiting large displacements
             </h3>
             <p>A dataset of 4D captures of actors in several outfits.</p>
-            <p class="figure-source">Figure: arXiv:2306.07399, Fig. 2</p>
+            <p class="figure-source">From the CVIU 2023 paper, Fig. 2</p>
             <p class="paper-actions">
               <a class="button button-primary" href="https://arxiv.org/abs/2306.07399">Read (free, arXiv)</a>
               <a class="button" href="https://doi.org/10.1016/j.cviu.2023.103836"
@@ -239,9 +253,7 @@
             <h3>An adaptive pig face recognition approach using convolutional neural networks</h3>
             <p>Recognising individual pigs from images of their faces with convolutional neural networks.</p>
             <p class="paper-actions">
-              <a
-                class="button button-primary"
-                href="https://www.sciencedirect.com/science/article/pii/S0168169920300673"
+              <a class="button button-primary" href="https://doi.org/10.1016/j.compag.2020.105386"
                 >Published version (Elsevier)</a
               >
               <a class="button" href="../assets/docs/bibtex/marsot-2020-compag.bib">BibTeX</a>
@@ -250,9 +262,18 @@
         </ul>
       </section>
 
-      <section id="in-progress" class="section page-width" aria-labelledby="in-progress-title">
-        <h2 id="in-progress-title">In progress</h2>
-        <p>Explainability for 3D point clouds: the first post on the <a href="../blog/">blog</a>.</p>
+      <section id="since-phd" class="section page-width" aria-labelledby="since-phd-title">
+        <h2 id="since-phd-title">Since the PhD</h2>
+        <ul>
+          <li>
+            <strong>Explainable AI:</strong> understanding what a model has really learned, beyond how well it
+            scores. Write-ups go on the <a href="../blog/">blog</a>.
+          </li>
+          <li>
+            <strong>LLMs in production:</strong> what it takes for a language model to work inside a real
+            product. See <a href="../projects/">Projects</a>.
+          </li>
+        </ul>
       </section>
     </main>
 
