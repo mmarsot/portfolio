@@ -1,0 +1,129 @@
+/*
+ * The home page's research themes, in the order of the trajectory (foundation
+ * first, then what I work on now). Each theme opens with its own intro text,
+ * then a grid of its projects: each card has the project's figure, its kind, a
+ * title and a brief description. Colours come from the variables in site.css.
+ */
+
+.theme-list {
+  display: grid;
+  gap: 2.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A rule above each theme after the first separates the themes as chapters. */
+.theme + .theme {
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--border);
+}
+
+/* Where the theme sits in the trajectory: the foundation, or what I work on now. */
+.theme-stage {
+  margin: 0 0 0.25rem;
+  color: var(--accent-strong);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.theme h3 {
+  margin-top: 0;
+}
+
+.theme-intro {
+  max-width: 46rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Projects: one card each, figure on top ---------- */
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1.25rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 1.1rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+/* Figures are white-backed research images, so they keep a white ground in both themes. */
+.work-card img {
+  display: block;
+  width: calc(100% + 2.2rem);
+  height: 10rem;
+  margin: 0 -1.1rem;
+  object-fit: contain;
+  background: #fff;
+}
+
+/* The figure's source, as a strip under the image. */
+.work-card .figure-source {
+  margin: 0 -1.1rem 0.75rem;
+  padding: 0.3rem 1.1rem;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+/* A card without a figure (private code has none to show) starts with its kind. */
+.work-card > .work-meta:first-child {
+  margin-top: 1rem;
+}
+
+.work-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  margin: 0 0 0.4rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.work-kind {
+  padding: 0.05rem 0.55rem;
+  background: var(--accent-soft);
+  border-radius: 999px;
+  color: var(--accent-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.work-card h4 {
+  margin: 0 0 0.35rem;
+  font-size: 1.02rem;
+  line-height: 1.35;
+}
+
+.work-card p:last-child {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+/* The place a future post will take: a dashed card says the list is still growing. */
+.work-to-come {
+  justify-content: center;
+  min-height: 8rem;
+  padding: 1rem;
+  background: transparent;
+  border-style: dashed;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-style: italic;
+  text-align: center;
+}

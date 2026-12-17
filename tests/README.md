@@ -5,7 +5,10 @@ test runner. They read the pages in `site/` the way a browser would (through
 `site-files.mjs`) and check behaviour a visitor relies on: links work under the
 `/portfolio/` base path, nothing loads from another origin or sends anything
 anywhere (but the model a visitor asks for), every page's menu reaches Research,
-Blog and Projects and no page shows an email address, every project page is
+Blog and Projects and no page shows an email address or links to a private
+repository, the home page's research themes run from the PhD foundation to what I
+work on now, each listing projects that say their kind and what was done, with
+every figure credited, every project page is
 listed on the Projects page as one card link, every paper leads with its free
 full text and cites itself correctly, code is credited to INRIA, the thesis and its
 defence slides are served by the site, a post in progress is
