@@ -7,7 +7,7 @@ section has its own page:
 | Page     | File                       | What it holds                                                       |
 | -------- | -------------------------- | ------------------------------------------------------------------- |
 | Research | `site/research/index.html` | The PhD thesis card, then one card per paper                        |
-| Blog     | `site/blog/index.html`     | One card per post, newest first                                     |
+| Blog     | `site/blog/index.html`     | One card per post, the latest published first                       |
 | Projects | `site/projects/index.html` | One card per project page ([adding a project](adding-a-project.md)) |
 
 Every page has the same header: the name leads home and the menu reaches
@@ -51,8 +51,23 @@ posts will follow. Private code is marked as such, never linked. Styles are in
 
 A post that is still being written is a card with the `post-in-progress`
 class: no link and no page. When the post is published, give it a page at
-`site/blog/<post-name>/index.html` and turn its card into a link. The newest
-card spans the full width; later ones sit three to a row with a figure on top.
+`site/blog/<post-name>/index.html` and turn its card into a link. The latest
+published post comes first and spans the full width, with its figure beside the
+text; the other cards sit three to a row with a figure on top, in-progress posts
+after the published ones.
+
+Every post links the papers it relies on: inline where the text first names
+each one, and again in a "References" section that ends the post, one entry
+per paper with its authors, title link and venue. Link the paper's page (such
+as arXiv or the publisher), never a dataset download. Other credits, such as
+software licences, go in a paragraph after the list. The tests check that each
+post ends with a References section, that every entry links its paper, and that
+each of those links also appears in the text before it.
+
+The first post, part 1 of "Explaining a 3D point-cloud classifier", is out as a
+draft and the card for part 2 is in progress. The post has its own figures and
+an interactive explorer page
+([the point-cloud classifier post](blog-point-cloud-post.md)).
 
 ## The portrait
 

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 346" width="300" height="346" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+<title>Pooling merges each block into one row</title>
+<desc>An 8 by 8 grid with 34 occupied squares in a ring. Each bold 2 by 2 block merges its rows into one row at their mean position, drawn white: 34 rows become 16.</desc>
+<rect width="300" height="346" fill="#ffffff"/>
+<line x1="18" y1="18" x2="18" y2="282" stroke="#566262" stroke-width="1.6"/>
+<line x1="18" y1="18" x2="282" y2="18" stroke="#566262" stroke-width="1.6"/>
+<line x1="51" y1="18" x2="51" y2="282" stroke="#e2d9ca"/>
+<line x1="18" y1="51" x2="282" y2="51" stroke="#e2d9ca"/>
+<line x1="84" y1="18" x2="84" y2="282" stroke="#566262" stroke-width="1.6"/>
+<line x1="18" y1="84" x2="282" y2="84" stroke="#566262" stroke-width="1.6"/>
+<line x1="117" y1="18" x2="117" y2="282" stroke="#e2d9ca"/>
+<line x1="18" y1="117" x2="282" y2="117" stroke="#e2d9ca"/>
+<line x1="150" y1="18" x2="150" y2="282" stroke="#566262" stroke-width="1.6"/>
+<line x1="18" y1="150" x2="282" y2="150" stroke="#566262" stroke-width="1.6"/>
+<line x1="183" y1="18" x2="183" y2="282" stroke="#e2d9ca"/>
+<line x1="18" y1="183" x2="282" y2="183" stroke="#e2d9ca"/>
+<line x1="216" y1="18" x2="216" y2="282" stroke="#566262" stroke-width="1.6"/>
+<line x1="18" y1="216" x2="282" y2="216" stroke="#566262" stroke-width="1.6"/>
+<line x1="249" y1="18" x2="249" y2="282" stroke="#e2d9ca"/>
+<line x1="18" y1="249" x2="282" y2="249" stroke="#e2d9ca"/>
+<line x1="282" y1="18" x2="282" y2="282" stroke="#566262" stroke-width="1.6"/>
+<line x1="18" y1="282" x2="282" y2="282" stroke="#566262" stroke-width="1.6"/>
+<circle cx="133.5" cy="34.5" r="4.5" fill="#d9622b"/>
+<circle cx="166.5" cy="34.5" r="4.5" fill="#6a4ce2"/>
+<circle cx="67.5" cy="67.5" r="4.5" fill="#00897b"/>
+<circle cx="100.5" cy="67.5" r="4.5" fill="#d9622b"/>
+<circle cx="133.5" cy="67.5" r="4.5" fill="#d9622b"/>
+<circle cx="166.5" cy="67.5" r="4.5" fill="#6a4ce2"/>
+<circle cx="232.5" cy="67.5" r="4.5" fill="#00897b"/>
+<circle cx="67.5" cy="100.5" r="4.5" fill="#6a4ce2"/>
+<circle cx="100.5" cy="100.5" r="4.5" fill="#00897b"/>
+<circle cx="133.5" cy="100.5" r="4.5" fill="#00897b"/>
+<circle cx="166.5" cy="100.5" r="4.5" fill="#d9622b"/>
+<circle cx="199.5" cy="100.5" r="4.5" fill="#d9622b"/>
+<circle cx="232.5" cy="100.5" r="4.5" fill="#6a4ce2"/>
+<circle cx="34.5" cy="133.5" r="4.5" fill="#6a4ce2"/>
+<circle cx="199.5" cy="133.5" r="4.5" fill="#d9622b"/>
+<circle cx="232.5" cy="133.5" r="4.5" fill="#6a4ce2"/>
+<circle cx="265.5" cy="133.5" r="4.5" fill="#6a4ce2"/>
+<circle cx="34.5" cy="166.5" r="4.5" fill="#d9622b"/>
+<circle cx="100.5" cy="166.5" r="4.5" fill="#6a4ce2"/>
+<circle cx="199.5" cy="166.5" r="4.5" fill="#00897b"/>
+<circle cx="232.5" cy="166.5" r="4.5" fill="#d9622b"/>
+<circle cx="265.5" cy="166.5" r="4.5" fill="#d9622b"/>
+<circle cx="67.5" cy="199.5" r="4.5" fill="#d9622b"/>
+<circle cx="100.5" cy="199.5" r="4.5" fill="#6a4ce2"/>
+<circle cx="133.5" cy="199.5" r="4.5" fill="#6a4ce2"/>
+<circle cx="166.5" cy="199.5" r="4.5" fill="#00897b"/>
+<circle cx="199.5" cy="199.5" r="4.5" fill="#00897b"/>
+<circle cx="67.5" cy="232.5" r="4.5" fill="#00897b"/>
+<circle cx="100.5" cy="232.5" r="4.5" fill="#d9622b"/>
+<circle cx="133.5" cy="232.5" r="4.5" fill="#d9622b"/>
+<circle cx="199.5" cy="232.5" r="4.5" fill="#6a4ce2"/>
+<circle cx="232.5" cy="232.5" r="4.5" fill="#00897b"/>
+<circle cx="133.5" cy="265.5" r="4.5" fill="#d9622b"/>
+<circle cx="166.5" cy="265.5" r="4.5" fill="#6a4ce2"/>
+<circle cx="122.5" cy="56.5" r="7" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="166.5" cy="51" r="7" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="67.5" cy="67.5" r="7" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="232.5" cy="67.5" r="7" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="51" cy="117" r="7" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="117" cy="100.5" r="7" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="188.5" cy="111.5" r="7" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="243.5" cy="122.5" r="7" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="51" cy="183" r="7" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="111.5" cy="188.5" r="7" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="188.5" cy="188.5" r="7" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="249" cy="166.5" r="7" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="67.5" cy="232.5" r="7" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="122.5" cy="243.5" r="7" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="183" cy="249" r="7" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="232.5" cy="232.5" r="7" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<text x="18" y="312" font-size="13" fill="#1f2a2a">Small dots: 34 rows at the fine level.</text>
+<text x="18" y="332" font-size="13" fill="#1f2a2a">White: 16 rows, one per bold block.</text>
+</svg>

@@ -12,7 +12,11 @@ every figure credited, every project page is
 listed on the Projects page as one card link, every paper leads with its free
 full text and cites itself correctly, code is credited to INRIA, the thesis and its
 defence slides are served by the site, a post in progress is
-not a link, the site's own fonts load and carry their
+not a link, every post ends with references linked where the text cites them,
+the point-cloud blog post's figures are exactly what its generator
+draws and its scores match the recorded results, its explorer page may load
+only from the site, serves only synthetic objects and matches its provenance
+note, the site's own fonts load and carry their
 licences, the try-it box comes right after the project's introduction, hides
 what its examples contain and fills a result panel that is there from the
 start, outcome first, its Settings tab

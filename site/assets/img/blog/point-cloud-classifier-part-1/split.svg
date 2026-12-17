@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 152" width="500" height="152" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+<title>Where the PB_T50_RS training copies go</title>
+<desc>Of 11,416 PB_T50_RS training copies: 7,706 train, 899 validation, 2,811 excluded.</desc>
+<rect width="500" height="152" fill="#ffffff"/>
+<rect x="20" y="62" width="308.5" height="34" rx="4" fill="#00897b"/>
+<text x="20" y="120" font-size="13" fill="#1f2a2a" font-weight="700">train</text>
+<text x="20" y="138" font-size="13" fill="#1f2a2a">7,706 · 67.5 %</text>
+<rect x="330.5" y="62" width="34.2" height="34" rx="4" fill="#d9622b"/>
+<text x="330.5" y="20" font-size="13" fill="#1f2a2a" font-weight="700">validation</text>
+<text x="330.5" y="38" font-size="13" fill="#1f2a2a">899 · 7.9 %</text>
+<rect x="366.7" y="62" width="111.3" height="34" rx="4" fill="#9aa5a3"/>
+<text x="478" y="120" font-size="13" fill="#1f2a2a" font-weight="700" text-anchor="end">excluded</text>
+<text x="478" y="138" font-size="13" fill="#1f2a2a" text-anchor="end">2,811 · 24.6 %</text>
+</svg>

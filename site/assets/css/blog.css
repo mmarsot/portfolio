@@ -1,8 +1,9 @@
 /*
- * The Blog page: an index of cards, newest first. The newest post spans the
- * full width with its figure beside the text; later posts sit three to a row,
- * each with its figure on top. A post still being written has a dashed border
- * and no link. Colours come from the variables in site.css.
+ * The Blog page: an index of cards. The latest published post comes first and
+ * spans the full width with its figure beside the text; the other cards sit
+ * three to a row, each with its figure on top, in-progress posts after the
+ * published ones. A post still being written has a dashed border and no link.
+ * Colours come from the variables in site.css.
  */
 
 .post-list {
@@ -62,30 +63,15 @@
 
 .post-meta {
   margin: 0;
-  color: var(--text-muted);
-  font-size: 0.9rem;
 }
 
 /* The figure keeps its own size instead of stretching to the text's height. */
 .post-figure {
   align-self: start;
   margin: 0;
-  overflow: hidden;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-
-.post-figure img {
-  display: block;
-  width: 100%;
-  height: auto;
 }
 
 .post-figure figcaption {
   padding: 0.4rem 0.75rem;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  color: var(--text-muted);
   font-size: 0.85rem;
 }

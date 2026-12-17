@@ -21,7 +21,8 @@ and `tools/check.sh test` run one half. Preview with `tools/serve.sh`.
 
 ## Code style
 
-- Short files: about 200 lines, `tools/check.sh` fails above 300.
+- Short files: about 200 lines, `tools/check.sh` fails above 300 (600 for a
+  blog post page).
 - Explicit names; comments say why a block exists.
 - Every link and asset path is relative, so the site works under `/portfolio/`.
 - Nothing loads from another origin: no CDNs, web fonts or analytics. The one

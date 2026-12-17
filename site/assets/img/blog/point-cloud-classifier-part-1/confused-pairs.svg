@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 186" width="500" height="186" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+<title>Most confused pairs on the PB_T50_RS test set</title>
+<desc>Mistakes in both directions: desk / table 36, bin / box 31, box / cabinet 25, cabinet / sink 25, cabinet / door 22.</desc>
+<rect width="500" height="186" fill="#ffffff"/>
+<text x="120" y="33" font-size="13" fill="#1f2a2a" text-anchor="end">desk / table</text>
+<rect x="130" y="16" width="300" height="24" rx="4" fill="#00897b"/>
+<text x="438" y="33" font-size="13" fill="#1f2a2a">36</text>
+<text x="120" y="67" font-size="13" fill="#1f2a2a" text-anchor="end">bin / box</text>
+<rect x="130" y="50" width="258.3" height="24" rx="4" fill="#00897b"/>
+<text x="396.3" y="67" font-size="13" fill="#1f2a2a">31</text>
+<text x="120" y="101" font-size="13" fill="#1f2a2a" text-anchor="end">box / cabinet</text>
+<rect x="130" y="84" width="208.3" height="24" rx="4" fill="#00897b"/>
+<text x="346.3" y="101" font-size="13" fill="#1f2a2a">25</text>
+<text x="120" y="135" font-size="13" fill="#1f2a2a" text-anchor="end">cabinet / sink</text>
+<rect x="130" y="118" width="208.3" height="24" rx="4" fill="#00897b"/>
+<text x="346.3" y="135" font-size="13" fill="#1f2a2a">25</text>
+<text x="120" y="169" font-size="13" fill="#1f2a2a" text-anchor="end">cabinet / door</text>
+<rect x="130" y="152" width="183.3" height="24" rx="4" fill="#00897b"/>
+<text x="321.3" y="169" font-size="13" fill="#1f2a2a">22</text>
+</svg>

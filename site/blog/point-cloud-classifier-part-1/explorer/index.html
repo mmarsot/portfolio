@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- The built viewer may load nothing from another origin; the browser enforces it. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pipeline explorer: from scan to network input · Mathieu Marsot</title>
+    <meta
+      name="description"
+      content="An interactive 3D explorer: one synthetic object through every step from a scan to what a point-cloud transformer works on."
+    />
+    <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../../assets/css/site.css" />
+    <link rel="stylesheet" href="../../../assets/css/type.css" />
+    <link rel="stylesheet" href="../../../assets/css/explorer.css" />
+    <link rel="stylesheet" href="../../../assets/css/identity.css" />
+    <!-- Built from the pointcloud-xai explorer; see assets/js/pointcloud-explorer/README.md. -->
+    <script type="module" src="../../../assets/js/pointcloud-explorer/viewer.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="page-width">
+        <a class="site-name" href="../../../">Mathieu Marsot</a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="../../../research/">Research</a></li>
+            <li><a href="../../">Blog</a></li>
+            <li><a href="../../../projects/">Projects</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <!-- The element ids below are the viewer's: it fills the steps, knobs, texts and stats by id. -->
+    <main id="main" class="explorer page-width">
+      <p class="explorer-back"><a href="../">← Back to the post</a></p>
+      <h1>From scan to network input</h1>
+      <p class="explorer-intro">
+        One object through every step from a scan to what a point-cloud transformer works on. Drag to turn it,
+        scroll or pinch to zoom, and use the knobs to see what each step does. The objects are built from
+        simple solids: no scanned data is published here.
+      </p>
+      <div class="source">
+        <label
+          >Object
+          <select id="bundle"></select
+        ></label>
+        <label class="file"
+          >Open a bundle file <input id="file" type="file" accept=".json,application/json"
+        /></label>
+      </div>
+      <div class="layout">
+        <section class="view-column" aria-label="3D view">
+          <nav id="steps" class="steps" aria-label="Steps"></nav>
+          <div class="view" id="view">
+            <div class="view-title" id="title"></div>
+            <div class="view-note" id="note"></div>
+          </div>
+          <input id="step" type="range" min="0" max="8" value="0" aria-label="Step" />
+          <div class="caption">
+            <p id="text"></p>
+            <p class="legend"><span id="gradient" class="gradient" hidden></span><span id="legend"></span></p>
+          </div>
+          <details class="glossary">
+            <summary>Glossary</summary>
+            <dl id="glossary"></dl>
+          </details>
+        </section>
+        <!-- A group, not a form: the knobs only redraw the view and never submit. -->
+        <div id="knobs" class="knobs" role="group" aria-label="Knobs">
+          <fieldset>
+            <legend>Colour by</legend>
+            <select id="colour" aria-label="Colour by"></select>
+          </fieldset>
+          <fieldset>
+            <legend>Turn upright</legend>
+            <select id="upright" aria-label="Turn upright">
+              <option value="stored">no: keep it as stored (what the model uses)</option>
+              <option value="z_up">yes: stand it up</option>
+            </select>
+          </fieldset>
+          <fieldset>
+            <legend>Random stretch <small>(training only)</small></legend>
+            <select id="stretch" aria-label="Random stretch"></select>
+          </fieldset>
+          <fieldset>
+            <legend>Voxel size <output id="voxel-value"></output></legend>
+            <input id="voxel" type="range" min="0" max="2" step="1" value="1" aria-label="Voxel size" />
+          </fieldset>
+          <fieldset>
+            <legend>Pooling level <output id="level-value"></output></legend>
+            <input id="level" type="range" min="1" max="4" step="1" value="4" aria-label="Pooling level" />
+          </fieldset>
+          <fieldset>
+            <legend>Show</legend>
+            <label><input id="path" type="checkbox" checked /> the ordering path (ordering step)</label>
+            <label><input id="ghost" type="checkbox" checked /> the previous step in grey</label>
+            <label id="heat-label"
+              ><input id="heat" type="checkbox" /> what changed, as a heatmap <small id="heat-steps"></small
+            ></label>
+          </fieldset>
+          <dl id="stats" class="stats"></dl>
+        </div>
+      </div>
+      <p id="status" class="status" role="status"></p>
+      <p class="explorer-credit">
+        Drawn with <a href="https://threejs.org/">three.js</a> (MIT licence). Centimetres assume an object
+        about 2 m across: the voxel is 1 % of the resized object's radius.
+      </p>
+    </main>
+
+    <footer class="site-footer">
+      <div class="page-width">
+        <p>A static site with no tracking and no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>
