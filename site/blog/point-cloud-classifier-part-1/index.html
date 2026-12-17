@@ -44,15 +44,17 @@
           <a href="#setup">The setup</a> <a href="#explorer">The explorer</a>
           <a href="#processing">Data processing</a> <a href="#model">The model</a>
           <a href="#results">Results</a> <a href="#next">Next</a>
+          <a href="#references">References</a>
         </nav>
       </section>
 
       <section id="setup" class="section page-width post" aria-labelledby="setup-title">
         <h2 id="setup-title">The setup</h2>
         <p>
-          The data is <strong>ScanObjectNN</strong>, a benchmark of real indoor objects scanned in 3D and
-          sorted into 15 classes: bag, bin, box, cabinet, chair, desk, display, door, shelf, table, bed,
-          pillow, sink, sofa and toilet. Each object is stored as 2,048 points. It comes in three variants:
+          The data is <strong><a href="https://arxiv.org/abs/1908.04616">ScanObjectNN</a></strong
+          >, a benchmark of real indoor objects scanned in 3D and sorted into 15 classes: bag, bin, box,
+          cabinet, chair, desk, display, door, shelf, table, bed, pillow, sink, sofa and toilet. Each object
+          is stored as 2,048 points. It comes in three variants:
         </p>
         <ul>
           <li><strong>OBJ_ONLY</strong>: the object alone.</li>
@@ -65,10 +67,11 @@
           </li>
         </ul>
         <p>
-          The model is <strong>Utonia-small</strong>, a pretrained point-cloud encoder from the Point
-          Transformer V3 family, with a small classification head on top. I fine-tune it on each variant. The
-          later parts compare this fine-tuned encoder with the same encoder kept frozen, so the setup has to
-          be clear first.
+          The model is <strong><a href="https://arxiv.org/abs/2603.03283">Utonia-small</a></strong
+          >, a pretrained point-cloud encoder from the
+          <a href="https://arxiv.org/abs/2312.10035">Point Transformer V3</a> family, with a small
+          classification head on top. I fine-tune it on each variant. The later parts compare this fine-tuned
+          encoder with the same encoder kept frozen, so the setup has to be clear first.
         </p>
         <p class="note">
           <strong>Caveat, stated up front.</strong> Utonia's pretraining data lists 2,903 raw ScanObjectNN
@@ -391,8 +394,8 @@
         </ul>
       </section>
 
-      <section id="credits" class="section page-width post" aria-labelledby="credits-title">
-        <h2 id="credits-title">Credits</h2>
+      <section id="references" class="section page-width post" aria-labelledby="references-title">
+        <h2 id="references-title">References</h2>
         <ul class="references">
           <li>
             ScanObjectNN: M. A. Uy, Q.-H. Pham, B.-S. Hua, D. T. Nguyen and S.-K. Yeung,
@@ -413,11 +416,11 @@
             <a href="https://arxiv.org/abs/2312.10035">Point Transformer V3: Simpler, Faster, Stronger</a>,
             CVPR 2024.
           </li>
-          <li>
-            The explorer draws with <a href="https://threejs.org/">three.js</a> (MIT licence). Every figure on
-            this page is drawn from synthetic shapes or from the project's recorded scores.
-          </li>
         </ul>
+        <p>
+          The explorer draws with <a href="https://threejs.org/">three.js</a> (MIT licence). Every figure on
+          this page is drawn from synthetic shapes or from the project's recorded scores.
+        </p>
         <p class="post-meta">Draft, December 2026. Parts 2 and later are being written.</p>
       </section>
     </main>

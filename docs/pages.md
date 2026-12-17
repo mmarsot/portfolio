@@ -54,6 +54,12 @@ class: no link and no page. When the post is published, give it a page at
 `site/blog/<post-name>/index.html` and turn its card into a link. The newest
 card spans the full width; later ones sit three to a row with a figure on top.
 
+Every post links the papers it relies on: inline where the text first names
+each one, and again in a "References" section that ends the post, one entry
+per paper with its authors, title link and venue. Link the paper's page (such
+as arXiv or the publisher), never a dataset download. Other credits, such as
+software licences, go in a paragraph after the list. The tests check this.
+
 The first post, part 1 of "Explaining a 3D point-cloud classifier", is out as a
 draft and the card for part 2 is in progress. The post has its own figures and
 an interactive explorer page
