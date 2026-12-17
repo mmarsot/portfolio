@@ -23,6 +23,6 @@ which ScanObjectNN is built on. To use the scans themselves, fill in the
 agreement form from the dataset's page.
 
 The renders are drawn with the pointcloud-xai explorer at its resize step, stood
-upright: the object in orange, the background the scanner caught in grey. They
+upright: the object in pale cream, the background the scanner caught in grey. They
 are named by neutral ids only (`edge-1`, `edge-1-same`, `edge-1-other` and so
 on), never by a place in the dataset.

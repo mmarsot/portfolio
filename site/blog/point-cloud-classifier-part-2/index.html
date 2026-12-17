@@ -250,7 +250,7 @@
               src="../../assets/img/blog/scanobjectnn-renders/edge-1.webp"
               width="824"
               height="558"
-              alt="Edge case 1 as points, stood upright: the object in orange, its background in grey."
+              alt="Edge case 1 as points, stood upright: the object in pale cream, its background in grey."
             />
             <figcaption>
               <strong>Case 1</strong>, labelled a bag, taken for a box.
@@ -297,7 +297,7 @@
               src="../../assets/img/blog/scanobjectnn-renders/edge-2.webp"
               width="824"
               height="558"
-              alt="Edge case 2 as points, stood upright: the object in orange, its background in grey."
+              alt="Edge case 2 as points, stood upright: the object in pale cream, its background in grey."
             />
             <figcaption>
               <strong>Case 2</strong>, labelled a box, taken for a bin.
@@ -327,10 +327,11 @@
               src="../../assets/img/blog/scanobjectnn-renders/edge-2-other.webp"
               width="824"
               height="558"
-              alt="The nearest validation bin to case 2, as points."
+              alt="The nearest validation bin to case 2, as points: the dataset marks most of the scan as background, drawn in grey."
             />
             <figcaption>
-              Nearest bin.
+              Nearest bin. The dataset marks most of this scan, 94&nbsp;% of its points, as background, so it
+              shows almost all grey.
               <small
                 >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
                 terms of use.</small
@@ -344,7 +345,7 @@
               src="../../assets/img/blog/scanobjectnn-renders/edge-3.webp"
               width="824"
               height="558"
-              alt="Edge case 3 as points, stood upright: the object in orange, its background in grey."
+              alt="Edge case 3 as points, stood upright: the object in pale cream, its background in grey."
             />
             <figcaption>
               <strong>Case 3</strong>, labelled a table, taken for a desk.
@@ -391,7 +392,7 @@
               src="../../assets/img/blog/scanobjectnn-renders/edge-4.webp"
               width="824"
               height="558"
-              alt="Edge case 4 as points, stood upright: the object in orange, its background in grey."
+              alt="Edge case 4 as points, stood upright: the object in pale cream, its background in grey."
             />
             <figcaption>
               <strong>Case 4</strong>, labelled a sink, taken for a cabinet.
@@ -447,11 +448,11 @@
             table and desk labels, merge the two classes, or count a mix-up between them as a minor error.
           </li>
           <li>
-            <strong>Model weakness: case 4.</strong> A cabinet with a basin set in its top. The basin is
-            visible and the nearest sink looks much like it, yet at stage 4 the features put it far nearer the
-            nearest cabinet (cosine similarity 0.89) than the nearest sink (0.70). Fix: more sinks of this
-            kind in training. One guess, not yet tested: the basin is a small detail, lost when the network
-            pools points into coarser blocks.
+            <strong>Model weakness: case 4.</strong> Labelled a sink, it is a cabinet-like box whose basin is
+            hard to make out in the scan. From this angle it looks much like both its nearest sink and its
+            nearest cabinet, yet at stage 4 the features put it far nearer the cabinet (cosine similarity
+            0.89) than the sink (0.70). Fix: more sinks of this kind in training. One guess, not yet tested:
+            the basin is a small detail, lost when the network pools points into coarser blocks.
           </li>
         </ul>
         <p>
