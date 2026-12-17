@@ -1,0 +1,255 @@
+{
+  "about": "Edge cases of part 2, from the OBJ_BG runs of the pointcloud-xai study (fine-tuned and frozen encoder): each object's class, both networks' predictions, the classes of its 5 nearest validation objects (cosine, full features) at every layer, and its place on each layer's published map. Objects are named by neutral ids only.",
+  "variant": "obj_bg",
+  "layers": ["stage_0", "stage_1", "stage_2", "stage_3", "stage_4", "hidden_1", "hidden_2", "logits"],
+  "cases": [
+    {
+      "id": "edge-1",
+      "true": "bag",
+      "predicted": {
+        "before": "bag",
+        "after": "box"
+      },
+      "votes": {
+        "before": [
+          ["sofa", "bin", "table", "bin", "bag"],
+          ["table", "bin", "bin", "sofa", "desk"],
+          ["bin", "table", "toilet", "bin", "bin"],
+          ["bin", "toilet", "chair", "box", "chair"],
+          ["bin", "toilet", "bin", "bin", "bin"],
+          ["bin", "bin", "bin", "bag", "bin"],
+          ["bin", "bin", "bag", "bag", "bin"],
+          ["bag", "bin", "bin", "bag", "bin"]
+        ],
+        "after": [
+          ["sofa", "bag", "sofa", "box", "desk"],
+          ["sofa", "bin", "cabinet", "bin", "table"],
+          ["bin", "bin", "bin", "bin", "table"],
+          ["box", "bin", "box", "box", "box"],
+          ["box", "box", "box", "box", "box"],
+          ["box", "box", "box", "box", "box"],
+          ["box", "box", "box", "box", "box"],
+          ["box", "box", "box", "bag", "bag"]
+        ]
+      },
+      "map": {
+        "before": [
+          [-0.3943, -0.1291],
+          [-0.356, 0.3801],
+          [-0.2952, 0.7181],
+          [0.2378, -0.7715],
+          [-0.1006, -0.7827],
+          [0.1038, -0.9822],
+          [0.2214, -0.6211],
+          [0.1883, -0.5092]
+        ],
+        "after": [
+          [-0.4033, 0.0934],
+          [-0.4816, 0.1087],
+          [-0.1896, 0.4915],
+          [-0.0652, -0.1834],
+          [0.1799, -0.0704],
+          [-0.4557, -0.5463],
+          [0.1926, -0.5712],
+          [0.6992, -1.2025]
+        ]
+      },
+      "neighbours": {
+        "same": {
+          "id": "edge-1-same",
+          "class": "bag"
+        },
+        "other": {
+          "id": "edge-1-other",
+          "class": "box"
+        }
+      }
+    },
+    {
+      "id": "edge-2",
+      "true": "box",
+      "predicted": {
+        "before": "box",
+        "after": "bin"
+      },
+      "votes": {
+        "before": [
+          ["bag", "bin", "sofa", "desk", "table"],
+          ["pillow", "bag", "bin", "toilet", "chair"],
+          ["bin", "sofa", "sofa", "bin", "sofa"],
+          ["bin", "box", "bin", "sink", "cabinet"],
+          ["bin", "sink", "shelf", "bin", "door"],
+          ["bin", "bin", "bin", "bin", "bin"],
+          ["cabinet", "bin", "box", "box", "bin"],
+          ["bin", "cabinet", "bin", "box", "box"]
+        ],
+        "after": [
+          ["shelf", "bag", "bin", "bin", "bin"],
+          ["bag", "bin", "shelf", "box", "shelf"],
+          ["bin", "bin", "sofa", "bin", "bag"],
+          ["bin", "cabinet", "bin", "bin", "bin"],
+          ["box", "bin", "bin", "bin", "box"],
+          ["bin", "bin", "bin", "box", "bin"],
+          ["bin", "box", "bin", "bin", "bin"],
+          ["bin", "box", "bin", "bin", "bin"]
+        ]
+      },
+      "map": {
+        "before": [
+          [-0.137, 0.8956],
+          [0.1046, -0.8924],
+          [-0.4635, -0.3751],
+          [0.1746, -0.4609],
+          [0.0822, -0.2819],
+          [0.1962, -0.6707],
+          [-0.0115, -0.2114],
+          [-0.0448, 0.0626]
+        ],
+        "after": [
+          [-0.1566, 0.5667],
+          [0.081, -0.0809],
+          [-0.4716, -0.2849],
+          [-0.2653, -0.2238],
+          [-0.0502, -0.099],
+          [0.2222, -0.5962],
+          [1.5333, 0.2413],
+          [0.5663, -0.8229]
+        ]
+      },
+      "neighbours": {
+        "same": {
+          "id": "edge-2-same",
+          "class": "box"
+        },
+        "other": {
+          "id": "edge-2-other",
+          "class": "bin"
+        }
+      }
+    },
+    {
+      "id": "edge-3",
+      "true": "table",
+      "predicted": {
+        "before": "desk",
+        "after": "desk"
+      },
+      "votes": {
+        "before": [
+          ["bed", "bed", "table", "toilet", "bed"],
+          ["desk", "bed", "table", "desk", "bed"],
+          ["desk", "bed", "desk", "table", "bed"],
+          ["table", "desk", "desk", "bed", "shelf"],
+          ["desk", "desk", "desk", "desk", "shelf"],
+          ["desk", "desk", "table", "table", "desk"],
+          ["desk", "desk", "desk", "desk", "desk"],
+          ["desk", "desk", "desk", "desk", "desk"]
+        ],
+        "after": [
+          ["table", "table", "table", "table", "desk"],
+          ["desk", "table", "toilet", "table", "chair"],
+          ["chair", "desk", "bed", "table", "chair"],
+          ["desk", "desk", "desk", "desk", "table"],
+          ["desk", "desk", "desk", "desk", "desk"],
+          ["desk", "desk", "desk", "desk", "desk"],
+          ["desk", "desk", "desk", "desk", "desk"],
+          ["desk", "desk", "desk", "desk", "desk"]
+        ]
+      },
+      "map": {
+        "before": [
+          [0.9525, -0.2438],
+          [0.6003, -0.5289],
+          [0.5875, -0.0716],
+          [0.3294, 0.6022],
+          [-0.0744, 0.6573],
+          [-0.1861, 0.1622],
+          [0.06, 0.2586],
+          [-0.0862, 0.561]
+        ],
+        "after": [
+          [1.3276, -0.2483],
+          [1.1712, 0.0132],
+          [0.757, 0.0588],
+          [-0.4532, 0.3269],
+          [-0.2854, 1.0747],
+          [-0.0989, 0.5163],
+          [-0.2257, 0.4173],
+          [0.7057, 0.6558]
+        ]
+      },
+      "neighbours": {
+        "same": {
+          "id": "edge-3-same",
+          "class": "table"
+        },
+        "other": {
+          "id": "edge-3-other",
+          "class": "desk"
+        }
+      }
+    },
+    {
+      "id": "edge-4",
+      "true": "sink",
+      "predicted": {
+        "before": "table",
+        "after": "cabinet"
+      },
+      "votes": {
+        "before": [
+          ["chair", "sofa", "desk", "desk", "desk"],
+          ["chair", "toilet", "shelf", "desk", "desk"],
+          ["sofa", "shelf", "chair", "sofa", "desk"],
+          ["desk", "sink", "desk", "box", "desk"],
+          ["cabinet", "table", "cabinet", "table", "box"],
+          ["sink", "cabinet", "table", "cabinet", "cabinet"],
+          ["desk", "table", "desk", "table", "table"],
+          ["table", "desk", "desk", "desk", "table"]
+        ],
+        "after": [
+          ["sofa", "chair", "sofa", "chair", "desk"],
+          ["toilet", "shelf", "chair", "toilet", "chair"],
+          ["bed", "sofa", "desk", "sofa", "sink"],
+          ["cabinet", "cabinet", "desk", "desk", "desk"],
+          ["cabinet", "cabinet", "cabinet", "cabinet", "cabinet"],
+          ["cabinet", "cabinet", "cabinet", "cabinet", "cabinet"],
+          ["cabinet", "cabinet", "cabinet", "cabinet", "cabinet"],
+          ["cabinet", "cabinet", "cabinet", "cabinet", "cabinet"]
+        ]
+      },
+      "map": {
+        "before": [
+          [-0.0765, -0.0875],
+          [-0.3724, 0.0594],
+          [0.2096, -0.1298],
+          [0.0939, 0.2327],
+          [-0.0741, 0.232],
+          [-0.3975, 0.2082],
+          [0.129, 0.2769],
+          [-0.0264, 0.5218]
+        ],
+        "after": [
+          [0.0622, -0.2003],
+          [-0.2025, -0.449],
+          [0.0437, -0.1793],
+          [-0.444, 0.071],
+          [-0.112, 0.106],
+          [-0.4611, -0.1442],
+          [0.0337, -0.2992],
+          [0.3412, -0.1321]
+        ]
+      },
+      "neighbours": {
+        "same": {
+          "id": "edge-4-same",
+          "class": "sink"
+        },
+        "other": {
+          "id": "edge-4-other",
+          "class": "cabinet"
+        }
+      }
+    }
+  ]
+}

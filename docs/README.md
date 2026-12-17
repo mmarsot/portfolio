@@ -13,7 +13,7 @@ Pages about how this site works, for anyone changing it.
 - [Private AI in the try-it box](try-it-private-ai.md): the opt-in model
   download, what it may fetch, and how fast it runs.
 - [The point-cloud classifier post](blog-point-cloud-post.md): what the
-  first blog post is made of, how to rebuild its figures and refresh its
-  explorer.
+  blog series' parts are made of, how to rebuild their figures and refresh
+  their explorer and layer viewer.
 - [The workflow player](workflow-player.md): how the player page replays
   recorded company runs, and how to refresh them.

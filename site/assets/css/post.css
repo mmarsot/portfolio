@@ -79,6 +79,18 @@
   }
 }
 
+/* Scan renders are dark pictures, not drawings on white: they fill their card,
+   and the card takes the caption's colour, so no white shows around them. */
+.scan-grid .post-figure {
+  background: var(--surface);
+}
+
+/* The radius also trims the pale corners baked into each render. */
+.scan-grid .post-figure img {
+  max-width: none;
+  border-radius: 11px;
+}
+
 /* A table wider than a phone scrolls sideways inside its box, not the page. */
 .table-scroll {
   max-width: 46rem;
@@ -118,4 +130,18 @@
 
 .references li {
   margin-bottom: 0.6rem;
+}
+
+/* A wide figure of many small panels keeps a readable size and scrolls sideways
+   inside its box on phones, like a wide table. */
+.figure-scroll {
+  max-width: 66rem;
+}
+
+.figure-scroll-box {
+  overflow-x: auto;
+}
+
+.figure-scroll-box img {
+  min-width: 44rem;
 }
