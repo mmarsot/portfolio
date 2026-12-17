@@ -71,7 +71,7 @@ own size so its titles stay readable there.
 ## Link previews
 
 Every page's `<head>` carries Open Graph tags (`og:title`, `og:description`,
-`og:url`, `og:image`), `twitter:card` and a light and a dark `theme-color`, so
+`og:type`, `og:url`, `og:image`), `twitter:card` and a light and a dark `theme-color`, so
 a link shared on LinkedIn or in a chat shows the page's title, summary and the
 share picture. Preview services read `og:url` and `og:image` only as absolute
 URLs; `tests/previews.test.mjs` pins both to `https://mmarsot.github.io/portfolio/`,

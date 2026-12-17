@@ -39,9 +39,8 @@ when there is a public figure, that figure with its source, named in words. A
 paper's card also states the author's role, worded as on its Research card.
 Work still being written is a card without a link, marked in progress; a dashed
 card says more posts will follow. Private code is marked as such, never linked.
-Wherever the chair
-drawing for the post in progress appears on a page, a note beside it says it is
-an illustration, not a result.
+Wherever the chair drawing for the post in progress appears on a page, a note
+beside it says it is an illustration, not a result.
 A figure drawn in both colour themes (the `figure-themed` class) sits on the
 card; research images keep a white ground. Styles are in
 `site/assets/css/themes.css`.
