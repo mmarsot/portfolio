@@ -97,13 +97,18 @@ after a refresh and check the console shows no policy violation.
 
 The tests here check the provenance note against the served files, that the
 page carries that policy, that every bundle is a synthetic object and that the
-viewer ships with its licence. Never add scanned data, or points derived from it, to the explorer: the dataset is credited by citation and never re-hosted here. Its only real objects on the site are part 2's static renders (see Real scans in part 2).
+viewer ships with its licence. Never add scanned data, or points derived from
+it, to the explorer: the dataset is credited by citation and never re-hosted
+here. Its only real objects on the site are part 2's static renders (see
+[Real scans in part 2](#real-scans-in-part-2)).
 
 ## Refreshing the layer viewer
 
 Part 2 embeds the pointcloud-xai layer viewer in the post itself, under the
 section text; the page carries the viewer's markup (its `lv-` element ids) and
-the same Content-Security-Policy as the explorer page. To refresh it:
+the same Content-Security-Policy as the explorer page. The viewer's file picker
+(`lv-file`) stays in that markup but hidden: the built script needs the element,
+and bringing your own data is the follow-up above. To refresh the viewer:
 
 1. Build that project's `web/` folder as for the explorer, and copy
    `dist/layers.js` to `site/assets/js/pointcloud-layers/`.
