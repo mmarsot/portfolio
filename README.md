@@ -46,3 +46,10 @@ then deploys `site/` to GitHub Pages. Pull requests run the check only.
 
 Start at [docs/README.md](docs/README.md): how the site is built and deployed,
 and how to add a project page.
+
+## Third-party material
+
+The renders in `site/assets/img/blog/scanobjectnn-renders/` are derived from
+the ScanObjectNN dataset. They remain subject to that dataset's terms of use and
+are not covered by any licence of this repository: see that folder's
+[NOTICE.md](site/assets/img/blog/scanobjectnn-renders/NOTICE.md).

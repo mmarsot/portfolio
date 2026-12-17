@@ -2,7 +2,7 @@
  * Checks of the blog post "Explaining a 3D point-cloud classifier, part 2":
  * its edge-case figures are what the figure generator draws from committed
  * inputs, each edge case is a real object of its stated class on the published
- * maps, and the post shows no real scan until readers reach the dataset's terms.
+ * maps, and real scans appear only as a few credited static renders.
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -14,6 +14,8 @@ import { decodeArray } from "../tools/blog-figures/edge-cases.mjs";
 import { listSiteFiles, readPage, resolveToFile, siteRoot } from "./site-files.mjs";
 
 const page = `${POST_2}/index.html`;
+const RENDERS = "assets/img/blog/scanobjectnn-renders";
+const DATASET_PAGE = "https://hkust-vgd.github.io/scanobjectnn/";
 const document = readPage(page);
 const bundle = JSON.parse(readFileSync(path.join(siteRoot, EDGE_BUNDLE), "utf8"));
 const input = JSON.parse(
@@ -85,26 +87,58 @@ describe("blog post, part 2", () => {
     assert.doesNotMatch(text, /test-\d|training-\d|\.h5|https?:/i);
   });
 
-  test("the post shows no real scan until readers reach the dataset's terms", () => {
-    // The captain's rule: views of ScanObjectNN objects come only after a pointer to the
-    // dataset's terms of use. Until that step exists, part 2 publishes no scan, no 3D page and no
-    // picture of one; the scans' place in the post is a note.
+  test("real scans appear only as a few static renders, each credited to the dataset", () => {
+    // The captain's rule: ScanObjectNN objects are shown only as the edge cases' static renders,
+    // each credited with a link to the dataset's page, after a pointer to its terms of use. Part 2
+    // serves no scan bundle and no 3D page of real objects.
     const files = [...listSiteFiles(POST_2), ...listSiteFiles(FIGURES_2)];
     for (const file of files.filter((name) => name.endsWith(".json"))) {
       const format = JSON.parse(readFileSync(path.join(siteRoot, file), "utf8")).format;
       assert.notEqual(format, "pointcloud-xai-explorer", file);
     }
     assert.deepEqual(
-      files
-        .filter((name) => /\.(webp|png|jpe?g|gif|avif)$/.test(name))
-        .map((name) => path.posix.basename(name)),
-      ["layer-viewer-preview.webp"],
-    );
-    assert.deepEqual(
       files.filter((name) => name.endsWith(".html")),
       [page],
     );
-    assert.ok(document.querySelector("#edge-scans"), "the scans' place holds a note");
     assert.equal(document.querySelectorAll("a[href*='explorer']").length, 0);
+
+    const expected = input.cases.flatMap((edge) => [
+      edge.id,
+      edge.neighbours.same.id,
+      edge.neighbours.other.id,
+    ]);
+    const renders = listSiteFiles(RENDERS).filter((name) => !name.endsWith("NOTICE.md"));
+    assert.deepEqual(
+      renders.map((name) => path.posix.basename(name)).sort(),
+      expected.map((id) => `${id}.webp`).sort(),
+    );
+    const shown = document
+      .querySelectorAll("img")
+      .filter((img) => resolveToFile(page, img.getAttribute("src")).startsWith(`${RENDERS}/`));
+    assert.deepEqual(shown.map((img) => resolveToFile(page, img.getAttribute("src"))).sort(), renders.sort());
+    for (const img of shown) {
+      const credit = img.parentNode.querySelector("figcaption a");
+      assert.equal(credit?.getAttribute("href"), DATASET_PAGE, img.getAttribute("src"));
+    }
+    const html = document.toString();
+    assert.ok(html.indexOf(DATASET_PAGE) < html.indexOf(RENDERS), "the terms come before the first render");
+  });
+
+  test("the renders' notice quotes the dataset's terms and keeps them out of the repo's licence", () => {
+    // Anyone reusing the repository learns that the renders follow ScanObjectNN's terms, in the
+    // terms' own words, and where to find them; no page links the dataset's form or its files.
+    const notice = readFileSync(path.join(siteRoot, RENDERS, "NOTICE.md"), "utf8");
+    assert.match(notice, /only for non-commercial research and\s+(>\s*)?educational purposes/);
+    assert.match(notice, /No licence of this repository covers them/);
+    assert.ok(notice.includes(DATASET_PAGE));
+    const readme = readFileSync(path.join(siteRoot, "..", "README.md"), "utf8");
+    assert.ok(readme.includes(`site/${RENDERS}/NOTICE.md`));
+    for (const file of listSiteFiles("").filter((name) => /\.(html|md|json|js|css)$/.test(name))) {
+      assert.doesNotMatch(
+        readFileSync(path.join(siteRoot, file), "utf8"),
+        /forms\.gle|docs\.google\.com\/forms/,
+        file,
+      );
+    }
   });
 });

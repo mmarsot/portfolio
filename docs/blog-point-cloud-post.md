@@ -55,13 +55,23 @@ stated class on every published map.
 
 ## Real scans in part 2
 
-Part 2 shows no ScanObjectNN scan yet. The captain's rule: real objects
-appear only as a few small static renders, each credited to ScanObjectNN with a
-link to its terms of use, and the interactive viewers show them only from a
-file the reader downloaded themselves. The renders' place in the post is the
-block between the `scans:begin` and `scans:end` comments, a note for now; the
-tests fail if part 2 serves a scan bundle, a 3D page or any picture besides
-the layer viewer's screenshot.
+Real ScanObjectNN objects appear only as a few static renders, by the captain's
+rule. Part 2 shows twelve: each of its four edge cases beside its nearest
+validation object of its own class and of the class it is taken for. They live
+in `site/assets/img/blog/scanobjectnn-renders/`, whose `NOTICE.md` quotes the
+dataset's terms of use and says no licence of this repository covers them; the
+repository's `README.md` points to it. On the page they sit between the
+`scans:begin` and `scans:end` comments, after a pointer to the dataset's terms,
+and each caption credits ScanObjectNN with a link to the dataset's page, never
+to its form or its files.
+
+The renders are screenshots of the pointcloud-xai explorer at its resize step,
+stood upright, with the previous-step overlay off. Their names are neutral ids;
+the map from ids to dataset objects stays outside the repo. The interactive
+viewers never show a real object: showing one from a file the reader downloaded
+themselves is a planned follow-up. The tests fail if part 2 serves a scan
+bundle or a 3D page, if the folder's renders and the post's differ, if a render
+lacks its credit, or if any page links the dataset's form.
 
 ## Refreshing the explorer
 
@@ -87,8 +97,7 @@ after a refresh and check the console shows no policy violation.
 
 The tests here check the provenance note against the served files, that the
 page carries that policy, that every bundle is a synthetic object and that the
-viewer ships with its licence. Never add scanned data, or points derived from it: the dataset is credited by
-citation and never re-hosted here.
+viewer ships with its licence. Never add scanned data, or points derived from it, to the explorer: the dataset is credited by citation and never re-hosted here. Its only real objects on the site are part 2's static renders (see Real scans in part 2).
 
 ## Refreshing the layer viewer
 
