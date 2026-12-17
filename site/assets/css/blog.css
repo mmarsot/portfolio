@@ -1,8 +1,9 @@
 /*
- * The Blog page: an index of cards, newest first. The newest post spans the
- * full width with its figure beside the text; later posts sit three to a row,
- * each with its figure on top. A post still being written has a dashed border
- * and no link. Colours come from the variables in site.css.
+ * The Blog page: an index of cards. The latest published post comes first and
+ * spans the full width with its figure beside the text; the other cards sit
+ * three to a row, each with its figure on top, in-progress posts after the
+ * published ones. A post still being written has a dashed border and no link.
+ * Colours come from the variables in site.css.
  */
 
 .post-list {
