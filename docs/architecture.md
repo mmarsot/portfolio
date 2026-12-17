@@ -44,7 +44,7 @@ project pages), a small generator can be introduced in its own pull request.
 - **Light and dark.** Colours are CSS custom properties in
   `site/assets/css/site.css`; the dark values apply through
   `prefers-color-scheme`. SVG diagrams carry their own light and dark styles,
-  except the blog post's figures, which are drawn on white and sit on white
+  except the blog posts' figures, which are drawn on white and sit on white
   cards in both themes.
   Every text and control colour pair meets WCAG AA (4.5:1 for text, 3:1 for
   shapes and controls) in both themes.

@@ -30,7 +30,7 @@ long page of prose, and splitting it would make it harder to read and review.
 
 ## Figures
 
-Every chart and sketch is an SVG drawn by `tools/blog-figures/` from two
+Every chart and sketch of part 1 is an SVG drawn by `tools/blog-figures/` from two
 committed inputs: the explorer's synthetic objects (row counts per step) and
 `tools/blog-figures/pointcloud-xai-results.json` (scores, split sizes and the
 most confused classes, copied from the pointcloud-xai project's results). To
