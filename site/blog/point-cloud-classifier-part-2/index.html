@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- The built layer viewer may load nothing from another origin; the browser enforces it. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Explaining a point-cloud classifier, part 2 · Mathieu Marsot</title>
+    <meta
+      name="description"
+      content="Part 2 of a series on explaining a 3D point-cloud classifier: the feature space, layer by layer, before and after fine-tuning, in an interactive viewer."
+    />
+    <!-- Link previews need absolute URLs, the one exception to relative paths (AGENTS.md). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Explaining a point-cloud classifier, part 2 · Mathieu Marsot" />
+    <meta
+      property="og:description"
+      content="Part 2 of a series on explaining a 3D point-cloud classifier: the feature space, layer by layer, before and after fine-tuning, in an interactive viewer."
+    />
+    <meta
+      property="og:url"
+      content="https://mmarsot.github.io/portfolio/blog/point-cloud-classifier-part-2/"
+    />
+    <meta property="og:image" content="https://mmarsot.github.io/portfolio/assets/img/share-card.png" />
+    <meta property="og:image:alt" content="Mathieu Marsot, his three research themes and a chair drawing" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1a1a" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../assets/css/site.css" />
+    <link rel="stylesheet" href="../../assets/css/type.css" />
+    <link rel="stylesheet" href="../../assets/css/components.css" />
+    <link rel="stylesheet" href="../../assets/css/post.css" />
+    <link rel="stylesheet" href="../../assets/css/explorer.css" />
+    <link rel="stylesheet" href="../../assets/css/layer-viewer.css" />
+    <link rel="stylesheet" href="../../assets/css/identity.css" />
+    <!-- Built from the pointcloud-xai layer viewer; see assets/js/pointcloud-layers/README.md. -->
+    <script type="module" src="../../assets/js/pointcloud-layers/layers.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="page-width">
+        <a class="site-name" href="../../">Mathieu Marsot</a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="../../research/">Research</a></li>
+            <li><a href="../">Blog</a></li>
+            <li><a href="../../projects/">Projects</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero page-width" aria-labelledby="page-title">
+        <p class="badge badge-wip">Draft · part 2 of a series</p>
+        <h1 id="page-title">Explaining a 3D point-cloud classifier, part 2: inside the model</h1>
+        <p class="lead">
+          <a href="../point-cloud-classifier-part-1/">Part 1</a> set the stage: the
+          <a href="https://arxiv.org/abs/2603.03283">Utonia-small</a> encoder with a small head, fine-tuned on
+          the three variants of <a href="https://arxiv.org/abs/1908.04616">ScanObjectNN</a>. This part opens
+          the model, starting with the comparison part 1 announced: the same encoder kept frozen, with only
+          the head trained, against the fine-tuned one. Part 1's caveat holds here too: the encoder saw the
+          test shapes, without their labels, during pretraining.
+        </p>
+        <nav class="page-nav" aria-label="This post">
+          <a href="#feature-space">Feature space</a> <a href="#references">References</a>
+        </nav>
+      </section>
+
+      <section id="feature-space" class="section page-width post" aria-labelledby="feature-space-title">
+        <h2 id="feature-space-title">Feature-space investigation</h2>
+        <p>
+          How do the classes' features move during fine-tuning? Step through the network's layers, and switch
+          between the network before and after fine-tuning.
+        </p>
+        <!-- The element ids below are the viewer's: it fills the menus, map, texts and scores by id. -->
+        <div id="lv-root" class="explorer layer-viewer" data-bundles="bundles/layers">
+          <p id="lv-data-note" class="data-note"></p>
+          <div class="source">
+            <label
+              >Dataset
+              <select id="lv-variant"></select
+            ></label>
+            <label class="file"
+              >Open a bundle file <input id="lv-file" type="file" accept=".json,application/json"
+            /></label>
+          </div>
+          <div class="layout">
+            <div class="view-column">
+              <nav id="lv-layers" class="steps" aria-label="Layers"></nav>
+              <div class="view map-view" id="lv-view">
+                <div class="view-title" id="lv-title"></div>
+                <div class="view-note" id="lv-note"></div>
+                <div class="tooltip" id="lv-tooltip" hidden></div>
+              </div>
+              <div class="scrub">
+                <button id="lv-previous" type="button" aria-label="Previous layer">&#9664;</button>
+                <input id="lv-layer" type="range" min="0" max="7" step="0.01" value="0" aria-label="Layer" />
+                <button id="lv-next" type="button" aria-label="Next layer">&#9654;</button>
+                <button id="lv-play" type="button">Play</button>
+              </div>
+              <div class="caption">
+                <p id="lv-text"></p>
+                <p id="lv-state-text" class="legend"></p>
+                <p id="lv-reading" class="legend"></p>
+              </div>
+              <details class="glossary">
+                <summary>Glossary</summary>
+                <dl id="lv-glossary"></dl>
+              </details>
+            </div>
+            <!-- A group, not a form: the controls only redraw the map and never submit. -->
+            <div id="lv-knobs" class="knobs" role="group" aria-label="Controls">
+              <fieldset>
+                <legend>Network</legend>
+                <div id="lv-states" class="states"></div>
+              </fieldset>
+              <fieldset>
+                <legend>Classes <small>(point to one, click to keep it)</small></legend>
+                <ul id="lv-classes" class="classes"></ul>
+                <label><input id="lv-names" type="checkbox" checked /> names on the map</label>
+              </fieldset>
+              <fieldset>
+                <legend>Neighbour vote, layer by layer</legend>
+                <svg id="lv-curve" class="curve" role="img" aria-label="Neighbour vote at every layer"></svg>
+                <small class="curve-key">dashed: before fine-tuning · solid: after</small>
+              </fieldset>
+              <dl id="lv-stats" class="stats"></dl>
+            </div>
+          </div>
+          <p id="lv-status" class="status" role="status"></p>
+        </div>
+        <p>
+          One dot per test object, at each of the network's eight layers: the encoder's five stages, the
+          head's two hidden layers and the class scores. Each layer's numbers are flattened into a
+          <a href="https://arxiv.org/abs/1802.03426">UMAP</a> map, so objects with similar numbers sit close
+          together; the axes mean nothing. <em>Before</em> is the pretrained encoder kept frozen with only the
+          head trained; <em>after</em> is the encoder and head trained together. Two scores, computed on each
+          layer's full numbers rather than on the map, say how well the classes separate. The neighbour vote
+          (kNN accuracy) is the share of test objects whose class is the most common among their 5 most
+          similar validation objects. The
+          <a href="https://doi.org/10.1016/0377-0427(87)90125-7">silhouette</a> runs from −1 to 1, and is high
+          when each object is closer to its own class than to the next one.
+        </p>
+      </section>
+
+      <section id="references" class="section page-width post" aria-labelledby="references-title">
+        <h2 id="references-title">References</h2>
+        <ul class="references">
+          <li>
+            ScanObjectNN: M. A. Uy, Q.-H. Pham, B.-S. Hua, D. T. Nguyen and S.-K. Yeung,
+            <a href="https://arxiv.org/abs/1908.04616"
+              >Revisiting Point Cloud Classification: A New Benchmark Dataset and Classification Model on
+              Real-World Data</a
+            >, ICCV 2019. Used under the non-commercial terms of its official form; none of its points is
+            published here.
+          </li>
+          <li>
+            Utonia: Y. Zhang et al.,
+            <a href="https://arxiv.org/abs/2603.03283">Utonia: Toward One Encoder for All Point Clouds</a>,
+            ICML 2026.
+          </li>
+          <li>
+            UMAP: L. McInnes, J. Healy and J. Melville,
+            <a href="https://arxiv.org/abs/1802.03426"
+              >UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction</a
+            >, 2018.
+          </li>
+          <li>
+            Silhouette: P. J. Rousseeuw,
+            <a href="https://doi.org/10.1016/0377-0427(87)90125-7"
+              >Silhouettes: a graphical aid to the interpretation and validation of cluster analysis</a
+            >, Journal of Computational and Applied Mathematics, 1987.
+          </li>
+        </ul>
+        <p>
+          The viewer is the layer viewer of the
+          <a href="https://github.com/mmarsot/pointcloud-xai">pointcloud-xai</a> project, copied here. Its
+          maps and scores are computed from the study's runs: they hold a 2-D position per test object, its
+          class and the scores per layer, never a point of a scan.
+        </p>
+        <p class="post-meta">Draft, December 2026. The rest of part 2 is being written.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="page-width">
+        <p>
+          <a href="https://github.com/mmarsot">GitHub</a> ·
+          <a href="https://scholar.google.com/citations?user=PIYIsuUAAAAJ">Google Scholar</a> ·
+          <a href="https://www.linkedin.com/in/mathieu-marsot-469069206/">LinkedIn</a>
+        </p>
+        <p>A static site with no tracking and no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

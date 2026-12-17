@@ -3,7 +3,9 @@
 Part 1 of the blog series "Explaining a 3D point-cloud classifier" lives at
 `site/blog/point-cloud-classifier-part-1/`. It explains the setup: the
 dataset, every step that turns a scan into the network's input, the model and
-its scores. Later parts add the explainability work.
+its scores. Part 2, at `site/blog/point-cloud-classifier-part-2/`, opens the
+model; so far it holds one section, the feature space layer by layer, with the
+project's layer viewer embedded in the page. Later parts add attributions.
 
 ## What the post is made of
 
@@ -15,6 +17,10 @@ its scores. Later parts add the explainability work.
 | The explorer     | `site/blog/point-cloud-classifier-part-1/explorer/index.html`  | Written by hand, around the built viewer's markup   |
 | Explorer viewer  | `site/assets/js/pointcloud-explorer/viewer.js`                 | Built output copied from the pointcloud-xai project |
 | Explorer objects | `site/blog/point-cloud-classifier-part-1/explorer/bundles/...` | Generated synthetic objects, copied with the viewer |
+| Part 2           | `site/blog/point-cloud-classifier-part-2/index.html`           | Written by hand, around the layer viewer's markup   |
+| Layer viewer     | `site/assets/js/pointcloud-layers/layers.js`                   | Built output copied from the pointcloud-xai project |
+| Layer maps       | `site/blog/point-cloud-classifier-part-2/bundles/layers/...`   | Exported from the study's runs, see below           |
+| Part 2 card      | `site/assets/img/blog/point-cloud-classifier-part-2/*.webp`    | A screenshot of the layer viewer                    |
 
 A post page may run to 600 lines (`tools/check.sh` warns above 400): it is one
 long page of prose, and splitting it would make it harder to read and review.
@@ -61,3 +67,25 @@ The tests here check the provenance note against the served files, that the
 page carries that policy, that every bundle is a synthetic object and that the
 viewer ships with its licence. Never add scanned data, or points derived from it: the dataset is credited by
 citation and never re-hosted here.
+
+## Refreshing the layer viewer
+
+Part 2 embeds the pointcloud-xai layer viewer in the post itself, under the
+section text; the page carries the viewer's markup (its `lv-` element ids) and
+the same Content-Security-Policy as the explorer page. To refresh it:
+
+1. Build that project's `web/` folder as for the explorer, and copy
+   `dist/layers.js` to `site/assets/js/pointcloud-layers/`.
+2. Export the maps with `python -m pointcloud_xai.layer_viewer runs` in that
+   project, and copy `layers-obj_bg.json`, `layers-obj_only.json` and
+   `layers-pb_t50_rs.json` to part 2's `bundles/layers/`, changing only their
+   `"source":"local"` to `"source":"published"` (the viewer warns about
+   `local` bundles). Keep that folder's `index.json` listing them.
+3. Update the commit, sizes and SHA-256 hashes in
+   `site/assets/js/pointcloud-layers/README.md`, and run `tools/check.sh`.
+
+These maps come from the dataset's test objects, which part 1's explorer never
+publishes. They are allowed because a bundle holds only each object's 2-D map
+position at every layer, its class and each layer's scores: no point, no object
+id or dataset index, no file path and no link to the dataset. The tests check
+every bundle against that list, the page's policy and the provenance note.

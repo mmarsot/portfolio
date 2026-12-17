@@ -15,9 +15,10 @@ check_file_lengths() {
   while IFS= read -r file; do
     case "$file" in
       # Generated files: the lockfile, the built bundles with their licence
-      # texts, the workflow player's recorded runs and the explorer's bundles.
+      # texts, the workflow player's recorded runs and the blog viewers' bundles.
       package-lock.json | site/assets/js/detector/* | site/assets/js/private-ai/* | site/assets/data/company-flow/*) continue ;;
-      site/assets/js/pointcloud-explorer/* | site/blog/*/explorer/bundles/*) continue ;;
+      site/assets/js/pointcloud-explorer/* | site/assets/js/pointcloud-layers/*) continue ;;
+      site/blog/*/explorer/bundles/* | site/blog/*/bundles/*) continue ;;
       # Binary files: images, fonts and PDFs have no lines to count.
       *.jpg | *.png | *.webp | *.pdf | *.woff2) continue ;;
       docs/*.md | *.md) soft=150 hard=300 ;;
