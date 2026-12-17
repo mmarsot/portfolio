@@ -119,3 +119,17 @@
 .references li {
   margin-bottom: 0.6rem;
 }
+
+/* A wide figure of many small panels keeps a readable size and scrolls sideways
+   inside its box on phones, like a wide table. */
+.figure-scroll {
+  max-width: 66rem;
+}
+
+.figure-scroll-box {
+  overflow-x: auto;
+}
+
+.figure-scroll-box img {
+  min-width: 44rem;
+}

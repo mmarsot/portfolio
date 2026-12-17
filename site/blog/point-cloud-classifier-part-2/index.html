@@ -66,15 +66,24 @@
           test shapes, without their labels, during pretraining.
         </p>
         <nav class="page-nav" aria-label="This post">
-          <a href="#feature-space">Feature space</a> <a href="#references">References</a>
+          <a href="#feature-space">Feature space</a> <a href="#edge-cases">Edge cases</a>
+          <a href="#references">References</a>
         </nav>
       </section>
 
       <section id="feature-space" class="section page-width post" aria-labelledby="feature-space-title">
         <h2 id="feature-space-title">Feature-space investigation</h2>
         <p>
-          How do the classes' features move during fine-tuning? Step through the network's layers, and switch
-          between the network before and after fine-tuning.
+          <strong>Where does the model lose track of a box?</strong> To find out, look at its feature space:
+          at each layer, the network describes every object by a long list of numbers, and objects with
+          similar lists are, to the network, similar objects. The viewer below flattens each layer's lists
+          into a map, one dot per test object. Step through the layers, and switch between the network before
+          and after fine-tuning.
+        </p>
+        <p class="note">
+          A map is a guide, not a measurement. UMAP keeps who is next to whom but stretches distances, so two
+          groups far apart on the map are not necessarily far apart for the network. Every number in this
+          section is computed on the full features, never on the map.
         </p>
         <!-- The element ids below are the viewer's: it fills the menus, map, texts and scores by id. -->
         <div id="lv-root" class="explorer layer-viewer" data-bundles="bundles/layers">
@@ -144,6 +153,120 @@
           similar validation objects. The
           <a href="https://doi.org/10.1016/0377-0427(87)90125-7">silhouette</a> runs from −1 to 1, and is high
           when each object is closer to its own class than to the next one.
+        </p>
+
+        <h3 id="separation">Where the classes come apart</h3>
+        <p>
+          Fine-tuning pays off: on the 581 OBJ_BG test objects, the classifier is right 84.3&nbsp;% of the
+          time with the frozen encoder and 90.9&nbsp;% fine-tuned. The neighbour vote shows where it happens.
+          Fine-tuned, it jumps from 46&nbsp;% at stage 2 to 90&nbsp;% at stage 3, and stays there. Frozen, it
+          reaches 67&nbsp;% at stages 3 and 4, and only the head brings it to 83&nbsp;%.
+        </p>
+
+        <h3 id="edge-cases">Four edge cases</h3>
+        <p>
+          Averages hide the objects that go wrong. Some classes overlap on every map: bag, box and bin; table
+          and desk; sink and cabinet. From that region I picked four test objects that the fine-tuned network
+          gets wrong and whose neighbours mix classes, and followed each through the layers.
+        </p>
+        <figure class="post-figure figure-scroll">
+          <div class="figure-scroll-box">
+            <img
+              src="../../assets/img/blog/point-cloud-classifier-part-2/edge-maps.svg"
+              width="1034"
+              height="488"
+              alt="Four rows of eight small maps, one row per edge case, with the case ringed on each layer's map after fine-tuning. Teal marks its own class and coral the class it is taken for."
+            />
+          </div>
+          <figcaption>
+            Each row follows one edge case, ringed, across the eight maps after fine-tuning: its own class in
+            teal, the class the network takes it for in coral.
+          </figcaption>
+        </figure>
+        <figure class="post-figure figure-scroll">
+          <div class="figure-scroll-box">
+            <img
+              src="../../assets/img/blog/point-cloud-classifier-part-2/edge-votes.svg"
+              width="1034"
+              height="268"
+              alt="For each edge case, before and after fine-tuning, five squares per layer: the classes of its five nearest validation objects, its own class in teal and the class it is taken for in coral."
+            />
+          </div>
+          <figcaption>
+            The number behind the picture: at each layer, the classes of each case's 5 nearest validation
+            objects, measured on the full features.
+          </figcaption>
+        </figure>
+        <ul>
+          <li>
+            <strong>1, a bag taken for a box.</strong> Fine-tuned, 4 of its 5 neighbours are boxes at stage 3
+            and all 5 from stage 4 to the head's second layer. Before fine-tuning, boxes never had more than
+            one vote.
+          </li>
+          <li>
+            <strong>2, a box taken for a bin.</strong> Bins lead its neighbourhood at every layer but stage 1,
+            a tie: 3 of 5 at stage 0, 4 of 5 at stage 3 and in the head.
+          </li>
+          <li>
+            <strong>3, a table taken for a desk.</strong> It starts among tables, 4 of 5 at stage 0, and loses
+            them on the way: 4 desks at stage 3, all 5 from stage 4.
+          </li>
+          <li>
+            <strong>4, a sink taken for a cabinet.</strong> A single sink appears among its neighbours, at
+            stage 2; from stage 4 on, all 5 are cabinets.
+          </li>
+        </ul>
+        <p>
+          Three of the four are taken over by the wrong class at stage 3 or 4: the step that sorts most
+          objects also pulls these into the wrong group.
+        </p>
+
+        <h3 id="frozen-versus-fine-tuned">Frozen versus fine-tuned, on the same cases</h3>
+        <p>
+          The frozen network gets cases 1 and 2 right, and fine-tuning loses them. That is a trade, not a
+          decline: fine-tuning fixes 64 test objects and breaks 26. Bags stay at 14 of 17 right, with 2 lost
+          and 2 gained; boxes go from 19 to 20 of 28, with 4 lost and 5 gained. Neither network gets cases 3
+          and 4: both call the table a desk, and the sink is a table to the frozen network and a cabinet to
+          the fine-tuned one.
+        </p>
+
+        <h3 id="three-kinds">Three kinds of edge case</h3>
+        <p>
+          Looking at each scan beside its nearest validation object of each class (at stage 4, after
+          fine-tuning) suggests three different problems, each with its own fix.
+        </p>
+        <!-- scans:begin. The block up to scans:end is the only place for pictures of real scans; it stays a
+             placeholder until readers reach them through the dataset's terms (docs/blog-point-cloud-post.md). -->
+        <p class="note" id="edge-scans">
+          Pictures of the four scans beside their neighbours will come here, after a pointer to the dataset's
+          terms of use.
+        </p>
+        <!-- scans:end -->
+        <ul>
+          <li>
+            <strong>Ambiguous shape: cases 1 and 2.</strong> Case 1 is labelled a bag but has flat sides and a
+            raised flap: the nearest bag is a soft, rounded heap, while the nearest box, like case 1, has
+            straighter walls. Case 2 is a box with its flaps open, an open-topped container like a bin. The
+            shape alone barely decides. Fix: more such objects in training, or a network that can say it is
+            unsure between two classes.
+          </li>
+          <li>
+            <strong>Label issue: case 3.</strong> A long top on legs. Whether that is a table or a desk is a
+            matter of use more than shape, and its nearest table and nearest desk look alike. Fix: review the
+            table and desk labels, merge the two classes, or count a mix-up between them as a minor error.
+          </li>
+          <li>
+            <strong>Model weakness: case 4.</strong> A cabinet with a basin set in its top. The basin is
+            visible and the nearest sink looks much like it, yet at stage 4 the features put it far nearer the
+            nearest cabinet (cosine similarity 0.89) than the nearest sink (0.70). Fix: more sinks of this
+            kind in training. One guess, not yet tested: the basin is a small detail, lost when the network
+            pools points into coarser blocks.
+          </li>
+        </ul>
+        <p>
+          This is where a map becomes actionable. Scores say how well the classes separate; following a few
+          edge cases through the layers says where each one goes wrong, and whether it needs more data,
+          cleaner labels or a change to the model.
         </p>
       </section>
 

@@ -1,12 +1,14 @@
 /**
- * Builds the figures of the blog post "Explaining a 3D point-cloud classifier,
- * part 1" from committed inputs only: the explorer's synthetic bundles and the
- * numbers in pointcloud-xai-results.json. Run `node tools/blog-figures/build.mjs`
- * after changing either; the tests fail when a served figure differs from this output.
+ * Builds the figures of the blog posts "Explaining a 3D point-cloud classifier"
+ * from committed inputs only: for part 1, the explorer's synthetic bundles and
+ * the numbers in pointcloud-xai-results.json; for part 2, its published layer
+ * bundle and part-2-edge-cases.json. Run `node tools/blog-figures/build.mjs`
+ * after changing any of them; the tests fail when a served figure differs from this output.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { edgeMapsFigure, edgeVotesFigure } from "./edge-cases.mjs";
 import { modelDiagram } from "./model.mjs";
 import { resizeSketch } from "./resize-sketch.mjs";
 import { pairsChart, scoresChart, splitChart } from "./results-charts.mjs";
@@ -20,6 +22,11 @@ const siteRoot = path.resolve(here, "../../site");
 export const POST = "blog/point-cloud-classifier-part-1";
 export const BUNDLES = `${POST}/explorer/bundles/blog`;
 export const FIGURES = "assets/img/blog/point-cloud-classifier-part-1";
+
+/** Part 2, the layer bundle its edge cases come from, and its figures. */
+export const POST_2 = "blog/point-cloud-classifier-part-2";
+export const EDGE_BUNDLE = `${POST_2}/bundles/layers/layers-obj_bg.json`;
+export const FIGURES_2 = "assets/img/blog/point-cloud-classifier-part-2";
 
 /** The objects drawn in the rows chart, in series order. */
 const OBJECTS = ["chair", "table", "mug"];
@@ -54,9 +61,21 @@ export function buildFigures() {
   };
 }
 
+/** @returns {Record<string, string>} every part-2 figure's file name and SVG text. */
+export function buildPart2Figures() {
+  const bundle = JSON.parse(readFileSync(path.join(siteRoot, EDGE_BUNDLE), "utf8"));
+  const input = JSON.parse(readFileSync(path.join(here, "part-2-edge-cases.json"), "utf8"));
+  return { "edge-maps.svg": edgeMapsFigure(bundle, input), "edge-votes.svg": edgeVotesFigure(input) };
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  for (const [name, svg] of Object.entries(buildFigures())) {
-    writeFileSync(path.join(siteRoot, FIGURES, name), svg);
-    console.log(`wrote ${FIGURES}/${name}`);
+  for (const [folder, figures] of [
+    [FIGURES, buildFigures()],
+    [FIGURES_2, buildPart2Figures()],
+  ]) {
+    for (const [name, svg] of Object.entries(figures)) {
+      writeFileSync(path.join(siteRoot, folder, name), svg);
+      console.log(`wrote ${folder}/${name}`);
+    }
   }
 }
