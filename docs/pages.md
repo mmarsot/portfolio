@@ -65,10 +65,11 @@ card; research images keep a white ground. Styles are in
 
 A post that is still being written is a card with the `post-in-progress`
 class: no link and no page. When the post is published, give it a page at
-`site/blog/<post-name>/index.html` and turn its card into a link. The latest
-published post comes first and spans the full width, with its figure beside the
-text; the other cards sit three to a row with a figure on top, in-progress posts
-after the published ones.
+`site/blog/<post-name>/index.html`, with the
+[link-preview tags](architecture.md#link-previews) every page carries, and turn
+its card into a link. The latest published post comes first and spans the full
+width, with its figure beside the text; the other cards sit three to a row with
+a figure on top, in-progress posts after the published ones.
 
 Every post links the papers it relies on: inline where the text first names
 each one, and again in a "References" section that ends the post, one entry
