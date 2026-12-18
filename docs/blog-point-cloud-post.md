@@ -110,11 +110,13 @@ without JavaScript, every note stays visible. The step row's chevron look is in
 `site/assets/css/pipeline.css`. What keeps the viewer
 same-origin is the post's Content-Security-Policy, which the browser enforces;
 open the post after a refresh and check the console shows no policy violation.
+No test checks the control ids the viewer fills, so after refreshing `viewer.js`,
+open the post and confirm the explorer starts.
 
 The tests here check the provenance note against the served files, that the
 post carries that policy, that every bundle is a synthetic object, that the
-viewer ships with its licence, that the step script builds every control the
-viewer fills, and that every explorer step has its note in the explorer's order.
+viewer ships with its licence, and that every explorer step has its note in the
+explorer's order.
 A new step in a refreshed viewer needs its note. Never add scanned data, or points derived from
 it, to the explorer: the dataset is credited by citation and never re-hosted
 here. Its only real objects on the site are part 2's static renders (see
