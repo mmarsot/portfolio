@@ -6,7 +6,16 @@
  */
 import { setUp } from "../company-flow/player.js";
 import { readExport } from "../company-flow/data.js";
-import { findRecording, flipGuard, isRecorded, levelOf, levels, missions, recordings } from "./ladder.js";
+import {
+  canFlip,
+  findRecording,
+  flipGuard,
+  isRecorded,
+  levelOf,
+  levels,
+  missions,
+  recordings,
+} from "./ladder.js";
 import { readOutcome } from "./outcome.js";
 import { openHistory } from "./history.js";
 import { renderGuards, renderHistory, renderLevels, renderMissions, renderOutcome } from "./lab-view.js";
@@ -20,7 +29,7 @@ function start(root, bundle) {
   const find = (selector) => root.querySelector(selector);
   const model = readExport(bundle);
   const lab = { mission: missions[0].id, guards: firstRecording(missions[0].id).guards };
-  // The run shown, and whether its end was already put in the history since it was loaded.
+  // The run shown, and whether its end is already in the history for this watch.
   let shown;
   let logged = false;
   let history;
@@ -53,7 +62,7 @@ function start(root, bundle) {
     for (const input of inputs("lab-guard")) {
       input.checked = lab.guards.includes(input.value);
       const why = `No run recorded with it ${input.checked ? "off" : "on"}`;
-      lock(input, !findRecording(lab.mission, flipGuard(lab.guards, input.value)), why);
+      lock(input, !canFlip(lab.mission, lab.guards, input.value), why);
     }
     find("[data-lab-level-name]").textContent = level ? `Level ${level.number}` : "Your own guards";
   }
@@ -65,7 +74,7 @@ function start(root, bundle) {
   function drawOutcome() {
     const recording = findRecording(lab.mission, lab.guards);
     const outcome = readOutcome(model, scenarioOf(recording), shown, lab.guards, mission());
-    const canTurnOff = (layer) => Boolean(findRecording(lab.mission, flipGuard(lab.guards, layer)));
+    const canTurnOff = (layer) => canFlip(lab.mission, lab.guards, layer);
     find("[data-lab-outcome]").innerHTML = renderOutcome(outcome, shown, canTurnOff);
     return outcome;
   }
@@ -74,7 +83,7 @@ function start(root, bundle) {
     find("[data-lab-history]").innerHTML = renderHistory(history ? await history.list() : []);
   }
 
-  /** A replay watched to its last step goes into the history once. */
+  /** A replay watched to its last step goes into the history once per watch. */
   async function logReplay(run) {
     if (logged || !history || run !== shown) return;
     logged = true;
@@ -93,8 +102,10 @@ function start(root, bundle) {
   player = setUp(root, bundle, {
     onRun: (run) => {
       shown = run;
-      logged = false;
       if (player) drawOutcome();
+    },
+    onStart: () => {
+      logged = false;
     },
     onEnd: (run) => logReplay(run).catch(() => {}),
   });
@@ -115,7 +126,7 @@ function start(root, bundle) {
   });
   root.addEventListener("click", (event) => {
     const layer = event.target.closest("[data-lab-off]")?.dataset.labOff;
-    if (!layer || !findRecording(lab.mission, flipGuard(lab.guards, layer))) return;
+    if (!layer || !canFlip(lab.mission, lab.guards, layer)) return;
     lab.guards = flipGuard(lab.guards, layer);
     apply();
   });
@@ -136,6 +147,7 @@ function start(root, bundle) {
         `<p class="muted">This browser keeps no history for the lab.</p>`;
     });
   clearButton.addEventListener("click", async () => {
+    logged = false;
     await history?.clear();
     await drawHistory();
   });

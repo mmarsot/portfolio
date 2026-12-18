@@ -30,13 +30,14 @@ const travelMilliseconds = 1100;
 /**
  * Wires the player inside root. The Threat Lab page reuses it: it leaves out
  * the scenario picker, picks the scenario itself, and is told which run is
- * shown and when its last step is reached.
+ * shown, when it is at its first step and when its last step is reached.
  * @param {HTMLElement} root - the element holding the player's markup.
  * @param {object} bundle - the parsed bundle.json.
- * @param {{ onRun?: (run: object) => void, onEnd?: (run: object) => void }} [hooks]
+ * @param {{ onRun?: (run: object) => void, onStart?: (run: object) => void,
+ *   onEnd?: (run: object) => void }} [hooks]
  * @returns {{ model: object, showScenario: (scenario: object) => void }}
  */
-export function setUp(root, bundle, { onRun = () => {}, onEnd = () => {} } = {}) {
+export function setUp(root, bundle, { onRun = () => {}, onStart = () => {}, onEnd = () => {} } = {}) {
   const model = readExport(bundle);
   const find = (selector) => root.querySelector(selector);
   const scenarioSelect = find("#flow-scenario");
@@ -95,6 +96,7 @@ export function setUp(root, bundle, { onRun = () => {}, onEnd = () => {} } = {})
 
   function show(index, { animate = false } = {}) {
     const { run } = state;
+    const from = state.index;
     state.index = Math.max(0, Math.min(index, run.events.length - 1));
     const event = run.events[state.index];
     slider.value = String(state.index + 1);
@@ -115,7 +117,9 @@ export function setUp(root, bundle, { onRun = () => {}, onEnd = () => {} } = {})
     const atEnd = state.index === run.events.length - 1;
     setStepButtons(root, { atStart: state.index === 0, atEnd });
     playback.arrived(atEnd);
-    if (atEnd) onEnd(run);
+    if (state.index === 0) onStart(run);
+    // A redraw of the last step, such as picking a box there, does not reach it again.
+    if (atEnd && state.index !== from) onEnd(run);
   }
 
   /** Any pick or move of the visitor stops the replay where it is. */

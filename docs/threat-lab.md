@@ -68,8 +68,8 @@ measured, so the page shows none of them, and no rate or score.
 - `lab-view.js` draws the pickers, the outcome and the history as escaped HTML
   text; `history.js` keeps the history in IndexedDB.
 - `lab.js` wires them to the workflow player: `player.js` exports `setUp`,
-  which the lab calls with hooks that say which run is shown and when its last
-  step is reached, and `showScenario` to replay a recording.
+  which the lab calls with hooks that say which run is shown, when it is at its
+  first step and when its last step is reached, and `showScenario` to replay a recording.
 - `site/assets/css/threat-lab.css` styles the lab; the player keeps its own
   styles. The page's Content-Security-Policy is `default-src 'self'`.
 
@@ -90,7 +90,7 @@ leads only to a recorded combination, that each guard a recording lists shows
 up in its steps, and that every outcome is labelled a replay, read from the
 recording, with no rate, score or mail address.
 `tests/threat-lab-page.test.mjs` checks the draft badge and where the page is
-linked from, that it loads only site files under its policy, has no form or
-cookie, hides the lab without JavaScript, and that the history keeps replays
+linked from, that it loads only site files under its policy, has no form,
+hides the lab without JavaScript, and that the history keeps replays
 newest first under its own database until Clear (with `fake-indexeddb` in
 Node).

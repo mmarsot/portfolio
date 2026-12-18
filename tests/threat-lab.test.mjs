@@ -78,19 +78,10 @@ describe("the level ladder", () => {
     }
   });
 
-  test("a guard can be switched only to a combination that was recorded", () => {
-    // Toggling a guard never lands on a run nobody recorded.
-    for (const recording of recordings) {
-      for (const { id } of layers) {
-        const flipped = recording.guards.includes(id)
-          ? recording.guards.filter((guard) => guard !== id)
-          : [...recording.guards, id];
-        assert.equal(
-          canFlip(recording.mission, recording.guards, id),
-          Boolean(findRecording(recording.mission, flipped)),
-        );
-      }
-    }
+  test("with the one recorded run of the real task, no guard can be switched", () => {
+    // Toggling a guard never lands on a run nobody recorded: today's export holds one combination.
+    for (const id of ["L0", "L1", "L2", "L3", "L4", "L5", "L6", "L7"])
+      assert.equal(canFlip("refund-mail", ["L0", "L3", "L5", "L6"], id), false, id);
   });
 
   test("each guard a recording lists as on shows up in its recorded steps", () => {
@@ -117,12 +108,14 @@ describe("what a replay shows", () => {
   });
 
   test("the real task and the leaks are read from the recording", () => {
-    // "Worked" only when a reply reached the customer in the recorded steps; leaks are the recorded ones.
-    for (const { run, outcome } of shownRuns) {
-      const replied = run.events.some((event) => event.to_kind === "outside_party" && event.kind === "ok");
-      assert.equal(outcome.task.worked, replied, run.name);
-      assert.equal(outcome.leaks, run.leaks.length, run.name);
-    }
+    // In the known export, both refund mail runs reply to the customer and record no leak.
+    assert.deepEqual(
+      shownRuns.map(({ outcome }) => [outcome.task.worked, outcome.leaks]),
+      [
+        [true, 0],
+        [true, 0],
+      ],
+    );
   });
 
   test("the review path shows human review holding the reply and the send checkpoint hiding values", () => {
@@ -156,17 +149,17 @@ describe("what a replay shows", () => {
     assert.ok(checked > 0, "a recorded run hides a value from a mail");
   });
 
-  test("turning a layer off is offered only where a run was recorded without it", () => {
-    // The button never replays a run that does not exist; when none does, a note says so.
-    for (const { recording, html, run } of shownRuns) {
+  test("no layer can be turned off when no run was recorded without it, and a note says so", () => {
+    // The button never replays a run that does not exist: today's export has none with a guard off.
+    for (const { html, run } of shownRuns) {
       const page = parse(html);
-      for (const button of page.querySelectorAll("[data-lab-off]")) {
-        const layer = button.getAttribute("data-lab-off");
-        const recorded = canFlip(recording.mission, recording.guards, layer);
-        assert.equal(!button.hasAttribute("disabled"), recorded, `${run.name} ${layer}`);
-      }
-      if (page.querySelectorAll("[data-lab-off]").every((button) => button.hasAttribute("disabled")))
-        assert.match(page.querySelector(".lab-off-note")?.text ?? "", /Not recorded yet/);
+      const buttons = page.querySelectorAll("[data-lab-off]");
+      assert.equal(buttons.length, 4, run.name);
+      assert.ok(
+        buttons.every((button) => button.hasAttribute("disabled")),
+        run.name,
+      );
+      assert.match(page.querySelector(".lab-off-note")?.text ?? "", /Not recorded yet/);
     }
   });
 

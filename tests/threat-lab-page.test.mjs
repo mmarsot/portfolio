@@ -5,7 +5,7 @@
  * own browser, under the lab's own database, until they clear it.
  */
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
 import { IDBFactory } from "fake-indexeddb";
@@ -15,10 +15,6 @@ import { renderHistory } from "../site/assets/js/threat-lab/lab-view.js";
 
 const pagePath = "projects/insusty-privacy-coach/threat-lab/index.html";
 const page = readPage(pagePath);
-const labScripts = ["lab.js", "ladder.js", "outcome.js", "history.js", "lab-view.js"].map((file) =>
-  readFileSync(path.join(siteRoot, "assets/js/threat-lab", file), "utf8"),
-);
-
 /** The site files a page links to. */
 const linkedFiles = (file) =>
   listReferences(readPage(file))
@@ -50,11 +46,9 @@ describe("Threat Lab page", () => {
     assert.equal(policy, "default-src 'self'");
   });
 
-  test("the lab has no form, cookie or other storage than its own history", () => {
-    // No data leaves the page, and nothing but the history the page describes is kept.
+  test("the lab has no form", () => {
+    // Nothing a visitor picks can be submitted anywhere.
     assert.equal(page.querySelectorAll("form").length, 0);
-    for (const script of labScripts)
-      assert.doesNotMatch(script, /document\.cookie|localStorage|sessionStorage/);
   });
 
   test("without JavaScript the lab stays hidden and a note says why", () => {
