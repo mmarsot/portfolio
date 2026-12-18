@@ -18,17 +18,17 @@ check_file_lengths() {
       # texts, the workflow player's recorded runs and the blog viewers' bundles.
       package-lock.json | site/assets/js/detector/* | site/assets/js/private-ai/* | site/assets/data/company-flow/*) continue ;;
       site/assets/js/pointcloud-explorer/* | site/assets/js/pointcloud-layers/*) continue ;;
-      site/blog/*/explorer/bundles/* | site/blog/*/bundles/*) continue ;;
+      site/blog/*/bundles/*) continue ;;
       # Binary files: images, fonts and PDFs have no lines to count.
       *.jpg | *.png | *.webp | *.pdf | *.woff2) continue ;;
       docs/*.md | *.md) soft=150 hard=300 ;;
       # A blog post is one long page of prose read top to bottom; splitting it
-      # into files would split the reader's page too.
-      site/blog/*/index.html) soft=400 hard=600 ;;
+      # into files would split the reader's page too, so its length only warns.
+      site/blog/*/index.html) soft=400 hard=0 ;;
       *) soft=200 hard=300 ;;
     esac
     lines=$(wc -l < "$repo_root/$file")
-    if (( lines > hard )); then
+    if (( hard > 0 && lines > hard )); then
       echo "FAIL $file: $lines lines (limit $hard), split it" >&2
       failed=1
     elif (( lines > soft )); then

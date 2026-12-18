@@ -78,9 +78,9 @@ software licences, go in a paragraph after the list. The tests check that each
 post ends with a References section, that every entry links its paper, and that
 each of those links also appears in the text before it.
 
-Parts 1 and 2 of "Explaining a 3D point-cloud classifier" are out as drafts,
-part 2 first as the latest; the card for the attributions that follow is in
-progress. Part 1 has its own figures and an interactive explorer page; part 2
+Part 1 of "Explaining a 3D point-cloud classifier" is out in its first version
+and part 2 as a draft, shown first as the latest; the card for the attributions that follow is in
+progress. Part 1 has its own figures and the interactive explorer in its data section; part 2
 so far holds one section with the interactive layer viewer
 ([the point-cloud classifier post](blog-point-cloud-post.md)).
 

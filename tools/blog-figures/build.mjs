@@ -8,19 +8,24 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { archIdeaFigure } from "./arch-idea.mjs";
+import { classChart } from "./class-chart.mjs";
 import { edgeMapsFigure, edgeVotesFigure } from "./edge-cases.mjs";
+import { hardPartsFigure } from "./hard-parts.mjs";
 import { modelDiagram } from "./model.mjs";
+import { problemFigure } from "./problem.mjs";
 import { resizeSketch } from "./resize-sketch.mjs";
 import { pairsChart, scoresChart, splitChart } from "./results-charts.mjs";
 import { rowsChart } from "./rows-chart.mjs";
 import { orderingSketch, poolingSketch, voxelSketch } from "./sketches.mjs";
+import { variantsFigure } from "./variants.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const siteRoot = path.resolve(here, "../../site");
 
 /** Where the post, its explorer bundles and its figures live, relative to the site root. */
 export const POST = "blog/point-cloud-classifier-part-1";
-export const BUNDLES = `${POST}/explorer/bundles/blog`;
+export const BUNDLES = `${POST}/bundles/blog`;
 export const FIGURES = "assets/img/blog/point-cloud-classifier-part-1";
 
 /** Part 2, the layer bundle its edge cases come from, and its figures. */
@@ -48,7 +53,13 @@ export function bundleRows(name) {
 export function buildFigures() {
   const results = JSON.parse(readFileSync(path.join(here, "pointcloud-xai-results.json"), "utf8"));
   const objects = OBJECTS.map((name) => ({ name, rows: bundleRows(name) }));
+  const chair = JSON.parse(readFileSync(path.join(siteRoot, BUNDLES, "chair.json"), "utf8"));
   return {
+    "problem.svg": problemFigure(chair),
+    "hard-parts.svg": hardPartsFigure(),
+    "classes.svg": classChart(results.classCounts.classes),
+    "variants.svg": variantsFigure(chair),
+    "arch-idea.svg": archIdeaFigure(),
     "resize.svg": resizeSketch(),
     "voxels.svg": voxelSketch(),
     "ordering.svg": orderingSketch(),

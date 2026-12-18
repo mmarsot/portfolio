@@ -2,6 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- The embedded explorer may load nothing from another origin; the browser enforces it. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Explaining a point-cloud classifier, part 1 · Mathieu Marsot</title>
     <meta
@@ -29,7 +31,11 @@
     <link rel="stylesheet" href="../../assets/css/type.css" />
     <link rel="stylesheet" href="../../assets/css/components.css" />
     <link rel="stylesheet" href="../../assets/css/post.css" />
+    <link rel="stylesheet" href="../../assets/css/explorer.css" />
+    <link rel="stylesheet" href="../../assets/css/pipeline.css" />
     <link rel="stylesheet" href="../../assets/css/identity.css" />
+    <!-- Loads the built explorer when the reader nears it; see assets/js/pointcloud-explorer/README.md. -->
+    <script type="module" src="../../assets/js/pipeline-steps.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -49,28 +55,126 @@
 
     <main id="main">
       <section class="hero page-width" aria-labelledby="page-title">
-        <p class="badge badge-wip">Draft · part 1 of a series</p>
-        <h1 id="page-title">Explaining a 3D point-cloud classifier, part 1: the setup</h1>
+        <p class="badge">First version · part 1 of a series</p>
+        <h1 id="page-title">Explaining a 3D point-cloud classifier, part 1: training the classifier</h1>
         <p class="lead">
           What does a modern point-cloud classifier look at when it names an object? This series will dive
           into that with explainability methods. This first part sets the stage: the data, every step that
           turns a scan into the network's input, the model, and how well it classifies.
         </p>
         <nav class="page-nav" aria-label="This post">
-          <a href="#setup">The setup</a> <a href="#explorer">The explorer</a>
-          <a href="#processing">Data processing</a> <a href="#model">The model</a>
-          <a href="#results">Results</a> <a href="#next">Next</a>
+          <a href="#problem">The problem</a> <a href="#point-clouds">Point clouds</a>
+          <a href="#data">The dataset</a> <a href="#model">The model</a>
+          <a href="#processing">Data processing</a> <a href="#training">Training</a>
+          <a href="#results">Results</a> <a href="#next">Part 2</a>
           <a href="#references">References</a>
         </nav>
       </section>
 
-      <section id="setup" class="section page-width post" aria-labelledby="setup-title">
-        <h2 id="setup-title">The setup</h2>
+      <section id="problem" class="section page-width post" aria-labelledby="problem-title">
+        <h2 id="problem-title">The problem</h2>
+        <figure class="post-figure figure-wide">
+          <img
+            src="../../assets/img/blog/point-cloud-classifier-part-1/problem.svg"
+            width="640"
+            height="290"
+            alt="A chair drawn as 2,048 points goes into a trained classifier, which answers with one of 15 class names: chair."
+          />
+        </figure>
+        <p>
+          A 3D scanner does not return a picture. It returns
+          <span class="term"
+            >a point cloud<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-point-cloud"
+              aria-label="What is point cloud?"
+            >
+              ?</button
+            ><span id="term-point-cloud" class="term-def" role="tooltip"
+              ><strong>point cloud</strong>: a 3D shape stored as a list of points, each with an x, y, z
+              position.</span
+            ></span
+          >: a few thousand points, each one a position on the surface of an object. In this series I train a
+          model that looks at such a cloud and names the object: a chair, a table, a sofa, one of 15 classes.
+          Once it works, the later parts ask what the trained model actually looks at. This first part is
+          about the training: what point clouds are and why they are hard, the data, the model, how a scan
+          becomes the model's input, the training, and how well it classifies.
+        </p>
+      </section>
+
+      <section id="point-clouds" class="section page-width post" aria-labelledby="point-clouds-title">
+        <h2 id="point-clouds-title">What a point cloud is, and why it is hard</h2>
+        <p>
+          A point cloud is nothing more than a list of positions. That plain form is exactly what makes it
+          hard to learn from:
+        </p>
+        <figure class="post-figure figure-wide">
+          <img
+            src="../../assets/img/blog/point-cloud-classifier-part-1/hard-parts.svg"
+            width="640"
+            height="390"
+            alt="Four panels on chairs drawn as points: the same points numbered in two orders; point 17 on the back of one chair and the seat of another; one chair at three positions, sizes and turns; a scan dense on the seat, with a gap in the back and floor points."
+          />
+        </figure>
+        <ul>
+          <li>
+            <strong>No order.</strong> The points come as a plain list. Shuffle the list and it is still the
+            same object, so the model's answer must not depend on the order.
+          </li>
+          <li>
+            <strong>No grid.</strong> An image is a grid: every pixel has a fixed place and fixed neighbours,
+            so a network can <a href="https://arxiv.org/abs/1603.07285">slide one small filter over it</a>.
+            Points have no grid, and no point knows its neighbours until something finds them.
+          </li>
+          <li>
+            <strong>No correspondence.</strong> Point 17 of one chair has nothing to do with point 17 of
+            another chair, so two clouds cannot be compared point by point.
+          </li>
+          <li>
+            <strong>No alignment.</strong> Objects arrive at any position, size and rotation, so the same
+            chair can have completely different coordinates in two scans.
+          </li>
+          <li>
+            <strong>Uneven sampling.</strong> The scanner covers some parts densely, misses the faces it could
+            not see, and catches
+            <span class="term"
+              >background<button
+                class="term-mark"
+                type="button"
+                aria-describedby="term-background"
+                aria-label="What is background?"
+              >
+                ?</button
+              ><span id="term-background" class="term-def" role="tooltip"
+                ><strong>background</strong>: points the scanner caught around the object, such as the
+                floor.</span
+              ></span
+            >
+            such as the floor.
+          </li>
+        </ul>
+      </section>
+
+      <section id="data" class="section page-width post" aria-labelledby="data-title">
+        <h2 id="data-title">The dataset</h2>
         <p>
           The data is <strong><a href="https://arxiv.org/abs/1908.04616">ScanObjectNN</a></strong
           >, a benchmark of real indoor objects scanned in 3D and sorted into 15 classes: bag, bin, box,
           cabinet, chair, desk, display, door, shelf, table, bed, pillow, sink, sofa and toilet. Each object
-          is stored as 2,048 points. It comes in three variants:
+          is stored as 2,048 points.
+        </p>
+        <figure class="post-figure figure-wide">
+          <img
+            src="../../assets/img/blog/point-cloud-classifier-part-1/classes.svg"
+            width="560"
+            height="380"
+            alt="Bar chart of objects per class, training and test stacked: chair 395, cabinet 347, shelf 267, sofa 254, table 241, door 221, bin 201, display 181, desk 149, bed 135, sink 118, box 117, pillow 105, toilet 82, bag 77."
+          />
+        </figure>
+        <p>
+          The classes are far from even: chair has 395 objects, bag only 77. In all, 2,309 objects are for
+          training and 581 for testing. The data comes in three variants:
         </p>
         <ul>
           <li><strong>OBJ_ONLY</strong>: the object alone.</li>
@@ -82,176 +186,50 @@
             (shifted, rotated about the vertical, scaled).
           </li>
         </ul>
+        <figure class="post-figure figure-wide">
+          <img
+            src="../../assets/img/blog/point-cloud-classifier-part-1/variants.svg"
+            width="640"
+            height="280"
+            alt="The same chair three times: alone (OBJ_ONLY), with the floor the scanner caught (OBJ_BG), and with its floor shifted, turned and scaled over a pale copy of where it was (PB_T50_RS)."
+          />
+        </figure>
+      </section>
+
+      <section id="model" class="section page-width post" aria-labelledby="model-title">
+        <h2 id="model-title">The model</h2>
         <p>
           The model is <strong><a href="https://arxiv.org/abs/2603.03283">Utonia-small</a></strong
           >, a pretrained point-cloud encoder from the
           <a href="https://arxiv.org/abs/2312.10035">Point Transformer V3</a> family, with a small
-          classification head on top. I fine-tune it on each variant. The later parts compare this fine-tuned
-          encoder with the same encoder kept frozen, so the setup has to be clear first.
+          classification head on top.
         </p>
-        <p class="note">
-          <strong>Caveat, stated up front.</strong> Utonia's pretraining data lists 2,903 raw ScanObjectNN
-          objects, without labels: about every object of the training and test sets (2,309 + 581). The encoder
-          has seen the test shapes, though never their labels. The scores below are therefore not comparable
-          with models pretrained without ScanObjectNN, and I draw no such comparison.
-        </p>
-      </section>
-
-      <section id="explorer" class="section page-width post" aria-labelledby="explorer-title">
-        <h2 id="explorer-title">Explore the pipeline yourself</h2>
         <p>
-          Nine steps lead from a scan to what the model works on. The explorer shows one object going through
-          each of them in 3D: turn it, zoom, and change the knobs (up axis, random stretch, voxel size,
-          pooling level) to see what each step does. A heatmap shows what changed at a step, where that makes
-          sense. The objects are a chair, a table and a mug built from simple solids. No scanned data is
-          published here, but the steps are the training code's own.
-        </p>
-        <figure class="post-figure explorer-preview">
-          <a href="explorer/?bundle=chair&amp;step=5">
-            <img
-              src="../../assets/img/blog/point-cloud-classifier-part-1/explorer-preview.webp"
-              width="1000"
-              height="560"
-              alt="The explorer at the surface-direction step: a synthetic chair as coloured points with short normal lines, a step bar above and knobs on the right."
-            />
-          </a>
-          <figcaption>
-            <a href="explorer/">Open the pipeline explorer</a> (each object is a 2 MB download; nothing is
-            tracked).
-          </figcaption>
-        </figure>
-      </section>
-
-      <!-- Data steps: shared intro and the per-step subsections live in this file to keep the post one page. -->
-      <section id="processing" class="section page-width post" aria-labelledby="processing-title">
-        <h2 id="processing-title">From scan to network input</h2>
-        <p>
-          The nine steps, in order:
-          <em
-            >raw scan, turn upright, resize, random stretch, surface direction, stand on the floor, voxels,
-            ordering</em
+          The encoder works in levels. At each level it orders the cubes along a path, cuts the list into
+          groups, lets each row look at the rows of its group, then
+          <span class="term"
+            >merges neighbouring cubes<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-pooling"
+              aria-label="What is pooling?"
+            >
+              ?</button
+            ><span id="term-pooling" class="term-def" role="tooltip"
+              ><strong>pooling</strong>: merging the points inside a bigger cube into one, so the network sees
+              fewer, coarser points.</span
+            ></span
           >
-          and <em>pooling</em>. The first seven prepare the points; the last two happen inside the network.
-          Four of them change what the model can learn, and are worth a picture.
-        </p>
-
-        <h3>Resizing: every object gets the same size</h3>
-        <figure class="post-figure figure-wide">
-          <img
-            src="../../assets/img/blog/point-cloud-classifier-part-1/resize.svg"
-            width="540"
-            height="300"
-            alt="Left: a 13 cm mug and a 1.2 m table at real scale, the mug tiny. Right: after resizing, each fills a circle of radius 1."
-          />
-          <figcaption>A 2D sketch with made-up outlines. Same number of points per object.</figcaption>
-        </figure>
-        <p>
-          Each object is moved so that its centroid sits at the origin, then scaled so that its farthest point
-          lies at distance 1. This has consequences:
-        </p>
-        <ul>
-          <li>
-            <strong>Real size is gone.</strong> A mug and a sofa arrive at the same size. Whatever separates
-            two classes in size is gone; they must be told apart by shape alone.
-          </li>
-          <li>
-            <strong>The grid becomes relative.</strong> The voxels below are 0.01 wide in these units: 1 % of
-            the object's radius, whatever its real size. A small object keeps as much detail as a large one.
-          </li>
-          <li>
-            <strong>Background counts.</strong> The farthest point can be a floor point, so an object with a
-            wide floor patch ends up smaller.
-          </li>
-          <li>
-            <strong>Positions are inputs.</strong> The same object at another scale is a different input, so
-            every later experiment keeps this exact scaling.
-          </li>
-        </ul>
-        <p>
-          In training only, a <em>random stretch</em> then multiplies each axis by its own factor between 0.9
-          and 1.1, drawn again every epoch, so the model learns shapes rather than exact proportions.
-          <em>Surface direction</em> gives each point its normal, the way the surface faces there, pointing
-          away from the centre. <em>Turn upright</em> changes nothing here, because training keeps the stored
-          orientation. One detail is easier to see than to imagine: the stored objects have y as up, while
-          <em>stand on the floor</em> measures height along z. So that step shifts the object's front or back
-          to zero, not its base. It is only a shift, and the official fine-tune does the same.
-        </p>
-        <p>
-          Each prepared point carries 9 numbers: its position, a colour and its normal. ScanObjectNN has no
-          colour, so 3 of the 9 are always zero.
-        </p>
-
-        <h3>Voxels, ordering, pooling</h3>
-        <div class="sketch-grid">
-          <figure class="post-figure">
-            <img
-              src="../../assets/img/blog/point-cloud-classifier-part-1/voxels.svg"
-              width="300"
-              height="356"
-              alt="Voxels: a grid over made-up points; one point per occupied square is kept, the others are crossed out."
-            />
-            <figcaption><strong>Voxels.</strong> One point kept per cube.</figcaption>
-          </figure>
-          <figure class="post-figure">
-            <img
-              src="../../assets/img/blog/point-cloud-classifier-part-1/ordering.svg"
-              width="300"
-              height="346"
-              alt="Ordering: a z-shaped path numbers 16 squares from 0 to 15, cut into two groups of 8."
-            />
-            <figcaption><strong>Ordering.</strong> A path turns the cubes into a list.</figcaption>
-          </figure>
-          <figure class="post-figure">
-            <img
-              src="../../assets/img/blog/point-cloud-classifier-part-1/pooling.svg"
-              width="300"
-              height="346"
-              alt="Pooling: occupied squares in a ring; each bold 2 by 2 block merges its points into one white dot."
-            />
-            <figcaption><strong>Pooling.</strong> Each block becomes one row.</figcaption>
-          </figure>
-        </div>
-        <p>
-          <strong>Voxels.</strong> Space is cut into cubes of 0.01, which the explorer calls 1 cm: that is
-          their size on an object 2 m across. When several points share a cube, only the first one in file
-          order is kept; the network sees one row per cube. The preparation records which row stands for each
-          dropped point, which later lets a score on a row be painted back on every point. On the synthetic
-          chair, 1,988 of 2,048 points survive (2,033 with half-size cubes, 1,805 with double-size ones). The
-          grid barely thins the object.
-        </p>
-        <p>
-          <strong>Ordering.</strong> A transformer reads a list, not a cloud. A space-filling path visits
-          every cube once, so cubes close in the list are close in space, and the list is cut into groups of
-          1,024 rows. Each row attends only to the rows of its group. The order does not tell the model where
-          a row is; positions enter attention separately. The order only decides who shares a group. The
-          encoder alternates between four such paths, so a cut between two groups moves from block to block.
-        </p>
-        <p>
-          <strong>Pooling.</strong> The network then zooms out four times, with cubes of 2, 4, 8 and 16 times
-          the voxel size. The rows inside each cube merge into one, at their mean position, and their features
-          are combined. This, not the voxel grid, is where the object is summarised:
+          and starts again with fewer, bigger ones:
         </p>
         <figure class="post-figure figure-wide">
           <img
-            src="../../assets/img/blog/point-cloud-classifier-part-1/rows-per-level.svg"
-            width="500"
-            height="310"
-            alt="Line chart on a log scale: the three synthetic objects keep about 2,000 rows after the voxels, then fall to 130 to 186 rows at the 16 cm level."
+            src="../../assets/img/blog/point-cloud-classifier-part-1/arch-idea.svg"
+            width="662"
+            height="292"
+            alt="One encoder level in four moves: order the cubes along a z-shaped path, cut the list into groups, let each row attend to its group, pool 2 by 2 blocks into bigger cubes; then the next level starts again, and after the last one the rows are averaged and a head gives 15 class scores."
           />
-          <figcaption>
-            Rows at each stage for the explorer's three objects, with the training settings. From the 8 cm
-            level, each whole object fits in one group of 1,024, so attention there sees the whole object.
-          </figcaption>
         </figure>
-        <p>
-          These steps interact. The same chair, turned upright, keeps 156 rows at the last level instead of
-          130; with one random stretch, 136. Small changes to the input move the cube borders, and the model
-          sees a slightly different summary. The explorer's knobs show this directly.
-        </p>
-      </section>
-
-      <section id="model" class="section page-width post" aria-labelledby="model-title">
-        <h2 id="model-title">The model and its training</h2>
         <figure class="post-figure figure-wide">
           <img
             src="../../assets/img/blog/point-cloud-classifier-part-1/model.svg"
@@ -265,9 +243,253 @@
           </figcaption>
         </figure>
         <p>
-          The encoder's last level is averaged into one vector of 432 numbers per object, the
-          <em>latent</em>. A new head (432 → 256 → 128 → 15) turns it into one score per class. The recipe
-          follows the official Utonia fine-tune for ScanObjectNN where it fits on an 8 GB graphics card:
+          The encoder's last level is averaged into one vector of 432 numbers per object, the <em>latent</em>.
+          A new head (432 → 256 → 128 → 15) turns it into one score per class.
+        </p>
+      </section>
+
+      <!-- Data steps: assets/js/pipeline-steps.js builds the explorer (it needs JavaScript) and shows one step's note. -->
+      <section id="processing" class="section page-width post" aria-labelledby="processing-title">
+        <h2 id="processing-title">From scan to network input</h2>
+        <p>
+          Nine steps lead from a scan to what the model works on. Pick a step in the explorer to see what it
+          does in 3D; the note below says why it is needed.
+        </p>
+        <div
+          id="pipeline"
+          class="explorer pipeline"
+          data-viewer="../../assets/js/pointcloud-explorer/viewer.js"
+        >
+          <div id="pipeline-viewer"></div>
+
+          <section class="step-note" aria-labelledby="step-1-title">
+            <h3 id="step-1-title">1. Raw scan: the starting point</h3>
+            <p>
+              This is what the dataset stores: 2,048 points per object, each just a position. In OBJ_BG the
+              scanner also caught some background, such as the floor. Every later step starts from this list.
+            </p>
+          </section>
+
+          <section class="step-note" aria-labelledby="step-2-title">
+            <h3 id="step-2-title">2. Turn upright: agree on which way is up</h3>
+            <p>
+              Datasets disagree on which axis points up, and a model compares shapes more easily when they all
+              stand the same way. <em>Turn upright</em> changes nothing here, because training keeps the
+              stored orientation, where y is up.
+            </p>
+          </section>
+
+          <section class="step-note" aria-labelledby="step-3-title">
+            <h3 id="step-3-title">3. Resize: every object gets the same size</h3>
+            <p>
+              Scans arrive at any position and size. Each object is moved so that its centroid sits at the
+              origin, then scaled so that its farthest point lies at distance 1 (the blue circles in the
+              view). This has consequences:
+            </p>
+            <figure class="post-figure figure-wide">
+              <img
+                src="../../assets/img/blog/point-cloud-classifier-part-1/resize.svg"
+                width="540"
+                height="300"
+                alt="Left: a 13 cm mug and a 1.2 m table at real scale, the mug tiny. Right: after resizing, each fills a circle of radius 1."
+              />
+              <figcaption>A 2D sketch with made-up outlines. Same number of points per object.</figcaption>
+            </figure>
+            <ul>
+              <li>
+                <strong>Real size is gone.</strong> A mug and a sofa arrive at the same size. Whatever
+                separates two classes in size is gone; they must be told apart by shape alone.
+              </li>
+              <li>
+                <strong>The grid becomes relative.</strong> The
+                <span class="term"
+                  >voxels<button
+                    class="term-mark"
+                    type="button"
+                    aria-describedby="term-voxel"
+                    aria-label="What is voxel?"
+                  >
+                    ?</button
+                  ><span id="term-voxel" class="term-def" role="tooltip"
+                    ><strong>voxel</strong>: a small cube of space; the 3D version of a pixel.</span
+                  ></span
+                >
+                of step 7 are 0.01 wide in these units: 1 % of the object's radius, whatever its real size. A
+                small object keeps as much detail as a large one.
+              </li>
+              <li>
+                <strong>Background counts.</strong> The farthest point can be a floor point, so an object with
+                a wide floor patch ends up smaller.
+              </li>
+              <li>
+                <strong>Positions are inputs.</strong> The same object at another scale is a different input,
+                so every later experiment keeps this exact scaling.
+              </li>
+            </ul>
+          </section>
+
+          <section class="step-note" aria-labelledby="step-4-title">
+            <h3 id="step-4-title">4. Random stretch: shapes, not exact proportions</h3>
+            <p>
+              In
+              <span class="term"
+                >training only<button
+                  class="term-mark"
+                  type="button"
+                  aria-describedby="term-training-only"
+                  aria-label="What is training only?"
+                >
+                  ?</button
+                ><span id="term-training-only" class="term-def" role="tooltip"
+                  ><strong>training only</strong>: done while the model learns, never when it is used to
+                  classify.</span
+                ></span
+              >, a <em>random stretch</em> multiplies each axis by its own factor between 0.9 and 1.1, drawn
+              again every epoch; pick one in the menu beside the view to see it. The model sees each object
+              with slightly new proportions every time, so it learns shapes rather than exact proportions.
+            </p>
+          </section>
+
+          <section class="step-note" aria-labelledby="step-5-title">
+            <h3 id="step-5-title">5. Surface direction: how the surface faces</h3>
+            <p>
+              Nothing moves in this step. A lone point says where the surface is, not which way it faces.
+              <em>Surface direction</em> gives each point its
+              <span class="term"
+                >normal<button
+                  class="term-mark"
+                  type="button"
+                  aria-describedby="term-normal"
+                  aria-label="What is normal?"
+                >
+                  ?</button
+                ><span id="term-normal" class="term-def" role="tooltip"
+                  ><strong>normal</strong>: the direction perpendicular to the surface at a point: which way
+                  that bit of surface faces.</span
+                ></span
+              >, the way the surface faces there, pointing away from the centre. Each prepared point then
+              carries 9 numbers: its position, a colour and its normal. ScanObjectNN has no colour, so 3 of
+              the 9 are always zero.
+            </p>
+          </section>
+
+          <section class="step-note" aria-labelledby="step-6-title">
+            <h3 id="step-6-title">6. Stand on the floor: one detail worth seeing</h3>
+            <p>
+              One detail is easier to see than to imagine: the stored objects have y as up, while
+              <em>stand on the floor</em> measures height along z. So that step shifts the object's front or
+              back to zero, not its base. It is only a shift, and the official fine-tune does the same.
+            </p>
+          </section>
+
+          <section class="step-note" aria-labelledby="step-7-title">
+            <h3 id="step-7-title">7. Voxels: one point per cube</h3>
+            <figure class="post-figure figure-sketch">
+              <img
+                src="../../assets/img/blog/point-cloud-classifier-part-1/voxels.svg"
+                width="300"
+                height="356"
+                alt="Voxels: a grid over made-up points; one point per occupied square is kept, the others are crossed out."
+              />
+              <figcaption>One point kept per cube.</figcaption>
+            </figure>
+            <p>
+              A scanner samples some parts more densely than others, and the network needs a grid to find
+              neighbours. Space is cut into cubes of 0.01, which the explorer calls 1 cm: that is their size
+              on an object 2 m across. When several points share a cube, only the first one in file order is
+              kept; the network sees one row per cube. The preparation records which row stands for each
+              dropped point, which later lets a score on a row be painted back on every point. On the
+              synthetic chair, 1,988 of 2,048 points survive (2,033 with half-size cubes, 1,805 with
+              double-size ones). The grid barely thins the object.
+            </p>
+          </section>
+
+          <section class="step-note" aria-labelledby="step-8-title">
+            <h3 id="step-8-title">8. Ordering: a list in which neighbours sit together</h3>
+            <figure class="post-figure figure-sketch">
+              <img
+                src="../../assets/img/blog/point-cloud-classifier-part-1/ordering.svg"
+                width="300"
+                height="346"
+                alt="Ordering: a z-shaped path numbers 16 squares from 0 to 15, cut into two groups of 8."
+              />
+              <figcaption>A path turns the cubes into a list.</figcaption>
+            </figure>
+            <p>
+              A point cloud has no order, but a
+              <span class="term"
+                >transformer<button
+                  class="term-mark"
+                  type="button"
+                  aria-describedby="term-transformer"
+                  aria-label="What is transformer?"
+                >
+                  ?</button
+                ><span id="term-transformer" class="term-def" role="tooltip"
+                  ><strong>transformer</strong>: the kind of network used here; it reads a list of items and
+                  lets each item look at the others ("attention").</span
+                ></span
+              >
+              reads a list. A space-filling path visits every cube once, so cubes close in the list are close
+              in space, and the list is cut into groups of 1,024 rows. Each row attends only to the rows of
+              its group. The groups are needed for speed and memory:
+              <a href="https://arxiv.org/abs/1706.03762">attention</a> compares every row with every other
+              row, so its cost grows with the square of the list's length. Groups of 1,024 keep that cost
+              fixed per group, which lets the same encoder run on scans of hundreds of thousands of points.
+              The order does not tell the model where a row is; positions enter attention separately. The
+              order only decides who shares a group. The encoder alternates between four such paths, so a cut
+              between two groups moves from block to block.
+            </p>
+          </section>
+
+          <section class="step-note" aria-labelledby="step-9-title">
+            <h3 id="step-9-title">9. Pooling: from local detail to the whole object</h3>
+            <figure class="post-figure figure-sketch">
+              <img
+                src="../../assets/img/blog/point-cloud-classifier-part-1/pooling.svg"
+                width="300"
+                height="346"
+                alt="Pooling: occupied squares in a ring; each bold 2 by 2 block merges its points into one white dot."
+              />
+              <figcaption>Each block becomes one row.</figcaption>
+            </figure>
+            <p>
+              To name an object, the network must see it whole, not one cube at a time. It zooms out four
+              times, with cubes of 2, 4, 8 and 16 times the voxel size. The rows inside each cube merge into
+              one (the white dots in the view), at their mean position, and their features are combined. This,
+              not the voxel grid, is where the object is summarised:
+            </p>
+            <figure class="post-figure figure-wide">
+              <img
+                src="../../assets/img/blog/point-cloud-classifier-part-1/rows-per-level.svg"
+                width="500"
+                height="310"
+                alt="Line chart on a log scale: the three synthetic objects keep about 2,000 rows after the voxels, then fall to 130 to 186 rows at the 16 cm level."
+              />
+              <figcaption>
+                Rows at each stage for the explorer's three objects, with the training settings. From the 8 cm
+                level, each whole object fits in one group of 1,024, so attention there sees the whole object.
+              </figcaption>
+            </figure>
+            <p>
+              These steps interact. The same chair, turned upright, keeps 156 rows at the last level instead
+              of 130; with one random stretch, 136. Small changes to the input move the cube borders, and the
+              model sees a slightly different summary. The random stretch knob at step 4 shows this directly.
+            </p>
+          </section>
+        </div>
+      </section>
+
+      <section id="training" class="section page-width post" aria-labelledby="training-title">
+        <h2 id="training-title">Training</h2>
+        <p>
+          On each variant I train two versions of the classifier: one fine-tunes the whole encoder along with
+          the head, the other keeps the encoder frozen and trains only the head. Part 2 compares the two; this
+          part describes the fine-tuned one.
+        </p>
+        <p>
+          The recipe follows the official Utonia fine-tune for ScanObjectNN where it fits on an 8 GB graphics
+          card:
         </p>
         <ul>
           <li>300 epochs, 64 objects per step (two passes of 32), AdamW with a one-cycle cosine schedule.</li>
@@ -276,35 +498,42 @@
             blocks.
           </li>
           <li>Cross-entropy loss, the random stretch as the only augmentation, stochastic depth 0.3.</li>
-          <li>One view per object at test time, no voting: it keeps the later attributions simple.</li>
+          <li>One view per object at test time, no voting.</li>
         </ul>
         <p>
           The official fine-tune picks its epoch on the test set. Here the epoch is picked on a
           <strong>validation split</strong>: 15 % of each class's training objects, held out
           <em>by object</em>, so no object sits on both sides. The test set is scored once, at the chosen
-          epoch.
+          epoch.<button
+            class="remark-mark"
+            type="button"
+            aria-describedby="note-pb-split"
+            aria-label="A remark for careful readers"
+          >
+            ⓘ
+          </button>
         </p>
-        <p>
-          PB_T50_RS makes this hard: its copies are shuffled, and nothing in the files says which object a
-          copy comes from. Copies are placed by matching them against every object of their class. A copy that
-          plausibly matches a held-out object never trains: it validates or, if it also matches a training
-          object, it is left out.
-        </p>
-        <figure class="post-figure figure-wide">
-          <img
-            src="../../assets/img/blog/point-cloud-classifier-part-1/split.svg"
-            width="500"
-            height="152"
-            alt="Bar: of 11,416 PB_T50_RS training copies, 7,706 train, 899 validate and 2,811 are excluded."
-          />
-        </figure>
+        <aside id="note-pb-split" class="remark-note" aria-label="A remark for careful readers">
+          <p>
+            PB_T50_RS makes the split hard: its copies are shuffled, and nothing in the files says which
+            object a copy comes from. Copies are placed by matching them against every object of their class.
+            A copy that plausibly matches a held-out object never trains: it validates or, if it also matches
+            a training object, it is left out.
+          </p>
+          <figure class="post-figure figure-wide">
+            <img
+              src="../../assets/img/blog/point-cloud-classifier-part-1/split.svg"
+              width="500"
+              height="152"
+              alt="Bar: of 11,416 PB_T50_RS training copies, 7,706 train, 899 validate and 2,811 are excluded."
+            />
+          </figure>
+        </aside>
         <p class="note">
-          <strong>A known leak, kept small.</strong> The matching cannot prove every copy's source, so some
-          copies of held-out objects can still reach training. A rough estimate is about 90 copies, about 1 %
-          of the 7,706 training copies; it is neither a floor nor a ceiling. PB_T50_RS validation scores, and
-          the epoch they pick, are therefore slightly optimistic. The test set is clean: its copies come from
-          the official test objects, which are separate from the training objects, and it is never used to
-          choose anything.
+          <strong>Caveat.</strong> Utonia's pretraining data lists 2,903 raw ScanObjectNN objects, without
+          labels: about every object of the training and test sets (2,309 + 581). The encoder has seen the
+          test shapes, though never their labels. The scores below are therefore not comparable with models
+          pretrained without ScanObjectNN, and I draw no such comparison.
         </p>
       </section>
 
@@ -367,10 +596,9 @@
         </p>
         <p>
           Validation reads higher than test on every variant. The epoch is the best of 300 validation scores,
-          the validation set is small (348 objects), and on PB_T50_RS the leak above adds a little. Only the
-          test numbers are free of the epoch-selection bias. Training has nothing left to learn well before
-          the end: training accuracy reaches 99.9 % by about epoch 100 on all three variants, and validation
-          then moves by about half a point.
+          and the validation set is small (348 objects). Only the test numbers are free of the epoch-selection
+          bias. Training has nothing left to learn well before the end: training accuracy reaches 99.9 % by
+          about epoch 100 on all three variants, and validation then moves by about half a point.
         </p>
         <p>The mistakes are not spread evenly. On the PB_T50_RS test set, five pairs of classes stand out:</p>
         <figure class="post-figure figure-wide">
@@ -389,26 +617,11 @@
       </section>
 
       <section id="next" class="section page-width post" aria-labelledby="next-title">
-        <h2 id="next-title">Next: explainability</h2>
-        <p>With the setup in place, the next parts open the model:</p>
-        <ul>
-          <li>
-            <strong>Frozen versus fine-tuned.</strong> The same encoder, frozen with only the head trained, as
-            a baseline: how do the classes' features move during fine-tuning? A UMAP view of the latent space,
-            before and after. <a href="../point-cloud-classifier-part-2/#feature-space">Part 2</a> opens with
-            it.
-          </li>
-          <li>
-            <strong>What defines a class.</strong> Attributions say which points pushed a decision. Comparing
-            them across different objects of the same class should show what the model treats as, say, a
-            chair.
-          </li>
-          <li>
-            <strong>Where attribution struggles in 3D.</strong> Most attribution methods were designed for
-            images and text, not for voxels, ordering and pooling. What caveats does that raise, and can they
-            be fixed?
-          </li>
-        </ul>
+        <h2 id="next-title">Part 2: Understanding the classifier</h2>
+        <p>
+          The classifier works, but why? In <a href="../point-cloud-classifier-part-2/">part 2</a> we take a
+          peek inside the model to understand what drives its decisions.
+        </p>
       </section>
 
       <section id="references" class="section page-width post" aria-labelledby="references-title">
@@ -433,12 +646,23 @@
             <a href="https://arxiv.org/abs/2312.10035">Point Transformer V3: Simpler, Faster, Stronger</a>,
             CVPR 2024.
           </li>
+          <li>
+            Transformers: A. Vaswani et al.,
+            <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>, NeurIPS 2017.
+          </li>
+          <li>
+            Convolutions: V. Dumoulin and F. Visin,
+            <a href="https://arxiv.org/abs/1603.07285">A guide to convolution arithmetic for deep learning</a
+            >, arXiv 2016.
+          </li>
         </ul>
         <p>
           The explorer draws with <a href="https://threejs.org/">three.js</a> (MIT licence). Every figure on
           this page is drawn from synthetic shapes or from the project's recorded scores.
         </p>
-        <p class="post-meta">Draft, December 2026. Parts 2 and later are being written.</p>
+        <p class="post-meta">
+          First version, December 2026. Part 2 is a draft; later parts are being written.
+        </p>
       </section>
     </main>
 

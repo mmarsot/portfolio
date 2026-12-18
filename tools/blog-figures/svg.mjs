@@ -5,9 +5,9 @@
  */
 
 /**
- * Figure colours. The figures are static images on a white card, so they use
- * one light palette: the three series hues pass the dataviz skill's palette
- * validator on white (lightness band, chroma, colour-blind separation).
+ * Figure colours, as drawn in the light theme: the three series hues pass the
+ * dataviz skill's palette validator on white (lightness band, chroma,
+ * colour-blind separation). darkTwins below gives each its dark-theme colour.
  */
 export const colours = {
   surface: "#ffffff",
@@ -15,10 +15,39 @@ export const colours = {
   muted: "#566262",
   grid: "#e2d9ca",
   faint: "#f3eee5",
+  floor: "#b8ad9c",
   series: ["#00897b", "#d9622b", "#6a4ce2"],
   kept: "#00897b",
   dropped: "#c0392b",
 };
+
+/**
+ * The dark-theme twin of every colour the figures draw with, so a figure follows the reader's
+ * theme like the page around it. Dark surfaces and text are the site's dark theme colours; the
+ * hues are lightened to stay readable on them.
+ */
+const darkTwins = {
+  "#ffffff": "#152424",
+  "#1f2a2a": "#eef3ef",
+  "#566262": "#a9bab6",
+  "#e2d9ca": "#2b4040",
+  "#f3eee5": "#1c2f2f",
+  "#d6cfc3": "#5f7473",
+  "#b8ad9c": "#8a8174",
+  "#9aa5a3": "#6f7f7c",
+  "#eef7f5": "#143b37",
+  "#d7efe9": "#1a4540",
+  "#fbe3d6": "#3d2216",
+  "#00897b": "#2bb3a3",
+  "#d9622b": "#f0855a",
+  "#6a4ce2": "#a594f2",
+  "#c0392b": "#ef6b5e",
+};
+
+/** One style rule per colour: CSS outranks the drawing's fill and stroke attributes. */
+const darkStyle = `<style>@media (prefers-color-scheme: dark) {${Object.entries(darkTwins)
+  .map(([light, dark]) => `[fill="${light}"]{fill:${dark}}[stroke="${light}"]{stroke:${dark}}`)
+  .join("")}}</style>`;
 
 /** The font stack: the site's body face when the visitor has it, else the system's. */
 export const font = "Atkinson Hyperlegible, system-ui, sans-serif";
@@ -67,6 +96,7 @@ export function svgDocument({ width, height, title, description }, body) {
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" font-family="${font}">`,
     element("title", {}, escape(title)),
     element("desc", {}, escape(description)),
+    darkStyle,
     element("rect", { width, height, fill: colours.surface }),
     ...body,
     "</svg>",

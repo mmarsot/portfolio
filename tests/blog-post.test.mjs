@@ -35,6 +35,17 @@ describe("blog post, part 1", () => {
     }
   });
 
+  test("every generated figure has a dark-theme colour for each colour it draws", () => {
+    // In the dark theme a figure must not stay a white block: each colour it draws with is
+    // swapped by its own prefers-color-scheme rule.
+    for (const [name, svg] of Object.entries(buildFigures())) {
+      const dark = svg.match(/@media \(prefers-color-scheme: dark\) \{(.*?)\}<\/style>/)?.[1] ?? "";
+      const drawn = new Set([...svg.matchAll(/ (?:fill|stroke)="(#[0-9a-f]{6})"/g)].map((match) => match[1]));
+      assert.ok(drawn.size > 0, name);
+      for (const colour of drawn) assert.ok(dark.includes(`[fill="${colour}"]`), `${name}: ${colour}`);
+    }
+  });
+
   test("the post shows every generated figure", () => {
     // No figure is built and left unused, and the post shows no stale one.
     const shown = document
@@ -45,6 +56,19 @@ describe("blog post, part 1", () => {
       shown.map((file) => path.posix.basename(file)).sort(),
       Object.keys(buildFigures()).sort(),
     );
+  });
+
+  test("each remark mark describes the hidden note right under its paragraph", () => {
+    // A careful reader hovers or focuses the mark to read the note, and a screen reader hears the
+    // note as the mark's description; the note sits right after the paragraph it belongs to.
+    const marks = document.querySelectorAll(".remark-mark");
+    assert.ok(marks.length > 0);
+    for (const mark of marks) {
+      assert.equal(mark.tagName, "BUTTON");
+      const note = document.getElementById(mark.getAttribute("aria-describedby"));
+      assert.ok(note?.classList.contains("remark-note"), mark.getAttribute("aria-describedby"));
+      assert.equal(mark.closest("p").nextElementSibling, note);
+    }
   });
 
   test("the scores table shows the recorded results", () => {
@@ -58,16 +82,14 @@ describe("blog post, part 1", () => {
     assert.deepEqual(rows, expected);
   });
 
-  test("the post leads to its explorer, which leads back", () => {
-    // From the post a reader opens the explorer, and from the explorer returns to the post.
-    const explorer = `${POST}/explorer/index.html`;
-    const fromPost = document
-      .querySelectorAll("a[href]")
-      .map((a) => resolveToFile(page, a.getAttribute("href").split("?")[0]));
-    assert.ok(fromPost.includes(explorer));
-    const back = readPage(explorer)
-      .querySelectorAll("main a[href]")
-      .map((a) => resolveToFile(explorer, a.getAttribute("href")));
-    assert.ok(back.includes(page));
+  test("an old link to the separate explorer page lands on the explorer in the post", () => {
+    // The explorer moved into the post's data section; the old page sends readers there.
+    const oldPage = `${POST}/explorer/index.html`;
+    const old = readPage(oldPage);
+    const refresh = old.querySelector('meta[http-equiv="refresh"]').getAttribute("content");
+    const target = refresh.split("url=")[1];
+    assert.equal(resolveToFile(oldPage, target.split("#")[0]), page);
+    assert.equal(target.split("#")[1], "processing");
+    assert.ok(document.getElementById("processing").querySelector("#pipeline"));
   });
 });

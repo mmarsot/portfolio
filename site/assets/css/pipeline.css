@@ -1,0 +1,147 @@
+/*
+ * Part 1's data section: the pipeline explorer (explorer.css) leads, with its
+ * steps drawn as one row of chevrons, only the controls of the step on screen
+ * in the column beside the view, and one note per step below it.
+ * assets/js/pipeline-steps.js hides the other steps' controls and notes.
+ */
+
+/* "Next step" scrolls back here, so it stops below the pinned header and the step row stays visible. */
+.post > .pipeline {
+  padding-top: 0.5rem;
+  scroll-margin-top: 4.5rem;
+}
+
+/* The steps read as a pipeline: one row of joined chevrons, scrolling sideways on a narrow screen. */
+.pipeline .steps {
+  flex-wrap: nowrap;
+  gap: 0;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+.pipeline .steps button {
+  flex: 0 0 auto;
+  margin-left: -0.35rem;
+  padding: 0.4rem 0.8rem 0.4rem 1.05rem;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 50%, calc(100% - 0.6rem) 100%, 0 100%, 0.6rem 50%);
+}
+
+.pipeline .steps button:first-child {
+  margin-left: 0;
+  padding-left: 0.8rem;
+  clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 50%, calc(100% - 0.6rem) 100%, 0 100%);
+}
+
+/*
+ * Two colour groups: steps 1 to 7 prepare the data before the network sees it (teal), steps 8
+ * and 9 happen inside the network (orange). A small label above each group names it.
+ */
+.pipeline .steps button {
+  background: var(--accent-soft);
+}
+
+.pipeline .steps button:nth-child(n + 8) {
+  background: var(--warning-soft);
+}
+
+.pipeline .steps button:hover {
+  filter: brightness(0.95);
+}
+
+.pipeline .steps button.active {
+  background: var(--accent);
+  color: var(--page-background);
+}
+
+.pipeline .steps button:nth-child(n + 8).active {
+  background: var(--warning);
+}
+
+/* The group labels sit in small type above the first step of each group; the step script places them. */
+.step-groups {
+  position: relative;
+  height: 1.1rem;
+  margin: 0.75rem 0 0.15rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.step-groups span {
+  position: absolute;
+  top: 0;
+  padding-left: 0.4rem;
+}
+
+.step-group-data {
+  color: var(--accent);
+}
+
+.step-group-model {
+  color: var(--warning);
+}
+
+.step-note {
+  max-width: 46rem;
+  margin-top: 1.5rem;
+}
+
+/*
+ * Once the viewer runs, its title already names the step, so the note's heading would repeat it.
+ * It stays for screen readers, which use it as the note's label, and shows without JavaScript.
+ */
+.steps-live .step-note h3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The "next step" buttons drive the viewer, so the step script adds them only once it runs. */
+.step-next {
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+}
+
+/* The colour legend sits on the view, in its lower left corner, like the title in its upper one. */
+.view-legend {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 0.75rem;
+  margin: 0;
+  color: #a9bab6;
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+/* The object menu leads the controls; loading one's own file stays folded under it. */
+.object-choice select {
+  width: 100%;
+}
+
+.object-choice details {
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.object-choice summary {
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.object-choice input[type="file"] {
+  margin-top: 0.3rem;
+  font-size: 0.8rem;
+}
+
+/* The column beside the view holds one control and a few counts, so it stays narrow. */
+@media (min-width: 56rem) {
+  .pipeline .layout {
+    grid-template-columns: minmax(0, 1fr) 14rem;
+  }
+}

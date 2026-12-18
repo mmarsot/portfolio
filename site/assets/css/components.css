@@ -107,12 +107,19 @@
   color: var(--text-muted);
 }
 
-/* ---------- Figure cards: white in both themes, because the images are drawn on white ---------- */
+/* ---------- Figure cards: white, except generated figures in the dark theme ---------- */
 .post-figure {
   overflow: hidden;
   background: #fff;
   border: 1px solid var(--border);
   border-radius: 12px;
+}
+
+/* The generated blog figures follow the reader's theme, so their card does too; photos stay on white. */
+@media (prefers-color-scheme: dark) {
+  .post-figure:has(> img[src*="/img/blog/"][src$=".svg"]) {
+    background: var(--surface);
+  }
 }
 
 .post-figure img {

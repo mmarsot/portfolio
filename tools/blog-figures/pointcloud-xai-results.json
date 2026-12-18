@@ -1,7 +1,14 @@
 {
   "source": "mmarsot/pointcloud-xai at commit 2426f80: docs/results/README.md (scores, confused pairs) and docs/data/split.md (built split, seed 0)",
   "scores": [
-    { "variant": "OBJ_BG", "epoch": 170, "valAcc": 93.7, "valMacc": 92.2, "testAcc": 90.9, "testMacc": 89.6 },
+    {
+      "variant": "OBJ_BG",
+      "epoch": 170,
+      "valAcc": 93.7,
+      "valMacc": 92.2,
+      "testAcc": 90.9,
+      "testMacc": 89.6
+    },
     {
       "variant": "OBJ_ONLY",
       "epoch": 218,
@@ -20,11 +27,110 @@
     }
   ],
   "confusedPairs": [
-    { "pair": "desk / table", "mistakes": 36 },
-    { "pair": "bin / box", "mistakes": 31 },
-    { "pair": "box / cabinet", "mistakes": 25 },
-    { "pair": "cabinet / sink", "mistakes": 25 },
-    { "pair": "cabinet / door", "mistakes": 22 }
+    {
+      "pair": "desk / table",
+      "mistakes": 36
+    },
+    {
+      "pair": "bin / box",
+      "mistakes": 31
+    },
+    {
+      "pair": "box / cabinet",
+      "mistakes": 25
+    },
+    {
+      "pair": "cabinet / sink",
+      "mistakes": 25
+    },
+    {
+      "pair": "cabinet / door",
+      "mistakes": 22
+    }
   ],
-  "pbSplit": { "train": 7706, "validation": 899, "excluded": 2811 }
+  "pbSplit": {
+    "train": 7706,
+    "validation": 899,
+    "excluded": 2811
+  },
+  "classCounts": {
+    "source": "label counts of the OBJ_BG main split files (OBJ_ONLY has the same objects); PB_T50_RS holds about five copies of each",
+    "classes": [
+      {
+        "name": "bag",
+        "train": 60,
+        "test": 17
+      },
+      {
+        "name": "bin",
+        "train": 161,
+        "test": 40
+      },
+      {
+        "name": "box",
+        "train": 89,
+        "test": 28
+      },
+      {
+        "name": "cabinet",
+        "train": 272,
+        "test": 75
+      },
+      {
+        "name": "chair",
+        "train": 317,
+        "test": 78
+      },
+      {
+        "name": "desk",
+        "train": 119,
+        "test": 30
+      },
+      {
+        "name": "display",
+        "train": 139,
+        "test": 42
+      },
+      {
+        "name": "door",
+        "train": 179,
+        "test": 42
+      },
+      {
+        "name": "shelf",
+        "train": 218,
+        "test": 49
+      },
+      {
+        "name": "table",
+        "train": 187,
+        "test": 54
+      },
+      {
+        "name": "bed",
+        "train": 113,
+        "test": 22
+      },
+      {
+        "name": "pillow",
+        "train": 84,
+        "test": 21
+      },
+      {
+        "name": "sink",
+        "train": 94,
+        "test": 24
+      },
+      {
+        "name": "sofa",
+        "train": 212,
+        "test": 42
+      },
+      {
+        "name": "toilet",
+        "train": 65,
+        "test": 17
+      }
+    ]
+  }
 }
