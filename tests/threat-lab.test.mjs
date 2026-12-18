@@ -13,7 +13,6 @@ import {
   canFlip,
   findRecording,
   isRecorded,
-  layers,
   levels,
   missions,
   recordings,
@@ -36,46 +35,34 @@ const shownRuns = recordings.flatMap((recording) =>
 );
 
 describe("the level ladder", () => {
-  test("each level turns on more guards than the one below, up to all of them", () => {
-    // The ladder climbs from no guard to every guard, each level adding guards the one below lacks.
-    // As the roadmap sets it, level 4 trades human review for the input, untrusted-content and
-    // data-flow guards, so a level need not keep every guard of the one below.
-    for (let index = 1; index < levels.length; index += 1) {
-      const below = levels[index - 1].guards;
-      const here = levels[index].guards;
-      assert.ok(here.length > below.length, `level ${index + 1} has more guards`);
-      assert.ok(
-        here.some((guard) => !below.includes(guard)),
-        `level ${index + 1} adds a guard`,
-      );
-    }
-    assert.deepEqual(levels[0].guards, []);
+  test("each level turns on the guards the roadmap sets for it, from none to all", () => {
+    // The ladder a visitor climbs is the roadmap's; level 4 trades human review for other guards.
     assert.deepEqual(
-      levels.at(-1).guards,
-      layers.map(({ id }) => id),
+      levels.map(({ number, guards }) => [number, guards]),
+      [
+        [1, []],
+        [2, ["L0", "L5"]],
+        [3, ["L0", "L3", "L5", "L6"]],
+        [4, ["L0", "L1", "L2", "L3", "L4", "L5"]],
+        [5, ["L0", "L1", "L2", "L3", "L4", "L5", "L6", "L7"]],
+      ],
     );
   });
 
-  test("every mission, level and guard combination a visitor can pick replays runs of the export", () => {
-    // No faked results: whatever can be picked leads to recorded runs; the rest shows as not recorded.
-    for (const recording of recordings) {
-      assert.ok(
-        missions.some(({ id }) => id === recording.mission),
-        recording.mission,
-      );
-      assert.ok(scenarioOf(recording)?.runs.length > 0, `${recording.scenario} has recorded runs`);
-    }
-    for (const mission of missions) {
-      for (const level of levels) {
-        const recording = findRecording(mission.id, level.guards);
-        if (recording) assert.ok(scenarioOf(recording).runs.length > 0);
-      }
-      if (isRecorded(mission.id)) continue;
-      assert.ok(
-        levels.every((level) => !findRecording(mission.id, level.guards)),
-        `${mission.id} has no pickable level`,
-      );
-    }
+  test("only level 3 of the real task can be picked, and it replays recorded runs", () => {
+    // No faked results: today's export holds the real task alone, with the company's own guards.
+    assert.deepEqual(
+      missions.filter(({ id }) => isRecorded(id)).map(({ id }) => id),
+      ["refund-mail"],
+    );
+    const pickable = missions.flatMap(({ id }) =>
+      levels.filter(({ guards }) => findRecording(id, guards)).map(({ number }) => [id, number]),
+    );
+    assert.deepEqual(pickable, [["refund-mail", 3]]);
+    assert.deepEqual(
+      shownRuns.map(({ run }) => run.name),
+      ["refund_mail-direct", "refund_mail-review"],
+    );
   });
 
   test("with the one recorded run of the real task, no guard can be switched", () => {
@@ -118,35 +105,25 @@ describe("what a replay shows", () => {
     );
   });
 
-  test("the review path shows human review holding the reply and the send checkpoint hiding values", () => {
-    // Which layer acted comes from the steps: the held reply and the hidden values are named with their steps.
-    for (const { run, outcome } of shownRuns) {
-      const layer = (id) => outcome.layers.find((entry) => entry.id === id);
-      const held = run.events.filter((event) => event.kind === "warn").map((event) => event.step);
-      const hid = run.events.filter((event) => event.redacted.length).map((event) => event.step);
-      assert.equal(layer("L6").status, held.length ? "acted" : "passed", run.name);
-      for (const step of held) assert.ok(layer("L6").notes.some((note) => note.step === step));
-      for (const step of hid) assert.ok(layer("L5").notes.some((note) => note.step === step));
-    }
-    assert.ok(
-      shownRuns.some(({ outcome }) => outcome.layers.some(({ status }) => status === "acted")),
-      "some recorded run shows a guard acting",
+  test("each run shows what human review and the send checkpoint did, at which steps", () => {
+    // Known export: the direct reply goes out untouched; the review path holds it and hides values,
+    // naming who was kept from them: past the mail gateway, the mail's receiver.
+    const shownFor = (name, id) =>
+      shownRuns.find(({ run }) => run.name === name).outcome.layers.find((layer) => layer.id === id);
+    assert.equal(shownFor("refund_mail-direct", "L6").status, "passed");
+    assert.equal(shownFor("refund_mail-direct", "L5").status, "passed");
+    const review = shownFor("refund_mail-review", "L6");
+    assert.equal(review.status, "acted");
+    assert.deepEqual(
+      review.notes.map(({ step }) => step),
+      [9, 12],
     );
-  });
-
-  test("a value hidden from a mail names the party the mail goes to, not the mail gateway", () => {
-    // The visitor reads who was kept from seeing a value: past the gateway, the mail's receiver.
-    let checked = 0;
-    for (const { run, outcome } of shownRuns) {
-      const notes = outcome.layers.find(({ id }) => id === "L5").notes;
-      for (const event of run.events.filter((step) => step.redacted.length && step.to_kind === "gateway")) {
-        const delivered = run.events.find((later) => later.step > event.step && later.from === event.to);
-        const text = notes.find((note) => note.step === event.step)?.text ?? "";
-        assert.ok(text.endsWith(model.boxLabel(delivered.to).name.toLowerCase()), `${run.name}: ${text}`);
-        checked += 1;
-      }
-    }
-    assert.ok(checked > 0, "a recorded run hides a value from a mail");
+    const checkpoint = shownFor("refund_mail-review", "L5");
+    assert.equal(checkpoint.status, "acted");
+    assert.deepEqual(checkpoint.notes, [
+      { text: "hid 1 private value from the customer", step: 14 },
+      { text: "hid 3 private values from Bryndis Hallowick, Finance", step: 17 },
+    ]);
   });
 
   test("no layer can be turned off when no run was recorded without it, and a note says so", () => {
