@@ -185,7 +185,7 @@
   content: "";
 }
 
-p:has(.remark-mark:hover,.remark-mark:focus-visible, .remark-mark:focus) + .remark-note,
+p:has(.remark-mark:hover, .remark-mark:focus-visible, .remark-mark:focus) + .remark-note,
 .remark-note:hover {
   display: block;
 }
