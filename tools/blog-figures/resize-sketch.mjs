@@ -11,7 +11,7 @@ import { colours, element, seededRandom, svgDocument, text } from "./svg.mjs";
  * @param {() => number} random - the seeded generator.
  * @returns {number[][]} points [x, y].
  */
-function sampleOutline(polyline, total, random) {
+export function sampleOutline(polyline, total, random) {
   const segments = polyline.slice(1).map((end, i) => [polyline[i], end]);
   const lengths = segments.map(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]));
   const sum = lengths.reduce((a, b) => a + b, 0);

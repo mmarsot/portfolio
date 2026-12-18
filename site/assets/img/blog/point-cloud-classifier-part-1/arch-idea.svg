@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 662 292" width="662" height="292" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+<title>The idea behind the encoder</title>
+<desc>One level of the encoder in four moves on a sketch of 16 cubes. 1, Order: a z-shaped path visits every cube, turning them into a list. 2, Group: the list is cut into groups. 3, Attend: each row looks at the rows of its own group. 4, Pool: each 2 by 2 block merges into one bigger cube. An arrow loops back: the next level starts again with fewer, bigger cubes, four times. After the last level, all rows are averaged into 432 numbers and a head gives 15 class scores.</desc>
+<style>@media (prefers-color-scheme: dark) {[fill="#ffffff"]{fill:#152424}[stroke="#ffffff"]{stroke:#152424}[fill="#1f2a2a"]{fill:#eef3ef}[stroke="#1f2a2a"]{stroke:#eef3ef}[fill="#566262"]{fill:#a9bab6}[stroke="#566262"]{stroke:#a9bab6}[fill="#e2d9ca"]{fill:#2b4040}[stroke="#e2d9ca"]{stroke:#2b4040}[fill="#f3eee5"]{fill:#1c2f2f}[stroke="#f3eee5"]{stroke:#1c2f2f}[fill="#d6cfc3"]{fill:#5f7473}[stroke="#d6cfc3"]{stroke:#5f7473}[fill="#b8ad9c"]{fill:#8a8174}[stroke="#b8ad9c"]{stroke:#8a8174}[fill="#9aa5a3"]{fill:#6f7f7c}[stroke="#9aa5a3"]{stroke:#6f7f7c}[fill="#eef7f5"]{fill:#143b37}[stroke="#eef7f5"]{stroke:#143b37}[fill="#d7efe9"]{fill:#1a4540}[stroke="#d7efe9"]{stroke:#1a4540}[fill="#fbe3d6"]{fill:#3d2216}[stroke="#fbe3d6"]{stroke:#3d2216}[fill="#00897b"]{fill:#2bb3a3}[stroke="#00897b"]{stroke:#2bb3a3}[fill="#d9622b"]{fill:#f0855a}[stroke="#d9622b"]{stroke:#f0855a}[fill="#6a4ce2"]{fill:#a594f2}[stroke="#6a4ce2"]{stroke:#a594f2}[fill="#c0392b"]{fill:#ef6b5e}[stroke="#c0392b"]{stroke:#ef6b5e}}</style>
+<rect width="662" height="292" fill="#ffffff"/>
+<text x="20" y="24" font-size="15" fill="#1f2a2a" font-weight="700">One level of the encoder</text>
+<rect x="26" y="40" width="130" height="170" rx="10" fill="none" stroke="#e2d9ca"/>
+<text x="91" y="62" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">1 · Order</text>
+<text x="91" y="196" font-size="11" fill="#566262" text-anchor="middle">cubes become a list</text>
+<rect x="47" y="78" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="69" y="78" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="47" y="100" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="69" y="100" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="91" y="78" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="113" y="78" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="91" y="100" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="113" y="100" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="47" y="122" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="69" y="122" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="47" y="144" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="69" y="144" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="91" y="122" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="113" y="122" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="91" y="144" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="113" y="144" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<path d="M58,89L80,89L58,111L80,111L102,89L124,89L102,111L124,111L58,133L80,133L58,155L80,155L102,133L124,133L102,155L124,155" fill="none" stroke="#00897b" stroke-width="2"/>
+<rect x="186" y="40" width="130" height="170" rx="10" fill="none" stroke="#e2d9ca"/>
+<text x="251" y="62" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">2 · Group</text>
+<text x="251" y="196" font-size="11" fill="#566262" text-anchor="middle">cut into groups</text>
+<rect x="195" y="100" width="12" height="12" rx="2" fill="#00897b"/>
+<rect x="209" y="100" width="12" height="12" rx="2" fill="#00897b"/>
+<rect x="223" y="100" width="12" height="12" rx="2" fill="#00897b"/>
+<rect x="237" y="100" width="12" height="12" rx="2" fill="#00897b"/>
+<rect x="251" y="100" width="12" height="12" rx="2" fill="#00897b"/>
+<rect x="265" y="100" width="12" height="12" rx="2" fill="#00897b"/>
+<rect x="279" y="100" width="12" height="12" rx="2" fill="#00897b"/>
+<rect x="293" y="100" width="12" height="12" rx="2" fill="#00897b"/>
+<rect x="195" y="140" width="12" height="12" rx="2" fill="#6a4ce2"/>
+<rect x="209" y="140" width="12" height="12" rx="2" fill="#6a4ce2"/>
+<rect x="223" y="140" width="12" height="12" rx="2" fill="#6a4ce2"/>
+<rect x="237" y="140" width="12" height="12" rx="2" fill="#6a4ce2"/>
+<rect x="251" y="140" width="12" height="12" rx="2" fill="#6a4ce2"/>
+<rect x="265" y="140" width="12" height="12" rx="2" fill="#6a4ce2"/>
+<rect x="279" y="140" width="12" height="12" rx="2" fill="#6a4ce2"/>
+<rect x="293" y="140" width="12" height="12" rx="2" fill="#6a4ce2"/>
+<text x="251" y="92" font-size="11" fill="#00897b" text-anchor="middle">group A</text>
+<text x="251" y="132" font-size="11" fill="#6a4ce2" text-anchor="middle">group B</text>
+<rect x="346" y="40" width="130" height="170" rx="10" fill="none" stroke="#e2d9ca"/>
+<text x="411" y="62" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">3 · Attend</text>
+<text x="411" y="196" font-size="11" fill="#566262" text-anchor="middle">rows read their group</text>
+<rect x="361" y="150" width="12" height="12" rx="2" fill="#00897b"/>
+<rect x="375" y="150" width="12" height="12" rx="2" fill="#00897b"/>
+<rect x="389" y="150" width="12" height="12" rx="2" fill="#d9622b"/>
+<rect x="403" y="150" width="12" height="12" rx="2" fill="#00897b"/>
+<rect x="417" y="150" width="12" height="12" rx="2" fill="#00897b"/>
+<rect x="431" y="150" width="12" height="12" rx="2" fill="#00897b"/>
+<rect x="445" y="150" width="12" height="12" rx="2" fill="#00897b"/>
+<rect x="459" y="150" width="12" height="12" rx="2" fill="#00897b"/>
+<path d="M395,148 Q381,118 367,148" fill="none" stroke="#d9622b" stroke-width="1.3"/>
+<path d="M395,148 Q388,127 381,148" fill="none" stroke="#d9622b" stroke-width="1.3"/>
+<path d="M395,148 Q402,127 409,148" fill="none" stroke="#d9622b" stroke-width="1.3"/>
+<path d="M395,148 Q409,118 423,148" fill="none" stroke="#d9622b" stroke-width="1.3"/>
+<path d="M395,148 Q416,109 437,148" fill="none" stroke="#d9622b" stroke-width="1.3"/>
+<path d="M395,148 Q423,100 451,148" fill="none" stroke="#d9622b" stroke-width="1.3"/>
+<path d="M395,148 Q430,91 465,148" fill="none" stroke="#d9622b" stroke-width="1.3"/>
+<rect x="506" y="40" width="130" height="170" rx="10" fill="none" stroke="#e2d9ca"/>
+<text x="571" y="62" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">4 · Pool</text>
+<text x="571" y="196" font-size="11" fill="#566262" text-anchor="middle">merge, zoom out</text>
+<rect x="527" y="78" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="549" y="78" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="527" y="100" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="549" y="100" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="571" y="78" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="593" y="78" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="571" y="100" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="593" y="100" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="527" y="122" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="549" y="122" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="527" y="144" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="549" y="144" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="571" y="122" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="593" y="122" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="571" y="144" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="593" y="144" width="22" height="22" fill="#f3eee5" stroke="#e2d9ca"/>
+<rect x="527" y="78" width="44" height="44" fill="none" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="549" cy="100" r="5" fill="#00897b"/>
+<rect x="527" y="122" width="44" height="44" fill="none" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="549" cy="144" r="5" fill="#00897b"/>
+<rect x="571" y="78" width="44" height="44" fill="none" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="593" cy="100" r="5" fill="#00897b"/>
+<rect x="571" y="122" width="44" height="44" fill="none" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="593" cy="144" r="5" fill="#00897b"/>
+<path d="M159,125 h22 m-7,-5 l7,5 l-7,5" fill="none" stroke="#566262" stroke-width="2"/>
+<path d="M319,125 h22 m-7,-5 l7,5 l-7,5" fill="none" stroke="#566262" stroke-width="2"/>
+<path d="M479,125 h22 m-7,-5 l7,5 l-7,5" fill="none" stroke="#566262" stroke-width="2"/>
+<path d="M571,214 v18 H91 v-14 m-5,7 l5,-7 l5,7" fill="none" stroke="#566262" stroke-width="2"/>
+<text x="331" y="250" font-size="12" fill="#566262" text-anchor="middle">next level: fewer, bigger cubes (4 times, up to 16 times the voxel size)</text>
+<text x="331" y="276" font-size="12" fill="#1f2a2a" text-anchor="middle">after the last level: average all rows → 432 numbers → head → 15 class scores</text>
+</svg>

@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 250" width="500" height="250" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
 <title>Validation and test accuracy per variant</title>
 <desc>Overall accuracy of the fine-tuned model on each ScanObjectNN variant. OBJ_BG: validation 93.7 %, test 90.9 %; OBJ_ONLY: validation 93.4 %, test 87.1 %; PB_T50_RS: validation 89.9 %, test 84.9 %.</desc>
+<style>@media (prefers-color-scheme: dark) {[fill="#ffffff"]{fill:#152424}[stroke="#ffffff"]{stroke:#152424}[fill="#1f2a2a"]{fill:#eef3ef}[stroke="#1f2a2a"]{stroke:#eef3ef}[fill="#566262"]{fill:#a9bab6}[stroke="#566262"]{stroke:#a9bab6}[fill="#e2d9ca"]{fill:#2b4040}[stroke="#e2d9ca"]{stroke:#2b4040}[fill="#f3eee5"]{fill:#1c2f2f}[stroke="#f3eee5"]{stroke:#1c2f2f}[fill="#d6cfc3"]{fill:#5f7473}[stroke="#d6cfc3"]{stroke:#5f7473}[fill="#b8ad9c"]{fill:#8a8174}[stroke="#b8ad9c"]{stroke:#8a8174}[fill="#9aa5a3"]{fill:#6f7f7c}[stroke="#9aa5a3"]{stroke:#6f7f7c}[fill="#eef7f5"]{fill:#143b37}[stroke="#eef7f5"]{stroke:#143b37}[fill="#d7efe9"]{fill:#1a4540}[stroke="#d7efe9"]{stroke:#1a4540}[fill="#fbe3d6"]{fill:#3d2216}[stroke="#fbe3d6"]{stroke:#3d2216}[fill="#00897b"]{fill:#2bb3a3}[stroke="#00897b"]{stroke:#2bb3a3}[fill="#d9622b"]{fill:#f0855a}[stroke="#d9622b"]{stroke:#f0855a}[fill="#6a4ce2"]{fill:#a594f2}[stroke="#6a4ce2"]{stroke:#a594f2}[fill="#c0392b"]{fill:#ef6b5e}[stroke="#c0392b"]{stroke:#ef6b5e}}</style>
 <rect width="500" height="250" fill="#ffffff"/>
 <line x1="120" y1="44" x2="120" y2="190" stroke="#e2d9ca"/>
 <text x="120" y="212" font-size="13" fill="#566262" text-anchor="middle">80 %</text>
@@ -13,7 +14,7 @@
 <circle cx="128" cy="22" r="6" fill="#00897b"/>
 <text x="140" y="27" font-size="13" fill="#1f2a2a">test</text>
 <circle cx="200" cy="22" r="6" fill="#d9622b"/>
-<text x="212" y="27" font-size="13" fill="#1f2a2a">validation (picks the epoch)</text>
+<text x="212" y="27" font-size="13" fill="#1f2a2a">validation</text>
 <text x="108" y="75" font-size="13" fill="#1f2a2a" text-anchor="end" font-weight="700">OBJ_BG</text>
 <line x1="374.3" y1="70" x2="439.7" y2="70" stroke="#566262" stroke-width="2"/>
 <circle cx="374.3" cy="70" r="6" fill="#00897b" stroke="#ffffff" stroke-width="2"/>

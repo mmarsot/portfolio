@@ -1,6 +1,6 @@
 /**
- * Pipeline explorer checks: the blog post's 3D explorer is a built copy of the
- * pointcloud-xai viewer. Its page may load only from the site, its bundles are
+ * Pipeline explorer checks: part 1's data section embeds a built copy of the
+ * pointcloud-xai viewer. The post may load only from the site, its bundles are
  * synthetic, never scanned dataset points, and its provenance note must
  * describe the files served.
  */
@@ -12,8 +12,8 @@ import { describe, test } from "node:test";
 import { listSiteFiles, readPage, siteRoot } from "./site-files.mjs";
 
 const viewerFolder = "assets/js/pointcloud-explorer";
-const explorerPage = "blog/point-cloud-classifier-part-1/explorer/index.html";
-const bundleFolder = "blog/point-cloud-classifier-part-1/explorer/bundles/blog";
+const explorerPage = "blog/point-cloud-classifier-part-1/index.html";
+const bundleFolder = "blog/point-cloud-classifier-part-1/bundles/blog";
 const read = (file) => readFileSync(path.join(siteRoot, file));
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const viewer = read(`${viewerFolder}/viewer.js`);
@@ -53,12 +53,14 @@ describe("pipeline explorer", () => {
     assert.deepEqual(otherSources, []);
   });
 
-  test("the page runs the viewer from the site and offers only the published bundles", () => {
-    // The page loads the built viewer, and its object menu lists exactly the bundle files served.
-    const scripts = readPage(explorerPage)
-      .querySelectorAll("script")
-      .map((script) => script.getAttribute("src"));
-    assert.deepEqual(scripts, ["../../../assets/js/pointcloud-explorer/viewer.js"]);
+  test("the post runs the viewer from the site and offers only the published bundles", () => {
+    // The post's step script loads the built viewer from the site, and the object menu lists
+    // exactly the bundle files served.
+    const document = readPage(explorerPage);
+    const scripts = document.querySelectorAll("script").map((script) => script.getAttribute("src"));
+    assert.deepEqual(scripts, ["../../assets/js/pipeline-steps.js"]);
+    const viewerPath = document.getElementById("pipeline").getAttribute("data-viewer");
+    assert.equal(viewerPath, "../../assets/js/pointcloud-explorer/viewer.js");
     const { bundles } = JSON.parse(read(`${bundleFolder}/index.json`));
     assert.deepEqual(bundles.map((name) => `${name}.json`).sort(), [...bundleNames].sort());
   });

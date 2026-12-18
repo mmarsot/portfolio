@@ -43,9 +43,10 @@ project pages), a small generator can be introduced in its own pull request.
   ([the point-cloud classifier post](blog-point-cloud-post.md)).
 - **Light and dark.** Colours are CSS custom properties in
   `site/assets/css/site.css`; the dark values apply through
-  `prefers-color-scheme`. SVG diagrams carry their own light and dark styles,
-  except the blog posts' figures, which are drawn on white and sit on white
-  cards in both themes.
+  `prefers-color-scheme`. SVG diagrams carry their own light and dark styles;
+  the blog posts' generated figures get theirs from
+  `tools/blog-figures/svg.mjs` (one dark twin per colour), and their cards turn
+  dark with them. Photo renders stay on white cards in both themes.
   Every text and control colour pair meets WCAG AA (4.5:1 for text, 3:1 for
   shapes and controls) in both themes.
 - **One look.** The "Warm Signal" look: cream and deep teal, with coral as

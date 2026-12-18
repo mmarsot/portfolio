@@ -48,15 +48,7 @@
   font-size: 0.9rem;
 }
 
-.explorer-preview {
-  box-shadow: var(--shadow);
-}
-
-.explorer-preview figcaption {
-  font-size: 1rem;
-}
-
-/* The three step sketches: side by side on wide screens, stacked on phones. */
+/* A row of three sketches: side by side on wide screens, stacked on phones. */
 .sketch-grid {
   display: grid;
   gap: 1rem;
@@ -144,4 +136,95 @@
 
 .figure-scroll-box img {
   min-width: 44rem;
+}
+
+/* The small step sketches are drawn 300 px wide; growing them would only blur the text. */
+.figure-sketch img {
+  max-width: 20rem;
+  margin: 0 auto;
+}
+
+/*
+ * A remark for careful readers: detail a section must state but that would break its flow. It
+ * stays hidden under its paragraph and shows as a card while the ⓘ mark is hovered or focused
+ * (a tap on a phone), or while the pointer is on the card itself.
+ */
+.remark-mark {
+  padding: 0 0.15rem;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.95em;
+  line-height: 1;
+  cursor: help;
+  background: none;
+  border: 0;
+}
+
+.remark-note {
+  position: absolute;
+  z-index: 5;
+  display: none;
+  width: min(40rem, calc(100vw - 2.5rem));
+  margin-top: -0.75rem;
+  padding: 0.75rem 1rem;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+p:has(.remark-mark:hover, .remark-mark:focus-visible, .remark-mark:focus) + .remark-note,
+.remark-note:hover {
+  display: block;
+}
+
+/*
+ * A word the explorer's glossary defines carries a small "?" mark; hovering the word or focusing
+ * the mark (a tap on a phone) shows its definition just under it.
+ */
+.term {
+  position: relative;
+  text-decoration: underline dotted var(--text-muted);
+  text-underline-offset: 0.2em;
+}
+
+.term > .term-mark {
+  margin-left: 0.1rem;
+  padding: 0 0.1rem;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.75em;
+  font-weight: 700;
+  vertical-align: super;
+  line-height: 0;
+  cursor: help;
+  background: none;
+  border: 0;
+}
+
+.term-def {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  left: 0;
+  z-index: 5;
+  display: none;
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 2.5rem));
+  padding: 0.5rem 0.75rem;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.45;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.term:hover .term-def,
+.term-mark:focus + .term-def {
+  display: block;
 }

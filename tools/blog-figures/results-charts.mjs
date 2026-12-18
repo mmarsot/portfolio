@@ -23,7 +23,7 @@ export function scoresChart(scores) {
     element("circle", { cx: 128, cy: 22, r: 6, fill: test }),
     text(140, 27, "test", { "font-size": 13 }),
     element("circle", { cx: 200, cy: 22, r: 6, fill: validation }),
-    text(212, 27, "validation (picks the epoch)", { "font-size": 13 }),
+    text(212, 27, "validation", { "font-size": 13 }),
   );
   scores.forEach(({ variant, valAcc, testAcc }, i) => {
     const row = 70 + i * 50;

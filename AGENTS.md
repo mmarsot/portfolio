@@ -21,8 +21,8 @@ and `tools/check.sh test` run one half. Preview with `tools/serve.sh`.
 
 ## Code style
 
-- Short files: about 200 lines, `tools/check.sh` fails above 300 (600 for a
-  blog post page).
+- Short files: about 200 lines, `tools/check.sh` fails above 300. A blog post
+  page is the exception: it only warns above 400.
 - Explicit names; comments say why a block exists.
 - Every link and asset path is relative, so the site works under `/portfolio/`.
   The one exception is the link-preview tags `og:url` and `og:image`, which

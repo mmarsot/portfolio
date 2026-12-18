@@ -3,10 +3,11 @@
 Built output, not source: do not edit these files by hand.
 
 - `viewer.js`: the static 3D viewer of the pointcloud-xai explorer, as one
-  minified ES module with three.js inside. The page
-  `blog/point-cloud-classifier-part-1/explorer/` loads it; it reads only the
-  bundles in that page's `bundles/blog/` folder, with a same-origin `fetch`.
-  That page's Content-Security-Policy makes the browser refuse other origins.
+  minified ES module with three.js inside. The post
+  `blog/point-cloud-classifier-part-1/` loads it through
+  `assets/js/pipeline-steps.js`; it reads only the bundles in the post's
+  `bundles/blog/` folder, with a same-origin `fetch`. The post's
+  Content-Security-Policy makes the browser refuse other origins.
 - `THIRD_PARTY_NOTICES.txt`: the licence of what the viewer bundles.
 
 ## Provenance

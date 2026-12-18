@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 390" width="640" height="390" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+<title>Why point clouds are hard</title>
+<desc>Four panels on chairs drawn from the side as points. No order: the same eight points numbered in two different orders are still one chair. No correspondence: point 17 sits on the back of one chair and on the seat of another. No alignment: the same chair at three positions, sizes and turns. Uneven sampling: dense on the seat facing the scanner, a gap in the back, and floor points caught too.</desc>
+<style>@media (prefers-color-scheme: dark) {[fill="#ffffff"]{fill:#152424}[stroke="#ffffff"]{stroke:#152424}[fill="#1f2a2a"]{fill:#eef3ef}[stroke="#1f2a2a"]{stroke:#eef3ef}[fill="#566262"]{fill:#a9bab6}[stroke="#566262"]{stroke:#a9bab6}[fill="#e2d9ca"]{fill:#2b4040}[stroke="#e2d9ca"]{stroke:#2b4040}[fill="#f3eee5"]{fill:#1c2f2f}[stroke="#f3eee5"]{stroke:#1c2f2f}[fill="#d6cfc3"]{fill:#5f7473}[stroke="#d6cfc3"]{stroke:#5f7473}[fill="#b8ad9c"]{fill:#8a8174}[stroke="#b8ad9c"]{stroke:#8a8174}[fill="#9aa5a3"]{fill:#6f7f7c}[stroke="#9aa5a3"]{stroke:#6f7f7c}[fill="#eef7f5"]{fill:#143b37}[stroke="#eef7f5"]{stroke:#143b37}[fill="#d7efe9"]{fill:#1a4540}[stroke="#d7efe9"]{stroke:#1a4540}[fill="#fbe3d6"]{fill:#3d2216}[stroke="#fbe3d6"]{stroke:#3d2216}[fill="#00897b"]{fill:#2bb3a3}[stroke="#00897b"]{stroke:#2bb3a3}[fill="#d9622b"]{fill:#f0855a}[stroke="#d9622b"]{stroke:#f0855a}[fill="#6a4ce2"]{fill:#a594f2}[stroke="#6a4ce2"]{stroke:#a594f2}[fill="#c0392b"]{fill:#ef6b5e}[stroke="#c0392b"]{stroke:#ef6b5e}}</style>
+<rect width="640" height="390" fill="#ffffff"/>
+<rect x="10" y="10" width="300" height="180" rx="10" fill="none" stroke="#e2d9ca"/>
+<text x="22" y="32" font-size="14" fill="#1f2a2a" font-weight="700">No order</text>
+<text x="22" y="178" font-size="12" fill="#566262">same points, any order: still one chair</text>
+<path d="M45.1,57.2h0M46.1,81.6h0M48.5,107.1h0M40.8,132.2h0M59.8,100.5h0M86.1,96.6h0M99.2,109.5h0M101.8,137.1h0" stroke="#00897b" stroke-width="5" stroke-linecap="round"/>
+<text x="50.1" y="60.2" font-size="10" fill="#566262">1</text>
+<text x="51.1" y="84.6" font-size="10" fill="#566262">2</text>
+<text x="53.5" y="110.1" font-size="10" fill="#566262">3</text>
+<text x="45.8" y="135.2" font-size="10" fill="#566262">4</text>
+<text x="64.8" y="103.5" font-size="10" fill="#566262">5</text>
+<text x="91.1" y="99.6" font-size="10" fill="#566262">6</text>
+<text x="104.2" y="112.5" font-size="10" fill="#566262">7</text>
+<text x="106.8" y="140.1" font-size="10" fill="#566262">8</text>
+<path d="M175.1,57.2h0M176.1,81.6h0M178.5,107.1h0M170.8,132.2h0M189.8,100.5h0M216.1,96.6h0M229.2,109.5h0M231.8,137.1h0" stroke="#00897b" stroke-width="5" stroke-linecap="round"/>
+<text x="180.1" y="60.2" font-size="10" fill="#566262">5</text>
+<text x="181.1" y="84.6" font-size="10" fill="#566262">2</text>
+<text x="183.5" y="110.1" font-size="10" fill="#566262">8</text>
+<text x="175.8" y="135.2" font-size="10" fill="#566262">1</text>
+<text x="194.8" y="103.5" font-size="10" fill="#566262">7</text>
+<text x="221.1" y="99.6" font-size="10" fill="#566262">4</text>
+<text x="234.2" y="112.5" font-size="10" fill="#566262">6</text>
+<text x="236.8" y="140.1" font-size="10" fill="#566262">3</text>
+<rect x="330" y="10" width="300" height="180" rx="10" fill="none" stroke="#e2d9ca"/>
+<text x="342" y="32" font-size="14" fill="#1f2a2a" font-weight="700">No correspondence</text>
+<text x="342" y="178" font-size="12" fill="#566262">point 17 here is not point 17 there</text>
+<path d="M364.0,49.6h0M364.7,56.9h0M365.3,65.4h0M365.3,71.7h0M364.7,78.5h0M366.0,86.4h0M364.4,94.6h0M364.2,104.1h0M365.8,108.9h0M364.3,119.2h0M365.8,126.3h0M365.2,133.2h0M366.1,142.3h0M370.0,99.0h0M376.4,101.5h0M383.3,98.9h0M392.5,99.9h0M399.6,100.0h0M409.0,101.3h0M416.5,101.5h0M419.8,103.3h0M421.5,111.5h0M419.9,119.2h0M418.6,125.5h0M419.7,132.9h0M419.4,141.1h0" stroke="#00897b" stroke-width="5" stroke-linecap="round"/>
+<path d="M479.5,73.1h0M478.9,83.7h0M480.4,90.4h0M478.8,99.6h0M479.6,106.1h0M481.1,115.4h0M479.7,122.8h0M480.3,132.7h0M479.4,140.8h0M482.6,103.8h0M491.9,105.3h0M499.6,106.3h0M510.0,104.9h0M517.5,106.3h0M526.0,104.6h0M535.4,103.5h0M542.8,104.7h0M551.1,105.0h0M553.7,108.5h0M555.5,115.4h0M555.7,126.2h0M553.8,132.5h0M556.5,141.5h0" stroke="#00897b" stroke-width="5" stroke-linecap="round"/>
+<path d="M365.3,71.7h0M551.1,105.0h0" stroke="#d9622b" stroke-width="9" stroke-linecap="round"/>
+<text x="370.3" y="74.7" font-size="10" fill="#d9622b">17</text>
+<text x="556.1" y="108" font-size="10" fill="#d9622b">17</text>
+<rect x="10" y="200" width="300" height="180" rx="10" fill="none" stroke="#e2d9ca"/>
+<text x="22" y="222" font-size="14" fill="#1f2a2a" font-weight="700">No alignment</text>
+<text x="22" y="368" font-size="12" fill="#566262">same chair, other coordinates every time</text>
+<path d="M36.3,244.0h0M35.8,250.5h0M33.7,258.9h0M35.5,265.6h0M35.4,273.7h0M35.7,280.8h0M33.8,287.3h0M34.6,295.8h0M36.0,300.8h0M35.8,310.9h0M34.8,315.7h0M35.2,323.4h0M35.4,332.9h0M38.7,292.3h0M45.2,291.3h0M52.3,293.5h0M62.6,291.9h0M69.2,291.2h0M77.3,290.8h0M82.2,293.3h0M87.5,296.1h0M87.0,302.8h0M85.9,311.4h0M87.1,317.9h0M87.0,323.6h0M87.0,331.9h0" stroke="#00897b" stroke-width="5" stroke-linecap="round"/>
+<path d="M128.2,302.4h0M130.3,305.9h0M132.2,311.0h0M135.6,313.8h0M138.5,318.1h0M141.2,321.6h0M142.6,325.7h0M146.1,329.7h0M148.6,331.9h0M152.1,337.2h0M153.4,340.0h0M156.4,343.8h0M159.9,348.7h0M146.9,326.4h0M149.9,323.6h0M154.4,322.2h0M159.2,317.6h0M162.3,314.9h0M166.3,311.7h0M169.7,311.2h0M173.6,310.8h0M175.7,314.4h0M178.2,319.3h0M181.2,322.2h0M183.2,325.2h0M186.2,329.5h0" stroke="#00897b" stroke-width="5" stroke-linecap="round"/>
+<path d="M263.5,252.6h0M259.8,253.0h0M254.8,252.6h0M251.2,254.3h0M246.5,255.1h0M242.5,256.0h0M238.6,255.5h0M233.9,256.9h0M231.2,258.1h0M225.4,259.0h0M222.6,259.0h0M218.2,260.0h0M212.8,261.0h0M236.3,258.9h0M237.5,262.4h0M236.9,266.7h0M238.9,272.5h0M239.9,276.1h0M241.0,280.7h0M240.1,283.7h0M239.0,287.1h0M235.1,287.4h0M230.1,287.7h0M226.6,289.0h0M223.3,289.5h0M218.5,290.4h0" stroke="#00897b" stroke-width="5" stroke-linecap="round"/>
+<rect x="330" y="200" width="300" height="180" rx="10" fill="none" stroke="#e2d9ca"/>
+<text x="342" y="222" font-size="14" fill="#1f2a2a" font-weight="700">Uneven sampling</text>
+<text x="342" y="368" font-size="12" fill="#566262">dense here, missing there, floor caught too</text>
+<path d="M422.8,338.1h0M445.3,337.0h0M405.5,337.1h0M404.4,335.3h0M463.4,336.8h0M518.1,337.2h0M462.1,336.5h0M421.2,336.6h0M511.8,337.3h0M449.6,337.0h0M403.8,337.5h0M470.5,338.2h0M399.2,335.9h0M408.1,337.6h0M444.0,335.7h0M466.3,336.3h0M476.2,337.1h0M487.0,335.3h0" stroke="#b8ad9c" stroke-width="5" stroke-linecap="round"/>
+<path d="M422.0,285.7h0M426.4,285.8h0M429.4,285.9h0M433.5,285.8h0M437.1,285.3h0M440.0,286.1h0M444.1,285.0h0M447.8,285.0h0M451.7,285.3h0M456.4,285.1h0M460.2,286.1h0M462.9,285.1h0M466.8,286.1h0M470.8,286.1h0M475.4,285.3h0M478.9,285.4h0M480.9,287.1h0M480.3,290.8h0M480.1,295.5h0M479.9,298.6h0M479.7,302.5h0M481.2,305.9h0M480.5,309.7h0M479.8,314.0h0M480.9,318.2h0M481.2,322.2h0M481.1,325.5h0M481.2,328.5h0M480.3,333.2h0M419.7,232.6h0M418.4,243.6h0M417.8,289.4h0M420.3,303.7h0M418.6,314.1h0M417.8,327.0h0" stroke="#00897b" stroke-width="5" stroke-linecap="round"/>
+<text x="585" y="240" font-size="11" fill="#566262" text-anchor="end">scanner</text>
+<path d="M570,248 l-30,22 m7,-1 l-7,1 l3,-6" fill="none" stroke="#566262" stroke-width="1.5"/>
+</svg>
