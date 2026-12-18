@@ -5,8 +5,10 @@
  * assets/js/pipeline-steps.js hides the other steps' controls and notes.
  */
 
+/* "Next step" scrolls back here, so it stops below the pinned header and the step row stays visible. */
 .post > .pipeline {
   padding-top: 0.5rem;
+  scroll-margin-top: 4.5rem;
 }
 
 /* The steps read as a pipeline: one row of joined chevrons, scrolling sideways on a narrow screen. */
