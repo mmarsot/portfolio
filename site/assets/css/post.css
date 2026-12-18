@@ -228,3 +228,18 @@ p:has(.remark-mark:hover, .remark-mark:focus-visible, .remark-mark:focus) + .rem
 .term-mark:focus + .term-def {
   display: block;
 }
+
+@media (max-width: 48rem) {
+  .term {
+    position: static;
+  }
+
+  .term-def {
+    top: auto;
+    right: 1.25rem;
+    left: 1.25rem;
+    width: auto;
+    max-width: none;
+    margin-top: 0.3rem;
+  }
+}
