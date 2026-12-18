@@ -1,5 +1,5 @@
 /*
- * The pipeline explorer page: the pointcloud-xai viewer's layout (one 3D view
+ * The explorers embedded in the blog posts: the pointcloud-xai viewer's layout (one 3D view
  * with a step bar and a slider, knobs beside it) in the site's look. The 3D
  * view stays dark in both themes, because the viewer draws light points and a
  * grey floor grid on it. Other colours come from the variables in site.css.
@@ -11,21 +11,6 @@
 
 .explorer h1 {
   font-size: clamp(2rem, 5vw, 2.8rem);
-}
-
-.explorer-back {
-  margin-bottom: 0.75rem;
-}
-
-.explorer-intro {
-  max-width: 46rem;
-  color: var(--text-muted);
-}
-
-.explorer-credit {
-  margin-top: 1rem;
-  color: var(--text-muted);
-  font-size: 0.9rem;
 }
 
 .source {

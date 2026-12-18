@@ -140,7 +140,7 @@ function showActiveStep() {
   for (const control of stepControls) {
     control.hidden = !control.dataset.steps.split(" ").includes(String(active + 1));
   }
-  if (active === 1 && lastActive !== 1) setUpright(true);
+  if (active !== lastActive) setUpright(active === 1);
   lastActive = active;
   if (!root.classList.contains("steps-live")) addNextButtons();
   placeGroupLabels();
@@ -149,7 +149,7 @@ function showActiveStep() {
 
 /*
  * Turn upright is one checkbox: reaching that step ticks it, so the reader sees the object stand
- * up, and moving the camera on any step unticks it, back to the stored pose the model uses.
+ * up; leaving the step or moving the camera unticks it, back to the stored pose the model uses.
  */
 let lastActive = -1;
 const uprightBox = document.getElementById("upright-box");

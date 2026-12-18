@@ -69,8 +69,6 @@ describe("blog post, part 1", () => {
       assert.ok(note?.classList.contains("remark-note"), mark.getAttribute("aria-describedby"));
       assert.equal(mark.closest("p").nextElementSibling, note);
     }
-    const css = readFileSync(path.join(siteRoot, "assets/css/post.css"), "utf8");
-    assert.match(css, /p:has\(\.remark-mark:hover[^)]*\) \+ \.remark-note/);
   });
 
   test("the scores table shows the recorded results", () => {

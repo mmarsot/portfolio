@@ -191,7 +191,7 @@
             src="../../assets/img/blog/point-cloud-classifier-part-1/variants.svg"
             width="640"
             height="280"
-            alt="The same chair three times: with the floor the scanner caught (OBJ_BG), alone (OBJ_ONLY), and with its floor shifted, turned and scaled over a pale copy of where it was (PB_T50_RS)."
+            alt="The same chair three times: alone (OBJ_ONLY), with the floor the scanner caught (OBJ_BG), and with its floor shifted, turned and scaled over a pale copy of where it was (PB_T50_RS)."
           />
         </figure>
       </section>
@@ -474,7 +474,7 @@
             <p>
               These steps interact. The same chair, turned upright, keeps 156 rows at the last level instead
               of 130; with one random stretch, 136. Small changes to the input move the cube borders, and the
-              model sees a slightly different summary. The knobs above show this directly.
+              model sees a slightly different summary. The random stretch knob at step 4 shows this directly.
             </p>
           </section>
         </div>
@@ -596,10 +596,9 @@
         </p>
         <p>
           Validation reads higher than test on every variant. The epoch is the best of 300 validation scores,
-          the validation set is small (348 objects), and on PB_T50_RS the leak above adds a little. Only the
-          test numbers are free of the epoch-selection bias. Training has nothing left to learn well before
-          the end: training accuracy reaches 99.9 % by about epoch 100 on all three variants, and validation
-          then moves by about half a point.
+          the validation set is small (348 objects). Only the test numbers are free of the epoch-selection
+          bias. Training has nothing left to learn well before the end: training accuracy reaches 99.9 % by
+          about epoch 100 on all three variants, and validation then moves by about half a point.
         </p>
         <p>The mistakes are not spread evenly. On the PB_T50_RS test set, five pairs of classes stand out:</p>
         <figure class="post-figure figure-wide">
