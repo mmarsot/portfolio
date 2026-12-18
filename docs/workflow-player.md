@@ -96,7 +96,8 @@ project page's description of the company checkpoint.
     redraws and wires Play and the speeds, and `tips.js` places and wires the
     tips;
   - `player.js` wires them together and loads the export as a JSON module,
-    so the page loads only files of the site.
+    so the page loads only files of the site. Its `setUp` is exported for the
+    [Threat Lab teaser](threat-lab.md), which reuses the player.
 - `site/assets/css/company-flow.css`, `company-flow-step.css`,
   `company-flow-diagram.css`, `company-flow-stage.css`,
   `company-flow-types.css` and `company-flow-dock.css` (the control bar,
