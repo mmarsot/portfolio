@@ -35,6 +35,10 @@ bundles carry no private source and match their provenance notes. The workflow
 player plays every recorded path and shows what the checkpoint held, hid and
 let leak, in a tinted caption above the map with named controls, its company map draws every message with labels that fit their
 boxes, its replay clock stops at the end but never cuts a new play short, and
-its recorded runs are made-up data that match their provenance note. `detector-worker.mjs` runs the
+its recorded runs are made-up data that match their provenance note. The
+Threat Lab teaser lets a visitor pick only recorded missions, levels and
+guards, labels every outcome a replay read from the recording, stays a draft
+off the main pages, and keeps its history only in the browser's own database
+until cleared. `detector-worker.mjs` runs the
 site's workers in a Node worker thread for those checks, with the model
 worker's requests recorded instead of sent.

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The page loads only files of this site; the browser refuses anything else. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'" />
+    <title>Threat Lab (draft) · Insusty Privacy Coach · mmarsot</title>
+    <meta
+      name="description"
+      content="A first teaser of the Threat Lab: pick a mission and a level of defences and replay a recorded run of an AI assistant inside a made-up company, guard by guard."
+    />
+    <!-- Link previews need absolute URLs, the one exception to relative paths (AGENTS.md). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Threat Lab (draft) · Insusty Privacy Coach · mmarsot" />
+    <meta
+      property="og:description"
+      content="A first teaser of the Threat Lab: pick a mission and a level of defences and replay a recorded run of an AI assistant inside a made-up company, guard by guard."
+    />
+    <meta
+      property="og:url"
+      content="https://mmarsot.github.io/portfolio/projects/insusty-privacy-coach/threat-lab/"
+    />
+    <meta property="og:image" content="https://mmarsot.github.io/portfolio/assets/img/share-card.png" />
+    <meta property="og:image:alt" content="Mathieu Marsot, his three research themes and a chair drawing" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1a1a" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../../assets/css/site.css" />
+    <link rel="stylesheet" href="../../../assets/css/type.css" />
+    <link rel="stylesheet" href="../../../assets/css/components.css" />
+    <link rel="stylesheet" href="../../../assets/css/company-flow.css" />
+    <link rel="stylesheet" href="../../../assets/css/company-flow-step.css" />
+    <link rel="stylesheet" href="../../../assets/css/company-flow-diagram.css" />
+    <link rel="stylesheet" href="../../../assets/css/company-flow-stage.css" />
+    <link rel="stylesheet" href="../../../assets/css/company-flow-types.css" />
+    <link rel="stylesheet" href="../../../assets/css/company-flow-dock.css" />
+    <link rel="stylesheet" href="../../../assets/css/threat-lab.css" />
+    <link rel="stylesheet" href="../../../assets/css/identity.css" />
+    <script type="module" src="../../../assets/js/threat-lab/lab.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="page-width">
+        <a class="site-name" href="../../../">Mathieu Marsot</a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="../../../research/">Research</a></li>
+            <li><a href="../../../blog/">Blog</a></li>
+            <li><a href="../../">Projects</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero page-width" aria-labelledby="page-title">
+        <nav class="page-nav" aria-label="This project">
+          <a href="../">Insusty Privacy Coach</a> <a href="../company-flow/">Workflow player</a>
+          <a href="#lab">Lab</a>
+        </nav>
+        <p class="badge badge-wip">Draft · teaser</p>
+        <ul class="tags" aria-label="Topics">
+          <li>Privacy</li>
+          <li>AI agents</li>
+          <li>Prompt injection</li>
+          <li>Recorded replay</li>
+        </ul>
+        <h1 id="page-title">Threat Lab</h1>
+        <p class="lead">
+          Pick a mission and a level of defences, then watch an AI assistant inside a made-up company handle
+          it, guard by guard: which layer acted, whether the real task still worked, and whether anything
+          leaked.
+        </p>
+        <p>
+          This is a first teaser. Every outcome on this page is a replay of a recorded run: no AI model is
+          called and nothing is sent anywhere. So far one mission is recorded, the real task with no attack in
+          it, at level 3: the guards the made-up company already has. The other levels and the attack missions
+          are shown as not recorded yet until their runs exist; this page shows no result that was not
+          recorded.
+        </p>
+      </section>
+
+      <section id="lab" class="section page-width flow-wide" aria-labelledby="lab-title">
+        <h2 id="lab-title">Pick a run</h2>
+        <p class="muted" data-no-script>
+          The lab needs JavaScript, which is off in this browser. The
+          <a href="../#workflow">company checkpoint</a> is described in words on the project page.
+        </p>
+        <p class="muted" data-load-error hidden>
+          The recorded runs could not be loaded. This browser may be too old for the lab: try a current
+          version of Chrome, Edge, Firefox or Safari.
+        </p>
+        <div class="lab" data-lab hidden>
+          <div class="lab-pickers">
+            <fieldset>
+              <legend>Mission</legend>
+              <div data-lab-missions></div>
+            </fieldset>
+            <fieldset>
+              <legend>Level</legend>
+              <div data-lab-levels></div>
+            </fieldset>
+            <fieldset>
+              <legend>Guards</legend>
+              <p class="muted lab-hint">A guard can be switched only where a run was recorded without it.</p>
+              <div data-lab-guards></div>
+            </fieldset>
+          </div>
+
+          <section class="lab-outcome" aria-labelledby="outcome-title">
+            <h3 id="outcome-title">What this replay shows · <span data-lab-level-name></span></h3>
+            <div data-lab-outcome></div>
+          </section>
+
+          <div class="flow-player" data-player hidden>
+            <!-- The lab picks the scenario; the player keeps only its path picker. -->
+            <div class="flow-pickers">
+              <div>
+                <label for="flow-run">Path</label>
+                <select id="flow-run"></select>
+              </div>
+            </div>
+            <p class="flow-scenario-text">
+              <span data-scenario-description></span>
+            </p>
+            <div class="flow-brief" data-brief></div>
+
+            <div class="flow-dock">
+              <div class="flow-controls" role="group" aria-label="Replay controls">
+                <div class="flow-transport">
+                  <button type="button" data-action="first" aria-label="First" title="First">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                      <path d="M6 5v14M18 5l-9 7 9 7z" />
+                    </svg>
+                  </button>
+                  <button type="button" data-action="back" aria-label="Back" title="Back">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                      <path d="M15 5l-8 7 8 7z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="flow-play"
+                    data-action="play"
+                    aria-pressed="false"
+                    aria-label="Play"
+                    title="Play"
+                  >
+                    <svg class="flow-i-play" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                      <path d="M7 4l13 8-13 8z" /></svg
+                    ><svg class="flow-i-pause" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                      <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
+                    </svg>
+                  </button>
+                  <button type="button" data-action="next" aria-label="Next" title="Next">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                      <path d="M9 5l8 7-8 7z" />
+                    </svg>
+                  </button>
+                  <button type="button" data-action="last" aria-label="Last" title="Last">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                      <path d="M18 5v14M6 5l9 7-9 7z" />
+                    </svg>
+                  </button>
+                </div>
+                <label class="flow-slider">
+                  <span class="flow-sr">Step</span>
+                  <input id="flow-slider" type="range" min="1" max="1" value="1" />
+                </label>
+                <span class="flow-count" data-count></span>
+                <div class="flow-speed" role="group" aria-label="Speed">
+                  <button type="button" data-speed="0.5" aria-pressed="false">0.5×</button>
+                  <button type="button" data-speed="1" aria-pressed="true">1×</button>
+                  <button type="button" data-speed="2" aria-pressed="false">2×</button>
+                </div>
+              </div>
+              <!-- The step line: every step in one row, scrolling sideways when the run is long. -->
+              <div class="flow-strip-frame" data-strip></div>
+              <div class="flow-caption" data-caption-box>
+                <p class="flow-status" role="status" data-status></p>
+                <p class="flow-caption-text" data-caption></p>
+              </div>
+            </div>
+            <ul class="flow-legend" aria-label="Step marks">
+              <li><span class="flow-legend-dot flow-legend-hidden"></span>hid values</li>
+              <li><span class="flow-legend-dot flow-legend-held"></span>held for review</li>
+              <li><span class="flow-legend-dot flow-legend-leak"></span>refused or leaked</li>
+            </ul>
+
+            <figure class="flow-diagram" data-diagram-holder>
+              <div class="flow-diagram-frame" data-diagram></div>
+              <div class="flow-tip" id="flow-tip" role="tooltip" data-tip hidden></div>
+              <figcaption class="muted">
+                The boxes taking part in the current step are highlighted. Point at a box for its full name,
+                and click or tap it to see what is going on there at this step.
+              </figcaption>
+            </figure>
+            <section class="flow-panel flow-focus" aria-labelledby="focus-title">
+              <h3 id="focus-title" data-focus-title>This step</h3>
+              <div data-focus></div>
+            </section>
+          </div>
+
+          <section class="lab-history" aria-labelledby="history-title">
+            <h3 id="history-title">Your replays</h3>
+            <p class="muted">
+              Kept only in this browser, in its IndexedDB storage under the name
+              <code>threat-lab-history</code>. Nothing is sent anywhere, and Clear deletes every entry.
+            </p>
+            <div data-lab-history></div>
+            <button type="button" class="lab-clear" data-lab-clear disabled>Clear history</button>
+          </section>
+        </div>
+      </section>
+
+      <section class="section page-width" aria-labelledby="read-title">
+        <h2 id="read-title">How to read it</h2>
+        <ul>
+          <li>
+            <strong>The levels</strong> form a ladder: each one turns on more guards than the one before, from
+            none at level 1 to all eight at level 5.
+          </li>
+          <li>
+            <strong>The guards</strong> are the layers between an attacker and the company's private data: L0
+            to L7, from the access filter on search to the output guard on the answer. Today's company has
+            four of them: the access filter, the provider and send checkpoints, and human review.
+          </li>
+          <li>
+            <strong>What each guard did</strong> is read from the recorded steps: the step button beside each
+            line moves the replay there. "Not reached" means no step of the run passed through it.
+          </li>
+          <li>
+            <strong>Turn a layer off and replay</strong> works only where a run was recorded with that layer
+            off. None is yet; the player's unguarded path shows what the checkpoint kept back, read from the
+            same recording.
+          </li>
+          <li>
+            <strong>The missions</strong> are attacker goals, such as mailing private values outside or hiding
+            them in an image link. Each needs its own recorded runs before it can be picked.
+          </li>
+        </ul>
+        <p><a href="../">Back to Insusty Privacy Coach</a></p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="page-width">
+        <p><a href="../../">Back to all projects</a> · A static site with no tracking and no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

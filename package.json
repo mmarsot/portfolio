@@ -11,6 +11,7 @@
     "serve": "tools/serve.sh"
   },
   "devDependencies": {
+    "fake-indexeddb": "6.2.9",
     "html-validate": "11.29.0",
     "node-html-parser": "9.0.22",
     "prettier": "3.10.3"

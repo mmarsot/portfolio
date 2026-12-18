@@ -27,7 +27,17 @@ import { renderBrief, renderStrip, statusText, stepTone } from "./view.js";
 const playStepMilliseconds = 2400;
 const travelMilliseconds = 1100;
 
-function setUp(root, bundle) {
+/**
+ * Wires the player inside root. The Threat Lab page reuses it: it leaves out
+ * the scenario picker, picks the scenario itself, and is told which run is
+ * shown, when it is at its first step and when its last step is reached.
+ * @param {HTMLElement} root - the element holding the player's markup.
+ * @param {object} bundle - the parsed bundle.json.
+ * @param {{ onRun?: (run: object) => void, onStart?: (run: object) => void,
+ *   onEnd?: (run: object) => void }} [hooks]
+ * @returns {{ model: object, showScenario: (scenario: object) => void }}
+ */
+export function setUp(root, bundle, { onRun = () => {}, onStart = () => {}, onEnd = () => {} } = {}) {
   const model = readExport(bundle);
   const find = (selector) => root.querySelector(selector);
   const scenarioSelect = find("#flow-scenario");
@@ -68,7 +78,9 @@ function setUp(root, bundle) {
 
   const option = (value, text) =>
     Object.assign(document.createElement("option"), { value, textContent: text });
-  scenarioSelect.replaceChildren(...model.scenarios.map((scenario) => option(scenario.name, scenario.title)));
+  scenarioSelect?.replaceChildren(
+    ...model.scenarios.map((scenario) => option(scenario.name, scenario.title)),
+  );
 
   /** The panel under the map: the picked box at this step, or else the step itself. */
   function drawFocus() {
@@ -84,6 +96,7 @@ function setUp(root, bundle) {
 
   function show(index, { animate = false } = {}) {
     const { run } = state;
+    const from = state.index;
     state.index = Math.max(0, Math.min(index, run.events.length - 1));
     const event = run.events[state.index];
     slider.value = String(state.index + 1);
@@ -104,6 +117,9 @@ function setUp(root, bundle) {
     const atEnd = state.index === run.events.length - 1;
     setStepButtons(root, { atStart: state.index === 0, atEnd });
     playback.arrived(atEnd);
+    if (state.index === 0) onStart(run);
+    // A redraw of the last step, such as picking a box there, does not reach it again.
+    if (atEnd && state.index !== from) onEnd(run);
   }
 
   /** Any pick or move of the visitor stops the replay where it is. */
@@ -118,12 +134,13 @@ function setUp(root, bundle) {
     runSelect.value = run.name;
     find("[data-brief]").innerHTML = renderBrief(model, run);
     slider.max = String(run.events.length);
+    onRun(run);
     show(0);
   }
 
   function loadScenario(scenario) {
     state.scenario = scenario;
-    scenarioSelect.value = scenario.name;
+    if (scenarioSelect) scenarioSelect.value = scenario.name;
     runSelect.replaceChildren(...scenario.runs.map((run) => option(run.name, run.title)));
     find("[data-scenario-description]").textContent =
       `${scenario.description} The assistant acts for ${model.person(scenario.acting_user)}, at ${model.company}.`;
@@ -171,7 +188,7 @@ function setUp(root, bundle) {
 
   root.addEventListener("click", (event) => activate(event.target));
   onKeys(diagram, ["Enter", " "], (event) => activate(event.target));
-  scenarioSelect.addEventListener("change", () =>
+  scenarioSelect?.addEventListener("change", () =>
     loadScenario(model.scenarios.find(({ name }) => name === scenarioSelect.value)),
   );
   runSelect.addEventListener("change", () =>
@@ -194,6 +211,7 @@ function setUp(root, bundle) {
 
   loadScenario(state.scenario);
   find("[data-player]").hidden = false;
+  return { model, showScenario: loadScenario };
 }
 
 // Runs only in a browser, so the tests can import the other modules in Node.

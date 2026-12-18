@@ -1,0 +1,248 @@
+/*
+ * The Threat Lab teaser: the mission, level and guard pickers, the outcome of
+ * the replay shown, and the history kept in the browser. The player under it
+ * keeps its own styles (company-flow*.css). Colours come from site.css, so
+ * both themes work.
+ */
+
+/* Hidden in the markup and revealed by lab.js, so the lab never shows without JavaScript. */
+.lab[hidden] {
+  display: none;
+}
+
+.lab-pickers {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 56rem) {
+  .lab-pickers {
+    grid-template-columns: 1.3fr 0.8fr 1.3fr;
+    align-items: start;
+  }
+}
+
+.lab-pickers fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem 1rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.lab-pickers legend {
+  padding: 0 0.35rem;
+  font-weight: 700;
+}
+
+.lab-hint {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+
+.lab-choices {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lab-choice {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.lab-choice:has(input:checked) {
+  background: var(--accent-soft);
+}
+
+.lab-choice:has(input:disabled) {
+  cursor: default;
+}
+
+.lab-choice input {
+  flex: none;
+  margin-top: 0.3rem;
+  accent-color: var(--accent);
+}
+
+.lab-choice-text {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.lab-choice-title {
+  font-weight: 600;
+}
+
+.lab-choice-note {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* A choice with no recording: greyed by its muted title, and named in words, not by colour alone. */
+.lab-choice:has(input:disabled) .lab-choice-title {
+  color: var(--text-muted);
+}
+
+.lab-locked {
+  justify-self: start;
+  padding: 0 0.5rem;
+  border: 1px dashed var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.lab-locked[hidden] {
+  display: none;
+}
+
+/* On a phone, a locked choice that is off keeps only its title and lock, so the pickers stay short. */
+@media (max-width: 40rem) {
+  .lab-choices:not(.lab-levels) .lab-choice:has(input:disabled:not(:checked)) .lab-choice-note {
+    display: none;
+  }
+
+  .lab-choice {
+    padding: 0.2rem 0.4rem;
+  }
+}
+
+.lab-outcome,
+.lab-history {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.lab-outcome h3,
+.lab-history h3 {
+  margin-top: 0;
+}
+
+/* Every outcome is a replay of a recorded run, and says so first. */
+.lab-replay-tag {
+  display: inline-block;
+  margin: 0 0 0.5rem;
+  padding: 0.1rem 0.6rem;
+  background: var(--accent-soft);
+  border-radius: 999px;
+  color: var(--accent-strong);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.lab-run-title {
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+}
+
+.lab-facts {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 1rem;
+}
+
+.lab-facts div {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: 0.75rem;
+}
+
+.lab-facts dt {
+  font-weight: 700;
+}
+
+.lab-facts dd {
+  margin: 0;
+}
+
+.lab-layers {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 40rem) {
+  .lab-layers {
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+}
+
+.lab-layer {
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: 8px;
+}
+
+.lab-layer-acted {
+  border-left-color: var(--accent);
+}
+
+.lab-layer p {
+  margin: 0 0 0.25rem;
+}
+
+.lab-layer ul {
+  margin: 0 0 0.5rem;
+  padding-left: 1.1rem;
+}
+
+.lab-status {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.lab .flow-step-link,
+.lab-off,
+.lab-clear {
+  padding: 0.3rem 0.7rem;
+  background: var(--surface-muted);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.lab .flow-step-link {
+  padding: 0 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.lab-off:disabled,
+.lab-clear:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.lab-off-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+}
+
+.lab-history-list {
+  margin: 0 0 0.75rem;
+  padding-left: 1.2rem;
+}
+
+.lab-history-list time {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}

@@ -3,7 +3,8 @@
 The site is a folder of static files. What is in `site/` on `main` is exactly
 what visitors get: there is no build step and no server code. The scripts are
 the Insusty page's try-it box ([try-it-box.md](try-it-box.md)), the
-company workflow player ([workflow-player.md](workflow-player.md)) and the
+company workflow player ([workflow-player.md](workflow-player.md)), the
+draft Threat Lab that reuses it ([threat-lab.md](threat-lab.md)) and the
 blog's point-cloud explorer and layer viewer
 ([blog-point-cloud-post.md](blog-point-cloud-post.md)); the detector, the
 player's recorded runs and the two blog viewers are committed already built,
