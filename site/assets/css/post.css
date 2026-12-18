@@ -175,7 +175,17 @@
   box-shadow: var(--shadow);
 }
 
-p:has(.remark-mark:hover, .remark-mark:focus-visible, .remark-mark:focus) + .remark-note,
+/* Covers the gap under the mark, so the card stays while the pointer travels down to it. */
+.remark-note::before {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: 0.75rem;
+  content: "";
+}
+
+p:has(.remark-mark:hover,.remark-mark:focus-visible, .remark-mark:focus) + .remark-note,
 .remark-note:hover {
   display: block;
 }
