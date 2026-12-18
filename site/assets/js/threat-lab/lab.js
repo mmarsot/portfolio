@@ -70,13 +70,14 @@ function start(root, bundle) {
   const mission = () => missions.find(({ id }) => id === lab.mission);
   const scenarioOf = (recording) => model.scenarios.find(({ name }) => name === recording.scenario);
 
-  /** The panel above the player: what the run shows, read from the recording. */
+  /** What the run shown did, read from the recording of the current choice. */
+  const shownOutcome = () =>
+    readOutcome(model, scenarioOf(findRecording(lab.mission, lab.guards)), shown, lab.guards, mission());
+
+  /** The panel above the player: what the run shows. */
   function drawOutcome() {
-    const recording = findRecording(lab.mission, lab.guards);
-    const outcome = readOutcome(model, scenarioOf(recording), shown, lab.guards, mission());
     const canTurnOff = (layer) => canFlip(lab.mission, lab.guards, layer);
-    find("[data-lab-outcome]").innerHTML = renderOutcome(outcome, shown, canTurnOff);
-    return outcome;
+    find("[data-lab-outcome]").innerHTML = renderOutcome(shownOutcome(), shown, canTurnOff);
   }
 
   async function drawHistory() {
@@ -87,7 +88,7 @@ function start(root, bundle) {
   async function logReplay(run) {
     if (logged || !history || run !== shown) return;
     logged = true;
-    const outcome = drawOutcome();
+    const outcome = shownOutcome();
     await history.add({
       at: Date.now(),
       mission: mission().title,
