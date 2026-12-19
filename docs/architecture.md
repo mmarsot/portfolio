@@ -4,11 +4,12 @@ The site is a folder of static files. What is in `site/` on `main` is exactly
 what visitors get: there is no build step and no server code. The scripts are
 the Insusty page's try-it box ([try-it-box.md](try-it-box.md)), the
 company workflow player ([workflow-player.md](workflow-player.md)), the
-draft Threat Lab that reuses it ([threat-lab.md](threat-lab.md)) and the
+draft Threat Lab that reuses it ([threat-lab.md](threat-lab.md)), the
 blog's point-cloud explorer, layer viewer and hand-written `<pc-view>` object
-viewer ([blog-point-cloud-post.md](blog-point-cloud-post.md)); the detector, the
-player's recorded runs, the explorer and the layer viewer are committed already built,
-so deploying still builds nothing.
+viewer ([blog-point-cloud-post.md](blog-point-cloud-post.md)) and the
+threat-model post's table viewers ([pages.md](pages.md#blog)); the detector, the
+player's recorded runs, the explorer and the layer viewer are committed already
+built, so deploying still builds nothing.
 
 ## From commit to visitor
 
@@ -46,7 +47,7 @@ project pages), a small generator can be introduced in its own pull request.
 - **Light and dark.** Colours are CSS custom properties in
   `site/assets/css/site.css`; the dark values apply through
   `prefers-color-scheme`. SVG diagrams carry their own light and dark styles;
-  the blog posts' generated figures get theirs from
+  the point-cloud posts' generated figures get theirs from
   `tools/blog-figures/svg.mjs` (one dark twin per colour), and their cards turn
   dark with them. Photo renders stay on white cards in both themes.
   Every text and control colour pair meets WCAG AA (4.5:1 for text, 3:1 for

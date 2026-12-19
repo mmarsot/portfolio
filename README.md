@@ -6,12 +6,7 @@ Projects pages, served by GitHub Pages at
 
 It is a plain static site: hand-written HTML and CSS in `site/`, no build step,
 no server, no tracking and nothing loaded from another origin unless a visitor
-asks for it. The scripts are the Insusty page's try-it box, which runs the
-extension's compiled detector in the visitor's browser (on request, it also
-downloads the extension's on-device model from Hugging Face and runs it there),
-the company workflow player, which replays recorded runs of an AI assistant
-passing a privacy checkpoint, and the blog's 3D point-cloud explorer, layer
-viewer and object viewers.
+asks for it ([what the scripts do](docs/architecture.md)).
 The first project page
 presents Insusty Privacy Coach, a Chrome extension that redacts secrets and
 personal details before they reach an AI chatbot.

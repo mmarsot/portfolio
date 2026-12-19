@@ -39,6 +39,8 @@ its recorded runs are made-up data that match their provenance note. The
 Threat Lab teaser lets a visitor pick only recorded missions, levels and
 guards, labels every outcome a replay read from the recording, stays a draft
 off the main pages, and keeps its history only in the browser's own database
-until cleared. `detector-worker.mjs` runs the
+until cleared. The threat-model post's viewers show only what its tables say
+and stay hidden without JavaScript, and its attack scene names who controls
+each step. `detector-worker.mjs` runs the
 site's workers in a Node worker thread for those checks, with the model
 worker's requests recorded instead of sent.
