@@ -1,0 +1,1334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- The object viewers may load nothing from another origin; the browser enforces it. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Point-cloud classifier, part 5: what each layer does · Mathieu Marsot</title>
+    <meta
+      name="description"
+      content="Part 5 of a series on a 3D point-cloud classifier: what does each layer do? The first three stages can do without attention, most of the work is done in stage 3, where a row must read beyond its neighbours, and stage 4 makes the rows agree."
+    />
+    <!-- Link previews need absolute URLs, the one exception to relative paths (AGENTS.md). -->
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="Point-cloud classifier, part 5: what each layer does · Mathieu Marsot"
+    />
+    <meta
+      property="og:description"
+      content="Part 5 of a series on a 3D point-cloud classifier: what does each layer do? The first three stages can do without attention, most of the work is done in stage 3, where a row must read beyond its neighbours, and stage 4 makes the rows agree."
+    />
+    <meta
+      property="og:url"
+      content="https://mmarsot.github.io/portfolio/blog/point-cloud-classifier-part-5/"
+    />
+    <meta property="og:image" content="https://mmarsot.github.io/portfolio/assets/img/share-card.png" />
+    <meta property="og:image:alt" content="Mathieu Marsot, his three research themes and a chair drawing" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1a1a" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../assets/css/site.css" />
+    <link rel="stylesheet" href="../../assets/css/type.css" />
+    <link rel="stylesheet" href="../../assets/css/components.css" />
+    <link rel="stylesheet" href="../../assets/css/post.css" />
+    <link rel="stylesheet" href="../../assets/css/post-part-3.css" />
+    <link rel="stylesheet" href="../../assets/css/pc-view.css" />
+    <link rel="stylesheet" href="../../assets/css/pc-view-palette.css" />
+    <link rel="stylesheet" href="../../assets/css/identity.css" />
+    <!-- The orbitable viewers of made-up shapes; see assets/js/pc-view/README.md. -->
+    <script type="module" src="../../assets/js/pc-view/pc-view.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="page-width">
+        <a class="site-name" href="../../">Mathieu Marsot</a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="../../research/">Research</a></li>
+            <li><a href="../">Blog</a></li>
+            <li><a href="../../projects/">Projects</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero page-width" aria-labelledby="page-title">
+        <p class="badge" data-r-skip>First version · part 5 of a series</p>
+        <h1 id="page-title" data-r-skip>
+          Explaining a 3D point-cloud classifier, part 5: what each layer does
+        </h1>
+        <p class="lead">
+          <a href="../point-cloud-classifier-part-4/"><span data-r-skip>Part 4</span></a> mapped where the
+          evidence is. This part goes inside. The first three stages can do without attention, and what the
+          first two write can be erased at a cost of <span data-r-skip>1 to 4</span> points. Most of the work
+          is done in <span data-r-skip>stage 3</span> (<span data-r-skip>8 cm</span> cells), where a row must
+          read beyond its neighbours. <span data-r-skip>Stage 4</span> makes the rows agree, and the head
+          reads their average. I test this on the <span data-r="n-test-objects-obj-bg">581</span> test objects
+          and three training runs of the same recipe (<a
+            href="../point-cloud-classifier-part-2/#three-trainings"
+            ><span data-r-skip>part 2</span></a
+          >), by switching parts off. Where a number comes in threes, they are the first, second and third
+          training run.
+        </p>
+        <nav class="page-nav" aria-label="This post">
+          <a href="#recap">From <span data-r-skip>parts 1 to 4</span></a> <a href="#stages">Five stages</a>
+          <a href="#readout">Where it can be read</a> <a href="#switch">Switching off</a>
+          <a href="#agree">Many rows, one answer</a> <a href="#chair">The made-up chair</a>
+          <a href="#limits">Limits</a> <a href="#next">Next</a> <a href="#glossary">Glossary</a>
+          <a href="#references">References</a>
+        </nav>
+      </section>
+      <section id="recap" class="section page-width post" aria-labelledby="recap-title">
+        <h2 id="recap-title" data-r-skip>What you need from parts 1 to 4</h2>
+        <ul>
+          <li>
+            <strong>A scan becomes rows.</strong> Each filled cell of a grid gives one
+            <span class="term"
+              >row<button
+                class="term-mark"
+                type="button"
+                aria-describedby="term-row"
+                aria-label="What is row?"
+              >
+                ?</button
+              ><span id="term-row" class="term-def" role="tooltip"
+                ><strong>row</strong>: the list of numbers the network keeps for one filled cell. The usual
+                name is token.</span
+              ></span
+            >, and the network reads the rows. It has five stages, numbered
+            <span data-r-skip>0 to 4</span> (<a href="../point-cloud-classifier-part-1/#model"
+              ><span data-r-skip>part 1</span></a
+            >
+            called them levels). Their cells are <span data-r-skip>1, 2, 4, 8 and 16 cm</span> wide, and
+            pooling merges neighbouring cells into the next stage's larger cells. The series calls a hundredth
+            of a scan's radius <span data-r-skip>1 cm</span>: every scan, surroundings included, is scaled so
+            that its farthest point lies at distance <span data-r-skip>1</span> before the grid is laid, so
+            these are not true centimetres. After <span data-r-skip>stage 4</span> the rows are averaged, and
+            a head gives the class scores.
+          </li>
+          <li>
+            <strong>The answers stay with the filled cells.</strong> In
+            <a href="../point-cloud-classifier-part-3/"><span data-r-skip>part 3</span></a> the answers
+            followed the set of filled cells. In
+            <a href="../point-cloud-classifier-part-4/"><span data-r-skip>part 4</span></a> the map I could
+            check said where the evidence lies in a chair, not how the network uses it. That needs experiments
+            inside the network.
+          </li>
+        </ul>
+      </section>
+      <section id="stages" class="section page-width post" aria-labelledby="stages-title">
+        <h2 id="stages-title">1 · Five stages, one chair</h2>
+        <p>
+          One made-up chair serves for the whole page. It is drawn by code, not scanned. The trained network
+          names it a chair in all three training runs.
+        </p>
+        <div class="sketch-grid scan-grid">
+          <figure class="post-figure">
+            <pc-view
+              src="bundles/shapes/cells-0.pcv"
+              group="cells"
+              channel="part"
+              label="The made-up chair at 1 centimetre cells"
+              ><img
+                src="stills/cells-0.png"
+                width="600"
+                height="450"
+                alt="The made-up chair drawn with one dot per filled 1 centimetre cell."
+            /></pc-view>
+            <figcaption data-r-skip>1 cm cells: 2,027 rows (a made-up chair, not a scan)</figcaption>
+          </figure>
+          <figure class="post-figure">
+            <pc-view
+              src="bundles/shapes/cells-1.pcv"
+              group="cells"
+              channel="part"
+              label="The made-up chair at 2 centimetre cells"
+              ><img
+                src="stills/cells-1.png"
+                width="600"
+                height="450"
+                alt="The made-up chair drawn with one dot per filled 2 centimetre cell."
+            /></pc-view>
+            <figcaption data-r-skip>2 cm cells: 1,896 rows</figcaption>
+          </figure>
+          <figure class="post-figure">
+            <pc-view
+              src="bundles/shapes/cells-2.pcv"
+              group="cells"
+              channel="part"
+              label="The made-up chair at 4 centimetre cells"
+              ><img
+                src="stills/cells-2.png"
+                width="600"
+                height="450"
+                alt="The made-up chair drawn with one dot per filled 4 centimetre cell."
+            /></pc-view>
+            <figcaption data-r-skip>4 cm cells: 1,377 rows</figcaption>
+          </figure>
+        </div>
+        <div class="sketch-grid scan-grid">
+          <figure class="post-figure">
+            <pc-view
+              src="bundles/shapes/cells-3.pcv"
+              group="cells"
+              channel="part"
+              label="The made-up chair at 8 centimetre cells"
+              ><img
+                src="stills/cells-3.png"
+                width="600"
+                height="450"
+                alt="The made-up chair drawn with one dot per filled 8 centimetre cell."
+            /></pc-view>
+            <figcaption data-r-skip>8 cm cells: 507 rows</figcaption>
+          </figure>
+          <figure class="post-figure">
+            <pc-view
+              src="bundles/shapes/cells-4.pcv"
+              group="cells"
+              channel="part"
+              label="The made-up chair at 16 centimetre cells"
+              ><img
+                src="stills/cells-4.png"
+                width="600"
+                height="450"
+                alt="The made-up chair drawn with one dot per filled 16 centimetre cell."
+            /></pc-view>
+            <figcaption data-r-skip>16 cm cells: 86 rows</figcaption>
+          </figure>
+        </div>
+
+        <p>
+          The network follows
+          <a href="https://arxiv.org/abs/2312.10035"><span data-r-skip>Point Transformer V3</span></a
+          >. Each stage repeats a
+          <span class="term"
+            >block<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-block"
+              aria-label="What is block?"
+            >
+              ?</button
+            ><span id="term-block" class="term-def" role="tooltip"
+              ><strong>block</strong>: the unit that a stage repeats: a convolution, attention and a small
+              network.</span
+            ></span
+          >. A block has three steps. A convolution mixes a row with its neighbours, which also tells it which
+          neighbouring cells are filled. Next comes
+          <span class="term"
+            >attention<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-attention"
+              aria-label="What is attention?"
+            >
+              ?</button
+            ><span id="term-attention" class="term-def" role="tooltip"
+              ><strong>attention</strong>: the step where a row reads other rows and takes a weighted mix of
+              them.</span
+            ></span
+          >. It lets a row read other rows of its group (<a href="https://arxiv.org/abs/1706.03762"
+            >Vaswani and colleagues</a
+          >). A small network then updates each row alone. <span data-r-skip>Stage 3</span> has six blocks and
+          <span data-r-skip>stage 4</span> has two. Attention works inside groups of
+          <span data-r-skip>1,024</span> rows, at every stage. The made-up chair has
+          <span data-r-skip>507</span> rows in <span data-r-skip>stage 3</span>, and a typical scan about as
+          many, so there one group usually holds the whole object. Even in the early stages a group covers a
+          large part of it: attention is never short-sighted by design.
+        </p>
+      </section>
+      <section id="readout" class="section page-width post" aria-labelledby="readout-title">
+        <h2 id="readout-title">2 · Where can the class be read?</h2>
+        <p>
+          The first question is the plainest. At some depth, can a very simple tool name the class from a
+          single row? I fit a tool on rows of the training objects, up to
+          <span data-r-skip>64</span> random rows of each: one weighted sum per class. This is a
+          <span class="term"
+            >read-out<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-readout"
+              aria-label="What is read-out?"
+            >
+              ?</button
+            ><span id="term-readout" class="term-def" role="tooltip"
+              ><strong>read-out</strong>: a plain tool fitted on the rows at one depth to name the
+              class.</span
+            ></span
+          >
+          (the usual name is linear probe). Then I test single rows of the
+          <span data-r="n-test-objects-obj-bg">581</span> test objects and ask for each row's class. The score
+          is the share of an object's rows named right, averaged over the test objects. Chance for
+          <span data-r-skip>15</span> classes is about <span data-r-skip>7 %</span>. I read at
+          <span data-r-skip>13</span> places, in network order: the outputs of
+          <span data-r-skip>stages 0, 1 and 2</span>; the entrance of <span data-r-skip>stage 3</span> and the
+          output of each of its six blocks; the entrance of <span data-r-skip>stage 4</span> and the output of
+          each of its two blocks.
+        </p>
+        <p>
+          The class becomes easier to read with depth. At the output of <span data-r-skip>stage 0</span> a
+          single row names it right between
+          <span data-r="layers-readout-row-accuracy-s0-copy-2">23.6 %</span> and
+          <span data-r="layers-readout-row-accuracy-s0-copy-1">24.2 %</span> of the time in the three runs,
+          and at the output of <span data-r-skip>stage 2</span>, between
+          <span data-r="layers-readout-row-accuracy-s2-copy-1">38.3 %</span> and
+          <span data-r="layers-readout-row-accuracy-s2">39.0 %</span>. At the entrance of
+          <span data-r-skip>stage 3</span>, it drops to between
+          <span data-r="layers-readout-row-accuracy-in-copy-1">34.2 %</span> and
+          <span data-r="layers-readout-row-accuracy-in-copy-2">35.3 %</span>. The six blocks of
+          <span data-r-skip>stage 3</span> then lift it step by step, to between
+          <span data-r="layers-readout-row-accuracy-b6">86.4 %</span> and
+          <span data-r="layers-readout-row-accuracy-b6-copy-1">87.7 %</span> after
+          <span data-r-skip>block 6</span>. At the output of <span data-r-skip>stage 4</span> it is between
+          <span data-r="layers-readout-row-accuracy-s4">90.8 %</span> and
+          <span data-r="layers-readout-row-accuracy-s4-copy-1">91.3 %</span>.
+        </p>
+        <p>
+          As a baseline I fitted the same read-out after shuffling the training labels among objects. It stays
+          between <span data-r="layers-readout-control-row-accuracy-in4">7.1 %</span> and
+          <span data-r="layers-readout-control-row-accuracy-s1">13.0 %</span> at every place in every run, no
+          better than always answering the commonest class (<span data-r="surround-chance-majority"
+            >13.4 %</span
+          >). So the read-out does not make up the class. (<a href="https://arxiv.org/abs/1909.03368"
+            >Hewitt and Liang</a
+          >'s control tasks are a stricter version of this check.)
+        </p>
+        <figure class="post-figure figure-narrow">
+          <img
+            src="../../assets/img/blog/point-cloud-classifier-part-5/readout-along-depth.svg"
+            width="380"
+            height="484"
+            alt="For 13 places in the network, from stage 0 to the output of stage 4, the share of an object's rows that a plain read-out names right in three training runs. It rises from about a quarter at stage 0 to about 91 per cent at the output of stage 4, with a dip at the entrance of stage 3. A grey mark shows the shuffled-label baseline, no better than always answering the commonest class."
+          />
+          <figcaption>
+            How often one row names its object's class at each place, in three training runs, mean over the
+            <span data-r="n-test-objects-obj-bg">581</span> test objects. A place is the output of one of
+            stages <span data-r-skip>0 to 2</span>, or the entrance or the output of a block in stages
+            <span data-r-skip>3</span> and <span data-r-skip>4</span>. The grey mark spans the shuffled-label
+            baseline of the three runs.
+          </figcaption>
+        </figure>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-scroll">
+            <table class="data-table">
+              <caption>
+                Share of an object's rows named right by a read-out, at each place, and by the same read-out
+                fitted on shuffled labels (mean over the
+                <span data-r="n-test-objects-obj-bg">581</span>
+                test objects)
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Place</th>
+                  <th scope="col">Read-out, first run</th>
+                  <th scope="col">Read-out, second run</th>
+                  <th scope="col">Read-out, third run</th>
+                  <th scope="col">Control, first run</th>
+                  <th scope="col">Control, second run</th>
+                  <th scope="col">Control, third run</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" data-r-skip>stage 0 · 1 cm</th>
+                  <td><span data-r="layers-readout-row-accuracy-s0">24.1 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-s0-copy-1">24.2 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-s0-copy-2">23.6 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-s0">12.5 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-s0-copy-1">12.4 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-s0-copy-2">12.6 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 1 · 2 cm</th>
+                  <td><span data-r="layers-readout-row-accuracy-s1">30.9 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-s1-copy-1">32.6 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-s1-copy-2">31.0 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-s1">13.0 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-s1-copy-1">12.6 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-s1-copy-2">12.9 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 2 · 4 cm</th>
+                  <td><span data-r="layers-readout-row-accuracy-s2">39.0 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-s2-copy-1">38.3 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-s2-copy-2">39.0 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-s2">12.0 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-s2-copy-1">11.2 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-s2-copy-2">11.1 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 3, entrance</th>
+                  <td><span data-r="layers-readout-row-accuracy-in">34.9 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-in-copy-1">34.2 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-in-copy-2">35.3 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-in">11.8 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-in-copy-1">11.4 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-in-copy-2">11.3 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 3, block 1</th>
+                  <td><span data-r="layers-readout-row-accuracy-b1">53.6 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-b1-copy-1">53.5 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-b1-copy-2">53.8 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-b1">8.4 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-b1-copy-1">8.8 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-b1-copy-2">8.7 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 3, block 2</th>
+                  <td><span data-r="layers-readout-row-accuracy-b2">61.0 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-b2-copy-1">60.7 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-b2-copy-2">61.0 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-b2">8.6 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-b2-copy-1">8.7 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-b2-copy-2">9.2 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 3, block 3</th>
+                  <td><span data-r="layers-readout-row-accuracy-b3">66.1 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-b3-copy-1">65.4 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-b3-copy-2">66.1 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-b3">9.8 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-b3-copy-1">10.0 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-b3-copy-2">10.4 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 3, block 4</th>
+                  <td><span data-r="layers-readout-row-accuracy-b4">73.7 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-b4-copy-1">74.2 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-b4-copy-2">73.5 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-b4">9.5 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-b4-copy-1">10.2 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-b4-copy-2">10.2 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 3, block 5</th>
+                  <td><span data-r="layers-readout-row-accuracy-b5">81.2 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-b5-copy-1">82.6 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-b5-copy-2">81.9 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-b5">9.4 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-b5-copy-1">10.4 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-b5-copy-2">9.8 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 3, block 6</th>
+                  <td><span data-r="layers-readout-row-accuracy-b6">86.4 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-b6-copy-1">87.7 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-b6-copy-2">86.5 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-b6">9.3 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-b6-copy-1">10.0 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-b6-copy-2">10.0 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 4, entrance</th>
+                  <td><span data-r="layers-readout-row-accuracy-in4">85.6 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-in4-copy-1">86.9 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-in4-copy-2">85.6 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-in4">7.1 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-in4-copy-1">8.4 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-in4-copy-2">7.9 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 4, block 1</th>
+                  <td><span data-r="layers-readout-row-accuracy-s4b1">90.7 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-s4b1-copy-1">91.3 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-s4b1-copy-2">91.0 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-s4b1">7.6 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-s4b1-copy-1">8.0 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-s4b1-copy-2">8.0 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 4, output</th>
+                  <td><span data-r="layers-readout-row-accuracy-s4">90.8 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-s4-copy-1">91.3 %</span></td>
+                  <td><span data-r="layers-readout-row-accuracy-s4-copy-2">91.1 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-s4">8.4 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-s4-copy-1">8.0 %</span></td>
+                  <td><span data-r="layers-readout-control-row-accuracy-s4-copy-2">9.3 %</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <p>
+          A read-out shows that the class can be read at a depth, not that the network reads it there: a rich
+          enough tool finds structure that the network never uses (the idea is from
+          <a href="https://arxiv.org/abs/1610.01644">Alain and Bengio</a>). The next section tests use.
+        </p>
+        <p class="note">
+          <strong>How this could be wrong.</strong> Another kind of tool could read more. The rows of one
+          object are not independent, so what counts is the number of test objects, not of rows.
+        </p>
+      </section>
+      <section id="switch" class="section page-width post" aria-labelledby="switch-title">
+        <h2 id="switch-title">3 · Where is it worked out? Switch things off</h2>
+        <p>
+          To find what the network needs, I switch a part off and measure the accuracy on the
+          <span data-r="n-test-objects-obj-bg">581</span> test objects. The unedited network gets
+          <span data-r="layers-clean-accuracy">90.9 %</span> in the first run, and the same in the other two.
+        </p>
+        <p>
+          <strong>Attention off.</strong> The attention step of every block in a stage writes zeros, and the
+          rest of the block is untouched. In <span data-r-skip>stage 0, 1 or 2</span> alone, no run falls
+          below <span data-r="layers-attention-off-stage-2">89.0 %</span>. In
+          <span data-r-skip>stages 0 to 2</span> together the accuracy is between
+          <span data-r="layers-attention-off-stages-0-to-2">88.8 %</span> and
+          <span data-r="layers-attention-off-stages-0-to-2-copy-2">89.5 %</span>. In
+          <span data-r-skip>stage 3</span> it falls to
+          <span data-r="layers-attention-off-stage-3">23.8 %</span>,
+          <span data-r="layers-attention-off-stage-3-copy-1">17.4 %</span> and
+          <span data-r="layers-attention-off-stage-3-copy-2">13.4 %</span>, and in
+          <span data-r-skip>stage 4</span> to <span data-r="layers-attention-off-stage-4">38.9 %</span>,
+          <span data-r="layers-attention-off-stage-4-copy-1">64.5 %</span> and
+          <span data-r="layers-attention-off-stage-4-copy-2">51.3 %</span>.
+          <span data-r-skip>Stage 4</span> needs its attention too. So I say that most of the work is done in
+          <span data-r-skip>stage 3</span>, not all of it. On the same test objects,
+          <span data-r-skip>stage 3</span> off minus <span data-r-skip>stages 0 to 2</span> off is
+          <span data-r="layers-paired-stage-3-off-minus-stages-0-to-2-off">−65.1 points [−69.4, −60.8]</span>,
+          <span data-r="layers-paired-stage-3-off-minus-stages-0-to-2-off-copy-1"
+            >−71.4 points [−75.4, −67.5]</span
+          >
+          and
+          <span data-r="layers-paired-stage-3-off-minus-stages-0-to-2-off-copy-2"
+            >−76.1 points [−79.7, −72.5]</span
+          >
+          in the three runs (difference in accuracy, <span data-r-skip>95 %</span> interval over test
+          objects).
+        </p>
+        <p>
+          <strong>Near or far.</strong> In <span data-r-skip>stage 3</span> I let each row read only the rows
+          closer than <span data-r-skip>0.3</span> of the scan's radius, a little under four cells of that
+          stage (a row always reads itself). That is
+          <span data-r="layers-attention-stage-3-near-share-mean">9.5 %</span> of the object's other rows on
+          average. Accuracy falls to <span data-r="layers-attention-stage-3-near-only-recheck">53.5 %</span>,
+          <span data-r="layers-attention-stage-3-near-only-recheck-copy-1">49.9 %</span> and
+          <span data-r="layers-attention-stage-3-near-only-recheck-copy-2">50.3 %</span>. A fair comparison
+          needs a set of the same size. With as many rows drawn at random from the object's other rows (near
+          ones included), accuracy is <span data-r="layers-attention-stage-3-random-same-size">88.3 %</span>,
+          <span data-r="layers-attention-stage-3-random-same-size-copy-1">88.8 %</span> and
+          <span data-r="layers-attention-stage-3-random-same-size-copy-2">88.4 %</span>. Near minus random is
+          <span data-r="layers-attention-stage-3-paired-near-minus-random">−34.8 points [−38.8, −30.8]</span>,
+          <span data-r="layers-attention-stage-3-paired-near-minus-random-copy-1"
+            >−38.8 points [−42.9, −34.8]</span
+          >
+          and
+          <span data-r="layers-attention-stage-3-paired-near-minus-random-copy-2"
+            >−38.2 points [−42.3, −34.1]</span
+          >. So a row's neighbours are worth far less to it than the same number of rows spread over the
+          object.
+        </p>
+        <p>
+          <strong>Which distance helps most?</strong> I drew sets of that same size from one band of distance
+          at a time. Rows between <span data-r-skip>0.3</span> and <span data-r-skip>0.5</span> of the radius
+          give <span data-r="layers-attention-stage-3-band-0-3-to-0-5">79.3 %</span>,
+          <span data-r="layers-attention-stage-3-band-0-3-to-0-5-copy-1">79.6 %</span> and
+          <span data-r="layers-attention-stage-3-band-0-3-to-0-5-copy-2">78.8 %</span>; between
+          <span data-r-skip>0.5</span> and <span data-r-skip>0.8</span>,
+          <span data-r="layers-attention-stage-3-band-0-5-to-0-8">83.5 %</span>,
+          <span data-r="layers-attention-stage-3-band-0-5-to-0-8-copy-1">82.4 %</span> and
+          <span data-r="layers-attention-stage-3-band-0-5-to-0-8-copy-2">85.1 %</span>; beyond
+          <span data-r-skip>0.8</span>, <span data-r="layers-attention-stage-3-band-beyond-0-8">60.1 %</span>,
+          <span data-r="layers-attention-stage-3-band-beyond-0-8-copy-1">59.6 %</span> and
+          <span data-r="layers-attention-stage-3-band-beyond-0-8-copy-2">64.6 %</span>. The middle distances
+          help most; the nearest and the farthest rows help least. The sets beyond
+          <span data-r-skip>0.8</span> are as large as the others, so their low score is not about size.
+          Whether those far rows are mostly surroundings, I did not measure. A row with fewer rows in a band
+          than the set size keeps all of that band's rows: about
+          <span data-r="layers-attention-stage-3-band-0-3-to-0-5-short-rows">5.3 %</span> of rows for the
+          <span data-r-skip>0.3</span> to <span data-r-skip>0.5</span> band, fewer for the others. In
+          <span data-r-skip>stage 4</span> the same test shows a small gap: near rows only
+          <span data-r="layers-attention-stage-4-near-only-recheck">84.5 %</span>,
+          <span data-r="layers-attention-stage-4-near-only-recheck-copy-1">88.0 %</span> and
+          <span data-r="layers-attention-stage-4-near-only-recheck-copy-2">85.2 %</span>, a random set of that
+          size <span data-r="layers-attention-stage-4-random-same-size">90.4 %</span>,
+          <span data-r="layers-attention-stage-4-random-same-size-copy-1">90.8 %</span> and
+          <span data-r="layers-attention-stage-4-random-same-size-copy-2">91.0 %</span>. Near minus random is
+          <span data-r="layers-attention-stage-4-paired-near-minus-random">−5.9 points [−8.1, −3.7]</span>,
+          <span data-r="layers-attention-stage-4-paired-near-minus-random-copy-1"
+            >−2.8 points [−4.4, −1.3]</span
+          >
+          and
+          <span data-r="layers-attention-stage-4-paired-near-minus-random-copy-2"
+            >−5.9 points [−8.1, −3.7]</span
+          >.
+        </p>
+        <p>
+          <strong>Erase what earlier stages wrote.</strong> At the entrance of a stage I replace every row by
+          one vector, the mean of all test rows at that depth. The rows still sit in their cells, and the
+          network still knows which cells are filled. At the entrance of <span data-r-skip>stage 2</span> the
+          accuracy is <span data-r="layers-erase-blank-stage-2">90.2 %</span>,
+          <span data-r="layers-erase-blank-stage-2-copy-1">86.9 %</span> and
+          <span data-r="layers-erase-blank-stage-2-copy-2">87.6 %</span>. At the entrance of
+          <span data-r-skip>stage 3</span> it is <span data-r="layers-erase-blank-stage-3">60.2 %</span>,
+          <span data-r="layers-erase-blank-stage-3-copy-1">61.4 %</span> and
+          <span data-r="layers-erase-blank-stage-3-copy-2">59.4 %</span>, and at the entrance of
+          <span data-r-skip>stage 4</span> it is <span data-r="layers-erase-blank-stage-4">16.5 %</span>,
+          <span data-r="layers-erase-blank-stage-4-copy-1">18.9 %</span> and
+          <span data-r="layers-erase-blank-stage-4-copy-2">12.9 %</span>. Erasing what
+          <span data-r-skip>stages 0 and 1</span> wrote costs <span data-r-skip>1 to 4</span> points: the rest
+          of the network does nearly as well from the positions of the <span data-r-skip>4 cm</span> cells.
+          Yet a row at the output of <span data-r-skip>stage 1</span> names the class
+          <span data-r="layers-readout-row-accuracy-s1">30.9 %</span>,
+          <span data-r="layers-readout-row-accuracy-s1-copy-1">32.6 %</span> and
+          <span data-r="layers-readout-row-accuracy-s1-copy-2">31.0 %</span> of the time, more than twice what
+          the baseline gets. Whatever those rows held, the network can get it back from the positions. Being
+          readable at a depth does not make it needed there.
+        </p>
+        <p>
+          <strong>Position codes off.</strong> A row needs to know where it is. Two parts write that: the
+          convolution, and the
+          <span class="term"
+            >position code<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-position"
+              aria-label="What is position code?"
+            >
+              ?</button
+            ><span id="term-position" class="term-def" role="tooltip"
+              ><strong>position code</strong>: a pattern of numbers that tells a row where it sits. Here the
+              convolution writes one, and attention carries another.</span
+            ></span
+          >
+          inside attention. It turns a row's numbers by an angle set by its position (the usual name is rotary
+          position embedding). I switch both off in one stage at a time.
+          <span data-r-skip>Stage 3</span> falls to
+          <span data-r="layers-position-off-both-stage-3">9.8 %</span>,
+          <span data-r="layers-position-off-both-stage-3-copy-1">13.1 %</span> and
+          <span data-r="layers-position-off-both-stage-3-copy-2">12.7 %</span>.
+          <span data-r-skip>Stage 2</span> falls to
+          <span data-r="layers-position-off-both-stage-2">83.3 %</span>,
+          <span data-r="layers-position-off-both-stage-2-copy-1">72.8 %</span> and
+          <span data-r="layers-position-off-both-stage-2-copy-2">80.0 %</span>. In
+          <span data-r-skip>stage 2</span> the fall comes from the convolution alone: with only the code
+          inside attention off, <span data-r-skip>stage 2</span> stays at
+          <span data-r="layers-position-off-rope-stage-2">91.2 %</span>,
+          <span data-r="layers-position-off-rope-stage-2-copy-1">90.5 %</span> and
+          <span data-r="layers-position-off-rope-stage-2-copy-2">91.0 %</span>. The convolution also tells a
+          row which neighbouring cells are filled, so this is not position alone. In
+          <span data-r-skip>stage 3</span> both parts count: the code inside attention off alone gives
+          <span data-r="layers-position-off-rope-stage-3">55.9 %</span>,
+          <span data-r="layers-position-off-rope-stage-3-copy-1">49.6 %</span> and
+          <span data-r="layers-position-off-rope-stage-3-copy-2">47.8 %</span>, and the convolution off alone
+          <span data-r="layers-position-off-cpe-stage-3">20.0 %</span>,
+          <span data-r="layers-position-off-cpe-stage-3-copy-1">27.9 %</span> and
+          <span data-r="layers-position-off-cpe-stage-3-copy-2">29.1 %</span>.
+          <span data-r-skip>Stages 0, 1 and 4</span> stay near the unedited value, none below
+          <span data-r="layers-position-off-both-stage-1">90.2 %</span>. So
+          <span data-r-skip>stage 3</span> is where position is needed most.
+        </p>
+        <figure class="post-figure figure-narrow">
+          <img
+            src="../../assets/img/blog/point-cloud-classifier-part-5/switch-offs.svg"
+            width="380"
+            height="912"
+            alt="Four panels of accuracy after a switch-off, one stage at a time, in three training runs, with a line at the unedited 90.9 per cent, and a fifth panel on limiting attention. Attention off, content erased and position codes off all stay near the line in stages 0 and 1 and fall far below it in stage 3. Limiting stage 3 attention to the nearest rows falls to about 50 per cent, while as many random rows give about 88; rows from a band of middle distance give about 80 to 84 and rows beyond 0.8 of the radius about 60."
+          />
+          <figcaption>
+            Accuracy on the <span data-r="n-test-objects-obj-bg">581</span> test objects after each
+            switch-off, one stage at a time, in three training runs. The vertical line is the unedited
+            network, <span data-r="layers-clean-accuracy">90.9 %</span>.
+          </figcaption>
+        </figure>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-scroll">
+            <table class="data-table">
+              <caption>
+                Accuracy on the
+                <span data-r="n-test-objects-obj-bg">581</span>
+                test objects after each switch-off, one stage at a time
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Switch-off</th>
+                  <th scope="col">Stage</th>
+                  <th scope="col">First run</th>
+                  <th scope="col">Second run</th>
+                  <th scope="col">Third run</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" data-r-skip>Unedited network</th>
+                  <td></td>
+                  <td><span data-r="layers-clean-accuracy">90.9 %</span></td>
+                  <td><span data-r="layers-clean-accuracy-copy-1">90.9 %</span></td>
+                  <td><span data-r="layers-clean-accuracy-copy-2">90.9 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Attention off</th>
+                  <td data-r-skip>stage 0</td>
+                  <td><span data-r="layers-attention-off-stage-0">90.7 %</span></td>
+                  <td><span data-r="layers-attention-off-stage-0-copy-1">90.4 %</span></td>
+                  <td><span data-r="layers-attention-off-stage-0-copy-2">90.9 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Attention off</th>
+                  <td data-r-skip>stage 1</td>
+                  <td><span data-r="layers-attention-off-stage-1">90.5 %</span></td>
+                  <td><span data-r="layers-attention-off-stage-1-copy-1">90.7 %</span></td>
+                  <td><span data-r="layers-attention-off-stage-1-copy-2">90.5 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Attention off</th>
+                  <td data-r-skip>stage 2</td>
+                  <td><span data-r="layers-attention-off-stage-2">89.0 %</span></td>
+                  <td><span data-r="layers-attention-off-stage-2-copy-1">90.2 %</span></td>
+                  <td><span data-r="layers-attention-off-stage-2-copy-2">90.4 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Attention off</th>
+                  <td data-r-skip>stages 0 to 2</td>
+                  <td><span data-r="layers-attention-off-stages-0-to-2">88.8 %</span></td>
+                  <td><span data-r="layers-attention-off-stages-0-to-2-copy-1">88.8 %</span></td>
+                  <td><span data-r="layers-attention-off-stages-0-to-2-copy-2">89.5 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Attention off</th>
+                  <td data-r-skip>stage 3</td>
+                  <td><span data-r="layers-attention-off-stage-3">23.8 %</span></td>
+                  <td><span data-r="layers-attention-off-stage-3-copy-1">17.4 %</span></td>
+                  <td><span data-r="layers-attention-off-stage-3-copy-2">13.4 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Attention off</th>
+                  <td data-r-skip>stage 4</td>
+                  <td><span data-r="layers-attention-off-stage-4">38.9 %</span></td>
+                  <td><span data-r="layers-attention-off-stage-4-copy-1">64.5 %</span></td>
+                  <td><span data-r="layers-attention-off-stage-4-copy-2">51.3 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Content erased at the entrance</th>
+                  <td data-r-skip>stage 0</td>
+                  <td><span data-r="layers-erase-blank-stage-0">91.0 %</span></td>
+                  <td><span data-r="layers-erase-blank-stage-0-copy-1">89.2 %</span></td>
+                  <td><span data-r="layers-erase-blank-stage-0-copy-2">89.0 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Content erased at the entrance</th>
+                  <td data-r-skip>stage 1</td>
+                  <td><span data-r="layers-erase-blank-stage-1">90.5 %</span></td>
+                  <td><span data-r="layers-erase-blank-stage-1-copy-1">89.0 %</span></td>
+                  <td><span data-r="layers-erase-blank-stage-1-copy-2">89.0 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Content erased at the entrance</th>
+                  <td data-r-skip>stage 2</td>
+                  <td><span data-r="layers-erase-blank-stage-2">90.2 %</span></td>
+                  <td><span data-r="layers-erase-blank-stage-2-copy-1">86.9 %</span></td>
+                  <td><span data-r="layers-erase-blank-stage-2-copy-2">87.6 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Content erased at the entrance</th>
+                  <td data-r-skip>stage 3</td>
+                  <td><span data-r="layers-erase-blank-stage-3">60.2 %</span></td>
+                  <td><span data-r="layers-erase-blank-stage-3-copy-1">61.4 %</span></td>
+                  <td><span data-r="layers-erase-blank-stage-3-copy-2">59.4 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Content erased at the entrance</th>
+                  <td data-r-skip>stage 4</td>
+                  <td><span data-r="layers-erase-blank-stage-4">16.5 %</span></td>
+                  <td><span data-r="layers-erase-blank-stage-4-copy-1">18.9 %</span></td>
+                  <td><span data-r="layers-erase-blank-stage-4-copy-2">12.9 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Both position codes off</th>
+                  <td data-r-skip>stage 0</td>
+                  <td><span data-r="layers-position-off-both-stage-0">90.7 %</span></td>
+                  <td><span data-r="layers-position-off-both-stage-0-copy-1">90.7 %</span></td>
+                  <td><span data-r="layers-position-off-both-stage-0-copy-2">90.7 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Both position codes off</th>
+                  <td data-r-skip>stage 1</td>
+                  <td><span data-r="layers-position-off-both-stage-1">90.2 %</span></td>
+                  <td><span data-r="layers-position-off-both-stage-1-copy-1">90.5 %</span></td>
+                  <td><span data-r="layers-position-off-both-stage-1-copy-2">91.0 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Both position codes off</th>
+                  <td data-r-skip>stage 2</td>
+                  <td><span data-r="layers-position-off-both-stage-2">83.3 %</span></td>
+                  <td><span data-r="layers-position-off-both-stage-2-copy-1">72.8 %</span></td>
+                  <td><span data-r="layers-position-off-both-stage-2-copy-2">80.0 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Both position codes off</th>
+                  <td data-r-skip>stage 3</td>
+                  <td><span data-r="layers-position-off-both-stage-3">9.8 %</span></td>
+                  <td><span data-r="layers-position-off-both-stage-3-copy-1">13.1 %</span></td>
+                  <td><span data-r="layers-position-off-both-stage-3-copy-2">12.7 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Both position codes off</th>
+                  <td data-r-skip>stage 4</td>
+                  <td><span data-r="layers-position-off-both-stage-4">90.7 %</span></td>
+                  <td><span data-r="layers-position-off-both-stage-4-copy-1">90.4 %</span></td>
+                  <td><span data-r="layers-position-off-both-stage-4-copy-2">90.7 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>One position code off</th>
+                  <td data-r-skip>stage 2, attention's code only</td>
+                  <td><span data-r="layers-position-off-rope-stage-2">91.2 %</span></td>
+                  <td><span data-r="layers-position-off-rope-stage-2-copy-1">90.5 %</span></td>
+                  <td><span data-r="layers-position-off-rope-stage-2-copy-2">91.0 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>One position code off</th>
+                  <td data-r-skip>stage 2, convolution only</td>
+                  <td><span data-r="layers-position-off-cpe-stage-2">83.6 %</span></td>
+                  <td><span data-r="layers-position-off-cpe-stage-2-copy-1">72.5 %</span></td>
+                  <td><span data-r="layers-position-off-cpe-stage-2-copy-2">80.4 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>One position code off</th>
+                  <td data-r-skip>stage 3, attention's code only</td>
+                  <td><span data-r="layers-position-off-rope-stage-3">55.9 %</span></td>
+                  <td><span data-r="layers-position-off-rope-stage-3-copy-1">49.6 %</span></td>
+                  <td><span data-r="layers-position-off-rope-stage-3-copy-2">47.8 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>One position code off</th>
+                  <td data-r-skip>stage 3, convolution only</td>
+                  <td><span data-r="layers-position-off-cpe-stage-3">20.0 %</span></td>
+                  <td><span data-r="layers-position-off-cpe-stage-3-copy-1">27.9 %</span></td>
+                  <td><span data-r="layers-position-off-cpe-stage-3-copy-2">29.1 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Attention limited</th>
+                  <td data-r-skip>stage 3, near rows only (within 0.3)</td>
+                  <td><span data-r="layers-attention-stage-3-band-up-to-0-3">53.5 %</span></td>
+                  <td><span data-r="layers-attention-stage-3-band-up-to-0-3-copy-1">49.9 %</span></td>
+                  <td><span data-r="layers-attention-stage-3-band-up-to-0-3-copy-2">50.3 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Attention limited</th>
+                  <td data-r-skip>stage 3, as many random rows</td>
+                  <td><span data-r="layers-attention-stage-3-random-same-size">88.3 %</span></td>
+                  <td><span data-r="layers-attention-stage-3-random-same-size-copy-1">88.8 %</span></td>
+                  <td><span data-r="layers-attention-stage-3-random-same-size-copy-2">88.4 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Attention limited</th>
+                  <td data-r-skip>stage 3, as many rows from 0.3 to 0.5</td>
+                  <td><span data-r="layers-attention-stage-3-band-0-3-to-0-5">79.3 %</span></td>
+                  <td><span data-r="layers-attention-stage-3-band-0-3-to-0-5-copy-1">79.6 %</span></td>
+                  <td><span data-r="layers-attention-stage-3-band-0-3-to-0-5-copy-2">78.8 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Attention limited</th>
+                  <td data-r-skip>stage 3, as many rows from 0.5 to 0.8</td>
+                  <td><span data-r="layers-attention-stage-3-band-0-5-to-0-8">83.5 %</span></td>
+                  <td><span data-r="layers-attention-stage-3-band-0-5-to-0-8-copy-1">82.4 %</span></td>
+                  <td><span data-r="layers-attention-stage-3-band-0-5-to-0-8-copy-2">85.1 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Attention limited</th>
+                  <td data-r-skip>stage 3, as many rows beyond 0.8</td>
+                  <td><span data-r="layers-attention-stage-3-band-beyond-0-8">60.1 %</span></td>
+                  <td><span data-r="layers-attention-stage-3-band-beyond-0-8-copy-1">59.6 %</span></td>
+                  <td><span data-r="layers-attention-stage-3-band-beyond-0-8-copy-2">64.6 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Attention limited</th>
+                  <td data-r-skip>stage 3, far rows only (keeps about nine rows in ten, so a weak test)</td>
+                  <td><span data-r="layers-attention-stage-3-far-only">91.2 %</span></td>
+                  <td><span data-r="layers-attention-stage-3-far-only-copy-1">90.7 %</span></td>
+                  <td><span data-r="layers-attention-stage-3-far-only-copy-2">90.7 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Attention limited</th>
+                  <td data-r-skip>stage 4, near rows only</td>
+                  <td><span data-r="layers-attention-stage-4-near-only-recheck">84.5 %</span></td>
+                  <td><span data-r="layers-attention-stage-4-near-only-recheck-copy-1">88.0 %</span></td>
+                  <td><span data-r="layers-attention-stage-4-near-only-recheck-copy-2">85.2 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Attention limited</th>
+                  <td data-r-skip>stage 4, as many random rows</td>
+                  <td><span data-r="layers-attention-stage-4-random-same-size">90.4 %</span></td>
+                  <td><span data-r="layers-attention-stage-4-random-same-size-copy-1">90.8 %</span></td>
+                  <td><span data-r="layers-attention-stage-4-random-same-size-copy-2">91.0 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>Attention limited</th>
+                  <td data-r-skip>stage 4, far rows only (keeps about nine rows in ten, so a weak test)</td>
+                  <td><span data-r="layers-attention-stage-4-far-only">91.0 %</span></td>
+                  <td><span data-r="layers-attention-stage-4-far-only-copy-1">90.9 %</span></td>
+                  <td><span data-r="layers-attention-stage-4-far-only-copy-2">90.7 %</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <p class="note">
+          <strong>How this could be wrong.</strong> Switching a part off also puts the rest of the network in
+          a state it never met in training. A fall shows need, not what the part computes. Zero is one way to
+          switch off; others would give other numbers. The early stages may do without attention only because
+          training made them so. The near and far tests use my own re-implementation of attention, which gives
+          the same answer as the library on <span data-r="layers-attention-check-same-answers">100.0 %</span>,
+          <span data-r="layers-attention-check-same-answers-copy-1">100.0 %</span> and
+          <span data-r="layers-attention-check-same-answers-copy-2">99.7 %</span> of the
+          <span data-r-skip>581</span> test objects in the three runs. With attention off in
+          <span data-r-skip>stage 3</span> the network gets
+          <span data-r="layers-attention-off-stage-3">23.8 %</span>,
+          <span data-r="layers-attention-off-stage-3-copy-1">17.4 %</span> and
+          <span data-r="layers-attention-off-stage-3-copy-2">13.4 %</span>. Yet a read-out fitted afresh on
+          the mean row at the end of that switched-off stage names the class for
+          <span data-r="layers-attention-off-stage-3-mean-row-readout">79.0 %</span>,
+          <span data-r="layers-attention-off-stage-3-mean-row-readout-copy-1">78.3 %</span> and
+          <span data-r="layers-attention-off-stage-3-mean-row-readout-copy-2">78.3 %</span> of the test
+          objects (on the unedited network: <span data-r="layers-mean-row-readout-unedited">90.9 %</span>,
+          <span data-r="layers-mean-row-readout-unedited-copy-1">91.7 %</span> and
+          <span data-r="layers-mean-row-readout-unedited-copy-2">91.9 %</span>). So most of the fall is not
+          the class going missing: a fresh read-out still finds it for most objects, but the later layers,
+          trained on other rows, fail to read it.
+        </p>
+      </section>
+      <section id="agree" class="section page-width post" aria-labelledby="agree-title">
+        <h2 id="agree-title">4 · From many rows to one answer</h2>
+
+        <p>
+          <strong>Do the rows of one object say the same thing?</strong> At each place I take all rows of all
+          <span data-r="n-test-objects-obj-bg">581</span> test objects and split their spread in two: the part
+          between objects and the part inside one object. The share between objects is near
+          <span data-r-skip>0 %</span> when a row carries little that marks its object, and
+          <span data-r-skip>100 %</span> when all rows of one object are identical. It is between
+          <span data-r="layers-between-scan-variance-b6-copy-2">23.7 %</span> and
+          <span data-r="layers-between-scan-variance-b6-copy-1">25.6 %</span> after
+          <span data-r-skip>block 6</span> of <span data-r-skip>stage 3</span> and between
+          <span data-r="layers-between-scan-variance-in4-copy-2">24.4 %</span> and
+          <span data-r="layers-between-scan-variance-in4-copy-1">26.6 %</span> at the entrance of
+          <span data-r-skip>stage 4</span>. It then jumps to
+          <span data-r="layers-between-scan-variance-s4b1">78.4 %</span>,
+          <span data-r="layers-between-scan-variance-s4b1-copy-1">81.5 %</span> and
+          <span data-r="layers-between-scan-variance-s4b1-copy-2">75.0 %</span> after
+          <span data-r-skip>block 1</span> of <span data-r-skip>stage 4</span>, and reaches
+          <span data-r="layers-between-scan-variance-s4">86.7 %</span>,
+          <span data-r="layers-between-scan-variance-s4-copy-1">88.3 %</span> and
+          <span data-r="layers-between-scan-variance-s4-copy-2">84.6 %</span> at its output. The rows come to
+          agree in <span data-r-skip>stage 4</span>, not before. If I give the head a single
+          <span data-r-skip>stage 4</span> row in place of the average, it names the right class for between
+          <span data-r="layers-one-row-through-head-stage-4-copy-1">90.5 %</span> and
+          <span data-r="layers-one-row-through-head-stage-4">90.6 %</span> of the rows in the three runs,
+          close to the <span data-r="layers-clean-accuracy">90.9 %</span> of the network.
+        </p>
+        <p>
+          <strong>Does position still matter?</strong> I shuffle an object's rows among its own cells at one
+          place: the content moves and the positions stay. The share of objects whose answer does not change
+          is <span data-r="layers-shuffle-entrance-same-answers">42.3 %</span>,
+          <span data-r="layers-shuffle-entrance-same-answers-copy-1">52.8 %</span> and
+          <span data-r="layers-shuffle-entrance-same-answers-copy-2">39.8 %</span> at the entrance of
+          <span data-r-skip>stage 3</span>, <span data-r="layers-shuffle-block-4-same-answers">93.4 %</span>,
+          <span data-r="layers-shuffle-block-4-same-answers-copy-1">96.3 %</span> and
+          <span data-r="layers-shuffle-block-4-same-answers-copy-2">92.7 %</span> after
+          <span data-r-skip>block 4</span> and between
+          <span data-r="layers-shuffle-block-6-same-answers-copy-2">96.0 %</span> and
+          <span data-r="layers-shuffle-block-6-same-answers-copy-1">97.8 %</span> after
+          <span data-r-skip>block 6</span>. A control that shuffles nothing reproduces
+          <span data-r="layers-shuffle-identity-same-answers">100.0 %</span> of the answers in each of the
+          three runs. So by the end of <span data-r-skip>stage 3</span> the answer hardly depends on which row
+          sits where.
+        </p>
+        <figure class="post-figure figure-narrow">
+          <img
+            src="../../assets/img/blog/point-cloud-classifier-part-5/rows-agree.svg"
+            width="380"
+            height="486"
+            alt="For the 13 places in the network, left, the share of the rows' variance that lies between objects, which stays low until stage 4 and then rises to about 87 per cent. Right, the share of objects whose answer survives shuffling the rows, for the stage 3 places: 40 to 53 per cent at the entrance, 97 per cent after block 6."
+          />
+          <figcaption>
+            Left: how alike an object's rows are, as the share of the rows' variance that lies between
+            objects. Right: the share of the <span data-r="n-test-objects-obj-bg">581</span> objects whose
+            answer stays the same when their rows are shuffled among their own cells, at the places in stage
+            <span data-r-skip>3</span>.
+          </figcaption>
+        </figure>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-scroll">
+            <table class="data-table">
+              <caption>
+                How alike an object's rows are, and how many answers survive shuffling the rows, at each place
+                (<span data-r="n-test-objects-obj-bg">581</span>
+                test objects)
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Place</th>
+                  <th scope="col">Variance between objects, first run</th>
+                  <th scope="col">Second run</th>
+                  <th scope="col">Third run</th>
+                  <th scope="col">Answer kept after shuffle, first run</th>
+                  <th scope="col">Second run</th>
+                  <th scope="col">Third run</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" data-r-skip>stage 0 · 1 cm</th>
+                  <td><span data-r="layers-between-scan-variance-s0">9.9 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-s0-copy-1">9.6 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-s0-copy-2">10.8 %</span></td>
+                  <td>not measured</td>
+                  <td>not measured</td>
+                  <td>not measured</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 1 · 2 cm</th>
+                  <td><span data-r="layers-between-scan-variance-s1">7.9 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-s1-copy-1">8.3 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-s1-copy-2">8.3 %</span></td>
+                  <td>not measured</td>
+                  <td>not measured</td>
+                  <td>not measured</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 2 · 4 cm</th>
+                  <td><span data-r="layers-between-scan-variance-s2">5.7 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-s2-copy-1">5.8 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-s2-copy-2">5.9 %</span></td>
+                  <td>not measured</td>
+                  <td>not measured</td>
+                  <td>not measured</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 3, entrance</th>
+                  <td><span data-r="layers-between-scan-variance-in">7.2 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-in-copy-1">7.2 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-in-copy-2">6.7 %</span></td>
+                  <td><span data-r="layers-shuffle-entrance-same-answers">42.3 %</span></td>
+                  <td><span data-r="layers-shuffle-entrance-same-answers-copy-1">52.8 %</span></td>
+                  <td><span data-r="layers-shuffle-entrance-same-answers-copy-2">39.8 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 3, block 1</th>
+                  <td><span data-r="layers-between-scan-variance-b1">6.8 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-b1-copy-1">7.2 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-b1-copy-2">7.7 %</span></td>
+                  <td><span data-r="layers-shuffle-block-1-same-answers">45.7 %</span></td>
+                  <td><span data-r="layers-shuffle-block-1-same-answers-copy-1">45.0 %</span></td>
+                  <td><span data-r="layers-shuffle-block-1-same-answers-copy-2">36.0 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 3, block 2</th>
+                  <td><span data-r="layers-between-scan-variance-b2">5.7 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-b2-copy-1">5.9 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-b2-copy-2">6.1 %</span></td>
+                  <td><span data-r="layers-shuffle-block-2-same-answers">76.3 %</span></td>
+                  <td><span data-r="layers-shuffle-block-2-same-answers-copy-1">72.1 %</span></td>
+                  <td><span data-r="layers-shuffle-block-2-same-answers-copy-2">67.9 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 3, block 3</th>
+                  <td><span data-r="layers-between-scan-variance-b3">6.9 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-b3-copy-1">6.8 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-b3-copy-2">7.4 %</span></td>
+                  <td><span data-r="layers-shuffle-block-3-same-answers">89.6 %</span></td>
+                  <td><span data-r="layers-shuffle-block-3-same-answers-copy-1">89.6 %</span></td>
+                  <td><span data-r="layers-shuffle-block-3-same-answers-copy-2">87.2 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 3, block 4</th>
+                  <td><span data-r="layers-between-scan-variance-b4">10.0 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-b4-copy-1">10.0 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-b4-copy-2">9.9 %</span></td>
+                  <td><span data-r="layers-shuffle-block-4-same-answers">93.4 %</span></td>
+                  <td><span data-r="layers-shuffle-block-4-same-answers-copy-1">96.3 %</span></td>
+                  <td><span data-r="layers-shuffle-block-4-same-answers-copy-2">92.7 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 3, block 5</th>
+                  <td><span data-r="layers-between-scan-variance-b5">14.5 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-b5-copy-1">15.0 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-b5-copy-2">14.8 %</span></td>
+                  <td><span data-r="layers-shuffle-block-5-same-answers">96.2 %</span></td>
+                  <td><span data-r="layers-shuffle-block-5-same-answers-copy-1">97.9 %</span></td>
+                  <td><span data-r="layers-shuffle-block-5-same-answers-copy-2">95.1 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 3, block 6</th>
+                  <td><span data-r="layers-between-scan-variance-b6">24.2 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-b6-copy-1">25.6 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-b6-copy-2">23.7 %</span></td>
+                  <td><span data-r="layers-shuffle-block-6-same-answers">96.9 %</span></td>
+                  <td><span data-r="layers-shuffle-block-6-same-answers-copy-1">97.8 %</span></td>
+                  <td><span data-r="layers-shuffle-block-6-same-answers-copy-2">96.0 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 4, entrance</th>
+                  <td><span data-r="layers-between-scan-variance-in4">25.8 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-in4-copy-1">26.6 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-in4-copy-2">24.4 %</span></td>
+                  <td>not measured</td>
+                  <td>not measured</td>
+                  <td>not measured</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 4, block 1</th>
+                  <td><span data-r="layers-between-scan-variance-s4b1">78.4 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-s4b1-copy-1">81.5 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-s4b1-copy-2">75.0 %</span></td>
+                  <td>not measured</td>
+                  <td>not measured</td>
+                  <td>not measured</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>stage 4, output</th>
+                  <td><span data-r="layers-between-scan-variance-s4">86.7 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-s4-copy-1">88.3 %</span></td>
+                  <td><span data-r="layers-between-scan-variance-s4-copy-2">84.6 %</span></td>
+                  <td>not measured</td>
+                  <td>not measured</td>
+                  <td>not measured</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <p class="note">
+          <strong>How this could be wrong.</strong> A shuffle makes an input that no training scan produced,
+          so a fall shows that the arrangement is needed, not how it is used.
+        </p>
+      </section>
+      <section id="chair" class="section page-width post" aria-labelledby="chair-title">
+        <h2 id="chair-title">5 · The same walk on the made-up chair</h2>
+        <p>
+          I applied the read-out of section <span data-r-skip>2</span> (first training run) to every row of
+          the made-up chair, at four places in <span data-r-skip>stage 3</span>; each caption gives the share
+          of rows that say chair. The chair is scaled like a scan before the grid is laid, so its cells are
+          not true centimetres of a chair.
+        </p>
+        <div class="sketch-grid scan-grid">
+          <figure class="post-figure">
+            <pc-view
+              src="bundles/shapes/readout.pcv"
+              group="readout"
+              channel="chair"
+              frame="0"
+              label="The made-up chair, entrance of stage 3"
+              ><img
+                src="stills/readout-0.png"
+                width="600"
+                height="450"
+                alt="The made-up chair, each dot shaded by the read-out's chance of chair for its row, entrance of stage 3."
+            /></pc-view>
+            <figcaption>
+              Entrance of <span data-r-skip>stage 3</span>:
+              <span data-r="layers-cartoon-chair-rows-named-chair-in">19.9 %</span> of rows say chair (a
+              made-up chair, not a scan)
+            </figcaption>
+          </figure>
+          <figure class="post-figure">
+            <pc-view
+              src="bundles/shapes/readout.pcv"
+              group="readout"
+              channel="chair"
+              frame="1"
+              label="The made-up chair, after block 2"
+              ><img
+                src="stills/readout-1.png"
+                width="600"
+                height="450"
+                alt="The made-up chair, each dot shaded by the read-out's chance of chair for its row, after block 2."
+            /></pc-view>
+            <figcaption>
+              After <span data-r-skip>block 2</span>:
+              <span data-r="layers-cartoon-chair-rows-named-chair-b2">84.6 %</span> of rows say chair
+            </figcaption>
+          </figure>
+          <figure class="post-figure">
+            <pc-view
+              src="bundles/shapes/readout.pcv"
+              group="readout"
+              channel="chair"
+              frame="2"
+              label="The made-up chair, after block 4"
+              ><img
+                src="stills/readout-2.png"
+                width="600"
+                height="450"
+                alt="The made-up chair, each dot shaded by the read-out's chance of chair for its row, after block 4."
+            /></pc-view>
+            <figcaption>
+              After <span data-r-skip>block 4</span>:
+              <span data-r="layers-cartoon-chair-rows-named-chair-b4">91.7 %</span> of rows say chair
+            </figcaption>
+          </figure>
+        </div>
+        <div class="sketch-grid scan-grid">
+          <figure class="post-figure">
+            <pc-view
+              src="bundles/shapes/readout.pcv"
+              group="readout"
+              channel="chair"
+              frame="3"
+              label="The made-up chair, after block 6"
+              ><img
+                src="stills/readout-3.png"
+                width="600"
+                height="450"
+                alt="The made-up chair, each dot shaded by the read-out's chance of chair for its row, after block 6."
+            /></pc-view>
+            <figcaption>
+              After <span data-r-skip>block 6</span>:
+              <span data-r="layers-cartoon-chair-rows-named-chair-b6">98.8 %</span> of rows say chair
+            </figcaption>
+          </figure>
+        </div>
+        <p>
+          Each dot takes the shade of its row on the scale under the picture, which runs from &ldquo;not
+          chair&rdquo; to &ldquo;chair&rdquo;: the read-out's chance of chair for that row.
+        </p>
+
+        <p>
+          At the entrance most rows say shelf or display. My guess: seen through one
+          <span data-r-skip>8 cm</span> cell, a seat is a board and a back is a flat panel. The few rows that
+          say chair sit mostly in the legs. Two blocks later the legs, the seat and about two thirds of the
+          back say chair, and after the last block almost every row does.
+        </p>
+        <p>
+          One chair, one run, one read-out: an illustration of section <span data-r-skip>2</span>, not a new
+          result.
+        </p>
+      </section>
+      <section id="limits" class="section page-width post" aria-labelledby="limits-title">
+        <h2 id="limits-title">6 · What this part does not show</h2>
+        <ul>
+          <li>
+            <strong>Need is not use.</strong> A switch-off shows that the network needs a part to get its
+            answers. It does not show how the intact network uses that part. And a fall does not show that the
+            class was missing: with attention off in <span data-r-skip>stage 3</span>, a fresh read-out still
+            finds it for most objects (the box of section <span data-r-skip>3</span>).
+          </li>
+          <li>
+            <strong>One network and one dataset.</strong> Utonia-small on ScanObjectNN: another design or
+            dataset may put the work elsewhere.
+          </li>
+
+          <li>
+            <strong>Three runs of one recipe.</strong> The intervals resample test objects, not training runs,
+            so they do not cover the differences between runs; the three numbers side by side do.
+          </li>
+          <li>
+            <strong><span data-r-skip>Stage 4</span> attention is unstable across runs.</strong> Its accuracy
+            with attention off is <span data-r="layers-attention-off-stage-4">38.9 %</span>,
+            <span data-r="layers-attention-off-stage-4-copy-1">64.5 %</span> and
+            <span data-r="layers-attention-off-stage-4-copy-2">51.3 %</span> in the three runs, so I read only
+            that it is needed.
+          </li>
+        </ul>
+
+        <h3 id="carry-over">What carries over to your own model</h3>
+        <p>Four habits from this page are worth keeping:</p>
+        <ul>
+          <li>Put a control and a switch-off beside every read-out.</li>
+          <li>Switch off one stage at a time, and compare with the unedited run.</li>
+          <li>
+            Before calling attention local or global, compare near rows with a random set of the same size.
+          </li>
+          <li>Repeat on more than one training run.</li>
+        </ul>
+      </section>
+      <section id="next" class="section page-width post" aria-labelledby="next-title">
+        <h2 id="next-title">Next: what makes a chair a chair</h2>
+        <p>
+          <span data-r-skip>Stage 3</span> is where most of the class is worked out. Which rows read which,
+          and what makes a chair, is for <span data-r-skip>part 6</span>. It is not published yet.
+        </p>
+      </section>
+      <section id="glossary" class="section page-width post" aria-labelledby="glossary-title">
+        <h2 id="glossary-title">Glossary</h2>
+        <dl data-r-skip>
+          <dt>stage</dt>
+          <dd>
+            One of the encoder's five steps, numbered 0 to 4 (part 1 called them levels). Each one pools the
+            rows into bigger cells: 1, 2, 4, 8 and 16 cm.
+          </dd>
+          <dt>block</dt>
+          <dd>
+            The unit a stage repeats: a convolution that writes where a row sits, attention, and a small
+            network.
+          </dd>
+          <dt>pooling</dt>
+          <dd>Merging neighbouring cells into the next stage's larger cells.</dd>
+          <dt>row</dt>
+          <dd>The list of numbers the network keeps for one filled cell (the usual name is token).</dd>
+          <dt>attention</dt>
+          <dd>The step where a row reads other rows and takes a weighted mix of them.</dd>
+          <dt>read-out</dt>
+          <dd>
+            A plain tool fitted on the rows at one depth to name the class: one weighted sum per class (the
+            usual name is linear probe). Inputs are standardised and the weights lightly penalised.
+          </dd>
+          <dt>position code</dt>
+          <dd>
+            A pattern of numbers that tells a row where it sits. Here the convolution writes one, and
+            attention carries another.
+          </dd>
+          <dt>switch-off</dt>
+          <dd>
+            A test that sets a part of the network to nothing, or limits it, and measures the accuracy that
+            remains.
+          </dd>
+          <dt>class score</dt>
+          <dd>
+            The network's number for one class, before it is turned into a share. The largest score names the
+            answer.
+          </dd>
+        </dl>
+      </section>
+      <section id="references" class="section page-width post" aria-labelledby="references-title">
+        <h2 id="references-title">References</h2>
+        <ul class="references" data-r-skip>
+          <li>
+            Linear read-outs: G. Alain and Y. Bengio,
+            <a href="https://arxiv.org/abs/1610.01644"
+              >Understanding intermediate layers using linear classifier probes</a
+            >, ICLR 2017 workshop.
+          </li>
+          <li>
+            Controls for read-outs: J. Hewitt and P. Liang,
+            <a href="https://arxiv.org/abs/1909.03368">Designing and Interpreting Probes with Control Tasks</a
+            >, EMNLP 2019.
+          </li>
+          <li>
+            The network's design: X. Wu and colleagues,
+            <a href="https://arxiv.org/abs/2312.10035">Point Transformer V3: Simpler, Faster, Stronger</a>,
+            CVPR 2024.
+          </li>
+          <li>
+            Attention: A. Vaswani and colleagues,
+            <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>, NeurIPS 2017.
+          </li>
+        </ul>
+        <p>
+          Every shape on this page is made up: the chair was drawn by code. The figures hold accuracies,
+          shares and counts only, never a point of a scan: what a single row names at each depth, what the
+          network does when a part is switched off, and how alike an object's rows are.
+        </p>
+        <p class="post-meta" data-r-skip>First version, December 2026.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="page-width">
+        <p>
+          <a href="https://github.com/mmarsot">GitHub</a> ·
+          <a href="https://scholar.google.com/citations?user=PIYIsuUAAAAJ">Google Scholar</a> ·
+          <a href="https://www.linkedin.com/in/mathieu-marsot-469069206/">LinkedIn</a>
+        </p>
+        <p>A static site with no tracking and no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

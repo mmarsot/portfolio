@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 484" width="380" height="484" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+<title>The class can be read from a single row, more and more clearly with depth</title>
+<desc>Share of an object's rows that a plain read-out names right, in the first, second and third training run: at the output of stage 0 24.1 %, 24.2 %, 23.6 %; at the entrance of stage 3 34.9 %, 34.2 %, 35.3 %; after block 6 of stage 3 86.4 %, 87.7 %, 86.5 %; at the output of stage 4 90.8 %, 91.3 %, 91.1 %. The same read-out fitted on shuffled labels stays between 7.11 and 13.02 per cent.</desc>
+<style>@media (prefers-color-scheme: dark) {[fill="#ffffff"]{fill:#152424}[stroke="#ffffff"]{stroke:#152424}[fill="#1f2a2a"]{fill:#eef3ef}[stroke="#1f2a2a"]{stroke:#eef3ef}[fill="#566262"]{fill:#a9bab6}[stroke="#566262"]{stroke:#a9bab6}[fill="#e2d9ca"]{fill:#2b4040}[stroke="#e2d9ca"]{stroke:#2b4040}[fill="#f3eee5"]{fill:#1c2f2f}[stroke="#f3eee5"]{stroke:#1c2f2f}[fill="#d6cfc3"]{fill:#5f7473}[stroke="#d6cfc3"]{stroke:#5f7473}[fill="#b8ad9c"]{fill:#8a8174}[stroke="#b8ad9c"]{stroke:#8a8174}[fill="#9aa5a3"]{fill:#6f7f7c}[stroke="#9aa5a3"]{stroke:#6f7f7c}[fill="#eef7f5"]{fill:#143b37}[stroke="#eef7f5"]{stroke:#143b37}[fill="#d7efe9"]{fill:#1a4540}[stroke="#d7efe9"]{stroke:#1a4540}[fill="#fbe3d6"]{fill:#3d2216}[stroke="#fbe3d6"]{stroke:#3d2216}[fill="#00897b"]{fill:#2bb3a3}[stroke="#00897b"]{stroke:#2bb3a3}[fill="#d9622b"]{fill:#f0855a}[stroke="#d9622b"]{stroke:#f0855a}[fill="#6a4ce2"]{fill:#a594f2}[stroke="#6a4ce2"]{stroke:#a594f2}[fill="#c0392b"]{fill:#ef6b5e}[stroke="#c0392b"]{stroke:#ef6b5e}}</style>
+<rect width="380" height="484" fill="#ffffff"/>
+<text x="16" y="22" font-size="14" fill="#566262">A single row names its object's class</text>
+<circle cx="22" cy="42" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<text x="36" y="46.5" font-size="13" fill="#1f2a2a">first run</text>
+<rect x="121" y="37" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<text x="140" y="46.5" font-size="13" fill="#1f2a2a">second run</text>
+<path d="M230 35.5 L236 46.5 L224 46.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<text x="244" y="46.5" font-size="13" fill="#1f2a2a">third run</text>
+<line x1="16" y1="62" x2="32" y2="62" stroke="#9aa5a3" stroke-width="6" stroke-linecap="round"/>
+<text x="40" y="66.5" font-size="13" fill="#1f2a2a">same read-out, labels shuffled (control)</text>
+<line x1="116" y1="84" x2="116" y2="436" stroke="#e2d9ca"/>
+<text x="116" y="453" font-size="13" fill="#566262" text-anchor="middle">0</text>
+<line x1="177.5" y1="84" x2="177.5" y2="436" stroke="#e2d9ca"/>
+<text x="177.5" y="453" font-size="13" fill="#566262" text-anchor="middle">25</text>
+<line x1="239" y1="84" x2="239" y2="436" stroke="#e2d9ca"/>
+<text x="239" y="453" font-size="13" fill="#566262" text-anchor="middle">50</text>
+<line x1="300.5" y1="84" x2="300.5" y2="436" stroke="#e2d9ca"/>
+<text x="300.5" y="453" font-size="13" fill="#566262" text-anchor="middle">75</text>
+<line x1="362" y1="84" x2="362" y2="436" stroke="#e2d9ca"/>
+<text x="362" y="453" font-size="13" fill="#566262" text-anchor="middle">100</text>
+<line x1="16" y1="85" x2="362" y2="85" stroke="#e2d9ca"/>
+<text x="16" y="100" font-size="13" fill="#1f2a2a" font-weight="700">Output of stages 0 to 2</text>
+<text x="28" y="121.5" font-size="13" fill="#1f2a2a">stage 0 · 1 cm</text>
+<text x="28" y="143.5" font-size="13" fill="#1f2a2a">stage 1 · 2 cm</text>
+<text x="28" y="165.5" font-size="13" fill="#1f2a2a">stage 2 · 4 cm</text>
+<line x1="16" y1="173" x2="362" y2="173" stroke="#e2d9ca"/>
+<text x="16" y="188" font-size="13" fill="#1f2a2a" font-weight="700">Stage 3 · 8 cm cells</text>
+<text x="28" y="209.5" font-size="13" fill="#1f2a2a">entrance</text>
+<text x="28" y="231.5" font-size="13" fill="#1f2a2a">block 1</text>
+<text x="28" y="253.5" font-size="13" fill="#1f2a2a">block 2</text>
+<text x="28" y="275.5" font-size="13" fill="#1f2a2a">block 3</text>
+<text x="28" y="297.5" font-size="13" fill="#1f2a2a">block 4</text>
+<text x="28" y="319.5" font-size="13" fill="#1f2a2a">block 5</text>
+<text x="28" y="341.5" font-size="13" fill="#1f2a2a">block 6</text>
+<line x1="16" y1="349" x2="362" y2="349" stroke="#e2d9ca"/>
+<text x="16" y="364" font-size="13" fill="#1f2a2a" font-weight="700">Stage 4 · 16 cm cells</text>
+<text x="28" y="385.5" font-size="13" fill="#1f2a2a">entrance</text>
+<text x="28" y="407.5" font-size="13" fill="#1f2a2a">block 1</text>
+<text x="28" y="429.5" font-size="13" fill="#1f2a2a">output</text>
+<text x="362" y="474" font-size="13" fill="#566262" text-anchor="end">% of an object's rows named right</text>
+<line x1="145.3" y1="117" x2="148.3" y2="117" stroke="#9aa5a3" stroke-width="6" stroke-linecap="round"/>
+<circle cx="175.2" cy="111" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="170.7" y="112" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M174.0314 116.5 L180.0314 127.5 L168.0314 127.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<line x1="145.8" y1="139" x2="149.3" y2="139" stroke="#9aa5a3" stroke-width="6" stroke-linecap="round"/>
+<circle cx="192.1" cy="133" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="191.2" y="134" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M192.3338 138.5 L198.3338 149.5 L186.3338 149.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<line x1="142.1" y1="161" x2="146.7" y2="161" stroke="#9aa5a3" stroke-width="6" stroke-linecap="round"/>
+<circle cx="211.9" cy="155" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="205.2" y="156" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M211.8662 160.5 L217.8662 171.5 L205.8662 171.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<line x1="142.4" y1="205" x2="146.2" y2="205" stroke="#9aa5a3" stroke-width="6" stroke-linecap="round"/>
+<circle cx="201.9" cy="199" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="195.2" y="200" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M202.8872 204.5 L208.8872 215.5 L196.8872 215.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<line x1="135.6" y1="227" x2="138.9" y2="227" stroke="#9aa5a3" stroke-width="6" stroke-linecap="round"/>
+<circle cx="248" cy="221" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="242.5" y="222" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M248.2988 226.5 L254.2988 237.5 L242.2988 237.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<line x1="135.8" y1="249" x2="139.8" y2="249" stroke="#9aa5a3" stroke-width="6" stroke-linecap="round"/>
+<circle cx="266.1" cy="243" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="260.3" y="244" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M266.183 248.5 L272.183 259.5 L260.183 259.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<line x1="138.8" y1="271" x2="142.9" y2="271" stroke="#9aa5a3" stroke-width="6" stroke-linecap="round"/>
+<circle cx="278.6" cy="265" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="271.8" y="266" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M278.70439999999996 270.5 L284.70439999999996 281.5 L272.70439999999996 281.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<line x1="138.2" y1="293" x2="142.4" y2="293" stroke="#9aa5a3" stroke-width="6" stroke-linecap="round"/>
+<circle cx="297.4" cy="287" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="293.5" y="288" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M296.81 292.5 L302.81 303.5 L290.81 303.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<line x1="137.9" y1="315" x2="142.7" y2="315" stroke="#9aa5a3" stroke-width="6" stroke-linecap="round"/>
+<circle cx="315.7" cy="309" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="314.3" y="310" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M317.5724 314.5 L323.5724 325.5 L311.5724 325.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<line x1="137.7" y1="337" x2="141.8" y2="337" stroke="#9aa5a3" stroke-width="6" stroke-linecap="round"/>
+<circle cx="328.4" cy="331" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="326.7" y="332" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M328.86379999999997 336.5 L334.86379999999997 347.5 L322.86379999999997 347.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<line x1="132.3" y1="381" x2="137.8" y2="381" stroke="#9aa5a3" stroke-width="6" stroke-linecap="round"/>
+<circle cx="326.7" cy="375" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="324.7" y="376" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M326.5514 380.5 L332.5514 391.5 L320.5514 391.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<line x1="133.4" y1="403" x2="137" y2="403" stroke="#9aa5a3" stroke-width="6" stroke-linecap="round"/>
+<circle cx="339.2" cy="397" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="335.6" y="398" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M339.86 402.5 L345.86 413.5 L333.86 413.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<line x1="134.5" y1="425" x2="140.2" y2="425" stroke="#9aa5a3" stroke-width="6" stroke-linecap="round"/>
+<circle cx="339.4" cy="419" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="335.6" y="420" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M340.0322 424.5 L346.0322 435.5 L334.0322 435.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+</svg>
