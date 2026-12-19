@@ -13,8 +13,8 @@ import { listSiteFiles, readPage, resolveToFile, siteRoot } from "./site-files.m
 const page = `${POST_5}/index.html`;
 const document = readPage(page);
 /**
- * The bundles expected under bundles/shapes/ (file names without .pcv). EDITOR: complete this list
- * once the made-up chair's shapes exist; it is empty while the page holds only placeholders.
+ * The bundles expected under bundles/shapes/ (file names without .pcv): one made-up chair at five
+ * cell sizes, and the same chair coloured by a read-out at four depths.
  */
 const MADE_UP_SHAPES = ["cells-0", "cells-1", "cells-2", "cells-3", "cells-4", "readout"];
 
@@ -94,7 +94,7 @@ describe("blog post, part 5", () => {
     for (const number of [1, 2, 3, 4]) {
       assert.ok(links.some((href) => href.startsWith(`../point-cloud-classifier-part-${number}/`)));
     }
-    assert.equal(links.filter((href) => /part-[6-9]/.test(href)).length, 0);
+    assert.equal(links.filter((href) => /part-[7-9]/.test(href)).length, 0);
   });
 
   test("the page keeps to the series' plain words and uses no dash as punctuation", () => {

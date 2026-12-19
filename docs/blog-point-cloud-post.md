@@ -125,13 +125,25 @@ and `tests/blog-post-part-4.test.mjs` checks them like part 3's test. Part 3's "
 
 Part 5, at `site/blog/point-cloud-classifier-part-5/`, is what each layer does: a plain read-out fitted at 13 places in the
 network, the switch-offs (attention, erased content, position codes, near against far rows) and how alike an object's rows
-become. It shows no real scan. Its `<pc-view>` shapes are placeholders until the made-up chair's bundles exist: the
-`MADE_UP_SHAPES` constant in `tests/blog-post-part-5.test.mjs` lists the bundles expected under `bundles/shapes/`. Its three
+become. It shows no real scan. Its `<pc-view>` shapes show one made-up chair, drawn by code: at five cell sizes, and coloured by a read-out
+at four depths. The `MADE_UP_SHAPES` constant in `tests/blog-post-part-5.test.mjs` lists the bundles under `bundles/shapes/`. Its three
 figures are drawn by `tools/blog-figures/build.mjs`: `readout-along-depth.svg` comes from `part-5-inputs.json`,
 `switch-offs.svg` from `part-5-inputs-switch.json` and `rows-agree.svg` from `part-5-inputs-rows.json`. The files hold
 aggregate accuracies and shares only, with results-registry ids by the registry's stem rule (runs 2 and 3 add `-copy-1` and
 `-copy-2`). Every figure has a "Table view", and `tests/blog-post-part-5.test.mjs` checks them like part 4's test. Part 4's
 "Next" paragraph links to part 5.
+
+## Part 6
+
+Part 6, at `site/blog/point-cloud-classifier-part-6/`, is what makes a chair a chair: made-up cartoon shapes for every class,
+the chair's back raised step by step, clouds with nothing in them, counts of edits on real test scans, attention cut between a
+made-up back plate and the rest, and one direction added to the rows. It shows no real scan: real scans enter only as counts.
+Its eight `<pc-view>` shapes are the eight bundles under `bundles/shapes/` (the chair at three back heights and in five
+variants); the 15 cartoon stills are plain images. Its three figures are drawn by `tools/blog-figures/build.mjs`: `back-height.svg` from
+`part-6-inputs-back.json`, `real-edits.svg` from `part-6-inputs-edits.json` and `push.svg` from `part-6-inputs-push.json`. The
+files hold counts and shares only, with results-registry ids by the registry's stem rule (runs 2 and 3 add `-copy-1` and
+`-copy-2`). Every figure has a "Table view", and `tests/blog-post-part-6.test.mjs` checks them like part 5's test. Part 5's
+"Next" paragraph links to part 6.
 
 ## Refreshing the explorer
 

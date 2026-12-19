@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 610" width="380" height="610" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+<title>Taking away what is above the seat turns real chairs into tables; a back plate turns real tables into chairs</title>
+<desc>Share of real test objects whose answer changes after an edit, in three training runs; hollow markers are controls of the same size. Chairs without what is above the seat are named table by about 70 to 92 per cent, with the surroundings kept by about 31 to 47 per cent; the controls by almost none. Without what is below the seat almost no chair changes. Sofas without what is above the seat stay sofas in at most 1 of 38 objects with only the object, against about 88 per cent for the control. A made-up back plate on a real table makes 0 to 4 per cent of tables chairs at 0.25 of the top's short side and 73 to 77 per cent at 1.2; the four controls change almost none.</desc>
+<style>@media (prefers-color-scheme: dark) {[fill="#ffffff"]{fill:#152424}[stroke="#ffffff"]{stroke:#152424}[fill="#1f2a2a"]{fill:#eef3ef}[stroke="#1f2a2a"]{stroke:#eef3ef}[fill="#566262"]{fill:#a9bab6}[stroke="#566262"]{stroke:#a9bab6}[fill="#e2d9ca"]{fill:#2b4040}[stroke="#e2d9ca"]{stroke:#2b4040}[fill="#f3eee5"]{fill:#1c2f2f}[stroke="#f3eee5"]{stroke:#1c2f2f}[fill="#d6cfc3"]{fill:#5f7473}[stroke="#d6cfc3"]{stroke:#5f7473}[fill="#b8ad9c"]{fill:#8a8174}[stroke="#b8ad9c"]{stroke:#8a8174}[fill="#9aa5a3"]{fill:#6f7f7c}[stroke="#9aa5a3"]{stroke:#6f7f7c}[fill="#eef7f5"]{fill:#143b37}[stroke="#eef7f5"]{stroke:#143b37}[fill="#d7efe9"]{fill:#1a4540}[stroke="#d7efe9"]{stroke:#1a4540}[fill="#fbe3d6"]{fill:#3d2216}[stroke="#fbe3d6"]{stroke:#3d2216}[fill="#00897b"]{fill:#2bb3a3}[stroke="#00897b"]{stroke:#2bb3a3}[fill="#d9622b"]{fill:#f0855a}[stroke="#d9622b"]{stroke:#f0855a}[fill="#6a4ce2"]{fill:#a594f2}[stroke="#6a4ce2"]{stroke:#a594f2}[fill="#c0392b"]{fill:#ef6b5e}[stroke="#c0392b"]{stroke:#ef6b5e}}</style>
+<rect width="380" height="610" fill="#ffffff"/>
+<circle cx="22" cy="20" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<text x="36" y="24.5" font-size="13" fill="#1f2a2a">first run</text>
+<rect x="121" y="15" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<text x="140" y="24.5" font-size="13" fill="#1f2a2a">second run</text>
+<path d="M230 13.5 L236 24.5 L224 24.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<text x="244" y="24.5" font-size="13" fill="#1f2a2a">third run</text>
+<text x="16" y="57" font-size="13" fill="#1f2a2a" font-weight="700">Real chairs named table</text>
+<line x1="150" y1="66" x2="150" y2="198" stroke="#e2d9ca"/>
+<text x="150" y="215" font-size="13" fill="#566262" text-anchor="middle">0</text>
+<line x1="203" y1="66" x2="203" y2="198" stroke="#e2d9ca"/>
+<text x="203" y="215" font-size="13" fill="#566262" text-anchor="middle">25</text>
+<line x1="256" y1="66" x2="256" y2="198" stroke="#e2d9ca"/>
+<text x="256" y="215" font-size="13" fill="#566262" text-anchor="middle">50</text>
+<line x1="309" y1="66" x2="309" y2="198" stroke="#e2d9ca"/>
+<text x="309" y="215" font-size="13" fill="#566262" text-anchor="middle">75</text>
+<line x1="362" y1="66" x2="362" y2="198" stroke="#e2d9ca"/>
+<text x="362" y="215" font-size="13" fill="#566262" text-anchor="middle">100</text>
+<text x="16" y="81.5" font-size="13" fill="#1f2a2a">above removed</text>
+<circle cx="301.4" cy="71" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="313.5" y="72" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M345.2631578947369 76.5 L351.2631578947369 87.5 L339.2631578947369 87.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<text x="16" y="103.5" font-size="13" fill="#1f2a2a">control: random</text>
+<circle cx="150" cy="93" r="5.5" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<rect x="145" y="94" width="10" height="10" fill="#ffffff" stroke="#d9622b" stroke-width="2"/>
+<path d="M152.78947368421052 98.5 L158.78947368421052 109.5 L146.78947368421052 109.5 Z" fill="#ffffff" stroke="#6a4ce2" stroke-width="2"/>
+<text x="16" y="125.5" font-size="13" fill="#1f2a2a">above, with surroundings</text>
+<circle cx="229.8" cy="115" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="211.1" y="116" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M250.56410256410257 120.5 L256.56410256410254 131.5 L244.56410256410257 131.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<text x="16" y="147.5" font-size="13" fill="#1f2a2a">control: random</text>
+<circle cx="152.8" cy="137" r="5.5" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<rect x="145" y="138" width="10" height="10" fill="#ffffff" stroke="#d9622b" stroke-width="2"/>
+<path d="M150 142.5 L156 153.5 L144 153.5 Z" fill="#ffffff" stroke="#6a4ce2" stroke-width="2"/>
+<text x="16" y="169.5" font-size="13" fill="#1f2a2a">below removed</text>
+<circle cx="157.4" cy="159" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="145" y="160" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M157.57142857142858 164.5 L163.57142857142858 175.5 L151.57142857142858 175.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<text x="16" y="191.5" font-size="13" fill="#1f2a2a">control: random</text>
+<circle cx="150" cy="181" r="5.5" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<rect x="145" y="182" width="10" height="10" fill="#ffffff" stroke="#d9622b" stroke-width="2"/>
+<path d="M153.78571428571428 186.5 L159.78571428571428 197.5 L147.78571428571428 197.5 Z" fill="#ffffff" stroke="#6a4ce2" stroke-width="2"/>
+<text x="16" y="241" font-size="13" fill="#1f2a2a" font-weight="700">Real sofas still named sofa</text>
+<line x1="150" y1="250" x2="150" y2="338" stroke="#e2d9ca"/>
+<text x="150" y="355" font-size="13" fill="#566262" text-anchor="middle">0</text>
+<line x1="203" y1="250" x2="203" y2="338" stroke="#e2d9ca"/>
+<text x="203" y="355" font-size="13" fill="#566262" text-anchor="middle">25</text>
+<line x1="256" y1="250" x2="256" y2="338" stroke="#e2d9ca"/>
+<text x="256" y="355" font-size="13" fill="#566262" text-anchor="middle">50</text>
+<line x1="309" y1="250" x2="309" y2="338" stroke="#e2d9ca"/>
+<text x="309" y="355" font-size="13" fill="#566262" text-anchor="middle">75</text>
+<line x1="362" y1="250" x2="362" y2="338" stroke="#e2d9ca"/>
+<text x="362" y="355" font-size="13" fill="#566262" text-anchor="middle">100</text>
+<text x="16" y="265.5" font-size="13" fill="#1f2a2a">above removed</text>
+<circle cx="150" cy="255" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="150.6" y="256" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M150 260.5 L156 271.5 L144 271.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<text x="16" y="287.5" font-size="13" fill="#1f2a2a">control: random</text>
+<circle cx="339.7" cy="277" r="5.5" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<rect x="329.1" y="278" width="10" height="10" fill="#ffffff" stroke="#d9622b" stroke-width="2"/>
+<path d="M339.08108108108104 282.5 L345.08108108108104 293.5 L333.08108108108104 293.5 Z" fill="#ffffff" stroke="#6a4ce2" stroke-width="2"/>
+<text x="16" y="309.5" font-size="13" fill="#1f2a2a">above, with surroundings</text>
+<circle cx="226.1" cy="299" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="188.5" y="300" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M190.10810810810813 304.5 L196.10810810810813 315.5 L184.10810810810813 315.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<text x="16" y="331.5" font-size="13" fill="#1f2a2a">control: random</text>
+<circle cx="356.6" cy="321" r="5.5" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<rect x="329.8" y="322" width="10" height="10" fill="#ffffff" stroke="#d9622b" stroke-width="2"/>
+<path d="M350.5405405405405 326.5 L356.5405405405405 337.5 L344.5405405405405 337.5 Z" fill="#ffffff" stroke="#6a4ce2" stroke-width="2"/>
+<text x="16" y="381" font-size="13" fill="#1f2a2a" font-weight="700">Real tables named chair, with a plate added</text>
+<line x1="150" y1="390" x2="150" y2="566" stroke="#e2d9ca"/>
+<text x="150" y="583" font-size="13" fill="#566262" text-anchor="middle">0</text>
+<line x1="203" y1="390" x2="203" y2="566" stroke="#e2d9ca"/>
+<text x="203" y="583" font-size="13" fill="#566262" text-anchor="middle">25</text>
+<line x1="256" y1="390" x2="256" y2="566" stroke="#e2d9ca"/>
+<text x="256" y="583" font-size="13" fill="#566262" text-anchor="middle">50</text>
+<line x1="309" y1="390" x2="309" y2="566" stroke="#e2d9ca"/>
+<text x="309" y="583" font-size="13" fill="#566262" text-anchor="middle">75</text>
+<line x1="362" y1="390" x2="362" y2="566" stroke="#e2d9ca"/>
+<text x="362" y="583" font-size="13" fill="#566262" text-anchor="middle">100</text>
+<text x="16" y="405.5" font-size="13" fill="#1f2a2a">plate at 0.25</text>
+<circle cx="158.3" cy="395" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="149.5" y="396" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M150 400.5 L156 411.5 L144 411.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<text x="16" y="427.5" font-size="13" fill="#1f2a2a">plate at 0.5</text>
+<circle cx="174.9" cy="417" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="194.6" y="418" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M158.31372549019608 422.5 L164.31372549019608 433.5 L152.31372549019608 433.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<text x="16" y="449.5" font-size="13" fill="#1f2a2a">plate at 0.8</text>
+<circle cx="220.7" cy="439" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="244.2" y="440" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M220.66666666666669 444.5 L226.66666666666669 455.5 L214.66666666666669 455.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<text x="16" y="471.5" font-size="13" fill="#1f2a2a">plate at 1.2</text>
+<circle cx="303.8" cy="461" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<rect x="302.9" y="462" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<path d="M312.11764705882354 466.5 L318.11764705882354 477.5 L306.11764705882354 477.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<text x="16" y="493.5" font-size="13" fill="#1f2a2a">control: below</text>
+<circle cx="150" cy="483" r="5.5" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<rect x="145" y="484" width="10" height="10" fill="#ffffff" stroke="#d9622b" stroke-width="2"/>
+<path d="M154.15686274509804 488.5 L160.15686274509804 499.5 L148.15686274509804 499.5 Z" fill="#ffffff" stroke="#6a4ce2" stroke-width="2"/>
+<text x="16" y="515.5" font-size="13" fill="#1f2a2a">control: flat</text>
+<circle cx="154.2" cy="505" r="5.5" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<rect x="145" y="506" width="10" height="10" fill="#ffffff" stroke="#d9622b" stroke-width="2"/>
+<path d="M150 510.5 L156 521.5 L144 521.5 Z" fill="#ffffff" stroke="#6a4ce2" stroke-width="2"/>
+<text x="16" y="537.5" font-size="13" fill="#1f2a2a">control: scattered</text>
+<circle cx="154.2" cy="527" r="5.5" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<rect x="145" y="528" width="10" height="10" fill="#ffffff" stroke="#d9622b" stroke-width="2"/>
+<path d="M150 532.5 L156 543.5 L144 543.5 Z" fill="#ffffff" stroke="#6a4ce2" stroke-width="2"/>
+<text x="16" y="559.5" font-size="13" fill="#1f2a2a">control: dropped</text>
+<circle cx="154.2" cy="549" r="5.5" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<rect x="145" y="550" width="10" height="10" fill="#ffffff" stroke="#d9622b" stroke-width="2"/>
+<path d="M150 554.5 L156 565.5 L144 565.5 Z" fill="#ffffff" stroke="#6a4ce2" stroke-width="2"/>
+<text x="362" y="600" font-size="13" fill="#566262" text-anchor="end">% of the objects that each run names right before the edit</text>
+</svg>

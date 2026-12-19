@@ -8,6 +8,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { backHeightFigure } from "./back-height.mjs";
 import { answersChangedFigure } from "./answers-changed.mjs";
 import { archIdeaFigure } from "./arch-idea.mjs";
 import { classChart } from "./class-chart.mjs";
@@ -23,6 +24,8 @@ import { creditByZoneFigure } from "./credit-by-zone.mjs";
 import { igPathFigure } from "./ig-path.mjs";
 import { modelDiagram } from "./model.mjs";
 import { problemFigure } from "./problem.mjs";
+import { pushFigure } from "./push.mjs";
+import { realEditsFigure } from "./real-edits.mjs";
 import { readoutAlongDepthFigure } from "./readout-along-depth.mjs";
 import { rowsAgreeFigure } from "./rows-agree.mjs";
 import { switchOffsFigure } from "./switch-offs.mjs";
@@ -118,6 +121,10 @@ export const FIGURES_4 = "assets/img/blog/point-cloud-classifier-part-4";
 export const POST_5 = "blog/point-cloud-classifier-part-5";
 export const FIGURES_5 = "assets/img/blog/point-cloud-classifier-part-5";
 
+/** Part 6 and its figures; they come from the three part-6-inputs files alone. */
+export const POST_6 = "blog/point-cloud-classifier-part-6";
+export const FIGURES_6 = "assets/img/blog/point-cloud-classifier-part-6";
+
 /** @returns {Record<string, string>} every part-3 figure's file name and SVG text. */
 export function buildPart3Figures() {
   // Two files, so that neither grows past the repo's length limit: edits to the rows, then edits to the scene.
@@ -172,6 +179,17 @@ export function buildPart5Figures() {
   };
 }
 
+/** @returns {Record<string, string>} every part-6 figure's file name and SVG text. */
+export function buildPart6Figures() {
+  // Three files, so that none grows past the repo's length limit: the back's height, the real edits, the push.
+  const read = (name) => JSON.parse(readFileSync(path.join(here, name), "utf8"));
+  return {
+    "back-height.svg": backHeightFigure(read("part-6-inputs-back.json")),
+    "real-edits.svg": realEditsFigure(read("part-6-inputs-edits.json")),
+    "push.svg": pushFigure(read("part-6-inputs-push.json")),
+  };
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const [folder, figures] of [
     [FIGURES, buildFigures()],
@@ -179,6 +197,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     [FIGURES_3, buildPart3Figures()],
     [FIGURES_4, buildPart4Figures()],
     [FIGURES_5, buildPart5Figures()],
+    [FIGURES_6, buildPart6Figures()],
   ]) {
     for (const [name, svg] of Object.entries(figures)) {
       writeFileSync(path.join(siteRoot, folder, name), svg);

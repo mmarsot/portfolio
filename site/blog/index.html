@@ -84,6 +84,34 @@
           </li>
           <li class="post-card">
             <div>
+              <p class="badge">First version · part 6</p>
+              <h3>
+                <a href="point-cloud-classifier-part-6/"
+                  >Explaining a 3D point-cloud classifier, part 6: what makes a chair a chair</a
+                >
+              </h3>
+              <p>
+                No single rule makes a chair. A made-up chair that stands the right way up is named chair once
+                its back rises high enough, but an upside-down chair needs all its parts, and "table" is the
+                answer to what the network does not recognise. Tested on made-up shapes, on real scans by
+                counts, and by edits inside the network, on three training runs.
+              </p>
+              <p class="post-meta">First version, December 2026.</p>
+            </div>
+            <figure class="post-figure">
+              <img
+                src="../assets/img/blog/point-cloud-classifier-part-6/back-height.svg"
+                width="380"
+                height="288"
+                alt="How many of 10 draws of a made-up chair each of three training runs calls chair as its back is raised from 0 to 60 centimetres: none up to 10 centimetres, all from 20 to 30 centimetres."
+              />
+              <figcaption>
+                A made-up chair becomes a chair when its back is tall enough, in three training runs.
+              </figcaption>
+            </figure>
+          </li>
+          <li class="post-card">
+            <div>
               <p class="badge">First version · part 5</p>
               <h3>
                 <a href="point-cloud-classifier-part-5/"
@@ -220,10 +248,10 @@
           <li class="post-card post-in-progress">
             <div>
               <p class="badge badge-wip">In progress · next in the series</p>
-              <h3>Explaining a 3D point-cloud classifier, part 6: what makes a chair a chair</h3>
+              <h3>Explaining a 3D point-cloud classifier, part 7: using the findings</h3>
               <p>
-                Stage 3 is where the class is worked out. Which rows read which, and what makes a chair, a
-                look inside that stage.
+                Part 6 asked what the network needs to call something a chair. Part 7 uses it on the
+                surroundings and on training.
               </p>
               <p class="post-meta">No page yet: this card turns into a link when the post is published.</p>
             </div>
@@ -235,8 +263,7 @@
                 alt="A chair drawn as a point cloud. Points on the backrest are coloured coral, for high importance; the floor and seat are teal, for low importance."
               />
               <figcaption>
-                Illustration drawn for this page, not a result: the kind of map part 4 checks. The next part
-                looks inside the network.
+                Illustration drawn for this page, not a result: the kind of map part 4 checks.
               </figcaption>
             </figure>
           </li>
