@@ -10,7 +10,7 @@ classifier: the errors of three trainings, where the mistakes are, the feature
 space layer by layer (the project's layer viewer embedded in the page, then
 four edge cases followed through the layers), and whether its confidence warns
 you. [Part 3](#part-3) edits the input and counts the
-answers that change. Later parts add attributions.
+answers that change. [Part 4](#part-4) tests heatmaps, and [part 5](#part-5) looks at what each layer does.
 
 ## What the post is made of
 
