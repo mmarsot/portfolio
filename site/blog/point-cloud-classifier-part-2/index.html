@@ -2,20 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <!-- The built layer viewer may load nothing from another origin; the browser enforces it. -->
+    <!-- The built layer viewer and the object viewers may load nothing from another origin; the browser enforces it. -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Explaining a point-cloud classifier, part 2 · Mathieu Marsot</title>
+    <title>Point-cloud classifier, part 2: checking it · Mathieu Marsot</title>
     <meta
       name="description"
-      content="Part 2 of a series on explaining a 3D point-cloud classifier: the feature space, layer by layer, before and after fine-tuning, in an interactive viewer."
+      content="Part 2 of a series on a 3D point-cloud classifier: where its mistakes are, where the classes come apart in the network, and whether its confidence is honest."
     />
     <!-- Link previews need absolute URLs, the one exception to relative paths (AGENTS.md). -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Explaining a point-cloud classifier, part 2 · Mathieu Marsot" />
+    <meta property="og:title" content="Point-cloud classifier, part 2: checking it · Mathieu Marsot" />
     <meta
       property="og:description"
-      content="Part 2 of a series on explaining a 3D point-cloud classifier: the feature space, layer by layer, before and after fine-tuning, in an interactive viewer."
+      content="Part 2 of a series on a 3D point-cloud classifier: where its mistakes are, where the classes come apart in the network, and whether its confidence is honest."
     />
     <meta
       property="og:url"
@@ -33,9 +33,13 @@
     <link rel="stylesheet" href="../../assets/css/post.css" />
     <link rel="stylesheet" href="../../assets/css/explorer.css" />
     <link rel="stylesheet" href="../../assets/css/layer-viewer.css" />
+    <link rel="stylesheet" href="../../assets/css/pc-view.css" />
+    <link rel="stylesheet" href="../../assets/css/pc-view-palette.css" />
     <link rel="stylesheet" href="../../assets/css/identity.css" />
-    <!-- Built from the pointcloud-xai layer viewer; see assets/js/pointcloud-layers/README.md. -->
+    <!-- Built from the study's layer viewer; see assets/js/pointcloud-layers/README.md. -->
     <script type="module" src="../../assets/js/pointcloud-layers/layers.js"></script>
+    <!-- The orbitable object viewers of the edge cases; see assets/js/pc-view/README.md. -->
+    <script type="module" src="../../assets/js/pc-view/pc-view.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -55,35 +59,778 @@
 
     <main id="main">
       <section class="hero page-width" aria-labelledby="page-title">
-        <p class="badge badge-wip">Draft · part 2 of a series</p>
-        <h1 id="page-title">Explaining a 3D point-cloud classifier, part 2: understanding the classifier</h1>
+        <p class="badge" data-r-skip>First version · part 2 of a series</p>
+        <h1 id="page-title" data-r-skip>
+          Explaining a 3D point-cloud classifier, part 2: checking the classifier
+        </h1>
         <p class="lead">
-          <a href="../point-cloud-classifier-part-1/">Part 1</a> set the stage: the
-          <a href="https://arxiv.org/abs/2603.03283">Utonia-small</a> encoder with a small head, fine-tuned on
-          the three variants of <a href="https://arxiv.org/abs/1908.04616">ScanObjectNN</a>. This part opens
-          the model, starting with the comparison part 1 announced: the same encoder kept frozen, with only
-          the head trained, against the fine-tuned one. Part 1's caveat holds here too: the encoder saw the
-          test shapes, without their labels, during pretraining.
+          The classifier of <a href="../point-cloud-classifier-part-1/"><span data-r-skip>part 1</span></a> is
+          right nine times in ten. Where does the tenth go, where in the network do the classes come apart,
+          and does the model know when it is wrong? The mistakes sit in a few pairs of look-alike classes, and
+          three trainings with the same score make different mistakes. After fine-tuning, the classes are
+          already separated at the fourth of the encoder's five stages. And a high confidence does not mean
+          the answer is right: most mistakes are made with more than <span data-r-skip>90 %</span> confidence.
+          Two cheap fixes make the confidence more honest. Neither finds the mistakes.
         </p>
         <nav class="page-nav" aria-label="This post">
-          <a href="#feature-space">Feature space</a> <a href="#edge-cases">Edge cases</a>
+          <a href="#recap" data-r-skip>From part 1</a> <a href="#three-trainings">Three trainings</a>
+          <a href="#mistakes">Where the mistakes are</a> <a href="#feature-space">In the network</a>
+          <a href="#edge-cases">Four odd objects</a> <a href="#confidence">Does it know?</a>
+          <a href="#limits">Limits</a> <a href="#next">Next</a> <a href="#glossary">Glossary</a>
           <a href="#references">References</a>
         </nav>
       </section>
 
-      <section id="feature-space" class="section page-width post" aria-labelledby="feature-space-title">
-        <h2 id="feature-space-title">Feature-space investigation</h2>
+      <section id="recap" class="section page-width post" aria-labelledby="recap-title">
+        <h2 id="recap-title" data-r-skip>What you need from part 1</h2>
+        <ul>
+          <li>
+            <strong>A scan becomes rows.</strong> The network does not read points. It reads one row of
+            numbers for each filled cell of a grid laid over the object (<a
+              href="../point-cloud-classifier-part-1/#processing"
+              >from scan to network input</a
+            >).
+          </li>
+          <li>
+            <strong>The network is an encoder plus a head.</strong> The encoder has five stages, numbered
+            <span data-r-skip>0 to 4</span>; a small head turns its output into one score per class (<a
+              href="../point-cloud-classifier-part-1/#model"
+              >the model</a
+            >).
+          </li>
+          <li>
+            <strong>Two ways to train it.</strong> In the
+            <span class="term"
+              >frozen<button
+                class="term-mark"
+                type="button"
+                aria-describedby="term-frozen"
+                aria-label="What is frozen?"
+              >
+                ?</button
+              ><span id="term-frozen" class="term-def" role="tooltip"
+                ><strong>frozen</strong>: the pretrained encoder is kept as it is and only the small head is
+                trained.</span
+              ></span
+            >
+            network only the head is trained; in the
+            <span class="term"
+              >fine-tuned<button
+                class="term-mark"
+                type="button"
+                aria-describedby="term-fine-tuned"
+                aria-label="What is fine-tuned?"
+              >
+                ?</button
+              ><span id="term-fine-tuned" class="term-def" role="tooltip"
+                ><strong>fine-tuned</strong>: the encoder and the head are trained together.</span
+              ></span
+            >
+            network everything is (<a href="../point-cloud-classifier-part-1/#training">training</a>).
+          </li>
+          <li>
+            <strong>Two sets of objects.</strong> The
+            <span data-r="n-validation-objects-obj-bg">348</span> validation objects chose when to stop
+            training, and <span data-r-skip>section 5</span> tunes its fixes on them. The
+            <span data-r="n-test-objects-obj-bg">581</span> test objects give the scores.
+          </li>
+        </ul>
+        <p class="note">
+          <strong data-r-skip>Part 1's caveat holds here.</strong> The
+          <a href="https://arxiv.org/abs/2603.03283">Utonia</a> encoder saw the test shapes, without their
+          labels, during pretraining. So the scores below may be a little better than on shapes the encoder
+          never saw. I cannot measure by how much. Everything below uses the with-background variant of the
+          <a href="https://arxiv.org/abs/1908.04616">ScanObjectNN</a> dataset (OBJ_BG: each scan keeps the
+          surroundings the scanner caught around the object), except where I say object only (OBJ_ONLY) or
+          hardest variant (<span data-r-skip>PB_T50_RS</span>). Those surroundings are not just noise: a later
+          part shows the network uses them.
+        </p>
+      </section>
+
+      <section id="three-trainings" class="section page-width post" aria-labelledby="three-trainings-title">
+        <h2 id="three-trainings-title">1 · Three trainings, the same score, different mistakes</h2>
         <p>
-          <strong>Where does the model lose track of a box?</strong> To find out, look at its feature space:
-          at each layer, the network describes every object by a long list of numbers, and objects with
-          similar lists are, to the network, similar objects. The viewer below flattens each layer's lists
-          into a map, one dot per test object. Step through the layers, and switch between the network before
-          and after fine-tuning.
+          I trained the same recipe three times, changing only the random numbers that start a training. Each
+          training run gets <span data-r="test-errors-with-background-per-copy">53</span> of the
+          <span data-r="n-test-objects-obj-bg">581</span> test objects wrong, which is
+          <span data-r="acc-test-with-background">90.9 %</span> right. The identical count is a coincidence.
+          The runs do not make the same mistakes.
+        </p>
+        <p>
+          Only <span data-r="errors-shared-by-all-three-copies">25</span> objects are wrong in all three runs.
+          In all, <span data-r="errors-by-any-copy">86</span> objects are wrong in at least one:
+          <span data-r="errors-wrong-in-1-copies">38</span> in one run only,
+          <span data-r="errors-wrong-in-2-copies">23</span> in two. So fewer than half of one run's
+          <span data-r="test-errors-with-background-per-copy">53</span> mistakes (<span
+            data-r="errors-shared-by-all-three-copies"
+            >25</span
+          >
+          of <span data-r="test-errors-with-background-per-copy">53</span>,
+          <span data-r="share-of-errors-shared-by-all-three">47 %</span>) are shared by all three runs.
+        </p>
+        <figure class="post-figure">
+          <img
+            src="../../assets/img/blog/point-cloud-classifier-part-2/error-overlap.svg"
+            width="520"
+            height="262"
+            alt="A bar of all 581 test objects: 495 never wrong, then a zoomed bar of the 86 objects wrong somewhere: 38 in one training run, 23 in two and 25 in all three. Fewer than half of one run&#x27;s 53 mistakes are shared by all three."
+          />
+          <figcaption>
+            Three training runs of the same recipe each get
+            <span data-r="test-errors-with-background-per-copy">53</span> of the
+            <span data-r="n-test-objects-obj-bg">581</span> test objects wrong, yet only
+            <span data-r="errors-shared-by-all-three-copies">25</span> objects are wrong in all three. The
+            lower bar zooms in on the <span data-r="errors-by-any-copy">86</span> objects that at least one
+            run gets wrong.
+          </figcaption>
+        </figure>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-scroll">
+            <table class="data-table">
+              <caption>
+                Test objects by the number of training runs that get them wrong
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Group</th>
+                  <th scope="col">Test objects</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Wrong in no run</th>
+                  <td><span data-r="errors-wrong-in-no-copies">495</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Wrong in exactly one run</th>
+                  <td><span data-r="errors-wrong-in-1-copies">38</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Wrong in exactly two runs</th>
+                  <td><span data-r="errors-wrong-in-2-copies">23</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Wrong in all three runs</th>
+                  <td><span data-r="errors-shared-by-all-three-copies">25</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Wrong in at least one run</th>
+                  <td><span data-r="errors-by-any-copy">86</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">All test objects</th>
+                  <td><span data-r="n-test-objects-obj-bg">581</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            One line: <span data-r="n-test-objects-obj-bg">581</span> test objects, three training runs. Each
+            run gets <span data-r="test-errors-with-background-per-copy">53</span> objects wrong;
+            <span data-r="errors-shared-by-all-three-copies">25</span> of them,
+            <span data-r="share-of-errors-shared-by-all-three">47 %</span>, are wrong in all three runs.
+          </p>
+        </details>
+        <p>
+          What does that mean for you? One run's list of mistakes mixes two things: objects that are hard for
+          this recipe, and bad luck in that training. A score cannot tell them apart. If you can, train more
+          than once and study the mistakes that come back. Most of this page uses the first training run,
+          because the other analyses were only run on it. When a number was repeated on all three, I say so.
+          Read a number from one run as an example, not as a property of the recipe.
         </p>
         <p class="note">
-          A map is a guide, not a measurement. UMAP tries to keep neighbours together but stretches distances,
-          so two groups far apart on the map are not necessarily far apart for the network. Every number in
-          this section is computed on the full features, never on the map.
+          <strong>How this could be wrong.</strong> Three runs are enough to say that the mistakes differ, not
+          by how much. All three share the same data and the same pretrained encoder, so they differ less than
+          trainings on new data would.
+        </p>
+      </section>
+
+      <section id="mistakes" class="section page-width post" aria-labelledby="mistakes-title">
+        <h2 id="mistakes-title">2 · Where the mistakes are</h2>
+        <p>
+          A
+          <span class="term"
+            >confusion matrix<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-confusion-matrix"
+              aria-label="What is confusion matrix?"
+            >
+              ?</button
+            ><span id="term-confusion-matrix" class="term-def" role="tooltip"
+              ><strong>confusion matrix</strong>: a table of counts: one row per true class, one column per
+              answer.</span
+            ></span
+          >
+          shows where the mistakes go. Each row is a true class and each column is the network's answer. A
+          right answer lands on the diagonal; every other cell is a mistake. Then read the cells in pairs: a
+          cell and its mirror across the diagonal say how often two classes are swapped.
+        </p>
+        <figure class="post-figure figure-scroll">
+          <div class="figure-scroll-box">
+            <img
+              src="../../assets/img/blog/point-cloud-classifier-part-2/confusion-matrix.svg"
+              width="795"
+              height="549"
+              alt="A 15 by 15 grid of counts for the first training run: rows are the true class, columns the answer, with the right answers on the diagonal in grey and mistakes in coral. The largest mistake count is 5, table objects taken for desk. To the right, the number of test objects and the accuracy of each class in three training runs; box is lowest at 71.4 % in the first run."
+            />
+          </div>
+          <figcaption>
+            Rows are the true class and columns the answer of the first training run on the
+            <span data-r="n-test-objects-obj-bg">581</span> test objects; coral cells are mistakes. The dots
+            at the right show each class's accuracy in all three training runs.
+          </figcaption>
+        </figure>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-scroll" data-r-skip>
+            <table class="data-table">
+              <caption>
+                <span data-r="confusion-matrix-with-background">15 × 15 matrix</span>
+                of the first training run: rows are the true class, columns the answer; blank is zero
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">True class</th>
+                  <th scope="col">bag</th>
+                  <th scope="col">bin</th>
+                  <th scope="col">box</th>
+                  <th scope="col">cabinet</th>
+                  <th scope="col">chair</th>
+                  <th scope="col">desk</th>
+                  <th scope="col">display</th>
+                  <th scope="col">door</th>
+                  <th scope="col">shelf</th>
+                  <th scope="col">table</th>
+                  <th scope="col">bed</th>
+                  <th scope="col">pillow</th>
+                  <th scope="col">sink</th>
+                  <th scope="col">sofa</th>
+                  <th scope="col">toilet</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">bag</th>
+                  <td>14</td>
+                  <td></td>
+                  <td>2</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>1</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">bin</th>
+                  <td>2</td>
+                  <td>37</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>1</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">box</th>
+                  <td>1</td>
+                  <td>2</td>
+                  <td>20</td>
+                  <td>2</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>1</td>
+                  <td>1</td>
+                  <td></td>
+                  <td></td>
+                  <td>1</td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">cabinet</th>
+                  <td></td>
+                  <td></td>
+                  <td>1</td>
+                  <td>67</td>
+                  <td></td>
+                  <td></td>
+                  <td>2</td>
+                  <td>1</td>
+                  <td></td>
+                  <td>1</td>
+                  <td></td>
+                  <td></td>
+                  <td>3</td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">chair</th>
+                  <td>1</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>77</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">desk</th>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>25</td>
+                  <td></td>
+                  <td></td>
+                  <td>2</td>
+                  <td>3</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">display</th>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>3</td>
+                  <td>1</td>
+                  <td></td>
+                  <td>38</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">door</th>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>2</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>40</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">shelf</th>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>1</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>45</td>
+                  <td>3</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">table</th>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>5</td>
+                  <td></td>
+                  <td>1</td>
+                  <td></td>
+                  <td>48</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">bed</th>
+                  <td></td>
+                  <td></td>
+                  <td>1</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>18</td>
+                  <td>1</td>
+                  <td></td>
+                  <td>2</td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">pillow</th>
+                  <td>1</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>20</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">sink</th>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>2</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>22</td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">sofa</th>
+                  <td></td>
+                  <td></td>
+                  <td>1</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>41</td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">toilet</th>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>1</td>
+                  <td></td>
+                  <td>16</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <caption>
+                Test objects and accuracy of each class in each training run
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Class</th>
+                  <th scope="col">Test objects</th>
+                  <th scope="col">First run</th>
+                  <th scope="col">Second run</th>
+                  <th scope="col">Third run</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">bag</th>
+                  <td><span data-r="n-test-class-bag">17</span></td>
+                  <td><span data-r="acc-class-bag-with-background">82.4 %</span></td>
+                  <td><span data-r="acc-class-bag-with-background-copy-1">82.4 %</span></td>
+                  <td><span data-r="acc-class-bag-with-background-copy-2">82.4 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">bin</th>
+                  <td><span data-r="n-test-class-bin">40</span></td>
+                  <td><span data-r="acc-class-bin-with-background">92.5 %</span></td>
+                  <td><span data-r="acc-class-bin-with-background-copy-1">87.5 %</span></td>
+                  <td><span data-r="acc-class-bin-with-background-copy-2">90.0 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">box</th>
+                  <td><span data-r="n-test-class-box">28</span></td>
+                  <td><span data-r="acc-class-box-with-background">71.4 %</span></td>
+                  <td><span data-r="acc-class-box-with-background-copy-1">57.1 %</span></td>
+                  <td><span data-r="acc-class-box-with-background-copy-2">67.9 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">cabinet</th>
+                  <td><span data-r="n-test-class-cabinet">75</span></td>
+                  <td><span data-r="acc-class-cabinet-with-background">89.3 %</span></td>
+                  <td><span data-r="acc-class-cabinet-with-background-copy-1">93.3 %</span></td>
+                  <td><span data-r="acc-class-cabinet-with-background-copy-2">92.0 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">chair</th>
+                  <td><span data-r="n-test-class-chair">78</span></td>
+                  <td><span data-r="acc-class-chair-with-background">98.7 %</span></td>
+                  <td><span data-r="acc-class-chair-with-background-copy-1">98.7 %</span></td>
+                  <td><span data-r="acc-class-chair-with-background-copy-2">100.0 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">desk</th>
+                  <td><span data-r="n-test-class-desk">30</span></td>
+                  <td><span data-r="acc-class-desk-with-background">83.3 %</span></td>
+                  <td><span data-r="acc-class-desk-with-background-copy-1">86.7 %</span></td>
+                  <td><span data-r="acc-class-desk-with-background-copy-2">76.7 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">display</th>
+                  <td><span data-r="n-test-class-display">42</span></td>
+                  <td><span data-r="acc-class-display-with-background">90.5 %</span></td>
+                  <td><span data-r="acc-class-display-with-background-copy-1">97.6 %</span></td>
+                  <td><span data-r="acc-class-display-with-background-copy-2">95.2 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">door</th>
+                  <td><span data-r="n-test-class-door">42</span></td>
+                  <td><span data-r="acc-class-door-with-background">95.2 %</span></td>
+                  <td><span data-r="acc-class-door-with-background-copy-1">97.6 %</span></td>
+                  <td><span data-r="acc-class-door-with-background-copy-2">90.5 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">shelf</th>
+                  <td><span data-r="n-test-class-shelf">49</span></td>
+                  <td><span data-r="acc-class-shelf-with-background">91.8 %</span></td>
+                  <td><span data-r="acc-class-shelf-with-background-copy-1">91.8 %</span></td>
+                  <td><span data-r="acc-class-shelf-with-background-copy-2">91.8 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">table</th>
+                  <td><span data-r="n-test-class-table">54</span></td>
+                  <td><span data-r="acc-class-table-with-background">88.9 %</span></td>
+                  <td><span data-r="acc-class-table-with-background-copy-1">85.2 %</span></td>
+                  <td><span data-r="acc-class-table-with-background-copy-2">88.9 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">bed</th>
+                  <td><span data-r="n-test-class-bed">22</span></td>
+                  <td><span data-r="acc-class-bed-with-background">81.8 %</span></td>
+                  <td><span data-r="acc-class-bed-with-background-copy-1">90.9 %</span></td>
+                  <td><span data-r="acc-class-bed-with-background-copy-2">95.5 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">pillow</th>
+                  <td><span data-r="n-test-class-pillow">21</span></td>
+                  <td><span data-r="acc-class-pillow-with-background">95.2 %</span></td>
+                  <td><span data-r="acc-class-pillow-with-background-copy-1">95.2 %</span></td>
+                  <td><span data-r="acc-class-pillow-with-background-copy-2">100.0 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">sink</th>
+                  <td><span data-r="n-test-class-sink">24</span></td>
+                  <td><span data-r="acc-class-sink-with-background">91.7 %</span></td>
+                  <td><span data-r="acc-class-sink-with-background-copy-1">87.5 %</span></td>
+                  <td><span data-r="acc-class-sink-with-background-copy-2">91.7 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">sofa</th>
+                  <td><span data-r="n-test-class-sofa">42</span></td>
+                  <td><span data-r="acc-class-sofa-with-background">97.6 %</span></td>
+                  <td><span data-r="acc-class-sofa-with-background-copy-1">97.6 %</span></td>
+                  <td><span data-r="acc-class-sofa-with-background-copy-2">92.9 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">toilet</th>
+                  <td><span data-r="n-test-class-toilet">17</span></td>
+                  <td><span data-r="acc-class-toilet-with-background">94.1 %</span></td>
+                  <td><span data-r="acc-class-toilet-with-background-copy-1">88.2 %</span></td>
+                  <td><span data-r="acc-class-toilet-with-background-copy-2">88.2 %</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Box is the weakest class: <span data-r="acc-class-box-with-background-min-of-3">57.1 %</span> to
+            <span data-r="acc-class-box-with-background-max-of-3">71.4 %</span> across the three runs.
+            Accuracy per class for the three training runs,
+            <span data-r="n-test-objects-obj-bg">581</span> test objects.
+          </p>
+        </details>
+        <p>
+          The top pair is desk and table: <span data-r="confused-pair-desk-table-all-copies">8</span> mistakes
+          in each of the three runs, counting both directions. The pairs below it change from run to run. In
+          the first run, cabinet with display and cabinet with sink follow with
+          <span data-r="confused-pair-cabinet-display-with-background">5</span> each. Box is the weakest
+          class: <span data-r="acc-class-box-with-background">71.4 %</span> right in the first run, and
+          <span data-r="acc-class-box-with-background-min-of-3">57.1 %</span> to
+          <span data-r="acc-class-box-with-background-max-of-3">71.4 %</span> across the three. Chair is the
+          strongest, at <span data-r="acc-class-chair-with-background">98.7 %</span> in the first run.
+        </p>
+        <p>
+          The pairs make sense when you look at the objects; <span data-r-skip>section 4</span> shows some. A
+          desk and a table are both a flat top on legs, and the difference is mostly how people use them. A
+          cabinet, a display and a sink are all boxy shapes with a face on one side. Shape alone gives little
+          to tell them apart. The next sections ask where in the network these pairs are separated, or not.
+        </p>
+        <p>
+          Read the small classes with care. Bag has <span data-r="n-test-class-bag">17</span> test objects, so
+          one object is <span data-r-skip>one seventeenth</span> of its accuracy:
+          <span data-r-skip>about 6 points</span>.
+        </p>
+        <p>
+          The hardest variant (<span data-r-skip>PB_T50_RS</span>: every object shifted, turned and scaled,
+          <span data-r="n-test-copies-pb-t50-rs">2,882</span> test copies of the same objects, so not
+          <span data-r="n-test-copies-pb-t50-rs">2,882</span> independent tests) agrees. Desk and table are
+          again the top pair, with <span data-r="pb-desk-table-mistakes">36</span> mistakes, and box is again
+          the weakest class, with <span data-r="pb-weakest-class-box">39.8 %</span> right. That is one
+          training run.
+        </p>
+        <p class="note">
+          <strong>How this could be wrong.</strong> Each class has only a few dozen test objects, and the
+          pairs ranked second to fifth are not stable. Trust the top pair and the weak classes, not single
+          percentages.
+        </p>
+      </section>
+
+      <section id="feature-space" class="section page-width post" aria-labelledby="feature-space-title">
+        <h2 id="feature-space-title">3 · Where in the network the classes come apart</h2>
+        <p>
+          <strong>Where does the model lose track of a box?</strong> At each layer the network describes every
+          object by a long list of numbers. The
+          <span class="term"
+            >feature space<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-feature-space"
+              aria-label="What is feature space?"
+            >
+              ?</button
+            ><span id="term-feature-space" class="term-def" role="tooltip"
+              ><strong>feature space</strong>: the space of the lists of numbers (features) the network gives
+              each object at a layer.</span
+            ></span
+          >
+          is the space of those lists: objects with similar lists are, to the network, similar objects. I look
+          at eight layers: the encoder's five stages, the head's two hidden layers and the class scores.
+        </p>
+        <p>
+          Two scores say how well the classes separate at a layer. For the
+          <span class="term"
+            >neighbour vote<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-neighbour-vote"
+              aria-label="What is neighbour vote?"
+            >
+              ?</button
+            ><span id="term-neighbour-vote" class="term-def" role="tooltip"
+              ><strong>neighbour vote</strong>: the share of test objects whose class is the most common among
+              their five most similar validation objects.</span
+            ></span
+          >, take a test object, find its <span data-r-skip>5</span> most similar validation objects at that
+          layer and let them vote. The object counts as right when the vote gives its class. With
+          <span data-r-skip>15</span> classes, a random guess is right <span data-r-skip>about 7 %</span> of
+          the time, and the fine-tuned network's own answers are right
+          <span data-r="acc-test-with-background">90.9 %</span> of the time. The
+          <span class="term"
+            >silhouette<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-silhouette"
+              aria-label="What is silhouette?"
+            >
+              ?</button
+            ><span id="term-silhouette" class="term-def" role="tooltip"
+              ><strong>silhouette</strong>: a score from <span data-r-skip>−1 to 1</span> that is high when
+              each object is closer to its own class than to the next one.</span
+            ></span
+          >
+          (<a href="https://doi.org/10.1016/0377-0427(87)90125-7">Rousseeuw</a>) runs from
+          <span data-r-skip>−1 to 1</span>. It is high when each object is closer to its own class than to the
+          next one; near <span data-r-skip>0</span> or below, the classes overlap. Both are computed on the
+          full lists.
+        </p>
+        <p class="note">
+          <strong>How a map can fool you.</strong> The viewer below flattens each layer's lists into a
+          <span class="term"
+            >UMAP map<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-UMAP-map"
+              aria-label="What is UMAP map?"
+            >
+              ?</button
+            ><span id="term-UMAP-map" class="term-def" role="tooltip"
+              ><strong>UMAP map</strong>: a flat picture of a layer's feature space in which similar objects
+              tend to sit close together.</span
+            ></span
+          >, one dot per test object, using <a href="https://arxiv.org/abs/1802.03426">UMAP</a>. A map is a
+          guide, not a measurement. Distances between groups mean little: two groups far apart on the map are
+          not necessarily far apart for the network. Each layer has its own map, and the axes mean nothing.
+          Every number in this section is computed on the full features, never on the map.
+        </p>
+        <p>
+          Step through the layers, and switch between the network <em>before</em> fine-tuning (the pretrained
+          encoder kept frozen, only the head trained) and <em>after</em> (encoder and head trained together).
+          The Dataset menu also offers the object-only and hardest variants.
         </p>
         <!-- The element ids below are the viewer's: it fills the menus, map, texts and scores by id. -->
         <div id="lv-root" class="explorer layer-viewer" data-bundles="bundles/layers">
@@ -142,32 +889,114 @@
           </div>
           <p id="lv-status" class="status" role="status"></p>
         </div>
-        <p>
-          One dot per test object, at each of the network's eight layers: the encoder's five stages, the
-          head's two hidden layers and the class scores. Each layer's numbers are flattened into a
-          <a href="https://arxiv.org/abs/1802.03426">UMAP</a> map, so objects with similar numbers tend to sit
-          close together; the axes mean nothing. <em>Before</em> is the pretrained encoder kept frozen with
-          only the head trained; <em>after</em> is the encoder and head trained together. Two scores, computed
-          on each layer's full numbers rather than on the map, say how well the classes separate. The
-          neighbour vote (kNN accuracy) is the share of test objects whose class is the most common among
-          their 5 most similar validation objects. The
-          <a href="https://doi.org/10.1016/0377-0427(87)90125-7">silhouette</a> runs from −1 to 1, and is high
-          when each object is closer to its own class than to the next one.
-        </p>
-
         <h3 id="separation">Where the classes come apart</h3>
         <p>
-          Fine-tuning pays off: on the 581 OBJ_BG test objects, the classifier is right 84.3&nbsp;% of the
-          time with the frozen encoder and 90.9&nbsp;% fine-tuned. The neighbour vote shows where it happens.
-          Fine-tuned, it jumps from 46&nbsp;% at stage 2 to 90&nbsp;% at stage 3, and stays there. Frozen, it
-          reaches 67&nbsp;% at stages 3 and 4, and only the head brings it to 83&nbsp;%.
+          In the first training run, fine-tuning raises the accuracy on the
+          <span data-r="n-test-objects-obj-bg">581</span> test objects from
+          <span data-r="acc-test-frozen-obj-bg">84.3 %</span> (frozen encoder) to
+          <span data-r="acc-test-with-background">90.9 %</span>. The neighbour vote shows where the gain
+          appears. Each cell of the table below reads frozen / fine-tuned.
         </p>
-
-        <h3 id="edge-cases">Four edge cases</h3>
+        <div class="table-scroll">
+          <table class="data-table">
+            <caption>
+              Neighbour vote and silhouette at each layer, frozen / fine-tuned, first training run,
+              <span data-r="n-test-objects-obj-bg">581</span>
+              test objects
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Layer</th>
+                <th scope="col">Neighbour vote</th>
+                <th scope="col">Silhouette</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><span data-r-skip>Stage 0</span></th>
+                <td><span data-r="layer-knn-obj-bg-stage-0">34.9 / 38.0 %</span></td>
+                <td><span data-r="layer-silhouette-obj-bg-stage-0">−0.22 / −0.18</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><span data-r-skip>Stage 1</span></th>
+                <td><span data-r="layer-knn-obj-bg-stage-1">37.2 / 36.3 %</span></td>
+                <td><span data-r="layer-silhouette-obj-bg-stage-1">−0.22 / −0.25</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><span data-r-skip>Stage 2</span></th>
+                <td><span data-r="layer-knn-obj-bg-stage-2">41.7 / 45.8 %</span></td>
+                <td><span data-r="layer-silhouette-obj-bg-stage-2">−0.16 / −0.12</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><span data-r-skip>Stage 3</span></th>
+                <td><span data-r="layer-knn-obj-bg-stage-3">67.1 / 89.5 %</span></td>
+                <td><span data-r="layer-silhouette-obj-bg-stage-3">0.05 / 0.38</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><span data-r-skip>Stage 4</span></th>
+                <td><span data-r="layer-knn-obj-bg-stage-4">66.8 / 89.7 %</span></td>
+                <td><span data-r="layer-silhouette-obj-bg-stage-4">0.07 / 0.67</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><span data-r-skip>Head, hidden layer 1</span></th>
+                <td><span data-r="layer-knn-obj-bg-hidden-1">80.7 / 90.0 %</span></td>
+                <td><span data-r="layer-silhouette-obj-bg-hidden-1">0.20 / 0.71</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><span data-r-skip>Head, hidden layer 2</span></th>
+                <td><span data-r="layer-knn-obj-bg-hidden-2">83.0 / 90.2 %</span></td>
+                <td><span data-r="layer-silhouette-obj-bg-hidden-2">0.40 / 0.74</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><span data-r-skip>Class scores</span></th>
+                <td><span data-r="layer-knn-obj-bg-logits">82.8 / 90.2 %</span></td>
+                <td><span data-r="layer-silhouette-obj-bg-logits">0.43 / 0.74</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <p>
-          Averages hide the objects that go wrong. Some classes overlap on every map: bag, box and bin; table
-          and desk; sink and cabinet. From that region I picked four test objects that the fine-tuned network
-          gets wrong and whose neighbours mix classes, and followed each through the layers.
+          At stages <span data-r-skip>0 to 2</span> the two networks score alike, between
+          <span data-r-skip>about 35 % and 46 %</span>. Differences of
+          <span data-r-skip>3 or 4 points</span> there are within the noise of
+          <span data-r="n-test-objects-obj-bg">581</span> objects. At <span data-r-skip>stage 3</span> the
+          frozen network reaches <span data-r="layer-knn-obj-bg-stage-3-frozen">67.1 %</span> and the
+          fine-tuned one <span data-r="layer-knn-obj-bg-stage-3-fine-tuned">89.5 %</span>. After that the
+          fine-tuned score barely moves, and the frozen network catches up partly in the head. So after
+          fine-tuning, <span data-r-skip>stage 3</span> is the first layer where an object's nearest
+          neighbours mostly share its class. That says where the class can be read. It does not say which
+          layer does the work.
+        </p>
+        <p>
+          Why <span data-r-skip>stage 3</span>? This part does not answer that.
+          <span data-r-skip>Part 1</span> showed that each row covers more of the object from one stage to the
+          next, and that may play a role. Finding out takes a different tool: switching pieces of the network
+          off and watching what breaks. A later part does that.
+        </p>
+        <p>
+          Fine-tuning is also a trade. Frozen:
+          <span data-r="frozen-vs-finetuned-frozen-errors">91</span> wrong. Fine-tuned:
+          <span data-r="test-errors-with-background-per-copy">53</span> wrong. Between the two,
+          <span data-r="frozen-vs-finetuned-fixed-by-finetuning">64</span> objects were fixed,
+          <span data-r="frozen-vs-finetuned-broken-by-finetuning">26</span> were newly broken and
+          <span data-r="frozen-vs-finetuned-wrong-in-both">27</span> stayed wrong. These counts are for this
+          pair of runs.
+        </p>
+        <p class="note">
+          <strong>How this could be wrong.</strong> One training run of each network;
+          <span data-r-skip>section 1</span> showed that runs differ by dozens of objects, so the count of
+          broken objects may be partly luck. And the pretrained encoder saw these test shapes, without labels,
+          in pretraining, which can make the frozen scores look better than they would on shapes it never saw.
+        </p>
+      </section>
+
+      <section id="edge-cases" class="section page-width post" aria-labelledby="edge-cases-title">
+        <h2 id="edge-cases-title">4 · Four odd objects</h2>
+        <p data-r-skip>
+          Averages hide the objects that go wrong. Some classes overlap on every map: bag, box and bin (a
+          waste bin); table and desk; sink and cabinet. From that region I picked four test objects that the
+          fine-tuned network gets wrong and whose neighbours mix classes, and followed each through the
+          layers.
         </p>
         <figure class="post-figure figure-scroll">
           <div class="figure-scroll-box">
@@ -183,6 +1012,90 @@
             teal, the class the network takes it for in coral.
           </figcaption>
         </figure>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-scroll" data-r-skip>
+            <table class="data-table">
+              <caption>
+                Map distance from each case to the centre of its own class / to the centre of the class it is
+                taken for, on each layer's map after fine-tuning, in map units. A map is a guide, not a
+                measurement: distances on it mean little. Cases: 1 a bag taken for a box, 2 a box taken for a
+                bin, 3 a table taken for a desk, 4 a sink taken for a cabinet.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Layer</th>
+                  <th scope="col">Case 1</th>
+                  <th scope="col">Case 2</th>
+                  <th scope="col">Case 3</th>
+                  <th scope="col">Case 4</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Stage 0</th>
+                  <td>0.2 / 0.3</td>
+                  <td>0.5 / 0.8</td>
+                  <td>0.4 / 0.9</td>
+                  <td>0.2 / 0.8</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 1</th>
+                  <td>0.3 / 0.3</td>
+                  <td>0.3 / 0.7</td>
+                  <td>0.3 / 0.7</td>
+                  <td>1.0 / 0.7</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 2</th>
+                  <td>0.5 / 0.5</td>
+                  <td>0.4 / 0.3</td>
+                  <td>0.2 / 0.3</td>
+                  <td>0.4 / 0.8</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 3</th>
+                  <td>0.2 / 0.2</td>
+                  <td>0.1 / 0.2</td>
+                  <td>0.3 / 0.1</td>
+                  <td>1.7 / 0.3</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 4</th>
+                  <td>0.2 / 0.2</td>
+                  <td>0.2 / 0.1</td>
+                  <td>0.6 / 0.0</td>
+                  <td>0.8 / 0.0</td>
+                </tr>
+                <tr>
+                  <th scope="row">Head, hidden layer 1</th>
+                  <td>0.1 / 0.3</td>
+                  <td>0.6 / 0.1</td>
+                  <td>0.7 / 0.0</td>
+                  <td>0.8 / 0.0</td>
+                </tr>
+                <tr>
+                  <th scope="row">Head, hidden layer 2</th>
+                  <td>0.1 / 0.2</td>
+                  <td>1.4 / 0.1</td>
+                  <td>0.8 / 0.1</td>
+                  <td>1.9 / 0.1</td>
+                </tr>
+                <tr>
+                  <th scope="row">Class scores</th>
+                  <td>0.1 / 0.4</td>
+                  <td>0.1 / 0.2</td>
+                  <td>1.4 / 0.2</td>
+                  <td>0.9 / 0.1</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p data-r-skip>
+            Four test objects, one training run: the network after fine-tuning. Distances come from the same
+            map positions as the figure.
+          </p>
+        </details>
         <figure class="post-figure figure-scroll">
           <div class="figure-scroll-box">
             <img
@@ -192,67 +1105,229 @@
               alt="For each edge case, before and after fine-tuning, five squares per layer: the classes of its five nearest validation objects, its own class in teal and the class it is taken for in coral."
             />
           </div>
-          <figcaption>
+          <figcaption data-r-skip>
             The number behind the picture: at each layer, the classes of each case's 5 nearest validation
             objects, measured on the full features.
           </figcaption>
         </figure>
-        <ul>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-scroll" data-r-skip>
+            <table class="data-table">
+              <caption>
+                Before fine-tuning: the classes of each case's 5 nearest validation objects, as counts. Cases:
+                1 a bag taken for a box, 2 a box taken for a bin, 3 a table taken for a desk, 4 a sink taken
+                for a cabinet.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Layer</th>
+                  <th scope="col">Case 1</th>
+                  <th scope="col">Case 2</th>
+                  <th scope="col">Case 3</th>
+                  <th scope="col">Case 4</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Stage 0</th>
+                  <td>2 bin, 1 bag, 1 sofa, 1 table</td>
+                  <td>1 bag, 1 bin, 1 desk, 1 sofa, 1 table</td>
+                  <td>3 bed, 1 table, 1 toilet</td>
+                  <td>3 desk, 1 chair, 1 sofa</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 1</th>
+                  <td>2 bin, 1 desk, 1 sofa, 1 table</td>
+                  <td>1 bag, 1 bin, 1 chair, 1 pillow, 1 toilet</td>
+                  <td>2 bed, 2 desk, 1 table</td>
+                  <td>2 desk, 1 chair, 1 shelf, 1 toilet</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 2</th>
+                  <td>3 bin, 1 table, 1 toilet</td>
+                  <td>3 sofa, 2 bin</td>
+                  <td>2 bed, 2 desk, 1 table</td>
+                  <td>2 sofa, 1 chair, 1 desk, 1 shelf</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 3</th>
+                  <td>2 chair, 1 bin, 1 box, 1 toilet</td>
+                  <td>2 bin, 1 box, 1 cabinet, 1 sink</td>
+                  <td>2 desk, 1 bed, 1 shelf, 1 table</td>
+                  <td>3 desk, 1 box, 1 sink</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 4</th>
+                  <td>4 bin, 1 toilet</td>
+                  <td>2 bin, 1 door, 1 shelf, 1 sink</td>
+                  <td>4 desk, 1 shelf</td>
+                  <td>2 cabinet, 2 table, 1 box</td>
+                </tr>
+                <tr>
+                  <th scope="row">Head, hidden layer 1</th>
+                  <td>4 bin, 1 bag</td>
+                  <td>5 bin</td>
+                  <td>3 desk, 2 table</td>
+                  <td>3 cabinet, 1 sink, 1 table</td>
+                </tr>
+                <tr>
+                  <th scope="row">Head, hidden layer 2</th>
+                  <td>3 bin, 2 bag</td>
+                  <td>2 bin, 2 box, 1 cabinet</td>
+                  <td>5 desk</td>
+                  <td>3 table, 2 desk</td>
+                </tr>
+                <tr>
+                  <th scope="row">Class scores</th>
+                  <td>3 bin, 2 bag</td>
+                  <td>2 bin, 2 box, 1 cabinet</td>
+                  <td>5 desk</td>
+                  <td>3 desk, 2 table</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-scroll" data-r-skip>
+            <table class="data-table">
+              <caption>
+                After fine-tuning: the classes of each case's 5 nearest validation objects, as counts. Cases:
+                1 a bag taken for a box, 2 a box taken for a bin, 3 a table taken for a desk, 4 a sink taken
+                for a cabinet.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Layer</th>
+                  <th scope="col">Case 1</th>
+                  <th scope="col">Case 2</th>
+                  <th scope="col">Case 3</th>
+                  <th scope="col">Case 4</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Stage 0</th>
+                  <td>2 sofa, 1 bag, 1 box, 1 desk</td>
+                  <td>3 bin, 1 bag, 1 shelf</td>
+                  <td>4 table, 1 desk</td>
+                  <td>2 chair, 2 sofa, 1 desk</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 1</th>
+                  <td>2 bin, 1 cabinet, 1 sofa, 1 table</td>
+                  <td>2 shelf, 1 bag, 1 bin, 1 box</td>
+                  <td>2 table, 1 chair, 1 desk, 1 toilet</td>
+                  <td>2 chair, 2 toilet, 1 shelf</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 2</th>
+                  <td>4 bin, 1 table</td>
+                  <td>3 bin, 1 bag, 1 sofa</td>
+                  <td>2 chair, 1 bed, 1 desk, 1 table</td>
+                  <td>2 sofa, 1 bed, 1 desk, 1 sink</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 3</th>
+                  <td>4 box, 1 bin</td>
+                  <td>4 bin, 1 cabinet</td>
+                  <td>4 desk, 1 table</td>
+                  <td>3 desk, 2 cabinet</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 4</th>
+                  <td>5 box</td>
+                  <td>3 bin, 2 box</td>
+                  <td>5 desk</td>
+                  <td>5 cabinet</td>
+                </tr>
+                <tr>
+                  <th scope="row">Head, hidden layer 1</th>
+                  <td>5 box</td>
+                  <td>4 bin, 1 box</td>
+                  <td>5 desk</td>
+                  <td>5 cabinet</td>
+                </tr>
+                <tr>
+                  <th scope="row">Head, hidden layer 2</th>
+                  <td>5 box</td>
+                  <td>4 bin, 1 box</td>
+                  <td>5 desk</td>
+                  <td>5 cabinet</td>
+                </tr>
+                <tr>
+                  <th scope="row">Class scores</th>
+                  <td>3 box, 2 bag</td>
+                  <td>4 bin, 1 box</td>
+                  <td>5 desk</td>
+                  <td>5 cabinet</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p data-r-skip>
+            Four test objects, one training run for each network; neighbours are validation objects, compared
+            on the full features.
+          </p>
+        </details>
+        <ul data-r-skip>
           <li>
-            <strong>1, a bag taken for a box.</strong> Fine-tuned, 4 of its 5 neighbours are boxes at stage 3
-            and all 5 from stage 4 to the head's second layer. Before fine-tuning, boxes never had more than
-            one vote.
+            <strong>1, a bag taken for a box.</strong> After fine-tuning, most of its neighbours are boxes
+            from stage 3 on: 4 of 5, then all 5. Before fine-tuning, boxes never had more than one vote.
           </li>
           <li>
-            <strong>2, a box taken for a bin.</strong> Fine-tuned, bins lead its neighbourhood at every layer
-            but stage 1, where two shelves outnumber its single bin: 3 of 5 at stage 0, 4 of 5 at stage 3 and
-            in the head.
+            <strong>2, a box taken for a bin.</strong> After fine-tuning, bins lead its neighbours at almost
+            every layer, from stage 0 on.
           </li>
           <li>
-            <strong>3, a table taken for a desk.</strong> Fine-tuned, it starts among tables, 4 of 5 at stage
-            0, and loses them on the way: 4 desks at stage 3, all 5 from stage 4.
+            <strong>3, a table taken for a desk.</strong> It starts among tables, 4 of 5 at stage 0, and loses
+            them: 4 desks at stage 3, all 5 from stage 4.
           </li>
           <li>
-            <strong>4, a sink taken for a cabinet.</strong> Fine-tuned, a single sink appears among its
-            neighbours, at stage 2; from stage 4 on, all 5 are cabinets.
+            <strong>4, a sink taken for a cabinet.</strong> A sink appears among its neighbours only once, at
+            stage 2. From stage 4 on, all 5 are cabinets.
           </li>
         </ul>
-        <p>
-          Three of the four are taken over by the wrong class at stage 3 or 4: the step that sorts most
-          objects also pulls these into the wrong group.
+        <p data-r-skip>
+          Cases 1, 3 and 4 are taken over by the wrong class at stage 3 or 4: the step that separates the
+          classes also pulls these three into the wrong group. Case 2 sits among the wrong class from the
+          start. The frozen network gets cases 1 and 2 right, and fine-tuning loses them: the trade of section
+          3, seen on two objects. Neither network gets cases 3 and 4: both call the table a desk, and the sink
+          is a table to the frozen network and a cabinet to the fine-tuned one.
         </p>
-
-        <h3 id="frozen-versus-fine-tuned">Frozen versus fine-tuned, on the same cases</h3>
         <p>
-          The frozen network gets cases 1 and 2 right, and fine-tuning loses them. That is a trade, not a
-          decline: fine-tuning fixes 64 test objects and breaks 26. Bags stay at 14 of 17 right, with 2 lost
-          and 2 gained; boxes go from 19 to 20 of 28, with 4 lost and 5 gained. Neither network gets cases 3
-          and 4: both call the table a desk, and the sink is a table to the frozen network and a cabinet to
-          the fine-tuned one.
+          Are these four an accident of the first training? Case <span data-r-skip>1</span> is wrong in
+          <span data-r="edge-1-wrong-in-runs">3 of 3</span> training runs, case <span data-r-skip>2</span> in
+          <span data-r="edge-2-wrong-in-runs">2 of 3</span>, cases <span data-r-skip>3</span> and
+          <span data-r-skip>4</span> in <span data-r="edge-3-wrong-in-runs">3 of 3</span> each. So three of
+          the four are wrong in every run of this recipe: they are not a one-run accident.
         </p>
-
-        <h3 id="three-kinds">Three kinds of edge case</h3>
+        <!-- scans:begin. The only pictures of real ScanObjectNN scans: a few renders, each credited, with
+             orbitable viewers on top, kept in assets/img/blog/scanobjectnn-renders/ under the dataset's terms
+             (see its NOTICE.md). -->
         <p>
-          Looking at each scan beside its nearest validation object of each class (at stage 4, after
-          fine-tuning) suggests three different problems, each with its own fix.
+          Looking at each scan beside its nearest validation object of each class suggests three possible
+          causes. Nearest means most similar at <span data-r-skip>stage 4</span>, after fine-tuning. These
+          causes are my reading of four objects; I tested none of them. The scans are renders of ScanObjectNN
+          objects, shown under the <a href="https://hkust-vgd.github.io/scanobjectnn/">dataset's</a> terms of
+          use: see the note below the viewers.
         </p>
-        <!-- scans:begin. The only pictures of real ScanObjectNN scans: a few static renders, each credited,
-             kept in assets/img/blog/scanobjectnn-renders/ under the dataset's terms (see its NOTICE.md). -->
-        <p>
-          The pictures below are renders of ScanObjectNN scans, shown under the dataset's terms of use
-          (non-commercial research and education); no licence of the portfolio covers them. To work with the
-          scans themselves, fill in the dataset's agreement form from
-          <a href="https://hkust-vgd.github.io/scanobjectnn/">its page</a>.
-        </p>
+        <p><strong>Drag any object to turn all three.</strong></p>
         <div class="sketch-grid scan-grid">
           <figure class="post-figure">
-            <img
-              src="../../assets/img/blog/scanobjectnn-renders/edge-1.webp"
-              width="824"
-              height="558"
-              alt="Edge case 1 as points, stood upright: the object in pale cream, its background in grey."
-            />
-            <figcaption>
+            <pc-view
+              yaw="36.5"
+              tilt="24.4"
+              src="bundles/objects/edge-1.pcv"
+              group="case-1"
+              channel="part"
+              label="Case 1, labelled a bag, taken for a box"
+              ><img
+                src="../../assets/img/blog/scanobjectnn-renders/edge-1.webp"
+                width="600"
+                height="450"
+                alt="Edge case 1 as points, stood upright: the object in blue, its surroundings in grey."
+            /></pc-view>
+            <figcaption data-r-skip>
               <strong>Case 1</strong>, labelled a bag, taken for a box.
               <small
                 >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
@@ -261,13 +1336,20 @@
             </figcaption>
           </figure>
           <figure class="post-figure">
-            <img
-              src="../../assets/img/blog/scanobjectnn-renders/edge-1-same.webp"
-              width="824"
-              height="558"
-              alt="The nearest validation bag to case 1, as points."
-            />
-            <figcaption>
+            <pc-view
+              yaw="36.5"
+              tilt="24.4"
+              src="bundles/objects/edge-1-same.pcv"
+              group="case-1"
+              channel="part"
+              label="The nearest validation bag to case 1"
+              ><img
+                src="../../assets/img/blog/scanobjectnn-renders/edge-1-same.webp"
+                width="600"
+                height="450"
+                alt="The nearest validation bag to case 1, as points."
+            /></pc-view>
+            <figcaption data-r-skip>
               Nearest bag.
               <small
                 >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
@@ -276,13 +1358,20 @@
             </figcaption>
           </figure>
           <figure class="post-figure">
-            <img
-              src="../../assets/img/blog/scanobjectnn-renders/edge-1-other.webp"
-              width="824"
-              height="558"
-              alt="The nearest validation box to case 1, as points."
-            />
-            <figcaption>
+            <pc-view
+              yaw="36.5"
+              tilt="24.4"
+              src="bundles/objects/edge-1-other.pcv"
+              group="case-1"
+              channel="part"
+              label="The nearest validation box to case 1"
+              ><img
+                src="../../assets/img/blog/scanobjectnn-renders/edge-1-other.webp"
+                width="600"
+                height="450"
+                alt="The nearest validation box to case 1, as points."
+            /></pc-view>
+            <figcaption data-r-skip>
               Nearest box.
               <small
                 >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
@@ -293,13 +1382,20 @@
         </div>
         <div class="sketch-grid scan-grid">
           <figure class="post-figure">
-            <img
-              src="../../assets/img/blog/scanobjectnn-renders/edge-2.webp"
-              width="824"
-              height="558"
-              alt="Edge case 2 as points, stood upright: the object in pale cream, its background in grey."
-            />
-            <figcaption>
+            <pc-view
+              yaw="36.5"
+              tilt="24.4"
+              src="bundles/objects/edge-2.pcv"
+              group="case-2"
+              channel="part"
+              label="Case 2, labelled a box, taken for a bin"
+              ><img
+                src="../../assets/img/blog/scanobjectnn-renders/edge-2.webp"
+                width="600"
+                height="450"
+                alt="Edge case 2 as points, stood upright: the object in blue, its surroundings in grey."
+            /></pc-view>
+            <figcaption data-r-skip>
               <strong>Case 2</strong>, labelled a box, taken for a bin.
               <small
                 >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
@@ -308,13 +1404,20 @@
             </figcaption>
           </figure>
           <figure class="post-figure">
-            <img
-              src="../../assets/img/blog/scanobjectnn-renders/edge-2-same.webp"
-              width="824"
-              height="558"
-              alt="The nearest validation box to case 2, as points."
-            />
-            <figcaption>
+            <pc-view
+              yaw="36.5"
+              tilt="24.4"
+              src="bundles/objects/edge-2-same.pcv"
+              group="case-2"
+              channel="part"
+              label="The nearest validation box to case 2"
+              ><img
+                src="../../assets/img/blog/scanobjectnn-renders/edge-2-same.webp"
+                width="600"
+                height="450"
+                alt="The nearest validation box to case 2, as points."
+            /></pc-view>
+            <figcaption data-r-skip>
               Nearest box.
               <small
                 >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
@@ -323,13 +1426,20 @@
             </figcaption>
           </figure>
           <figure class="post-figure">
-            <img
-              src="../../assets/img/blog/scanobjectnn-renders/edge-2-other.webp"
-              width="824"
-              height="558"
-              alt="The nearest validation bin to case 2, as points: the dataset marks most of the scan as background, drawn in grey."
-            />
-            <figcaption>
+            <pc-view
+              yaw="36.5"
+              tilt="24.4"
+              src="bundles/objects/edge-2-other.pcv"
+              group="case-2"
+              channel="part"
+              label="The nearest validation bin to case 2"
+              ><img
+                src="../../assets/img/blog/scanobjectnn-renders/edge-2-other.webp"
+                width="600"
+                height="450"
+                alt="The nearest validation bin to case 2, as points: the dataset marks most of the scan as background, drawn in grey."
+            /></pc-view>
+            <figcaption data-r-skip>
               Nearest bin. The dataset marks most of this scan, 94&nbsp;% of its points, as background, so it
               shows almost all grey.
               <small
@@ -341,13 +1451,20 @@
         </div>
         <div class="sketch-grid scan-grid">
           <figure class="post-figure">
-            <img
-              src="../../assets/img/blog/scanobjectnn-renders/edge-3.webp"
-              width="824"
-              height="558"
-              alt="Edge case 3 as points, stood upright: the object in pale cream, its background in grey."
-            />
-            <figcaption>
+            <pc-view
+              yaw="36.5"
+              tilt="24.4"
+              src="bundles/objects/edge-3.pcv"
+              group="case-3"
+              channel="part"
+              label="Case 3, labelled a table, taken for a desk"
+              ><img
+                src="../../assets/img/blog/scanobjectnn-renders/edge-3.webp"
+                width="600"
+                height="450"
+                alt="Edge case 3 as points, stood upright: the object in blue, its surroundings in grey."
+            /></pc-view>
+            <figcaption data-r-skip>
               <strong>Case 3</strong>, labelled a table, taken for a desk.
               <small
                 >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
@@ -356,13 +1473,20 @@
             </figcaption>
           </figure>
           <figure class="post-figure">
-            <img
-              src="../../assets/img/blog/scanobjectnn-renders/edge-3-same.webp"
-              width="824"
-              height="558"
-              alt="The nearest validation table to case 3, as points."
-            />
-            <figcaption>
+            <pc-view
+              yaw="36.5"
+              tilt="24.4"
+              src="bundles/objects/edge-3-same.pcv"
+              group="case-3"
+              channel="part"
+              label="The nearest validation table to case 3"
+              ><img
+                src="../../assets/img/blog/scanobjectnn-renders/edge-3-same.webp"
+                width="600"
+                height="450"
+                alt="The nearest validation table to case 3, as points."
+            /></pc-view>
+            <figcaption data-r-skip>
               Nearest table.
               <small
                 >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
@@ -371,13 +1495,20 @@
             </figcaption>
           </figure>
           <figure class="post-figure">
-            <img
-              src="../../assets/img/blog/scanobjectnn-renders/edge-3-other.webp"
-              width="824"
-              height="558"
-              alt="The nearest validation desk to case 3, as points."
-            />
-            <figcaption>
+            <pc-view
+              yaw="36.5"
+              tilt="24.4"
+              src="bundles/objects/edge-3-other.pcv"
+              group="case-3"
+              channel="part"
+              label="The nearest validation desk to case 3"
+              ><img
+                src="../../assets/img/blog/scanobjectnn-renders/edge-3-other.webp"
+                width="600"
+                height="450"
+                alt="The nearest validation desk to case 3, as points."
+            /></pc-view>
+            <figcaption data-r-skip>
               Nearest desk.
               <small
                 >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
@@ -388,13 +1519,20 @@
         </div>
         <div class="sketch-grid scan-grid">
           <figure class="post-figure">
-            <img
-              src="../../assets/img/blog/scanobjectnn-renders/edge-4.webp"
-              width="824"
-              height="558"
-              alt="Edge case 4 as points, stood upright: the object in pale cream, its background in grey."
-            />
-            <figcaption>
+            <pc-view
+              yaw="36.5"
+              tilt="24.4"
+              src="bundles/objects/edge-4.pcv"
+              group="case-4"
+              channel="part"
+              label="Case 4, labelled a sink, taken for a cabinet"
+              ><img
+                src="../../assets/img/blog/scanobjectnn-renders/edge-4.webp"
+                width="600"
+                height="450"
+                alt="Edge case 4 as points, stood upright: the object in blue, its surroundings in grey."
+            /></pc-view>
+            <figcaption data-r-skip>
               <strong>Case 4</strong>, labelled a sink, taken for a cabinet.
               <small
                 >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
@@ -403,13 +1541,20 @@
             </figcaption>
           </figure>
           <figure class="post-figure">
-            <img
-              src="../../assets/img/blog/scanobjectnn-renders/edge-4-same.webp"
-              width="824"
-              height="558"
-              alt="The nearest validation sink to case 4, as points."
-            />
-            <figcaption>
+            <pc-view
+              yaw="36.5"
+              tilt="24.4"
+              src="bundles/objects/edge-4-same.pcv"
+              group="case-4"
+              channel="part"
+              label="The nearest validation sink to case 4"
+              ><img
+                src="../../assets/img/blog/scanobjectnn-renders/edge-4-same.webp"
+                width="600"
+                height="450"
+                alt="The nearest validation sink to case 4, as points."
+            /></pc-view>
+            <figcaption data-r-skip>
               Nearest sink.
               <small
                 >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
@@ -418,13 +1563,20 @@
             </figcaption>
           </figure>
           <figure class="post-figure">
-            <img
-              src="../../assets/img/blog/scanobjectnn-renders/edge-4-other.webp"
-              width="824"
-              height="558"
-              alt="The nearest validation cabinet to case 4, as points."
-            />
-            <figcaption>
+            <pc-view
+              yaw="36.5"
+              tilt="24.4"
+              src="bundles/objects/edge-4-other.pcv"
+              group="case-4"
+              channel="part"
+              label="The nearest validation cabinet to case 4"
+              ><img
+                src="../../assets/img/blog/scanobjectnn-renders/edge-4-other.webp"
+                width="600"
+                height="450"
+                alt="The nearest validation cabinet to case 4, as points."
+            /></pc-view>
+            <figcaption data-r-skip>
               Nearest cabinet.
               <small
                 >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
@@ -433,46 +1585,693 @@
             </figcaption>
           </figure>
         </div>
+        <p class="note">
+          The scans are renders of ScanObjectNN objects, shown under the dataset's terms of use
+          (non-commercial research and education); no licence of the portfolio covers them. To work with the
+          scans themselves, fill in the dataset's agreement form from
+          <a href="https://hkust-vgd.github.io/scanobjectnn/">its page</a>.
+        </p>
         <!-- scans:end -->
-        <ul>
+        <ul data-r-skip>
           <li>
-            <strong>Ambiguous shape: cases 1 and 2.</strong> Case 1 is labelled a bag but has flat sides and a
-            raised flap: the nearest bag is a soft, rounded heap, while the nearest box, like case 1, has
-            straighter walls. Case 2 is a box with its flaps open, an open-topped container like a bin. The
-            shape alone barely decides. Fix: more such objects in training, or a network that can say it is
-            unsure between two classes.
+            <strong>Possibly an ambiguous shape: cases 1 and 2.</strong> Case 1 is labelled a bag but has flat
+            sides and a raised flap: the nearest bag is a soft, rounded heap, while the nearest box, like case
+            1, has straighter walls. Case 2 is a box with its flaps open, an open-topped container like a bin.
+            The shape alone barely decides. What might help: more such objects in training, or a network that
+            can say it is unsure between two classes.
           </li>
           <li>
-            <strong>Label issue: case 3.</strong> Whether an object is a table or a desk depends on how it is
-            used more than on its shape, so the label itself is the ambiguity. Fix: review the table and desk
-            labels, merge the two classes, or count a mix-up between them as a minor error.
+            <strong>Possibly a label question: case 3.</strong> Whether an object is a table or a desk depends
+            on how it is used more than on its shape, so the label itself may be the ambiguity. Nothing here
+            shows the label is wrong; a weak model would confuse the two as well. What might help: review the
+            table and desk labels, merge the two classes, or count a mix-up between them as a minor error.
           </li>
           <li>
-            <strong>Model weakness: case 4.</strong> Labelled a sink, it is a cabinet-like box whose basin is
-            hard to make out in the scan. From this angle it looks much like both its nearest sink and its
-            nearest cabinet, yet at stage 4 the features put it far nearer the cabinet (cosine similarity
-            0.89) than the sink (0.70). Fix: more sinks of this kind in training. One guess, not yet tested:
-            the basin is a small detail, lost when the network pools points into coarser blocks.
+            <strong>Possibly a model weakness: case 4.</strong> Labelled a sink, it is a cabinet-like box
+            whose basin is hard to make out in the scan. From this angle it looks much like both its nearest
+            sink and its nearest cabinet, yet at stage 4 the network's description of it is closer to its
+            nearest cabinet (similarity 0.89, where 1 means identical) than to its nearest sink (0.70). What
+            might help: more sinks of this kind in training. One guess, not yet tested: the basin is a small
+            detail, lost when the network pools points into coarser blocks.
           </li>
         </ul>
         <p>
-          This is where a map becomes actionable. Scores say how well the classes separate; following a few
-          edge cases through the layers says where each one goes wrong, and whether it needs more data,
-          cleaner labels or a change to the model.
+          This is what following single objects adds. Scores say how well the classes separate. A few cases
+          followed through the layers suggest where each one goes wrong and what to test next: more data,
+          cleaner labels or a change to the model. Four objects are examples, not a sample.
         </p>
+      </section>
+
+      <section id="confidence" class="section page-width post" aria-labelledby="confidence-title">
+        <h2 id="confidence-title">5 · Does it know when it is wrong?</h2>
+        <p>
+          The network ends in one score per class. Turned into percentages that add up to
+          <span data-r-skip>100</span>, the largest is its
+          <span class="term"
+            >confidence<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-confidence"
+              aria-label="What is confidence?"
+            >
+              ?</button
+            ><span id="term-confidence" class="term-def" role="tooltip"
+              ><strong>confidence</strong>: the percentage the network gives to its top answer.</span
+            ></span
+          >
+          in the answer. A useful confidence would be low whenever the network is wrong. Often it is not.
+        </p>
+        <p>
+          The <span data-r="test-errors-with-background-per-copy">53</span> mistakes of the first run have a
+          median confidence of <span data-r="error-median-confidence-with-background">99.5 %</span>, and
+          <span data-r="errors-above-90-confidence-with-background">81 %</span> of them are made with more
+          than <span data-r-skip>90 %</span> confidence. In the other two runs the median is
+          <span data-r="error-median-confidence-with-background-copy-1">98.6 %</span> and
+          <span data-r="error-median-confidence-with-background-copy-2">95.0 %</span>. Over all test objects,
+          the network is more than <span data-r-skip>99.9 %</span> sure on
+          <span data-r="objects-above-99-9-confidence-with-background">84 %</span> of them. So a high
+          confidence does not rule out a mistake. A low one is still a warning: in the chart below, the few
+          objects with a low confidence are wrong far more often.
+        </p>
+        <p>
+          This is common in deep networks (<a href="https://arxiv.org/abs/1706.04599">Guo et al.</a>). A
+          likely reason here: training went on until nearly every training object was right, and the training
+          loss keeps rewarding more confidence. I did not test this.
+        </p>
+        <p>
+          <span class="term"
+            >Calibration<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-calibration"
+              aria-label="What is calibration?"
+            >
+              ?</button
+            ><span id="term-calibration" class="term-def" role="tooltip"
+              ><strong>calibration</strong>: how well stated confidence matches how often the network is
+              right.</span
+            ></span
+          >
+          asks for more: among the objects the network calls, say, <span data-r-skip>80 %</span> sure, about
+          <span data-r-skip>80 %</span> should be right. The chart below sorts the test objects into ten
+          confidence groups by stated confidence and shows how often each group is right. A calibrated network
+          sits on the dashed diagonal. Almost every object sits in the last group:
+          <span data-r="reliability-top-bin-count-before-with-background">563</span> of
+          <span data-r="n-test-objects-obj-bg">581</span> are stated <span data-r-skip>90 %</span> or more
+          sure, and only <span data-r="reliability-top-bin-accuracy-before-with-background">92.4 %</span> of
+          those are right.
+        </p>
+        <figure class="post-figure">
+          <img
+            src="../../assets/img/blog/point-cloud-classifier-part-2/reliability.svg"
+            width="540"
+            height="440"
+            alt="Two series of dots, before and after the temperature fix, with stated confidence across and the share actually right up, and a dashed diagonal for perfect agreement. Before the fix, 563 objects sit in the top group and 92.4 % of them are right; after it, 487 sit there and 96.3 % are right. Marker area shows how many objects a group holds, and groups with fewer than 5 objects are hollow and faint. Counts per group are printed under the chart."
+          />
+          <figcaption>
+            For the first training run on the <span data-r="n-test-objects-obj-bg">581</span> test objects,
+            how often the answer is right at each stated confidence, before and after the temperature fix.
+            Almost every object sits in the last group, so read the big markers first; hollow markers are
+            groups with too few objects to trust.
+          </figcaption>
+        </figure>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-scroll" data-r-skip>
+            <table class="data-table">
+              <caption>
+                <span data-r="reliability-bins-before-with-background">10-group table</span>
+                before the temperature fix, first training run, on the test objects
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Stated confidence</th>
+                  <th scope="col">Objects</th>
+                  <th scope="col">Mean stated confidence</th>
+                  <th scope="col">Share right</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">0 to 10 %</th>
+                  <td>0</td>
+                  <td>–</td>
+                  <td>–</td>
+                </tr>
+                <tr>
+                  <th scope="row">10 to 20 %</th>
+                  <td>0</td>
+                  <td>–</td>
+                  <td>–</td>
+                </tr>
+                <tr>
+                  <th scope="row">20 to 30 %</th>
+                  <td>0</td>
+                  <td>–</td>
+                  <td>–</td>
+                </tr>
+                <tr>
+                  <th scope="row">30 to 40 %</th>
+                  <td>1</td>
+                  <td>38.8 %</td>
+                  <td>100.0 %</td>
+                </tr>
+                <tr>
+                  <th scope="row">40 to 50 %</th>
+                  <td>3</td>
+                  <td>46.7 %</td>
+                  <td>0.0 %</td>
+                </tr>
+                <tr>
+                  <th scope="row">50 to 60 %</th>
+                  <td>2</td>
+                  <td>56.3 %</td>
+                  <td>100.0 %</td>
+                </tr>
+                <tr>
+                  <th scope="row">60 to 70 %</th>
+                  <td>3</td>
+                  <td>64.8 %</td>
+                  <td>66.7 %</td>
+                </tr>
+                <tr>
+                  <th scope="row">70 to 80 %</th>
+                  <td>8</td>
+                  <td>75.9 %</td>
+                  <td>37.5 %</td>
+                </tr>
+                <tr>
+                  <th scope="row">80 to 90 %</th>
+                  <td>1</td>
+                  <td>86.8 %</td>
+                  <td>0.0 %</td>
+                </tr>
+                <tr>
+                  <th scope="row"><span data-r-skip>90 to 100 %</span></th>
+                  <td>563</td>
+                  <td>99.8 %</td>
+                  <td>92.4 %</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-scroll" data-r-skip>
+            <table class="data-table">
+              <caption>
+                <span data-r="reliability-bins-after-with-background">10-group table</span>
+                after the temperature fix, first training run, on the test objects
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Stated confidence</th>
+                  <th scope="col">Objects</th>
+                  <th scope="col">Mean stated confidence</th>
+                  <th scope="col">Share right</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">0 to 10 %</th>
+                  <td>0</td>
+                  <td>–</td>
+                  <td>–</td>
+                </tr>
+                <tr>
+                  <th scope="row">10 to 20 %</th>
+                  <td>0</td>
+                  <td>–</td>
+                  <td>–</td>
+                </tr>
+                <tr>
+                  <th scope="row">20 to 30 %</th>
+                  <td>4</td>
+                  <td>28.1 %</td>
+                  <td>50.0 %</td>
+                </tr>
+                <tr>
+                  <th scope="row">30 to 40 %</th>
+                  <td>6</td>
+                  <td>35.6 %</td>
+                  <td>33.3 %</td>
+                </tr>
+                <tr>
+                  <th scope="row">40 to 50 %</th>
+                  <td>6</td>
+                  <td>45.6 %</td>
+                  <td>33.3 %</td>
+                </tr>
+                <tr>
+                  <th scope="row">50 to 60 %</th>
+                  <td>6</td>
+                  <td>54.2 %</td>
+                  <td>50.0 %</td>
+                </tr>
+                <tr>
+                  <th scope="row">60 to 70 %</th>
+                  <td>9</td>
+                  <td>66.1 %</td>
+                  <td>55.6 %</td>
+                </tr>
+                <tr>
+                  <th scope="row">70 to 80 %</th>
+                  <td>25</td>
+                  <td>75.4 %</td>
+                  <td>64.0 %</td>
+                </tr>
+                <tr>
+                  <th scope="row">80 to 90 %</th>
+                  <td>38</td>
+                  <td>85.8 %</td>
+                  <td>76.3 %</td>
+                </tr>
+                <tr>
+                  <th scope="row"><span data-r-skip>90 to 100 %</span></th>
+                  <td>487</td>
+                  <td>97.3 %</td>
+                  <td>96.3 %</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The top group, <span data-r-skip>90 to 100 %</span> stated confidence, holds
+            <span data-r="reliability-top-bin-count-before-with-background">563</span> of the
+            <span data-r="n-test-objects-obj-bg">581</span> test objects before the fix and
+            <span data-r="reliability-top-bin-count-after-with-background">487</span> after. There,
+            <span data-r="reliability-top-bin-accuracy-before-with-background">92.4 %</span> are right before
+            the fix and <span data-r="reliability-top-bin-accuracy-after-with-background">96.3 %</span> after.
+            On the <span data-r="n-validation-objects-obj-bg">348</span> validation objects the first run is
+            right <span data-r="validation-accuracy-with-background">93.7 %</span> of the time.
+          </p>
+        </details>
+        <h3 id="temperature"><span data-r-skip>Fix 1</span>: one number, the temperature</h3>
+        <p>
+          The
+          <span class="term"
+            >temperature<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-temperature"
+              aria-label="What is temperature?"
+            >
+              ?</button
+            ><span id="term-temperature" class="term-def" role="tooltip"
+              ><strong>temperature</strong>: one number that divides the raw scores before they become
+              percentages; above <span data-r-skip>1</span> it softens every confidence.</span
+            ></span
+          >
+          divides the network's raw scores before they become percentages. Above <span data-r-skip>1</span> it
+          softens every confidence, and it never changes which class is on top, so no answer changes. I fit it
+          on the <span data-r="n-validation-objects-obj-bg">348</span> validation objects, never on the test
+          objects. For the first run it is <span data-r="temperature-with-background">2.08</span>. Softer
+          confidences move the less certain objects out of the top group, which shrinks from
+          <span data-r="reliability-top-bin-count-before-with-background">563</span> objects to
+          <span data-r="reliability-top-bin-count-after-with-background">487</span>, so those left in it are
+          right more often: <span data-r="reliability-top-bin-accuracy-after-with-background">96.3 %</span>.
+        </p>
+        <p>
+          One number sums up the chart, the
+          <span class="term"
+            >calibration error<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-calibration-error"
+              aria-label="What is calibration error?"
+            >
+              ?</button
+            ><span id="term-calibration-error" class="term-def" role="tooltip"
+              ><strong>calibration error</strong>: the average gap, over groups of objects, between stated
+              confidence and the share right.</span
+            ></span
+          >. Sort the objects into groups by stated confidence. In each group, take the gap between the stated
+          confidence and the share right. Average the gaps, weighted by the size of each group. For the first
+          run it falls from <span data-r="ece-before-with-background">8.4 %</span> to
+          <span data-r="ece-after-with-background">3.0 %</span>, computed with
+          <span data-r-skip>15</span> groups. With the chart's <span data-r-skip>10</span> groups it falls
+          from <span data-r="ece-before-ten-groups-with-background">8.4 %</span> to
+          <span data-r="ece-after-ten-groups-with-background">2.4 %</span>. The number depends on the
+          grouping, and one group holds most of the objects. Read it as "much better", not as exact.
+        </p>
+        <p>The fix makes the numbers more honest. It does not find the mistakes.</p>
+        <p>Use it when you need probabilities you can read as probabilities. Do not use it as an alarm.</p>
+        <h3 id="sets"><span data-r-skip>Fix 2</span>: a set of answers instead of one</h3>
+        <p>
+          Instead of one class, return a
+          <span class="term"
+            >prediction set<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-prediction-set"
+              aria-label="What is prediction set?"
+            >
+              ?</button
+            ><span id="term-prediction-set" class="term-def" role="tooltip"
+              ><strong>prediction set</strong>: the list of every class the network keeps as possible for one
+              object.</span
+            ></span
+          >: every class that gets more than a cut-off share of the confidence. I pick the cut-off on the
+          validation objects so that the true class is inside the set <span data-r-skip>95 %</span> of the
+          time there (<a href="https://arxiv.org/abs/1609.00451">Sadinle et al.</a>;
+          <a href="https://arxiv.org/abs/2107.07511">Angelopoulos and Bates</a>). The sets use the percentages
+          before the temperature fix. The share of objects whose set holds the truth is the
+          <span class="term"
+            >coverage<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-coverage"
+              aria-label="What is coverage?"
+            >
+              ?</button
+            ><span id="term-coverage" class="term-def" role="tooltip"
+              ><strong>coverage</strong>: the share of objects whose true class is inside their prediction
+              set.</span
+            ></span
+          >. On the test objects it is <span data-r="conformal-coverage-with-background">94.5 %</span>, with
+          <span data-r="conformal-mean-set-size-with-background">1.16</span> classes per set on average.
+          <span data-r="conformal-single-class-share-with-background">91.2 %</span>
+          of the objects still get one class. Easy objects get one answer; hard ones get several.
+        </p>
+        <figure class="post-figure">
+          <img
+            src="../../assets/img/blog/point-cloud-classifier-part-2/set-sizes.svg"
+            width="580"
+            height="318"
+            alt="Four horizontal bars for sets of 1, 2, 3 and 4 or more classes, each split into sets that hold the true class (teal) and sets that miss it (hatched coral). The one-class bar holds 500 objects that are right and 30 that are wrong; the other three bars total 51 objects."
+          />
+          <figcaption>
+            How many classes the answer sets hold for the <span data-r="n-test-objects-obj-bg">581</span> test
+            objects of the first training run, split by whether the true class is inside. Most objects get a
+            single class, and <span data-r="set-size-1-misses-true">30</span> of those single classes are
+            wrong.
+          </figcaption>
+        </figure>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-scroll">
+            <table class="data-table">
+              <caption>
+                Test objects by the number of classes in their answer set (built to hold the true class
+                <span data-r-skip>95 %</span>
+                of the time)
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Classes in the set</th>
+                  <th scope="col">Holds the true class</th>
+                  <th scope="col">Does not</th>
+                  <th scope="col">All</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" data-r-skip>1 class</th>
+                  <td><span data-r="set-size-1-contains-true">500</span></td>
+                  <td><span data-r="set-size-1-misses-true">30</span></td>
+                  <td><span data-r="set-size-1-total">530</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>2 classes</th>
+                  <td><span data-r="set-size-2-contains-true">29</span></td>
+                  <td><span data-r="set-size-2-misses-true">2</span></td>
+                  <td><span data-r="set-size-2-total">31</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>3 classes</th>
+                  <td><span data-r="set-size-3-contains-true">8</span></td>
+                  <td><span data-r="set-size-3-misses-true">0</span></td>
+                  <td><span data-r="set-size-3-total">8</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>4 or more classes</th>
+                  <td><span data-r="set-size-4-plus-contains-true">12</span></td>
+                  <td><span data-r="set-size-4-plus-misses-true">0</span></td>
+                  <td><span data-r="set-size-4-plus-total">12</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            First training run, <span data-r="n-test-objects-obj-bg">581</span> test objects; no object got an
+            empty set. Share of objects with a single class:
+            <span data-r="conformal-single-class-share-with-background">91.2 %</span>.
+          </p>
+        </details>
+        <p>
+          The limits matter.
+          <span data-r="conformal-errors-single-class-with-background">30 of 53</span> mistakes still come
+          with a single class, so a one-class set does not mean the answer is right. The
+          <span data-r-skip>95 %</span> is a promise over all objects together, not class by class:
+          <span data-r="conformal-classes-below-target-with-background">8 of 15</span> classes fall below it,
+          and box is covered <span data-r="conformal-worst-class-coverage-with-background">85.7 %</span> of
+          the time, on only <span data-r="n-test-class-box">28</span> objects. And it holds only if validation
+          and test objects are alike.
+        </p>
+        <div class="table-scroll">
+          <table class="data-table wrap-labels">
+            <caption>
+              The three training runs side by side,
+              <span data-r="n-test-objects-obj-bg">581</span>
+              test objects
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Measure</th>
+                <th scope="col" data-r-skip>Run 1</th>
+                <th scope="col" data-r-skip>Run 2</th>
+                <th scope="col" data-r-skip>Run 3</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Temperature</th>
+                <td><span data-r="temperature-with-background">2.08</span></td>
+                <td><span data-r="temperature-with-background-copy-1">1.62</span></td>
+                <td><span data-r="temperature-with-background-copy-2">1.77</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Calibration error before the fix</th>
+                <td><span data-r="ece-before-with-background">8.4 %</span></td>
+                <td><span data-r="ece-before-with-background-copy-1">7.5 %</span></td>
+                <td><span data-r="ece-before-with-background-copy-2">7.5 %</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Calibration error after the fix</th>
+                <td><span data-r="ece-after-with-background">3.0 %</span></td>
+                <td><span data-r="ece-after-with-background-copy-1">3.9 %</span></td>
+                <td><span data-r="ece-after-with-background-copy-2">3.4 %</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><span data-r-skip>Coverage of the 95 % sets</span></th>
+                <td><span data-r="conformal-coverage-with-background">94.5 %</span></td>
+                <td><span data-r="conformal-coverage-with-background-copy-1">92.6 %</span></td>
+                <td><span data-r="conformal-coverage-with-background-copy-2">93.5 %</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Classes per set, on average</th>
+                <td><span data-r="conformal-mean-set-size-with-background">1.16</span></td>
+                <td><span data-r="conformal-mean-set-size-with-background-copy-1">1.06</span></td>
+                <td><span data-r="conformal-mean-set-size-with-background-copy-2">1.07</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Mistakes that still get a single class</th>
+                <td><span data-r="conformal-errors-single-class-with-background">30 of 53</span></td>
+                <td><span data-r="conformal-errors-single-class-with-background-copy-1">38 of 53</span></td>
+                <td><span data-r="conformal-errors-single-class-with-background-copy-2">37 of 53</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The fix and the sets behave alike in the three runs, and coverage is under
+          <span data-r-skip>95 %</span> in each. That is weaker evidence than it looks, because the three runs
+          share the same <span data-r="n-validation-objects-obj-bg">348</span> validation objects and the same
+          <span data-r="n-test-objects-obj-bg">581</span> test objects. With sets tuned on
+          <span data-r="n-validation-objects-obj-bg">348</span> objects and checked on
+          <span data-r="n-test-objects-obj-bg">581</span>, chance alone puts the coverage anywhere between
+          about <span data-r="conformal-chance-low-with-background">92 %</span> and
+          <span data-r="conformal-chance-high-with-background">98 %</span>, so the
+          <span data-r="conformal-coverage-with-background-copy-1">92.6 %</span> to
+          <span data-r="conformal-coverage-with-background">94.5 %</span> is inside the normal range. There is
+          also a likely real cause. The validation objects chose when to stop training, so the network does a
+          little better on them (<span data-r="validation-accuracy-with-background">93.7 %</span> right) than
+          on the test objects (<span data-r="acc-test-with-background">90.9 %</span>).
+        </p>
+        <h3 id="odd-again">The four odd objects again</h3>
+        <div class="table-scroll">
+          <table class="data-table">
+            <caption>
+              The four odd objects in the first training run: the answer, its confidence before and after the
+              temperature fix, and the
+              <span data-r-skip>95 %</span>
+              answer set
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Case</th>
+                <th scope="col" class="text-cell">Answer</th>
+                <th scope="col">Before</th>
+                <th scope="col">After</th>
+                <th scope="col" class="text-cell">Answer set</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><span data-r-skip>1</span></th>
+                <td class="text-cell">box</td>
+                <td><span data-r="edge-1-confidence-before">48.5 %</span></td>
+                <td><span data-r="edge-1-confidence-after">35.4 %</span></td>
+                <td class="text-cell wrap-cell">
+                  <span data-r="edge-1-answer-set">bag, box, pillow, sofa</span>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row"><span data-r-skip>2</span></th>
+                <td class="text-cell">bin</td>
+                <td><span data-r="edge-2-confidence-before">79.2 %</span></td>
+                <td><span data-r="edge-2-confidence-after">43.7 %</span></td>
+                <td class="text-cell wrap-cell">
+                  <span data-r="edge-2-answer-set">bag, bin, box, cabinet</span>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row"><span data-r-skip>3</span></th>
+                <td class="text-cell">desk</td>
+                <td><span data-r="edge-3-confidence-before">over 99.9 %</span></td>
+                <td><span data-r="edge-3-confidence-after">95.6 %</span></td>
+                <td class="text-cell wrap-cell"><span data-r="edge-3-answer-set">desk</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><span data-r-skip>4</span></th>
+                <td class="text-cell">cabinet</td>
+                <td><span data-r="edge-4-confidence-before">99.7 %</span></td>
+                <td><span data-r="edge-4-confidence-after">83.0 %</span></td>
+                <td class="text-cell wrap-cell"><span data-r="edge-4-answer-set">cabinet</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Cases <span data-r-skip>1</span> and <span data-r-skip>2</span> get sets of four classes, and each
+          set holds the true class: the sets say the network is unsure. Cases <span data-r-skip>3</span> and
+          <span data-r-skip>4</span> get one class each, desk and cabinet, and both are wrong: these two are
+          the ones that the confidence and the sets both miss.
+        </p>
+        <p>
+          One idea did not beat a simpler one. In an earlier experiment I removed clumps of the surroundings
+          at random and measured how much the answer moved, hoping that unstable answers would flag mistakes.
+          A score from <span data-r-skip>0.5</span> (a coin flip) to <span data-r-skip>1</span> (perfect) says
+          how well a flag separates mistakes from right answers. On the
+          <span data-r="n-test-objects-obj-bg">581</span> test objects of the first run, that flag reaches
+          <span data-r="sensitivity-auroc-spread">0.84</span>. The margin, the gap between the network's top
+          two scores, reaches <span data-r="sensitivity-auroc-margin">0.90</span>. With only
+          <span data-r="test-errors-with-background-per-copy">53</span> mistakes the difference is small, but
+          the extra work bought nothing. Note what this says about confidence: a low margin is a useful
+          warning, even though a high confidence is no guarantee.
+        </p>
+        <p class="note">
+          <strong>How this could be wrong.</strong> Most numbers here come from the first run. The fixes were
+          tuned on <span data-r="n-validation-objects-obj-bg">348</span> validation objects, which is few for
+          the rarer classes.
+        </p>
+      </section>
+
+      <section id="limits" class="section page-width post" aria-labelledby="limits-title">
+        <h2 id="limits-title">6 · What this part does not show</h2>
+        <ul>
+          <li>
+            <strong>One dataset.</strong> Everything comes from ScanObjectNN. Another dataset may behave
+            differently.
+          </li>
+          <li>
+            <strong>One run, mostly.</strong> Most numbers come from the first training run; three runs are
+            few.
+          </li>
+          <li>
+            <strong>Pretraining saw the test shapes.</strong> Without labels, but the scores, above all the
+            frozen ones, may be better than on shapes the encoder never saw.
+          </li>
+          <li><strong>No comparison with other models.</strong></li>
+          <li>
+            <strong>Small classes.</strong> A class with a few dozen test objects gives a coarse accuracy.
+          </li>
+          <li><strong>Maps are guides.</strong> Only the numbers computed on the full features count.</li>
+        </ul>
+        <p>If a later part contradicts a sentence here, the later part wins, and this page will say so.</p>
+        <h3 id="carry-over">What carries over to your own classifier</h3>
+        <p>Four habits from this page are worth keeping:</p>
+        <ul>
+          <li>Train more than once and count the mistakes that come back.</li>
+          <li>Read the confusion matrix by pairs, and distrust the percentages of small classes.</li>
+          <li>Before you trust a map, compute a score on the full features.</li>
+          <li>
+            Fit a temperature if you need honest probabilities, and return sets if a single wrong answer is
+            costly. Neither finds the mistakes for you.
+          </li>
+        </ul>
+      </section>
+
+      <section id="next" class="section page-width post" aria-labelledby="next-title">
+        <h2 id="next-title">Next: what is the network reading?</h2>
+        <p>
+          The edge cases raise a question that feature space cannot answer: what in the scan is the network
+          reading? <span data-r-skip>Part 3</span> will take the input apart. It is not published yet.
+        </p>
+      </section>
+
+      <section id="glossary" class="section page-width post" aria-labelledby="glossary-title">
+        <h2 id="glossary-title">Glossary</h2>
+        <dl data-r-skip>
+          <dt>frozen</dt>
+          <dd>The pretrained encoder is kept as it is and only the small head is trained.</dd>
+          <dt>fine-tuned</dt>
+          <dd>The encoder and the head are trained together.</dd>
+          <dt>confusion matrix</dt>
+          <dd>A table of counts: one row per true class, one column per answer.</dd>
+          <dt>feature space</dt>
+          <dd>The space of the lists of numbers (features) the network gives each object at a layer.</dd>
+          <dt>neighbour vote</dt>
+          <dd>
+            The share of test objects whose class is the most common among their five most similar validation
+            objects.
+          </dd>
+          <dt>silhouette</dt>
+          <dd>
+            A score from <span data-r-skip>−1 to 1</span> that is high when each object is closer to its own
+            class than to the next one.
+          </dd>
+          <dt>UMAP map</dt>
+          <dd>
+            A flat picture of a layer's feature space in which similar objects tend to sit close together.
+          </dd>
+          <dt>confidence</dt>
+          <dd>The percentage the network gives to its top answer.</dd>
+          <dt>calibration</dt>
+          <dd>How well stated confidence matches how often the network is right.</dd>
+          <dt>temperature</dt>
+          <dd>
+            One number that divides the raw scores before they become percentages; above
+            <span data-r-skip>1</span> it softens every confidence.
+          </dd>
+          <dt>prediction set</dt>
+          <dd>The list of every class the network keeps as possible for one object.</dd>
+          <dt>calibration error</dt>
+          <dd>The average gap, over groups of objects, between stated confidence and the share right.</dd>
+          <dt>coverage</dt>
+          <dd>The share of objects whose true class is inside their prediction set.</dd>
+        </dl>
       </section>
 
       <section id="references" class="section page-width post" aria-labelledby="references-title">
         <h2 id="references-title">References</h2>
-        <ul class="references">
+        <ul class="references" data-r-skip>
           <li>
             ScanObjectNN: M. A. Uy, Q.-H. Pham, B.-S. Hua, D. T. Nguyen and S.-K. Yeung,
             <a href="https://arxiv.org/abs/1908.04616"
               >Revisiting Point Cloud Classification: A New Benchmark Dataset and Classification Model on
               Real-World Data</a
             >, ICCV 2019. Used under the non-commercial terms of its official form. Twelve of its scans are
-            shown here as static renders, under the dataset's terms of use rather than any licence of the
-            portfolio; none of its data files is published.
+            shown here as renders and orbitable views, under the dataset's terms of use rather than any
+            licence of the portfolio; none of its data files is published.
           </li>
           <li>
             Utonia: Y. Zhang et al.,
@@ -491,13 +2290,33 @@
               >Silhouettes: a graphical aid to the interpretation and validation of cluster analysis</a
             >, Journal of Computational and Applied Mathematics, 1987.
           </li>
+          <li>
+            Calibration: C. Guo, G. Pleiss, Y. Sun and K. Q. Weinberger,
+            <a href="https://arxiv.org/abs/1706.04599">On Calibration of Modern Neural Networks</a>, ICML
+            2017.
+          </li>
+          <li>
+            Conformal prediction: A. N. Angelopoulos and S. Bates,
+            <a href="https://arxiv.org/abs/2107.07511"
+              >A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty
+              Quantification</a
+            >, 2021.
+          </li>
+          <li>
+            Prediction sets: M. Sadinle, J. Lei and L. Wasserman,
+            <a href="https://arxiv.org/abs/1609.00451"
+              >Least Ambiguous Set-Valued Classifiers with Bounded Error Levels</a
+            >, Journal of the American Statistical Association, 2019.
+          </li>
         </ul>
         <p>
-          The viewer is the layer viewer of the pointcloud-xai project, copied here. Its maps and scores are
-          computed from the study's runs: they hold a 2-D position per test object, its class and the scores
-          per layer, never a point of a scan.
+          The layer viewer is the study's own, copied here. Its maps and scores are computed from the study's
+          runs: they hold a <span data-r-skip>2-D</span> position per test object, its class and the scores
+          per layer, never a point of a scan. The figures hold counts and rates only. The twelve objects you
+          can turn are the exception: each file holds <span data-r-skip>2,048</span> points of one scan,
+          enough to draw it and nothing more.
         </p>
-        <p class="post-meta">Draft, December 2026. The rest of part 2 is being written.</p>
+        <p class="post-meta" data-r-skip>First version, December 2026. Part 3 is being written.</p>
       </section>
     </main>
 

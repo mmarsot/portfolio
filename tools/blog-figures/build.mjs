@@ -2,7 +2,7 @@
  * Builds the figures of the blog posts "Explaining a 3D point-cloud classifier"
  * from committed inputs only: for part 1, the explorer's synthetic bundles and
  * the numbers in pointcloud-xai-results.json; for part 2, its published layer
- * bundle and part-2-edge-cases.json. Run `node tools/blog-figures/build.mjs`
+ * bundle, part-2-edge-cases.json and part-2-checks.json. Run `node tools/blog-figures/build.mjs`
  * after changing any of them; the tests fail when a served figure differs from this output.
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -10,13 +10,17 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { archIdeaFigure } from "./arch-idea.mjs";
 import { classChart } from "./class-chart.mjs";
+import { confusionMatrixFigure } from "./confusion-matrix.mjs";
 import { edgeMapsFigure, edgeVotesFigure } from "./edge-cases.mjs";
+import { errorOverlapFigure } from "./error-overlap.mjs";
 import { hardPartsFigure } from "./hard-parts.mjs";
 import { modelDiagram } from "./model.mjs";
 import { problemFigure } from "./problem.mjs";
+import { reliabilityFigure } from "./reliability.mjs";
 import { resizeSketch } from "./resize-sketch.mjs";
 import { pairsChart, scoresChart, splitChart } from "./results-charts.mjs";
 import { rowsChart } from "./rows-chart.mjs";
+import { setSizesFigure } from "./set-sizes.mjs";
 import { orderingSketch, poolingSketch, voxelSketch } from "./sketches.mjs";
 import { variantsFigure } from "./variants.mjs";
 
@@ -76,7 +80,15 @@ export function buildFigures() {
 export function buildPart2Figures() {
   const bundle = JSON.parse(readFileSync(path.join(siteRoot, EDGE_BUNDLE), "utf8"));
   const input = JSON.parse(readFileSync(path.join(here, "part-2-edge-cases.json"), "utf8"));
-  return { "edge-maps.svg": edgeMapsFigure(bundle, input), "edge-votes.svg": edgeVotesFigure(input) };
+  const checks = JSON.parse(readFileSync(path.join(here, "part-2-checks.json"), "utf8"));
+  return {
+    "edge-maps.svg": edgeMapsFigure(bundle, input),
+    "edge-votes.svg": edgeVotesFigure(input),
+    "error-overlap.svg": errorOverlapFigure(checks),
+    "confusion-matrix.svg": confusionMatrixFigure(checks),
+    "reliability.svg": reliabilityFigure(checks),
+    "set-sizes.svg": setSizesFigure(checks),
+  };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -90,6 +90,24 @@
   overflow-x: auto;
 }
 
+/* A figure's "Table view": the exact numbers behind it, folded under the caption. */
+details.table-view {
+  padding: 0.5rem 0.85rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+details.table-view summary {
+  color: var(--accent-strong);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+details.table-view .table-scroll {
+  margin: 0.75rem 0;
+}
+
 .data-table {
   width: 100%;
   border-collapse: collapse;
@@ -111,7 +129,8 @@
   white-space: nowrap;
 }
 
-.data-table th:first-child {
+.data-table th:first-child,
+.data-table .text-cell {
   text-align: left;
 }
 
@@ -251,5 +270,22 @@ p:has(.remark-mark:hover, .remark-mark:focus-visible, .remark-mark:focus) + .rem
     width: auto;
     max-width: none;
     margin-top: 0.3rem;
+  }
+}
+
+/* A table whose labels are sentences: let them wrap so the numbers stay on a phone screen. */
+.data-table.wrap-labels th[scope="row"],
+.data-table .wrap-cell {
+  white-space: normal;
+}
+
+.data-table .wrap-cell {
+  min-width: 5rem;
+}
+
+@media (max-width: 480px) {
+  .data-table th,
+  .data-table td {
+    padding-inline: 0.35rem;
   }
 }

@@ -5,9 +5,9 @@ what visitors get: there is no build step and no server code. The scripts are
 the Insusty page's try-it box ([try-it-box.md](try-it-box.md)), the
 company workflow player ([workflow-player.md](workflow-player.md)), the
 draft Threat Lab that reuses it ([threat-lab.md](threat-lab.md)) and the
-blog's point-cloud explorer and layer viewer
-([blog-point-cloud-post.md](blog-point-cloud-post.md)); the detector, the
-player's recorded runs and the two blog viewers are committed already built,
+blog's point-cloud explorer, layer viewer and hand-written `<pc-view>` object
+viewer ([blog-point-cloud-post.md](blog-point-cloud-post.md)); the detector, the
+player's recorded runs, the explorer and the layer viewer are committed already built,
 so deploying still builds nothing.
 
 ## From commit to visitor
@@ -40,8 +40,9 @@ project pages), a small generator can be introduced in its own pull request.
   is the try-it box's model, downloaded from Hugging Face only when a visitor
   asks for it; its worker may fetch nothing else
   ([Private AI in the try-it box](try-it-private-ai.md)). The blog's point-cloud
-  explorer and layer viewer fetch too, but only their own bundles from this site
-  ([the point-cloud classifier post](blog-point-cloud-post.md)).
+  explorer, layer viewer and `<pc-view>` object viewer
+  (`site/assets/js/pc-view/pc-view.js`) fetch too, but only their own bundles
+  from this site ([the point-cloud classifier post](blog-point-cloud-post.md)).
 - **Light and dark.** Colours are CSS custom properties in
   `site/assets/css/site.css`; the dark values apply through
   `prefers-color-scheme`. SVG diagrams carry their own light and dark styles;

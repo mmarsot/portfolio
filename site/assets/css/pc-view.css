@@ -1,0 +1,203 @@
+/*
+ * <pc-view>, the orbitable point-cloud viewer (assets/js/pc-view/README.md).
+ * The box keeps one size from the first paint (aspect-ratio), so swapping the
+ * still image for the canvas moves nothing. Point colours live in
+ * pc-view-palette.css; a page links both files.
+ */
+
+pc-view {
+  --pcv-aspect: 4 / 3;
+  display: block;
+}
+
+/* The still image alone (no JavaScript yet) and the stage take the same box. */
+pc-view > img,
+.pcv-stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--pcv-aspect);
+  object-fit: contain;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+}
+
+/* pan-y: a vertical swipe always scrolls the post; only a sideways one turns. */
+.pcv-stage {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+  container-type: inline-size;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pcv-stage:active {
+  cursor: grabbing;
+}
+
+.pcv-stage:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.pcv-stage > img,
+.pcv-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border: 0;
+}
+
+.pcv-canvas,
+pc-view[data-state="ready"] .pcv-stage > img,
+pc-view:not([data-state="ready"]) :is(.pcv-tools, .pcv-hint) {
+  display: none;
+}
+
+pc-view[data-state="ready"] .pcv-canvas {
+  display: block;
+}
+
+.pcv-tools {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.pcv-button,
+.pcv-choice {
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pcv-button:hover,
+.pcv-choice:hover {
+  border-color: var(--accent);
+}
+
+.pcv-choice[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.pcv-hint {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 50%;
+  margin: 0;
+  padding: 0.15rem 0.6rem;
+  border-radius: 1rem;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+/* Read by screen readers with the stage's name; not shown. */
+.pcv-help {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pcv-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+  /* Reserved before the bundle arrives, so the legend appearing moves nothing below. */
+  min-height: 2.45rem;
+  padding-top: 0.45rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.pcv-legend,
+.pcv-channels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
+}
+
+.pcv-legend-title {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.pcv-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.pcv-swatch {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+}
+
+/* The muted category's second cue, as on the canvas: a smaller, fainter dot. */
+.pcv-key-muted .pcv-swatch {
+  width: 0.5rem;
+  height: 0.5rem;
+  opacity: 0.5;
+}
+
+.pcv-ramp {
+  display: inline-grid;
+  gap: 0.1rem;
+  min-width: 9rem;
+}
+
+.pcv-ramp-bar {
+  height: 0.55rem;
+  border-radius: 0.3rem;
+}
+
+.pcv-ramp-ends {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Small viewers (a grid of twelve, a phone): smaller buttons, the reset button as an icon. */
+@container (max-width: 22rem) {
+  .pcv-button {
+    min-width: 1.75rem;
+    min-height: 1.75rem;
+    padding: 0 0.4rem;
+  }
+
+  /* The button keeps its name from aria-label. */
+  .pcv-reset-text {
+    display: none;
+  }
+
+  .pcv-hint {
+    bottom: 0.3rem;
+    font-size: 0.7rem;
+  }
+}

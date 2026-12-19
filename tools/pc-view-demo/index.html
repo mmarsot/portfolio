@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- The same policy as the blog posts, so a CSP violation shows up here first. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>pc-view QA page (synthetic shapes, not published)</title>
+    <link rel="stylesheet" href="../../site/assets/css/site.css" />
+    <link rel="stylesheet" href="../../site/assets/css/type.css" />
+    <link rel="stylesheet" href="../../site/assets/css/post.css" />
+    <link rel="stylesheet" href="../../site/assets/css/pc-view.css" />
+    <link rel="stylesheet" href="../../site/assets/css/pc-view-palette.css" />
+    <link rel="stylesheet" href="demo.css" />
+    <script type="module" src="../../site/assets/js/pc-view/pc-view.js"></script>
+    <script type="module" src="demo.js"></script>
+  </head>
+  <body>
+    <main class="demo">
+      <h1>pc-view QA page</h1>
+      <p>
+        Synthetic shapes only. This page lives under <code>tools/</code>, which GitHub Pages does not publish.
+      </p>
+
+      <section id="single">
+        <h2>One viewer</h2>
+        <figure>
+          <pc-view src="bundles/chair.pcv" channel="part" label="A synthetic chair on a floor patch" hint>
+            <img
+              src="bundles/chair.png"
+              width="600"
+              height="450"
+              alt="A synthetic chair standing on a floor patch"
+            />
+          </pc-view>
+          <figcaption>A chair; the floor patch is the background, drawn smaller and fainter.</figcaption>
+        </figure>
+      </section>
+
+      <section id="linked">
+        <h2>Two linked viewers</h2>
+        <div class="demo-pair">
+          <figure>
+            <pc-view src="bundles/chair.pcv" group="pair" channel="height" label="Chair coloured by height">
+              <img src="bundles/chair.png" width="600" height="450" alt="A synthetic chair" />
+            </pc-view>
+            <figcaption>Chair, by height.</figcaption>
+          </figure>
+          <figure>
+            <pc-view src="bundles/table.pcv" group="pair" channel="height" label="Table coloured by height">
+              <img src="bundles/table.png" width="600" height="450" alt="A synthetic table" />
+            </pc-view>
+            <figcaption>Table, by height. Turning either one turns both.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="channels">
+        <h2>Channels</h2>
+        <figure>
+          <pc-view
+            src="bundles/mug.pcv"
+            channel="component"
+            controls
+            label="A synthetic mug, coloured by part"
+          >
+            <img src="bundles/mug.png" width="600" height="450" alt="A synthetic mug on a floor patch" />
+          </pc-view>
+          <figcaption>A mug with a category, a sequential and a diverging channel.</figcaption>
+        </figure>
+      </section>
+
+      <section id="frames">
+        <h2>Frames</h2>
+        <figure>
+          <pc-view
+            id="stepped"
+            src="bundles/chair-steps.pcv"
+            channel="attention"
+            label="A chair coloured at six steps"
+          >
+            <img src="bundles/chair-steps.png" width="600" height="450" alt="A synthetic chair" />
+          </pc-view>
+          <figcaption>
+            <label for="step">Step</label>
+            <input id="step" type="range" min="0" max="5" value="0" />
+            One channel at six successive steps.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="many">
+        <h2>Twelve viewers, three linked per row</h2>
+        <div class="demo-grid" id="grid">
+          <figure>
+            <pc-view src="bundles/chair.pcv" group="row-1" channel="part" label="Synthetic chair 1">
+              <img src="bundles/chair.png" width="600" height="450" alt="A synthetic chair" loading="lazy" />
+            </pc-view>
+            <figcaption>Chair 1</figcaption>
+          </figure>
+          <figure>
+            <pc-view src="bundles/table.pcv" group="row-1" channel="part" label="Synthetic table 2">
+              <img src="bundles/table.png" width="600" height="450" alt="A synthetic table" loading="lazy" />
+            </pc-view>
+            <figcaption>Table 2</figcaption>
+          </figure>
+          <figure>
+            <pc-view src="bundles/mug.pcv" group="row-1" channel="part" label="Synthetic mug 3">
+              <img src="bundles/mug.png" width="600" height="450" alt="A synthetic mug" loading="lazy" />
+            </pc-view>
+            <figcaption>Mug 3</figcaption>
+          </figure>
+          <figure>
+            <pc-view src="bundles/chair.pcv" group="row-2" channel="part" label="Synthetic chair 4">
+              <img src="bundles/chair.png" width="600" height="450" alt="A synthetic chair" loading="lazy" />
+            </pc-view>
+            <figcaption>Chair 4</figcaption>
+          </figure>
+          <figure>
+            <pc-view src="bundles/table.pcv" group="row-2" channel="part" label="Synthetic table 5">
+              <img src="bundles/table.png" width="600" height="450" alt="A synthetic table" loading="lazy" />
+            </pc-view>
+            <figcaption>Table 5</figcaption>
+          </figure>
+          <figure>
+            <pc-view src="bundles/mug.pcv" group="row-2" channel="part" label="Synthetic mug 6">
+              <img src="bundles/mug.png" width="600" height="450" alt="A synthetic mug" loading="lazy" />
+            </pc-view>
+            <figcaption>Mug 6</figcaption>
+          </figure>
+          <figure>
+            <pc-view src="bundles/chair.pcv" group="row-3" channel="part" label="Synthetic chair 7">
+              <img src="bundles/chair.png" width="600" height="450" alt="A synthetic chair" loading="lazy" />
+            </pc-view>
+            <figcaption>Chair 7</figcaption>
+          </figure>
+          <figure>
+            <pc-view src="bundles/table.pcv" group="row-3" channel="part" label="Synthetic table 8">
+              <img src="bundles/table.png" width="600" height="450" alt="A synthetic table" loading="lazy" />
+            </pc-view>
+            <figcaption>Table 8</figcaption>
+          </figure>
+          <figure>
+            <pc-view src="bundles/mug.pcv" group="row-3" channel="part" label="Synthetic mug 9">
+              <img src="bundles/mug.png" width="600" height="450" alt="A synthetic mug" loading="lazy" />
+            </pc-view>
+            <figcaption>Mug 9</figcaption>
+          </figure>
+          <figure>
+            <pc-view src="bundles/chair.pcv" group="row-4" channel="part" label="Synthetic chair 10">
+              <img src="bundles/chair.png" width="600" height="450" alt="A synthetic chair" loading="lazy" />
+            </pc-view>
+            <figcaption>Chair 10</figcaption>
+          </figure>
+          <figure>
+            <pc-view src="bundles/table.pcv" group="row-4" channel="part" label="Synthetic table 11">
+              <img src="bundles/table.png" width="600" height="450" alt="A synthetic table" loading="lazy" />
+            </pc-view>
+            <figcaption>Table 11</figcaption>
+          </figure>
+          <figure>
+            <pc-view src="bundles/mug.pcv" group="row-4" channel="part" label="Synthetic mug 12">
+              <img src="bundles/mug.png" width="600" height="450" alt="A synthetic mug" loading="lazy" />
+            </pc-view>
+            <figcaption>Mug 12</figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

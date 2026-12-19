@@ -1,0 +1,21 @@
+/* Layout of the pc-view QA page only. */
+.demo {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.demo figure {
+  margin: 0 0 1.5rem;
+}
+
+.demo-pair,
+.demo-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+.demo-grid {
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}

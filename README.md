@@ -10,8 +10,8 @@ asks for it. The scripts are the Insusty page's try-it box, which runs the
 extension's compiled detector in the visitor's browser (on request, it also
 downloads the extension's on-device model from Hugging Face and runs it there),
 the company workflow player, which replays recorded runs of an AI assistant
-passing a privacy checkpoint, and the blog's 3D point-cloud explorer and
-layer viewer.
+passing a privacy checkpoint, and the blog's 3D point-cloud explorer, layer
+viewer and object viewers.
 The first project page
 presents Insusty Privacy Coach, a Chrome extension that redacts secrets and
 personal details before they reach an AI chatbot.
@@ -49,7 +49,10 @@ and how to add a project page.
 
 ## Third-party material
 
-The renders in `site/assets/img/blog/scanobjectnn-renders/` are derived from
-the ScanObjectNN dataset. They remain subject to that dataset's terms of use and
-are not covered by any licence of this repository: see that folder's
-[NOTICE.md](site/assets/img/blog/scanobjectnn-renders/NOTICE.md).
+The renders in `site/assets/img/blog/scanobjectnn-renders/` and the point
+bundles in `site/blog/point-cloud-classifier-part-2/bundles/objects/` are
+derived from the ScanObjectNN dataset. They remain subject to that dataset's
+terms of use and are not covered by any licence of this repository: see each
+folder's NOTICE.md,
+[for the renders](site/assets/img/blog/scanobjectnn-renders/NOTICE.md) and
+[for the point bundles](site/blog/point-cloud-classifier-part-2/bundles/objects/NOTICE.md).

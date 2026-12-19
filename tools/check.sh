@@ -19,8 +19,8 @@ check_file_lengths() {
       package-lock.json | site/assets/js/detector/* | site/assets/js/private-ai/* | site/assets/data/company-flow/*) continue ;;
       site/assets/js/pointcloud-explorer/* | site/assets/js/pointcloud-layers/*) continue ;;
       site/blog/*/bundles/*) continue ;;
-      # Binary files: images, fonts and PDFs have no lines to count.
-      *.jpg | *.png | *.webp | *.pdf | *.woff2) continue ;;
+      # Binary files: images, fonts, PDFs and point-cloud bundles have no lines to count.
+      *.jpg | *.png | *.webp | *.pdf | *.woff2 | *.pcv) continue ;;
       docs/*.md | *.md) soft=150 hard=300 ;;
       # A blog post is one long page of prose read top to bottom; splitting it
       # into files would split the reader's page too, so its length only warns.

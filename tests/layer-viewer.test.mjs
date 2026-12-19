@@ -74,9 +74,12 @@ describe("layer viewer in part 2", () => {
   });
 
   test("the post runs the viewer from the site and offers only the published bundles", () => {
-    // The page loads the built viewer, and its dataset menu lists exactly the bundle files served.
+    // The page loads the built viewer (and the object viewers' script), and its dataset menu lists exactly the bundle files served.
     const scripts = post.querySelectorAll("script").map((script) => script.getAttribute("src"));
-    assert.deepEqual(scripts, ["../../assets/js/pointcloud-layers/layers.js"]);
+    assert.deepEqual(scripts, [
+      "../../assets/js/pointcloud-layers/layers.js",
+      "../../assets/js/pc-view/pc-view.js",
+    ]);
     const { bundles } = JSON.parse(read(`${bundleFolder}/index.json`));
     assert.deepEqual(bundles.map((name) => `${name}.json`).sort(), [...bundleNames].sort());
   });
