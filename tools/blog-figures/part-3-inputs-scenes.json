@@ -1,0 +1,247 @@
+{
+  "schema": 1,
+  "post": 3,
+  "provenance": "Copied from registry/tables/part-3.json (aggregate counts and rates over the 581 test objects; no object is named). Each value keeps its results-registry id.",
+  "damage": {
+    "untouched": [
+      {
+        "id": "acc-test-with-background",
+        "text": "90.9 %",
+        "value": 90.878
+      },
+      {
+        "id": "acc-test-with-background-copy-1",
+        "text": "90.9 %",
+        "value": 90.878
+      },
+      {
+        "id": "acc-test-with-background-copy-2",
+        "text": "90.9 %",
+        "value": 90.878
+      }
+    ],
+    "coarse_cells": {
+      "accuracy": [
+        {
+          "id": "input-coarse-cells-accuracy",
+          "text": "84.7 %",
+          "value": 84.682
+        },
+        {
+          "id": "input-coarse-cells-accuracy-copy-1",
+          "text": "83.5 %",
+          "value": 83.477
+        },
+        {
+          "id": "input-coarse-cells-accuracy-copy-2",
+          "text": "84.2 %",
+          "value": 84.165
+        }
+      ],
+      "drop": [
+        {
+          "id": "input-coarse-cells-drop",
+          "text": "6.2 points",
+          "value": 6.2
+        },
+        {
+          "id": "input-coarse-cells-drop-copy-1",
+          "text": "7.4 points",
+          "value": 7.4
+        },
+        {
+          "id": "input-coarse-cells-drop-copy-2",
+          "text": "6.7 points",
+          "value": 6.71
+        }
+      ]
+    },
+    "half_points": {
+      "accuracy": [
+        {
+          "id": "input-half-points-accuracy",
+          "text": "86.9 %",
+          "value": 86.85
+        },
+        {
+          "id": "input-half-points-accuracy-copy-1",
+          "text": "85.9 %",
+          "value": 85.886
+        },
+        {
+          "id": "input-half-points-accuracy-copy-2",
+          "text": "85.5 %",
+          "value": 85.473
+        }
+      ],
+      "drop": [
+        {
+          "id": "input-half-points-drop",
+          "text": "4.0 points",
+          "value": 4.03
+        },
+        {
+          "id": "input-half-points-drop-copy-1",
+          "text": "5.0 points",
+          "value": 4.99
+        },
+        {
+          "id": "input-half-points-drop-copy-2",
+          "text": "5.4 points",
+          "value": 5.4
+        }
+      ]
+    },
+    "occlusion": {
+      "accuracy": [
+        {
+          "id": "input-occlusion-accuracy",
+          "text": "87.6 %",
+          "value": 87.608
+        },
+        {
+          "id": "input-occlusion-accuracy-copy-1",
+          "text": "88.4 %",
+          "value": 88.399
+        },
+        {
+          "id": "input-occlusion-accuracy-copy-2",
+          "text": "88.5 %",
+          "value": 88.503
+        }
+      ],
+      "drop": [
+        {
+          "id": "input-occlusion-drop",
+          "text": "3.3 points",
+          "value": 3.27
+        },
+        {
+          "id": "input-occlusion-drop-copy-1",
+          "text": "2.5 points",
+          "value": 2.48
+        },
+        {
+          "id": "input-occlusion-drop-copy-2",
+          "text": "2.4 points",
+          "value": 2.38
+        }
+      ]
+    }
+  },
+  "surroundings": {
+    "untouched": [
+      {
+        "id": "acc-test-with-background",
+        "text": "90.9 %",
+        "value": 90.878
+      },
+      {
+        "id": "acc-test-with-background-copy-1",
+        "text": "90.9 %",
+        "value": 90.878
+      },
+      {
+        "id": "acc-test-with-background-copy-2",
+        "text": "90.9 %",
+        "value": 90.878
+      }
+    ],
+    "removed": [
+      {
+        "id": "surround-removed-accuracy",
+        "text": "84.7 %",
+        "value": 84.682
+      },
+      {
+        "id": "surround-removed-accuracy-copy-1",
+        "text": "83.6 %",
+        "value": 83.649
+      },
+      {
+        "id": "surround-removed-accuracy-copy-2",
+        "text": "83.8 %",
+        "value": 83.821
+      }
+    ],
+    "swap_same": [
+      {
+        "id": "surround-swap-same-class-accuracy",
+        "text": "86.1 %",
+        "value": 86.116
+      },
+      {
+        "id": "surround-swap-same-class-accuracy-copy-1",
+        "text": "81.6 %",
+        "value": 81.641
+      },
+      {
+        "id": "surround-swap-same-class-accuracy-copy-2",
+        "text": "83.8 %",
+        "value": 83.764
+      }
+    ],
+    "swap_other": [
+      {
+        "id": "surround-swap-other-class-accuracy",
+        "text": "80.8 %",
+        "value": 80.838
+      },
+      {
+        "id": "surround-swap-other-class-accuracy-copy-1",
+        "text": "76.4 %",
+        "value": 76.363
+      },
+      {
+        "id": "surround-swap-other-class-accuracy-copy-2",
+        "text": "78.1 %",
+        "value": 78.141
+      }
+    ],
+    "gap": [
+      {
+        "id": "surround-swap-gap",
+        "text": "5.3 points [3.4, 7.2]",
+        "value": 5.278,
+        "low": 3.442,
+        "high": 7.229
+      },
+      {
+        "id": "surround-swap-gap-copy-1",
+        "text": "5.3 points [3.4, 7.3]",
+        "value": 5.278,
+        "low": 3.385,
+        "high": 7.286
+      },
+      {
+        "id": "surround-swap-gap-copy-2",
+        "text": "5.6 points [3.8, 7.6]",
+        "value": 5.622,
+        "low": 3.843,
+        "high": 7.573
+      }
+    ],
+    "only": [
+      {
+        "id": "surround-only-accuracy",
+        "text": "28.9 %",
+        "value": 28.916
+      },
+      {
+        "id": "surround-only-accuracy-copy-1",
+        "text": "24.4 %",
+        "value": 24.441
+      },
+      {
+        "id": "surround-only-accuracy-copy-2",
+        "text": "23.4 %",
+        "value": 23.408
+      }
+    ],
+    "chance_uniform": {
+      "id": "surround-chance-uniform",
+      "text": "6.7 %",
+      "value": 6.7
+    }
+  }
+}

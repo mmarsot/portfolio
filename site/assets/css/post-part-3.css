@@ -1,0 +1,6 @@
+/* Part 3's charts are drawn 380 px wide, so that their labels stay readable on a phone.
+   On a wide screen they keep about that size instead of being stretched to the column. */
+.figure-narrow img {
+  max-width: 27rem;
+  margin: 0 auto;
+}

@@ -95,6 +95,18 @@ credit, if a bundle is too large, or if any page links the dataset's form.
 In part 2 a registry-backed number is written as `<span data-r="id">text</span>`, checked by
 `registry/check_page.py` outside this repo; the others are marked `data-r-skip`.
 
+## Part 3
+
+Part 3, at `site/blog/point-cloud-classifier-part-3/`, edits the network's input and counts the
+answers that change. It shows no real scan: its eleven `<pc-view>` bundles under `bundles/shapes/`
+and the stills beside them are made-up chair scenes, and a test fails if the folder holds anything
+else. Its five figures (`answers-changed.svg`, `swap-shares.svg`, `directions-worth.svg`,
+`damage.svg`, `surroundings.svg`) are drawn by `tools/blog-figures/build.mjs` from
+`tools/blog-figures/part-3-inputs.json` and `part-3-inputs-scenes.json`, which hold aggregate counts and rates only, each value
+beside its results-registry id. Every figure has a "Table view" and every number of the page is a
+registry entry marked with `data-r`. `tests/blog-post-part-3.test.mjs` checks the figures, the
+table views, the viewers' still twins and bundle sizes, and the links to the other parts. `site/assets/css/post-part-3.css` holds the one rule the page adds: its charts keep their drawn width on a wide screen.
+
 ## Refreshing the explorer
 
 The explorer is the static viewer of the pointcloud-xai project, copied here
