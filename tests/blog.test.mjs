@@ -11,11 +11,10 @@ const page = readPage("blog/index.html");
 const postFiles = listPages().filter((file) => /^blog\/[^/]+\/index\.html$/.test(file));
 
 describe("blog page", () => {
-  test("the in-progress post card is not a link", () => {
-    // A post that is not written yet has no page, so its card leads nowhere.
-    const cards = page.querySelectorAll(".post-in-progress");
-    assert.ok(cards.length > 0, "the blog shows the post in progress");
-    for (const card of cards) {
+  test("an in-progress post card is not a link", () => {
+    // A post that is not written yet has no page, so its card leads nowhere. The blog need not
+    // show one: a finished series has no post in progress.
+    for (const card of page.querySelectorAll(".post-in-progress")) {
       assert.equal(card.querySelectorAll("a").length, 0);
       assert.equal(card.closest("a"), null);
     }

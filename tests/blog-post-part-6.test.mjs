@@ -100,7 +100,7 @@ describe("blog post, part 6", () => {
     for (const number of [1, 2, 3, 4, 5]) {
       assert.ok(links.some((href) => href.startsWith(`../point-cloud-classifier-part-${number}/`)));
     }
-    assert.equal(links.filter((href) => /part-[7-9]/.test(href)).length, 0);
+    assert.equal(links.filter((href) => /part-[8-9]/.test(href)).length, 0);
   });
 
   test("the page keeps to the series' plain words and uses no dash as punctuation", () => {

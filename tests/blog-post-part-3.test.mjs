@@ -111,6 +111,6 @@ describe("blog post, part 3", () => {
     const links = document.querySelectorAll("a[href]").map((link) => link.getAttribute("href"));
     assert.ok(links.some((href) => href.startsWith("../point-cloud-classifier-part-1/")));
     assert.ok(links.some((href) => href.startsWith("../point-cloud-classifier-part-2/")));
-    assert.equal(links.filter((href) => /part-[7-9]/.test(href)).length, 0);
+    assert.equal(links.filter((href) => /part-[8-9]/.test(href)).length, 0);
   });
 });
