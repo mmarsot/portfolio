@@ -5,10 +5,11 @@ Part 1 of the blog series "Explaining a 3D point-cloud classifier" lives at
 the object a point cloud shows) and what makes point clouds hard, then the
 dataset, every step that turns a scan into the network's input, the model and
 its scores. Its data section embeds the pipeline explorer: one note per step
-sits under it, and picking a step shows that step's note. Part 2, at `site/blog/point-cloud-classifier-part-2/`, opens the
-model; so far it holds one section, the feature space layer by layer: the
-project's layer viewer embedded in the page, then four edge cases followed
-through the layers. Later parts add attributions.
+sits under it, and picking a step shows that step's note. Part 2, at `site/blog/point-cloud-classifier-part-2/`, checks the
+classifier: the errors of three trainings, where the mistakes are, the feature
+space layer by layer (the project's layer viewer embedded in the page, then
+four edge cases followed through the layers), and whether its confidence warns
+you. Later parts add attributions.
 
 ## What the post is made of
 
@@ -144,7 +145,7 @@ Part 2 embeds the pointcloud-xai layer viewer in the post itself, under the
 section text; the page carries the viewer's markup (its `lv-` element ids) and
 the same Content-Security-Policy as part 1. The viewer's file picker
 (`lv-file`) stays in that markup but hidden: the built script needs the element,
-and bringing your own data is the follow-up above. To refresh the viewer:
+and bringing your own data is a planned follow-up. To refresh the viewer:
 
 1. Build that project's `web/` folder as for the explorer, and copy
    `dist/layers.js` to `site/assets/js/pointcloud-layers/`.
