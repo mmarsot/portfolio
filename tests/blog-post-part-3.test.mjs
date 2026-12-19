@@ -83,13 +83,27 @@ describe("blog post, part 3", () => {
     assert.equal(document.querySelectorAll("img[src*='scanobjectnn-renders']").length, 0);
   });
 
-  test("every number marked as a result carries its registry id", () => {
-    // Each measured number is tied to the results registry: no data-r mark is left empty.
-    const marks = document.querySelectorAll("[data-r]");
-    assert.ok(marks.length > 0, "the post marks its numbers");
-    for (const mark of marks) {
-      assert.ok(mark.getAttribute("data-r").trim(), "a data-r mark is empty");
+  test("every marked number matches the committed input of the same registry id", () => {
+    // A reader sees in the prose the same value the results registry recorded, for every id the
+    // committed inputs hold; no data-r mark is left without an id.
+    const recorded = new Map();
+    const collect = (node) => {
+      if (!node || typeof node !== "object") return;
+      if (node.id && node.text) recorded.set(node.id, node.text);
+      Object.values(node).forEach(collect);
+    };
+    for (const name of ["part-3-inputs.json", "part-3-inputs-scenes.json"]) {
+      collect(JSON.parse(readFileSync(path.join(siteRoot, "../tools/blog-figures", name), "utf8")));
     }
+    let compared = 0;
+    for (const mark of document.querySelectorAll("[data-r]")) {
+      const id = mark.getAttribute("data-r");
+      assert.ok(id.trim(), "a data-r mark is empty");
+      if (!recorded.has(id)) continue;
+      assert.equal(mark.text.replace(/\s+/g, " ").trim(), recorded.get(id), id);
+      compared += 1;
+    }
+    assert.ok(compared > 0, "no marked number was compared with an input");
   });
 
   test("the post links parts 1 and 2 and no part that is not published", () => {
