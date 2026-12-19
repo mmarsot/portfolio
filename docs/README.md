@@ -18,6 +18,8 @@ Pages about how this site works, for anyone changing it.
 - [The `<pc-view>` point-cloud viewer](../site/assets/js/pc-view/README.md):
   the small orbitable 3D view for blog posts, its bundle format and its
   unpublished QA page (`tools/pc-view-demo/`).
+- [The site's pages](pages.md#blog) also describes the threat-model post and
+  its three table viewers.
 - [The workflow player](workflow-player.md): how the player page replays
   recorded company runs, and how to refresh them.
 - [The Threat Lab teaser](threat-lab.md): the draft level ladder on the

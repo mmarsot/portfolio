@@ -1,0 +1,118 @@
+/*
+ * The guard switch of the threat-model post: the "Guard on" switch and the
+ * three counters. A count the guard brings to 0 is framed, with what it was
+ * before, and no tick: a 0 is a count, not a pass. "not run" is an empty frame.
+ */
+
+.tm-switch {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  font-weight: 700;
+}
+
+.tm-switch-track {
+  position: relative;
+  width: 2.6rem;
+  height: 1.4rem;
+  border: 2px solid var(--text-muted);
+  border-radius: 999px;
+  background: var(--surface-muted);
+}
+
+.tm-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.tm-switch[aria-checked="true"] .tm-switch-track {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.tm-switch[aria-checked="true"] .tm-switch-track::after {
+  left: calc(100% - 0.9rem - 2px);
+  background: var(--page-background);
+}
+
+.tm-guard-name {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.tm-counters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tm-counter {
+  display: grid;
+  align-content: start;
+  margin: 0;
+  padding: 0.6rem 0.6rem;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+}
+
+.tm-counter-label {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.tm-counter-value {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.tm-counter[data-result="leaks"] {
+  border-left: 6px solid var(--warning);
+}
+
+.tm-counter[data-result="closed"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.tm-counter-was {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.tm-counter[data-result="not-run"] {
+  border-style: dashed;
+}
+
+.tm-counter[data-result="not-run"] .tm-counter-value {
+  color: var(--text-muted);
+  font-size: 1.15rem;
+  line-height: 2;
+}
+
+.tm-note {
+  color: var(--text-muted);
+}
+
+/* Movement only for visitors who have not asked for less of it. */
+@media (prefers-reduced-motion: no-preference) {
+  .tm-switch-track,
+  .tm-switch-track::after,
+  .tm-counter {
+    transition:
+      left 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease;
+  }
+}
