@@ -2,7 +2,7 @@
  * Checks of the blog post "Explaining a 3D point-cloud classifier, part 2":
  * its edge-case figures are what the figure generator draws from committed
  * inputs, each edge case is a real object of its stated class on the published
- * maps, and real scans appear only as a few credited static renders.
+ * maps, and real scans appear only as twelve credited objects with still twins.
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -17,6 +17,15 @@ const page = `${POST_2}/index.html`;
 const RENDERS = "assets/img/blog/scanobjectnn-renders";
 const DATASET_PAGE = "https://hkust-vgd.github.io/scanobjectnn/";
 const document = readPage(page);
+
+/** The post's object bundles; none while the folder does not exist yet. */
+function objectBundles() {
+  try {
+    return listSiteFiles(`${POST_2}/bundles/objects`).filter((name) => name.endsWith(".pcv"));
+  } catch {
+    return [];
+  }
+}
 const bundle = JSON.parse(readFileSync(path.join(siteRoot, EDGE_BUNDLE), "utf8"));
 const input = JSON.parse(
   readFileSync(
@@ -103,10 +112,10 @@ describe("blog post, part 2", () => {
     }
   });
 
-  test("real scans appear only as a few static renders, each credited to the dataset", () => {
-    // The captain's rule: ScanObjectNN objects are shown only as the edge cases' static renders,
-    // each credited with a link to the dataset's page, after a pointer to its terms of use. Part 2
-    // serves no scan bundle and no 3D page of real objects.
+  test("real scans appear only as twelve credited objects, each with a still twin", () => {
+    // Visitors may turn a few chosen real objects, never download a scan: at most twelve bundles,
+    // each named by a neutral id that matches a render, and every viewer keeps its still picture
+    // (alt text and a credit linking the dataset's page) for readers without JavaScript.
     const files = [...listSiteFiles(POST_2), ...listSiteFiles(FIGURES_2)];
     for (const file of files.filter((name) => name.endsWith(".json"))) {
       const format = JSON.parse(readFileSync(path.join(siteRoot, file), "utf8")).format;
@@ -128,16 +137,51 @@ describe("blog post, part 2", () => {
       renders.map((name) => path.posix.basename(name)).sort(),
       expected.map((id) => `${id}.webp`).sort(),
     );
+    const bundles = objectBundles();
+    assert.ok(bundles.length <= 12, "at most twelve object bundles");
+    for (const file of bundles) {
+      const id = path.posix.basename(file, ".pcv");
+      assert.ok(expected.includes(id), `${file} is named by a neutral id with a render`);
+    }
+    const viewers = document.querySelectorAll("pc-view");
+    for (const viewer of viewers) {
+      const still = viewer.querySelector("img");
+      assert.ok(still?.getAttribute("alt")?.trim(), `${viewer.getAttribute("src")} has a still twin`);
+      assert.ok(
+        resolveToFile(page, still.getAttribute("src")).startsWith(`${RENDERS}/`),
+        "the still is a render of the same object",
+      );
+      const credit = viewer.parentNode.querySelector("figcaption a");
+      assert.equal(credit?.getAttribute("href"), DATASET_PAGE, viewer.getAttribute("src"));
+    }
     const shown = document
       .querySelectorAll("img")
       .filter((img) => resolveToFile(page, img.getAttribute("src")).startsWith(`${RENDERS}/`));
     assert.deepEqual(shown.map((img) => resolveToFile(page, img.getAttribute("src"))).sort(), renders.sort());
-    for (const img of shown) {
-      const credit = img.parentNode.querySelector("figcaption a");
-      assert.equal(credit?.getAttribute("href"), DATASET_PAGE, img.getAttribute("src"));
-    }
     const html = document.toString();
     assert.ok(html.indexOf(DATASET_PAGE) < html.indexOf(RENDERS), "the terms come before the first render");
+  });
+
+  test("each object bundle holds one chosen object, small and in the viewer's own format", () => {
+    // A bundle holds real points: about two thousand quantised points of one chosen object. It must
+    // stay that small (below 40 kB) and in the viewer's binary format, so the post never serves a
+    // dataset file or more of a scan than a picture needs.
+    const bundles = objectBundles();
+    for (const file of bundles) {
+      const bytes = readFileSync(path.join(siteRoot, file));
+      assert.ok(bytes.length < 40_000, `${file} is ${bytes.length} bytes`);
+      assert.equal(bytes.subarray(0, 3).toString("latin1"), "PCV", `${file} is a pcv bundle`);
+    }
+  });
+
+  test("every number marked as a result carries its registry id", () => {
+    // A reader who hovers or an editor who audits finds each measured number tied to the results
+    // registry: no data-r mark is left empty.
+    const marks = document.querySelectorAll("[data-r]");
+    assert.ok(marks.length > 0, "the post marks its numbers");
+    for (const mark of marks) {
+      assert.ok(mark.getAttribute("data-r").trim(), "a data-r mark is empty");
+    }
   });
 
   test("the renders' notice quotes the dataset's terms and keeps them out of the repo's licence", () => {

@@ -1,0 +1,277 @@
+{
+  "schema": 1,
+  "post": 2,
+  "provenance": "Computed from the study's saved model outputs on the test and validation objects of the with-background variant. Aggregate counts and rates only; no object is named.",
+  "test_objects": 581,
+  "training_runs": 3,
+  "error_overlap": {
+    "registry_ids": [
+      "errors-wrong-in-no-copies",
+      "errors-wrong-in-1-copies",
+      "errors-wrong-in-2-copies",
+      "errors-shared-by-all-three-copies",
+      "errors-by-any-copy",
+      "test-errors-with-background-per-copy",
+      "share-of-errors-shared-by-all-three"
+    ],
+    "objects_wrong_in_n_runs": {
+      "0": 495,
+      "1": 38,
+      "2": 23,
+      "3": 25
+    },
+    "mistakes_per_run": 53,
+    "share_of_first_run_mistakes_shared_by_all": 0.4716981132075472
+  },
+  "confusion": {
+    "registry_ids": [
+      "confusion-matrix-with-background",
+      "n-test-class-<class>",
+      "acc-class-<class>-with-background[-copy-1|-copy-2]"
+    ],
+    "classes": [
+      "bag",
+      "bin",
+      "box",
+      "cabinet",
+      "chair",
+      "desk",
+      "display",
+      "door",
+      "shelf",
+      "table",
+      "bed",
+      "pillow",
+      "sink",
+      "sofa",
+      "toilet"
+    ],
+    "orientation": "rows are true classes, columns are the answer, first training run",
+    "matrix": [
+      [14, 0, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
+      [2, 37, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+      [1, 2, 20, 2, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0],
+      [0, 0, 1, 67, 0, 0, 2, 1, 0, 1, 0, 0, 3, 0, 0],
+      [1, 0, 0, 0, 77, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 25, 0, 0, 2, 3, 0, 0, 0, 0, 0],
+      [0, 0, 0, 3, 1, 0, 38, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 2, 0, 0, 0, 40, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 1, 0, 0, 0, 0, 45, 3, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 5, 0, 1, 0, 48, 0, 0, 0, 0, 0],
+      [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 18, 1, 0, 2, 0],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 0, 0, 0],
+      [0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 22, 0, 0],
+      [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 41, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 16]
+    ],
+    "test_objects_per_class": [17, 40, 28, 75, 78, 30, 42, 42, 49, 54, 22, 21, 24, 42, 17],
+    "accuracy_per_class_by_run": [
+      [
+        0.8235294117647058, 0.925, 0.7142857142857143, 0.8933333333333333, 0.9871794871794872,
+        0.8333333333333334, 0.9047619047619048, 0.9523809523809523, 0.9183673469387755, 0.8888888888888888,
+        0.8181818181818182, 0.9523809523809523, 0.9166666666666666, 0.9761904761904762, 0.9411764705882353
+      ],
+      [
+        0.8235294117647058, 0.875, 0.5714285714285714, 0.9333333333333333, 0.9871794871794872,
+        0.8666666666666667, 0.9761904761904762, 0.9761904761904762, 0.9183673469387755, 0.8518518518518519,
+        0.9090909090909091, 0.9523809523809523, 0.875, 0.9761904761904762, 0.8823529411764706
+      ],
+      [
+        0.8235294117647058, 0.9, 0.6785714285714286, 0.92, 1.0, 0.7666666666666667, 0.9523809523809523,
+        0.9047619047619048, 0.9183673469387755, 0.8888888888888888, 0.9545454545454546, 1.0,
+        0.9166666666666666, 0.9285714285714286, 0.8823529411764706
+      ]
+    ]
+  },
+  "reliability": {
+    "registry_ids": [
+      "reliability-bins-before-with-background",
+      "reliability-bins-after-with-background",
+      "reliability-top-bin-count-before-with-background",
+      "reliability-top-bin-count-after-with-background",
+      "validation-accuracy-with-background"
+    ],
+    "run": "first training run",
+    "bins_before_temperature_fix": [
+      {
+        "low": 0.0,
+        "high": 0.1,
+        "count": 0,
+        "mean_confidence": null,
+        "accuracy": null
+      },
+      {
+        "low": 0.1,
+        "high": 0.2,
+        "count": 0,
+        "mean_confidence": null,
+        "accuracy": null
+      },
+      {
+        "low": 0.2,
+        "high": 0.30000000000000004,
+        "count": 0,
+        "mean_confidence": null,
+        "accuracy": null
+      },
+      {
+        "low": 0.30000000000000004,
+        "high": 0.4,
+        "count": 1,
+        "mean_confidence": 0.38788489113188324,
+        "accuracy": 1.0
+      },
+      {
+        "low": 0.4,
+        "high": 0.5,
+        "count": 3,
+        "mean_confidence": 0.4667265794948316,
+        "accuracy": 0.0
+      },
+      {
+        "low": 0.5,
+        "high": 0.6000000000000001,
+        "count": 2,
+        "mean_confidence": 0.5628423999949271,
+        "accuracy": 1.0
+      },
+      {
+        "low": 0.6000000000000001,
+        "high": 0.7000000000000001,
+        "count": 3,
+        "mean_confidence": 0.6476963533069685,
+        "accuracy": 0.6666666666666666
+      },
+      {
+        "low": 0.7000000000000001,
+        "high": 0.8,
+        "count": 8,
+        "mean_confidence": 0.7590583318210539,
+        "accuracy": 0.375
+      },
+      {
+        "low": 0.8,
+        "high": 0.9,
+        "count": 1,
+        "mean_confidence": 0.8679333322097521,
+        "accuracy": 0.0
+      },
+      {
+        "low": 0.9,
+        "high": 1.0,
+        "count": 563,
+        "mean_confidence": 0.9978153961614906,
+        "accuracy": 0.9236234458259325
+      }
+    ],
+    "bins_after_temperature_fix": [
+      {
+        "low": 0.0,
+        "high": 0.1,
+        "count": 0,
+        "mean_confidence": null,
+        "accuracy": null
+      },
+      {
+        "low": 0.1,
+        "high": 0.2,
+        "count": 0,
+        "mean_confidence": null,
+        "accuracy": null
+      },
+      {
+        "low": 0.2,
+        "high": 0.30000000000000004,
+        "count": 4,
+        "mean_confidence": 0.28104173791412307,
+        "accuracy": 0.5
+      },
+      {
+        "low": 0.30000000000000004,
+        "high": 0.4,
+        "count": 6,
+        "mean_confidence": 0.3559086210358628,
+        "accuracy": 0.3333333333333333
+      },
+      {
+        "low": 0.4,
+        "high": 0.5,
+        "count": 6,
+        "mean_confidence": 0.456103198871378,
+        "accuracy": 0.3333333333333333
+      },
+      {
+        "low": 0.5,
+        "high": 0.6000000000000001,
+        "count": 6,
+        "mean_confidence": 0.5417317589091254,
+        "accuracy": 0.5
+      },
+      {
+        "low": 0.6000000000000001,
+        "high": 0.7000000000000001,
+        "count": 9,
+        "mean_confidence": 0.6607850934345469,
+        "accuracy": 0.5555555555555556
+      },
+      {
+        "low": 0.7000000000000001,
+        "high": 0.8,
+        "count": 25,
+        "mean_confidence": 0.7536611876795482,
+        "accuracy": 0.64
+      },
+      {
+        "low": 0.8,
+        "high": 0.9,
+        "count": 38,
+        "mean_confidence": 0.8582110566086856,
+        "accuracy": 0.7631578947368421
+      },
+      {
+        "low": 0.9,
+        "high": 1.0,
+        "count": 487,
+        "mean_confidence": 0.9729396686281794,
+        "accuracy": 0.9630390143737166
+      }
+    ]
+  },
+  "set_sizes": {
+    "registry_ids": [
+      "set-size-1-contains-true",
+      "set-size-1-misses-true",
+      "set-size-1-total",
+      "set-size-2-contains-true",
+      "set-size-2-misses-true",
+      "set-size-2-total",
+      "set-size-3-contains-true",
+      "set-size-3-misses-true",
+      "set-size-3-total",
+      "set-size-4-plus-contains-true",
+      "set-size-4-plus-misses-true",
+      "set-size-4-plus-total"
+    ],
+    "run": "first training run",
+    "target_coverage": 0.95,
+    "sizes": {
+      "1": {
+        "contains_true": 500,
+        "misses_true": 30
+      },
+      "2": {
+        "contains_true": 29,
+        "misses_true": 2
+      },
+      "3": {
+        "contains_true": 8,
+        "misses_true": 0
+      },
+      "4+": {
+        "contains_true": 12,
+        "misses_true": 0
+      }
+    },
+    "empty_sets": 0
+  }
+}

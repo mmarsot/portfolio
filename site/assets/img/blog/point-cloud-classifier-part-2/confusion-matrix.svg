@@ -1,0 +1,238 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 795 549" width="795" height="549" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+<title>Confusion matrix of the first training run, with per-class accuracy of all three</title>
+<desc>A 15 by 15 grid of test counts: rows are the true class, columns the answer, first training run. The largest off-diagonal count is 5 (table taken for desk). Beside it, for each class, the number of test objects and its accuracy in the three training runs on a 50 to 100 % axis.</desc>
+<style>@media (prefers-color-scheme: dark) {[fill="#ffffff"]{fill:#152424}[stroke="#ffffff"]{stroke:#152424}[fill="#1f2a2a"]{fill:#eef3ef}[stroke="#1f2a2a"]{stroke:#eef3ef}[fill="#566262"]{fill:#a9bab6}[stroke="#566262"]{stroke:#a9bab6}[fill="#e2d9ca"]{fill:#2b4040}[stroke="#e2d9ca"]{stroke:#2b4040}[fill="#f3eee5"]{fill:#1c2f2f}[stroke="#f3eee5"]{stroke:#1c2f2f}[fill="#d6cfc3"]{fill:#5f7473}[stroke="#d6cfc3"]{stroke:#5f7473}[fill="#b8ad9c"]{fill:#8a8174}[stroke="#b8ad9c"]{stroke:#8a8174}[fill="#9aa5a3"]{fill:#6f7f7c}[stroke="#9aa5a3"]{stroke:#6f7f7c}[fill="#eef7f5"]{fill:#143b37}[stroke="#eef7f5"]{stroke:#143b37}[fill="#d7efe9"]{fill:#1a4540}[stroke="#d7efe9"]{stroke:#1a4540}[fill="#fbe3d6"]{fill:#3d2216}[stroke="#fbe3d6"]{stroke:#3d2216}[fill="#00897b"]{fill:#2bb3a3}[stroke="#00897b"]{stroke:#2bb3a3}[fill="#d9622b"]{fill:#f0855a}[stroke="#d9622b"]{stroke:#f0855a}[fill="#6a4ce2"]{fill:#a594f2}[stroke="#6a4ce2"]{stroke:#a594f2}[fill="#c0392b"]{fill:#ef6b5e}[stroke="#c0392b"]{stroke:#ef6b5e}}</style>
+<rect width="795" height="549" fill="#ffffff"/>
+<text x="98" y="20" font-size="14" fill="#1f2a2a" font-weight="700">Answer given by the network</text>
+<text x="14" y="294.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle" transform="rotate(-90 14 294.5)">True class</text>
+<text x="115.5" y="84" font-size="13" fill="#1f2a2a" transform="rotate(-90 115.5 84)">bag</text>
+<text x="90" y="110.5" font-size="13" fill="#1f2a2a" text-anchor="end">bag</text>
+<text x="142.5" y="84" font-size="13" fill="#1f2a2a" transform="rotate(-90 142.5 84)">bin</text>
+<text x="90" y="137.5" font-size="13" fill="#1f2a2a" text-anchor="end">bin</text>
+<text x="169.5" y="84" font-size="13" fill="#1f2a2a" transform="rotate(-90 169.5 84)">box</text>
+<text x="90" y="164.5" font-size="13" fill="#1f2a2a" text-anchor="end">box</text>
+<text x="196.5" y="84" font-size="13" fill="#1f2a2a" transform="rotate(-90 196.5 84)">cabinet</text>
+<text x="90" y="191.5" font-size="13" fill="#1f2a2a" text-anchor="end">cabinet</text>
+<text x="223.5" y="84" font-size="13" fill="#1f2a2a" transform="rotate(-90 223.5 84)">chair</text>
+<text x="90" y="218.5" font-size="13" fill="#1f2a2a" text-anchor="end">chair</text>
+<text x="250.5" y="84" font-size="13" fill="#1f2a2a" transform="rotate(-90 250.5 84)">desk</text>
+<text x="90" y="245.5" font-size="13" fill="#1f2a2a" text-anchor="end">desk</text>
+<text x="277.5" y="84" font-size="13" fill="#1f2a2a" transform="rotate(-90 277.5 84)">display</text>
+<text x="90" y="272.5" font-size="13" fill="#1f2a2a" text-anchor="end">display</text>
+<text x="304.5" y="84" font-size="13" fill="#1f2a2a" transform="rotate(-90 304.5 84)">door</text>
+<text x="90" y="299.5" font-size="13" fill="#1f2a2a" text-anchor="end">door</text>
+<text x="331.5" y="84" font-size="13" fill="#1f2a2a" transform="rotate(-90 331.5 84)">shelf</text>
+<text x="90" y="326.5" font-size="13" fill="#1f2a2a" text-anchor="end">shelf</text>
+<text x="358.5" y="84" font-size="13" fill="#1f2a2a" transform="rotate(-90 358.5 84)">table</text>
+<text x="90" y="353.5" font-size="13" fill="#1f2a2a" text-anchor="end">table</text>
+<text x="385.5" y="84" font-size="13" fill="#1f2a2a" transform="rotate(-90 385.5 84)">bed</text>
+<text x="90" y="380.5" font-size="13" fill="#1f2a2a" text-anchor="end">bed</text>
+<text x="412.5" y="84" font-size="13" fill="#1f2a2a" transform="rotate(-90 412.5 84)">pillow</text>
+<text x="90" y="407.5" font-size="13" fill="#1f2a2a" text-anchor="end">pillow</text>
+<text x="439.5" y="84" font-size="13" fill="#1f2a2a" transform="rotate(-90 439.5 84)">sink</text>
+<text x="90" y="434.5" font-size="13" fill="#1f2a2a" text-anchor="end">sink</text>
+<text x="466.5" y="84" font-size="13" fill="#1f2a2a" transform="rotate(-90 466.5 84)">sofa</text>
+<text x="90" y="461.5" font-size="13" fill="#1f2a2a" text-anchor="end">sofa</text>
+<text x="493.5" y="84" font-size="13" fill="#1f2a2a" transform="rotate(-90 493.5 84)">toilet</text>
+<text x="90" y="488.5" font-size="13" fill="#1f2a2a" text-anchor="end">toilet</text>
+<rect x="98" y="92" width="405" height="405" fill="#ffffff" stroke="#e2d9ca"/>
+<rect x="99" y="93" width="25" height="25" rx="3" fill="#f3eee5"/>
+<text x="111.5" y="110.5" font-size="12" fill="#566262" font-weight="400" text-anchor="middle">14</text>
+<rect x="153" y="93" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.5"/>
+<text x="165.5" y="110.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">2</text>
+<rect x="315" y="93" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.4"/>
+<text x="327.5" y="110.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">1</text>
+<rect x="99" y="120" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.5"/>
+<text x="111.5" y="137.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">2</text>
+<rect x="126" y="120" width="25" height="25" rx="3" fill="#f3eee5"/>
+<text x="138.5" y="137.5" font-size="12" fill="#566262" font-weight="400" text-anchor="middle">37</text>
+<rect x="369" y="120" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.4"/>
+<text x="381.5" y="137.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">1</text>
+<rect x="99" y="147" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.4"/>
+<text x="111.5" y="164.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">1</text>
+<rect x="126" y="147" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.5"/>
+<text x="138.5" y="164.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">2</text>
+<rect x="153" y="147" width="25" height="25" rx="3" fill="#f3eee5"/>
+<text x="165.5" y="164.5" font-size="12" fill="#566262" font-weight="400" text-anchor="middle">20</text>
+<rect x="180" y="147" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.5"/>
+<text x="192.5" y="164.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">2</text>
+<rect x="315" y="147" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.4"/>
+<text x="327.5" y="164.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">1</text>
+<rect x="342" y="147" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.4"/>
+<text x="354.5" y="164.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">1</text>
+<rect x="423" y="147" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.4"/>
+<text x="435.5" y="164.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">1</text>
+<rect x="153" y="174" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.4"/>
+<text x="165.5" y="191.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">1</text>
+<rect x="180" y="174" width="25" height="25" rx="3" fill="#f3eee5"/>
+<text x="192.5" y="191.5" font-size="12" fill="#566262" font-weight="400" text-anchor="middle">67</text>
+<rect x="261" y="174" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.5"/>
+<text x="273.5" y="191.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">2</text>
+<rect x="288" y="174" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.4"/>
+<text x="300.5" y="191.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">1</text>
+<rect x="342" y="174" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.4"/>
+<text x="354.5" y="191.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">1</text>
+<rect x="423" y="174" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.7"/>
+<text x="435.5" y="191.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">3</text>
+<rect x="99" y="201" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.4"/>
+<text x="111.5" y="218.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">1</text>
+<rect x="207" y="201" width="25" height="25" rx="3" fill="#f3eee5"/>
+<text x="219.5" y="218.5" font-size="12" fill="#566262" font-weight="400" text-anchor="middle">77</text>
+<rect x="234" y="228" width="25" height="25" rx="3" fill="#f3eee5"/>
+<text x="246.5" y="245.5" font-size="12" fill="#566262" font-weight="400" text-anchor="middle">25</text>
+<rect x="315" y="228" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.5"/>
+<text x="327.5" y="245.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">2</text>
+<rect x="342" y="228" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.7"/>
+<text x="354.5" y="245.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">3</text>
+<rect x="180" y="255" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.7"/>
+<text x="192.5" y="272.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">3</text>
+<rect x="207" y="255" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.4"/>
+<text x="219.5" y="272.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">1</text>
+<rect x="261" y="255" width="25" height="25" rx="3" fill="#f3eee5"/>
+<text x="273.5" y="272.5" font-size="12" fill="#566262" font-weight="400" text-anchor="middle">38</text>
+<rect x="180" y="282" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.5"/>
+<text x="192.5" y="299.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">2</text>
+<rect x="288" y="282" width="25" height="25" rx="3" fill="#f3eee5"/>
+<text x="300.5" y="299.5" font-size="12" fill="#566262" font-weight="400" text-anchor="middle">40</text>
+<rect x="180" y="309" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.4"/>
+<text x="192.5" y="326.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">1</text>
+<rect x="315" y="309" width="25" height="25" rx="3" fill="#f3eee5"/>
+<text x="327.5" y="326.5" font-size="12" fill="#566262" font-weight="400" text-anchor="middle">45</text>
+<rect x="342" y="309" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.7"/>
+<text x="354.5" y="326.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">3</text>
+<rect x="234" y="336" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.9"/>
+<text x="246.5" y="353.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">5</text>
+<rect x="288" y="336" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.4"/>
+<text x="300.5" y="353.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">1</text>
+<rect x="342" y="336" width="25" height="25" rx="3" fill="#f3eee5"/>
+<text x="354.5" y="353.5" font-size="12" fill="#566262" font-weight="400" text-anchor="middle">48</text>
+<rect x="153" y="363" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.4"/>
+<text x="165.5" y="380.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">1</text>
+<rect x="369" y="363" width="25" height="25" rx="3" fill="#f3eee5"/>
+<text x="381.5" y="380.5" font-size="12" fill="#566262" font-weight="400" text-anchor="middle">18</text>
+<rect x="396" y="363" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.4"/>
+<text x="408.5" y="380.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">1</text>
+<rect x="450" y="363" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.5"/>
+<text x="462.5" y="380.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">2</text>
+<rect x="99" y="390" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.4"/>
+<text x="111.5" y="407.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">1</text>
+<rect x="396" y="390" width="25" height="25" rx="3" fill="#f3eee5"/>
+<text x="408.5" y="407.5" font-size="12" fill="#566262" font-weight="400" text-anchor="middle">20</text>
+<rect x="180" y="417" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.5"/>
+<text x="192.5" y="434.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">2</text>
+<rect x="423" y="417" width="25" height="25" rx="3" fill="#f3eee5"/>
+<text x="435.5" y="434.5" font-size="12" fill="#566262" font-weight="400" text-anchor="middle">22</text>
+<rect x="153" y="444" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.4"/>
+<text x="165.5" y="461.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">1</text>
+<rect x="450" y="444" width="25" height="25" rx="3" fill="#f3eee5"/>
+<text x="462.5" y="461.5" font-size="12" fill="#566262" font-weight="400" text-anchor="middle">41</text>
+<rect x="423" y="471" width="25" height="25" rx="3" fill="#d9622b" fill-opacity="0.4"/>
+<text x="435.5" y="488.5" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="middle">1</text>
+<rect x="477" y="471" width="25" height="25" rx="3" fill="#f3eee5"/>
+<text x="489.5" y="488.5" font-size="12" fill="#566262" font-weight="400" text-anchor="middle">16</text>
+<text x="543" y="56" font-size="13" fill="#1f2a2a" font-weight="700" text-anchor="middle">test</text>
+<text x="543" y="72" font-size="13" fill="#1f2a2a" font-weight="700" text-anchor="middle">objects</text>
+<text x="593" y="38" font-size="13" fill="#1f2a2a" font-weight="700">Accuracy of each class</text>
+<circle cx="599" cy="56" r="5" fill="#00897b"/>
+<text x="609" y="61" font-size="13" fill="#1f2a2a">first run</text>
+<circle cx="599" cy="74" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<text x="609" y="79" font-size="13" fill="#1f2a2a">other two runs</text>
+<line x1="593" y1="92" x2="593" y2="497" stroke="#e2d9ca"/>
+<text x="593" y="515" font-size="12" fill="#566262" text-anchor="middle">50</text>
+<line x1="668" y1="92" x2="668" y2="497" stroke="#e2d9ca"/>
+<text x="668" y="515" font-size="12" fill="#566262" text-anchor="middle">75</text>
+<line x1="743" y1="92" x2="743" y2="497" stroke="#e2d9ca"/>
+<text x="743" y="515" font-size="12" fill="#566262" text-anchor="middle">100 %</text>
+<line x1="593" y1="105.5" x2="743" y2="105.5" stroke="#e2d9ca"/>
+<text x="543" y="110.5" font-size="13" fill="#1f2a2a" text-anchor="middle">17</text>
+<circle cx="690.1" cy="105.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="690.1" cy="105.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="690.1" cy="105.5" r="5" fill="#00897b"/>
+<text x="751" y="110.5" font-size="12" fill="#566262">82 %</text>
+<line x1="593" y1="132.5" x2="743" y2="132.5" stroke="#e2d9ca"/>
+<text x="543" y="137.5" font-size="13" fill="#1f2a2a" text-anchor="middle">40</text>
+<circle cx="705.5" cy="132.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="713" cy="132.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="720.5" cy="132.5" r="5" fill="#00897b"/>
+<text x="751" y="137.5" font-size="12" fill="#566262">93 %</text>
+<line x1="593" y1="159.5" x2="743" y2="159.5" stroke="#e2d9ca"/>
+<text x="543" y="164.5" font-size="13" fill="#1f2a2a" text-anchor="middle">28</text>
+<circle cx="614.4" cy="159.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="646.6" cy="159.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="657.3" cy="159.5" r="5" fill="#00897b"/>
+<text x="751" y="164.5" font-size="12" fill="#566262">71 %</text>
+<line x1="593" y1="186.5" x2="743" y2="186.5" stroke="#e2d9ca"/>
+<text x="543" y="191.5" font-size="13" fill="#1f2a2a" text-anchor="middle">75</text>
+<circle cx="723" cy="186.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="719" cy="186.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="711" cy="186.5" r="5" fill="#00897b"/>
+<text x="751" y="191.5" font-size="12" fill="#566262">89 %</text>
+<line x1="593" y1="213.5" x2="743" y2="213.5" stroke="#e2d9ca"/>
+<text x="543" y="218.5" font-size="13" fill="#1f2a2a" text-anchor="middle">78</text>
+<circle cx="739.2" cy="213.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="743" cy="213.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="739.2" cy="213.5" r="5" fill="#00897b"/>
+<text x="751" y="218.5" font-size="12" fill="#566262">99 %</text>
+<line x1="593" y1="240.5" x2="743" y2="240.5" stroke="#e2d9ca"/>
+<text x="543" y="245.5" font-size="13" fill="#1f2a2a" text-anchor="middle">30</text>
+<circle cx="703" cy="240.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="673" cy="240.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="693" cy="240.5" r="5" fill="#00897b"/>
+<text x="751" y="245.5" font-size="12" fill="#566262">83 %</text>
+<line x1="593" y1="267.5" x2="743" y2="267.5" stroke="#e2d9ca"/>
+<text x="543" y="272.5" font-size="13" fill="#1f2a2a" text-anchor="middle">42</text>
+<circle cx="735.9" cy="267.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="728.7" cy="267.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="714.4" cy="267.5" r="5" fill="#00897b"/>
+<text x="751" y="272.5" font-size="12" fill="#566262">90 %</text>
+<line x1="593" y1="294.5" x2="743" y2="294.5" stroke="#e2d9ca"/>
+<text x="543" y="299.5" font-size="13" fill="#1f2a2a" text-anchor="middle">42</text>
+<circle cx="735.9" cy="294.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="714.4" cy="294.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="728.7" cy="294.5" r="5" fill="#00897b"/>
+<text x="751" y="299.5" font-size="12" fill="#566262">95 %</text>
+<line x1="593" y1="321.5" x2="743" y2="321.5" stroke="#e2d9ca"/>
+<text x="543" y="326.5" font-size="13" fill="#1f2a2a" text-anchor="middle">49</text>
+<circle cx="718.5" cy="321.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="718.5" cy="321.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="718.5" cy="321.5" r="5" fill="#00897b"/>
+<text x="751" y="326.5" font-size="12" fill="#566262">92 %</text>
+<line x1="593" y1="348.5" x2="743" y2="348.5" stroke="#e2d9ca"/>
+<text x="543" y="353.5" font-size="13" fill="#1f2a2a" text-anchor="middle">54</text>
+<circle cx="698.6" cy="348.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="709.7" cy="348.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="709.7" cy="348.5" r="5" fill="#00897b"/>
+<text x="751" y="353.5" font-size="12" fill="#566262">89 %</text>
+<line x1="593" y1="375.5" x2="743" y2="375.5" stroke="#e2d9ca"/>
+<text x="543" y="380.5" font-size="13" fill="#1f2a2a" text-anchor="middle">22</text>
+<circle cx="715.7" cy="375.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="729.4" cy="375.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="688.5" cy="375.5" r="5" fill="#00897b"/>
+<text x="751" y="380.5" font-size="12" fill="#566262">82 %</text>
+<line x1="593" y1="402.5" x2="743" y2="402.5" stroke="#e2d9ca"/>
+<text x="543" y="407.5" font-size="13" fill="#1f2a2a" text-anchor="middle">21</text>
+<circle cx="728.7" cy="402.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="743" cy="402.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="728.7" cy="402.5" r="5" fill="#00897b"/>
+<text x="751" y="407.5" font-size="12" fill="#566262">95 %</text>
+<line x1="593" y1="429.5" x2="743" y2="429.5" stroke="#e2d9ca"/>
+<text x="543" y="434.5" font-size="13" fill="#1f2a2a" text-anchor="middle">24</text>
+<circle cx="705.5" cy="429.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="718" cy="429.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="718" cy="429.5" r="5" fill="#00897b"/>
+<text x="751" y="434.5" font-size="12" fill="#566262">92 %</text>
+<line x1="593" y1="456.5" x2="743" y2="456.5" stroke="#e2d9ca"/>
+<text x="543" y="461.5" font-size="13" fill="#1f2a2a" text-anchor="middle">42</text>
+<circle cx="735.9" cy="456.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="721.6" cy="456.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="735.9" cy="456.5" r="5" fill="#00897b"/>
+<text x="751" y="461.5" font-size="12" fill="#566262">98 %</text>
+<line x1="593" y1="483.5" x2="743" y2="483.5" stroke="#e2d9ca"/>
+<text x="543" y="488.5" font-size="13" fill="#1f2a2a" text-anchor="middle">17</text>
+<circle cx="707.7" cy="483.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="707.7" cy="483.5" r="4" fill="#ffffff" stroke="#00897b" stroke-width="2"/>
+<circle cx="725.4" cy="483.5" r="5" fill="#00897b"/>
+<text x="751" y="488.5" font-size="12" fill="#566262">94 %</text>
+<text x="98" y="521" font-size="13" fill="#566262">Grey: right answers. Coral: mistakes, darker when there are more.</text>
+<text x="98" y="539" font-size="13" fill="#566262">Blank: none. Dots to the right: accuracy of each class.</text>
+</svg>

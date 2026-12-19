@@ -597,8 +597,9 @@
         <p>
           Validation reads higher than test on every variant. The epoch is the best of 300 validation scores,
           and the validation set is small (348 objects). Only the test numbers are free of the epoch-selection
-          bias. Training has nothing left to learn well before the end: training accuracy reaches 99.9 % by
-          about epoch 100 on all three variants, and validation then moves by about half a point.
+          bias. Training has nothing left to learn well before the end: training accuracy reaches 99.9 %
+          between epoch 77 and epoch 109, depending on the variant, and validation then moves by about half a
+          point.
         </p>
         <p>The mistakes are not spread evenly. On the PB_T50_RS test set, five pairs of classes stand out:</p>
         <figure class="post-figure figure-wide">
@@ -617,10 +618,12 @@
       </section>
 
       <section id="next" class="section page-width post" aria-labelledby="next-title">
-        <h2 id="next-title">Part 2: Understanding the classifier</h2>
+        <h2 id="next-title">Part 2: checking the classifier</h2>
         <p>
-          The classifier works, but why? In <a href="../point-cloud-classifier-part-2/">part 2</a> we take a
-          peek inside the model to understand what drives its decisions.
+          The classifier is right nine times in ten. <a href="../point-cloud-classifier-part-2/">Part 2</a>
+          asks where the tenth goes: which classes it confuses, where in the network the classes come apart,
+          and whether its confidence can be trusted. Later parts ask what the network reads in a scan and how
+          it turns that into a class.
         </p>
       </section>
 
@@ -660,9 +663,7 @@
           The explorer draws with <a href="https://threejs.org/">three.js</a> (MIT licence). Every figure on
           this page is drawn from synthetic shapes or from the project's recorded scores.
         </p>
-        <p class="post-meta">
-          First version, December 2026. Part 2 is a draft; later parts are being written.
-        </p>
+        <p class="post-meta">First version, December 2026. Part 2 is out; later parts are being written.</p>
       </section>
     </main>
 

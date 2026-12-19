@@ -1,0 +1,54 @@
+/*
+ * <pc-view>'s point colours, one set per theme (assets/js/pc-view/README.md):
+ * colour-blind-safe categories (Okabe-Ito order) with a muted grey for the
+ * background, a sequential ramp whose low end stays visible on the page, and a
+ * blue-orange diverging ramp with a neutral middle. The viewer reads them with
+ * getComputedStyle, so changing a value here recolours every viewer.
+ */
+
+pc-view {
+  --pcv-category-1: #0072b2;
+  --pcv-category-2: #d55e00;
+  --pcv-category-3: #009e73;
+  --pcv-category-4: #cc79a7;
+  --pcv-category-5: #e69f00;
+  --pcv-category-6: #56b4e9;
+  --pcv-category-7: #6b5b95;
+  --pcv-muted: #8c8577;
+  --pcv-scalar-1: #bdb6a8;
+  --pcv-scalar-2: #eeac4a;
+  --pcv-scalar-3: #dc5f2e;
+  --pcv-scalar-4: #a0214f;
+  --pcv-scalar-5: #4a1259;
+  --pcv-diverging-1: #1f5fa8;
+  --pcv-diverging-2: #84aad6;
+  --pcv-diverging-3: #c9c3b8;
+  --pcv-diverging-4: #eba16c;
+  --pcv-diverging-5: #b84e14;
+  --pcv-fade: var(--surface);
+  --pcv-ring: rgb(86 98 98 / 0.3);
+}
+
+@media (prefers-color-scheme: dark) {
+  pc-view {
+    --pcv-category-1: #56b4e9;
+    --pcv-category-2: #ff8f4d;
+    --pcv-category-3: #2fc49a;
+    --pcv-category-4: #e08cc0;
+    --pcv-category-5: #f0b429;
+    --pcv-category-6: #a8d8f5;
+    --pcv-category-7: #b6a4e0;
+    --pcv-muted: #7d8a86;
+    --pcv-scalar-1: #5a6b68;
+    --pcv-scalar-2: #866d3a;
+    --pcv-scalar-3: #d07f2c;
+    --pcv-scalar-4: #f5b742;
+    --pcv-scalar-5: #fff3b0;
+    --pcv-diverging-1: #6eaaf0;
+    --pcv-diverging-2: #46709e;
+    --pcv-diverging-3: #5d6966;
+    --pcv-diverging-4: #ad6a3c;
+    --pcv-diverging-5: #ff9a5c;
+    --pcv-ring: rgb(169 186 182 / 0.28);
+  }
+}
