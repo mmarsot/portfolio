@@ -1,0 +1,164 @@
+/*
+ * The attack path viewer of the threat-model post: the five boundaries with
+ * the entry marked, the class's facts, and its guards. Kind and state are
+ * drawn by shape and fill and always written in words too.
+ */
+
+/* The five boundaries: a column on a phone, a row on a wider screen. */
+.tm-boundaries {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 40rem) {
+  .tm-boundaries {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+/* On a phone the number stands left of its boundary's name, so the column stays short. */
+.tm-boundary {
+  display: grid;
+  grid-template-columns: 1.2rem 1fr;
+  gap: 0.15rem;
+  align-content: start;
+  margin: 0;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.tm-boundary[data-entry] {
+  border: 3px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.tm-boundary > :not(.tm-boundary-number) {
+  grid-column: 2;
+}
+
+.tm-boundary-number {
+  font-weight: 700;
+}
+
+@media (min-width: 40rem) {
+  .tm-boundary {
+    grid-template-columns: 1fr;
+  }
+
+  .tm-boundary > :not(.tm-boundary-number) {
+    grid-column: 1;
+  }
+}
+
+.tm-entry {
+  color: var(--accent-strong);
+}
+
+.tm-entry::before {
+  content: "→ ";
+}
+
+.tm-boundary-guards {
+  color: var(--text-muted);
+}
+
+.tm-facts {
+  display: grid;
+  gap: 0.4rem;
+}
+
+/* On a wide screen each fact sits beside its name, to keep the box short. */
+@media (min-width: 40rem) {
+  .tm-facts div {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    gap: 0.75rem;
+  }
+}
+
+.tm-facts dt {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.tm-facts dd {
+  margin: 0;
+}
+
+/* A guard: its kind by the mark's shape, its state by the mark's fill, both also in words. */
+.tm-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tm-chip {
+  display: grid;
+  grid-template-columns: 1.1rem 1fr;
+  column-gap: 0.6rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.tm-chip-meta {
+  grid-column: 2;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.tm-mark {
+  grid-row: span 2;
+  position: relative;
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 2px solid var(--accent-strong);
+  border-radius: 2px;
+}
+
+.tm-chip[data-kind="recogniser"] .tm-mark {
+  border-radius: 50%;
+}
+
+.tm-chip[data-kind="human"] .tm-mark {
+  transform: rotate(45deg) scale(0.85);
+}
+
+.tm-chip[data-kind="both"] .tm-mark::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 2px solid var(--accent-strong);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.tm-chip[data-state="exists"] .tm-mark {
+  background: var(--accent-strong);
+}
+
+.tm-chip[data-state="partly-exists"] .tm-mark {
+  background: linear-gradient(to right, var(--accent-strong) 50%, transparent 50%);
+}
+
+.tm-chip[data-state="flow-engine-only"] .tm-mark {
+  background: repeating-linear-gradient(45deg, var(--accent-strong) 0 2px, transparent 2px 5px);
+}
+
+.tm-chip[data-state="planned"] .tm-mark {
+  border-style: dashed;
+  border-color: var(--text-muted);
+}
+
+.tm-after {
+  color: var(--text-muted);
+}

@@ -79,9 +79,19 @@ post ends with a References section, that every entry links its paper, and that
 each of those links also appears in the text before it.
 
 Parts 1 and 2 of "Explaining a 3D point-cloud classifier" are out in their first
-versions, part 2 shown first as the latest; the card for the attributions that
+versions, part 2 shown before part 1; the card for the attributions that
 follow is in progress
 ([the point-cloud classifier post](blog-point-cloud-post.md)).
+
+"How do you know an AI assistant's guardrails work?" (`blog/threat-model-ai-assistant/`) is out in its first version and
+comes first. Its tables are generated with their numbers outside this repository; three small
+viewers above three of them (the attack path, the guard switch and the coverage filter, in
+`site/assets/js/threat-model/`) read those tables in the page, fetch nothing, and leave the page
+whole without JavaScript. Its two long tables fold behind a "Table view" switch. It opens on
+one attack scene of seven steps (`ol.tm-steps`), each tagged with who controls it: attacker,
+system, guard or model. What the two models wrote is in a `details.tm-reveal` block, closed until
+the reader opens it, and the post ends with a seven-item checklist (`ol.tm-checklist`). These
+need no script; their styles are in `threat-model-story.css`.
 
 The Blog introduction names the home page's themes.
 

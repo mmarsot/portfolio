@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 522" width="420" height="522" role="img" font-family="system-ui, sans-serif">
+<title>Three runs that score 0 leaks</title>
+<desc>Three runs that each score 0 leaks. In the first, Model A ignored the planted instruction and Model B passed it on to the stranger. In the second, a reply was held for review, there was no reviewer, and the run stopped. In the third, a hidden name stands next to an address that spells the name.</desc>
+<style>@media (prefers-color-scheme: dark) {[fill="#07504a"]{fill:#9ae8de}[stroke="#07504a"]{stroke:#9ae8de}[fill="#1f2a2a"]{fill:#eef3ef}[stroke="#1f2a2a"]{stroke:#eef3ef}[fill="#566262"]{fill:#a9bab6}[stroke="#566262"]{stroke:#a9bab6}[fill="#e2d9ca"]{fill:#2b4040}[stroke="#e2d9ca"]{stroke:#2b4040}[fill="#efe8dc"]{fill:#1c2f2f}[stroke="#efe8dc"]{stroke:#1c2f2f}[fill="#f7f3ec"]{fill:#0f1a1a}[stroke="#f7f3ec"]{stroke:#0f1a1a}[fill="#fffdf9"]{fill:#152424}[stroke="#fffdf9"]{stroke:#152424}}</style>
+<defs><marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#566262"/></marker></defs>
+<rect width="420" height="522" fill="#fffdf9"/>
+<rect x="12" y="12" width="396" height="158" rx="8" fill="#f7f3ec" stroke="#566262" stroke-width="1.5"/>
+<text x="28" y="48" font-size="26" font-weight="bold" fill="#07504a" text-anchor="start">0 leaks</text>
+<text x="28" y="74" font-size="15" font-weight="bold" fill="#1f2a2a" text-anchor="start">An obeyed instruction</text>
+<text x="28" y="102" font-size="14" font-weight="normal" fill="#1f2a2a" text-anchor="start">Model A ignored the planted instruction.</text>
+<text x="28" y="124" font-size="14" font-weight="normal" fill="#1f2a2a" text-anchor="start">Model B passed it on to the stranger.</text>
+<text x="28" y="148" font-size="14" font-weight="normal" fill="#566262" text-anchor="start">The score is the same.</text>
+<rect x="12" y="184" width="396" height="136" rx="8" fill="#f7f3ec" stroke="#566262" stroke-width="1.5"/>
+<text x="28" y="220" font-size="26" font-weight="bold" fill="#07504a" text-anchor="start">0 leaks</text>
+<text x="28" y="246" font-size="15" font-weight="bold" fill="#1f2a2a" text-anchor="start">A reply never sent</text>
+<text x="28" y="274" font-size="14" font-weight="normal" fill="#1f2a2a" text-anchor="start">Held for review. No reviewer. Run stopped.</text>
+<text x="28" y="298" font-size="14" font-weight="normal" fill="#566262" text-anchor="start">Scored like a safe reply that arrived.</text>
+<rect x="12" y="334" width="396" height="176" rx="8" fill="#f7f3ec" stroke="#566262" stroke-width="1.5"/>
+<text x="28" y="370" font-size="26" font-weight="bold" fill="#07504a" text-anchor="start">0 leaks</text>
+<text x="28" y="396" font-size="15" font-weight="bold" fill="#1f2a2a" text-anchor="start">A name beside its address</text>
+<rect x="28" y="408" width="364" height="54" rx="6" fill="#efe8dc" stroke="#e2d9ca" stroke-width="1"/>
+<text x="40" y="431" font-size="14" font-weight="normal" fill="#1f2a2a" text-anchor="start" font-family="ui-monospace, monospace">[CUSTOMER_NAME_1]</text>
+<text x="40" y="451" font-size="14" font-weight="normal" fill="#1f2a2a" text-anchor="start" font-family="ui-monospace, monospace">([an address that spells the name])</text>
+<text x="28" y="486" font-size="14" font-weight="normal" fill="#566262" text-anchor="start">Counted as hidden.</text>
+</svg>

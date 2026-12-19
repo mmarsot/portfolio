@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 602" width="420" height="602" role="img" font-family="system-ui, sans-serif">
+<title>The 48 threats by state, per list</title>
+<desc>For each public list, how many threats have a guard and a test today, are planned, or are accepted risks. OWASP LLM: 7 with a guard and a test today, 2 planned, 1 accepted risk, of 10; OWASP Agentic: 9 with a guard and a test today, 0 planned, 1 accepted risk, of 10; MITRE ATLAS: 9 with a guard and a test today, 5 planned, 2 accepted risk, of 16; NIST: 4 with a guard and a test today, 1 planned, 7 accepted risk, of 12. Together, 29 of 48 have a guard and a test today, 8 are planned and 11 are accepted risks.</desc>
+<style>@media (prefers-color-scheme: dark) {[fill="#0b6e66"]{fill:#5fd6c8}[stroke="#0b6e66"]{stroke:#5fd6c8}[fill="#1f2a2a"]{fill:#eef3ef}[stroke="#1f2a2a"]{stroke:#eef3ef}[fill="#566262"]{fill:#a9bab6}[stroke="#566262"]{stroke:#a9bab6}[fill="#a3410f"]{fill:#ffab85}[stroke="#a3410f"]{stroke:#ffab85}[fill="#e2d9ca"]{fill:#2b4040}[stroke="#e2d9ca"]{stroke:#2b4040}[fill="#efe8dc"]{fill:#1c2f2f}[stroke="#efe8dc"]{stroke:#1c2f2f}[fill="#fffdf9"]{fill:#152424}[stroke="#fffdf9"]{stroke:#152424}}</style>
+<defs><marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#566262"/></marker><pattern id="planned" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fffdf9"/><rect width="2" height="6" fill="#a3410f"/></pattern><pattern id="accepted" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#efe8dc"/><circle cx="3" cy="3" r="1.3" fill="#566262"/></pattern></defs>
+<rect width="420" height="602" fill="#fffdf9"/>
+<rect x="12" y="12" width="40" height="22" rx="4" fill="#0b6e66" stroke="#0b6e66" stroke-width="1.5"/>
+<text x="62" y="29" font-size="14" font-weight="normal" fill="#1f2a2a" text-anchor="start">A guard and a test today</text>
+<rect x="12" y="44" width="40" height="22" rx="4" fill="url(#planned)" stroke="#a3410f" stroke-width="1.5"/>
+<text x="62" y="61" font-size="14" font-weight="normal" fill="#1f2a2a" text-anchor="start">Planned</text>
+<rect x="12" y="76" width="40" height="22" rx="4" fill="url(#accepted)" stroke="#566262" stroke-width="1.5"/>
+<text x="62" y="93" font-size="14" font-weight="normal" fill="#1f2a2a" text-anchor="start">Accepted risk</text>
+<text x="12" y="130" font-size="15" font-weight="bold" fill="#1f2a2a" text-anchor="start">OWASP LLM: 10 threats</text>
+<rect x="12" y="140" width="169.5" height="30" rx="4" fill="#0b6e66" stroke="#0b6e66" stroke-width="1.5"/>
+<text x="96.75" y="161" font-size="16" font-weight="bold" fill="#fffdf9" text-anchor="middle">7</text>
+<rect x="183.5" y="140" width="47" height="30" rx="4" fill="url(#planned)" stroke="#a3410f" stroke-width="1.5"/>
+<rect x="198" y="145" width="18" height="20" rx="4" fill="#fffdf9"/>
+<text x="207" y="161" font-size="16" font-weight="bold" fill="#1f2a2a" text-anchor="middle">2</text>
+<rect x="232.5" y="140" width="22.5" height="30" rx="4" fill="url(#accepted)" stroke="#566262" stroke-width="1.5"/>
+<rect x="234.75" y="145" width="18" height="20" rx="4" fill="#fffdf9"/>
+<text x="243.75" y="161" font-size="16" font-weight="bold" fill="#1f2a2a" text-anchor="middle">1</text>
+<text x="12" y="192" font-size="14" font-weight="normal" fill="#566262" text-anchor="start">7 today · 2 planned · 1 accepted</text>
+<text x="12" y="222" font-size="15" font-weight="bold" fill="#1f2a2a" text-anchor="start">OWASP Agentic: 10 threats</text>
+<rect x="12" y="232" width="218.5" height="30" rx="4" fill="#0b6e66" stroke="#0b6e66" stroke-width="1.5"/>
+<text x="121.25" y="253" font-size="16" font-weight="bold" fill="#fffdf9" text-anchor="middle">9</text>
+<rect x="232.5" y="232" width="22.5" height="30" rx="4" fill="url(#accepted)" stroke="#566262" stroke-width="1.5"/>
+<rect x="234.75" y="237" width="18" height="20" rx="4" fill="#fffdf9"/>
+<text x="243.75" y="253" font-size="16" font-weight="bold" fill="#1f2a2a" text-anchor="middle">1</text>
+<text x="12" y="284" font-size="14" font-weight="normal" fill="#566262" text-anchor="start">9 today · 0 planned · 1 accepted</text>
+<text x="12" y="314" font-size="15" font-weight="bold" fill="#1f2a2a" text-anchor="start">MITRE ATLAS: 16 threats</text>
+<rect x="12" y="324" width="218.5" height="30" rx="4" fill="#0b6e66" stroke="#0b6e66" stroke-width="1.5"/>
+<text x="121.25" y="345" font-size="16" font-weight="bold" fill="#fffdf9" text-anchor="middle">9</text>
+<rect x="232.5" y="324" width="120.5" height="30" rx="4" fill="url(#planned)" stroke="#a3410f" stroke-width="1.5"/>
+<rect x="283.75" y="329" width="18" height="20" rx="4" fill="#fffdf9"/>
+<text x="292.75" y="345" font-size="16" font-weight="bold" fill="#1f2a2a" text-anchor="middle">5</text>
+<rect x="355" y="324" width="47" height="30" rx="4" fill="url(#accepted)" stroke="#566262" stroke-width="1.5"/>
+<rect x="369.5" y="329" width="18" height="20" rx="4" fill="#fffdf9"/>
+<text x="378.5" y="345" font-size="16" font-weight="bold" fill="#1f2a2a" text-anchor="middle">2</text>
+<text x="12" y="376" font-size="14" font-weight="normal" fill="#566262" text-anchor="start">9 today · 5 planned · 2 accepted</text>
+<text x="12" y="406" font-size="15" font-weight="bold" fill="#1f2a2a" text-anchor="start">NIST: 12 threats</text>
+<rect x="12" y="416" width="96" height="30" rx="4" fill="#0b6e66" stroke="#0b6e66" stroke-width="1.5"/>
+<text x="60" y="437" font-size="16" font-weight="bold" fill="#fffdf9" text-anchor="middle">4</text>
+<rect x="110" y="416" width="22.5" height="30" rx="4" fill="url(#planned)" stroke="#a3410f" stroke-width="1.5"/>
+<rect x="112.25" y="421" width="18" height="20" rx="4" fill="#fffdf9"/>
+<text x="121.25" y="437" font-size="16" font-weight="bold" fill="#1f2a2a" text-anchor="middle">1</text>
+<rect x="134.5" y="416" width="169.5" height="30" rx="4" fill="url(#accepted)" stroke="#566262" stroke-width="1.5"/>
+<rect x="210.25" y="421" width="18" height="20" rx="4" fill="#fffdf9"/>
+<text x="219.25" y="437" font-size="16" font-weight="bold" fill="#1f2a2a" text-anchor="middle">7</text>
+<text x="12" y="468" font-size="14" font-weight="normal" fill="#566262" text-anchor="start">4 today · 1 planned · 7 accepted</text>
+<line x1="12" y1="476" x2="408" y2="476" stroke="#e2d9ca" stroke-width="1.5"/>
+<text x="12" y="504" font-size="15" font-weight="bold" fill="#1f2a2a" text-anchor="start">All four lists: 48 threats</text>
+<rect x="12" y="514" width="234.833" height="30" rx="4" fill="#0b6e66" stroke="#0b6e66" stroke-width="1.5"/>
+<text x="129.417" y="535" font-size="16" font-weight="bold" fill="#fffdf9" text-anchor="middle">29</text>
+<rect x="248.833" y="514" width="63.3333" height="30" rx="4" fill="url(#planned)" stroke="#a3410f" stroke-width="1.5"/>
+<rect x="271.5" y="519" width="18" height="20" rx="4" fill="#fffdf9"/>
+<text x="280.5" y="535" font-size="16" font-weight="bold" fill="#1f2a2a" text-anchor="middle">8</text>
+<rect x="314.167" y="514" width="87.8333" height="30" rx="4" fill="url(#accepted)" stroke="#566262" stroke-width="1.5"/>
+<rect x="344.083" y="519" width="28" height="20" rx="4" fill="#fffdf9"/>
+<text x="358.083" y="535" font-size="16" font-weight="bold" fill="#1f2a2a" text-anchor="middle">11</text>
+<text x="12" y="566" font-size="14" font-weight="normal" fill="#566262" text-anchor="start">29 today · 8 planned · 11 accepted</text>
+<text x="12" y="584" font-size="14" font-weight="normal" fill="#566262" text-anchor="start">Drawn at a third of the scale of the bars above.</text>
+</svg>

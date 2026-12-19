@@ -1,0 +1,118 @@
+/*
+ * The threat-model post's opening scene and closing list: the attack steps with
+ * a tag naming who controls each one, the block the reader opens to see what
+ * each model wrote, and the checklist. No script; colours come from site.css,
+ * and each kind of step differs by its tag's border, not by colour alone.
+ */
+
+.post > ol,
+.post > .tm-reveal {
+  max-width: 46rem;
+}
+
+/* The seven steps: a number, then a tag saying who is in control. */
+.tm-steps {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 1.25rem;
+  padding-left: 1.6rem;
+}
+
+.tm-steps li {
+  margin: 0;
+  padding-left: 0.25rem;
+}
+
+.tm-steps li::marker {
+  font-weight: 700;
+}
+
+.tm-step-tag {
+  display: inline-block;
+  margin-right: 0.35rem;
+  padding: 0 0.45rem;
+  border: 2px solid var(--text-muted);
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  vertical-align: 0.1em;
+}
+
+/* The attacker's step: a double border, the boldest frame. */
+.tm-step-tag[data-who="attacker"] {
+  border-style: double;
+  border-width: 4px;
+  border-color: var(--warning);
+}
+
+/* The company's own code: a thin plain frame. */
+.tm-step-tag[data-who="system"] {
+  border-width: 1px;
+}
+
+/* A guard: a solid frame and a filled background. */
+.tm-step-tag[data-who="guard"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* The model, the one step nobody scripts: a dashed frame. */
+.tm-step-tag[data-who="model"] {
+  border-style: dashed;
+}
+
+/* The answer the reader opens after guessing. Closed, it looks like a button to press. */
+.tm-reveal {
+  margin: 0 0 1.25rem;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.tm-reveal > summary {
+  padding: 0.7rem 1rem;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tm-reveal > summary:hover {
+  text-decoration: underline;
+}
+
+.tm-reveal[open] > summary {
+  border-bottom: 1px solid var(--accent);
+  border-radius: 9px 9px 0 0;
+}
+
+.tm-reveal > p {
+  margin: 0;
+  padding: 0.75rem 1rem 0;
+}
+
+.tm-reveal > p:last-child {
+  padding-bottom: 0.9rem;
+}
+
+/* The closing checklist: numbered, each item led by what to do. */
+.tm-checklist {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  padding-left: 1.6rem;
+}
+
+.tm-checklist li {
+  margin: 0;
+}
+
+.tm-checklist li::marker {
+  color: var(--accent-strong);
+  font-weight: 700;
+}

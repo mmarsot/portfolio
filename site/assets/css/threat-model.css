@@ -1,0 +1,131 @@
+/*
+ * The threat-model post: its figures, notes, glossary and long tables. Its
+ * three viewers have their own files: threat-model-viewers.css (the box and
+ * controls), threat-model-path.css and threat-model-switch.css. Colours come
+ * from the variables in site.css, so light and dark both work.
+ */
+
+/* The figures are drawn 420 units wide to be read on a phone; on a wide screen they stay near that size. */
+.tm-figure img {
+  max-width: 26rem;
+}
+
+.tm-figure figcaption {
+  max-width: 36rem;
+  margin: 0 auto;
+}
+
+/* "How this could be wrong": the limits of each section, set apart from the prose. */
+.note.how-wrong {
+  margin: 1.75rem 0 0;
+  border-left-color: var(--text-muted);
+  border-left-style: double;
+  border-left-width: 6px;
+}
+
+.glossary {
+  max-width: 46rem;
+  margin: 0;
+}
+
+.glossary dt {
+  font-weight: 700;
+}
+
+.glossary dd {
+  margin: 0 0 0.85rem;
+}
+
+/* On a wide screen each word sits beside its definition. */
+@media (min-width: 40rem) {
+  .glossary {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    column-gap: 1.25rem;
+  }
+}
+
+/* The post's tables hold sentences: text cells wrap and read from the left. */
+:is(#t-classes, #t-layers, #t-pairs, #t-coverage, #t-missions, #t-recall) :is(td, th) {
+  text-align: left;
+  vertical-align: top;
+  white-space: normal;
+}
+
+/* A caption stays in view while its wide table scrolls sideways on a phone. */
+:is(#t-classes, #t-layers, #t-pairs, #t-coverage, #t-missions, #t-recall, #t-recall-cost) caption {
+  position: sticky;
+  left: 0;
+  max-width: calc(100vw - 5rem);
+}
+
+/* Numbers stay on one line and line up on the right, as in the other posts. */
+:is(#t-pairs, #t-recall, #t-recall-cost) td:is([data-reg], [data-model]),
+#t-recall td {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Below these widths the sentences would break word by word; the box scrolls sideways instead. */
+#t-classes,
+#t-coverage {
+  min-width: 42rem;
+}
+
+#t-pairs {
+  min-width: 44rem;
+}
+
+#t-layers,
+#t-missions {
+  min-width: 34rem;
+}
+
+/* Tables of sentences may use more of a wide screen than the prose, so their rows stay short. */
+.table-scroll:has(> #t-classes, > #t-pairs),
+.tm-table:has(#t-coverage) {
+  max-width: 64rem;
+}
+
+#t-pairs :is(th[scope="row"], td:nth-child(2)) {
+  min-width: 12rem;
+}
+
+#t-coverage td:is(:first-child, :nth-child(4)) {
+  min-width: 8rem;
+}
+
+#t-coverage td:last-child,
+#t-classes td:nth-child(3) {
+  min-width: 16rem;
+}
+
+/* A long table folds away behind a native "Table view" switch; the page reads the same without it. */
+.tm-table {
+  max-width: 46rem;
+  margin: 0 0 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.tm-table > summary {
+  padding: 0.65rem 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tm-table[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.tm-table .table-scroll {
+  max-width: none;
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.25rem;
+}
+
+.tm-table .post-meta {
+  margin: 0;
+  padding: 0 1rem 0.85rem;
+}

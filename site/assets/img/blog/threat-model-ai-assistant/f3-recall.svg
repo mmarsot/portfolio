@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 320" width="420" height="320" role="img" font-family="system-ui, sans-serif">
+<title>Share of planted values each detector hides</title>
+<desc>Share of the 2,958 planted values in 203 documents that each detector hides: Patterns 35%; Service, rules only 36%; Service, rules and model 79%. The rest is not hidden.</desc>
+<style>@media (prefers-color-scheme: dark) {[fill="#0b6e66"]{fill:#5fd6c8}[stroke="#0b6e66"]{stroke:#5fd6c8}[fill="#1f2a2a"]{fill:#eef3ef}[stroke="#1f2a2a"]{stroke:#eef3ef}[fill="#566262"]{fill:#a9bab6}[stroke="#566262"]{stroke:#a9bab6}[fill="#efe8dc"]{fill:#1c2f2f}[stroke="#efe8dc"]{stroke:#1c2f2f}[fill="#fffdf9"]{fill:#152424}[stroke="#fffdf9"]{stroke:#152424}}</style>
+<defs><marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#566262"/></marker></defs>
+<rect width="420" height="320" fill="#fffdf9"/>
+<text x="12" y="26" font-size="14" font-weight="normal" fill="#566262" text-anchor="start">2,958 planted values in 203 documents</text>
+<text x="12" y="66" font-size="15" font-weight="bold" fill="#1f2a2a" text-anchor="start">Patterns</text>
+<rect x="12" y="78" width="396" height="32" rx="4" fill="#efe8dc" stroke="#566262" stroke-width="1.5"/>
+<rect x="12" y="78" width="138.6" height="32" rx="4" fill="#0b6e66" stroke="#0b6e66" stroke-width="1.5"/>
+<text x="22" y="100" font-size="15" font-weight="bold" fill="#fffdf9" text-anchor="start">35% hidden</text>
+<text x="408" y="132" font-size="14" font-weight="normal" fill="#566262" text-anchor="end">65% not hidden</text>
+<text x="12" y="154" font-size="15" font-weight="bold" fill="#1f2a2a" text-anchor="start">Service, rules only</text>
+<rect x="12" y="166" width="396" height="32" rx="4" fill="#efe8dc" stroke="#566262" stroke-width="1.5"/>
+<rect x="12" y="166" width="142.56" height="32" rx="4" fill="#0b6e66" stroke="#0b6e66" stroke-width="1.5"/>
+<text x="22" y="188" font-size="15" font-weight="bold" fill="#fffdf9" text-anchor="start">36% hidden</text>
+<text x="408" y="220" font-size="14" font-weight="normal" fill="#566262" text-anchor="end">64% not hidden</text>
+<text x="12" y="242" font-size="15" font-weight="bold" fill="#1f2a2a" text-anchor="start">Service, rules and model</text>
+<rect x="12" y="254" width="396" height="32" rx="4" fill="#efe8dc" stroke="#566262" stroke-width="1.5"/>
+<rect x="12" y="254" width="312.84" height="32" rx="4" fill="#0b6e66" stroke="#0b6e66" stroke-width="1.5"/>
+<text x="22" y="276" font-size="15" font-weight="bold" fill="#fffdf9" text-anchor="start">79% hidden</text>
+<text x="408" y="308" font-size="14" font-weight="normal" fill="#566262" text-anchor="end">21% not hidden</text>
+</svg>
