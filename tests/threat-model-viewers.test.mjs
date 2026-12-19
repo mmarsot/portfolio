@@ -68,6 +68,9 @@ describe("the attack path viewer", () => {
       for (const guard of path.guards) assert.ok(guard.word && guard.title, `${id} ${guard.id}`);
     }
     assert.deepEqual(attackPath(classes, layers, "A2").after, ["then every later guard"]);
+    // When the cell names one part of a layer, the chip says which part, with the cell's own state.
+    const limits = attackPath(classes, layers, "A7").guards.find(({ id }) => id === "L1");
+    assert.deepEqual([limits.title, limits.word], ["L1 Input guard: limits", "planned"]);
     const provider = attackPath(classes, layers, "A5").guards.map(({ title, word }) => `${title}: ${word}`);
     assert.deepEqual(provider, [
       "L3 Provider checkpoint: exists",
@@ -125,7 +128,7 @@ describe("the coverage filter", () => {
     const count = (filters) => filterCoverage(coverage, filters).length;
     assert.deepEqual(
       ["today", "planned", "accepted"].map((state) => count({ state })),
-      [29, 8, 11],
+      [26, 11, 11],
     );
     assert.deepEqual(
       ["today", "planned", "accepted"].map((state) => count({ list: "owasp-llm", state })),

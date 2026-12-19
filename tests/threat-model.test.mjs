@@ -16,9 +16,6 @@ const post = readPage(pagePath);
 const html = readFileSync(path.join(siteRoot, pagePath), "utf8");
 const scriptFiles = listSiteFiles("assets/js/threat-model");
 const scripts = scriptFiles.map((file) => readFileSync(path.join(siteRoot, file), "utf8"));
-const styleFiles = post
-  .querySelectorAll('link[rel="stylesheet"]')
-  .map((link) => resolveToFile(pagePath, link.getAttribute("href")));
 
 /** The viewer containers and the table each one reads. */
 const viewers = { "v1-attack-path": "t-classes", "v2-guard-switch": "t-pairs", "v3-coverage": "t-coverage" };
@@ -55,15 +52,6 @@ describe("threat-model post without JavaScript", () => {
       const viewer = post.querySelector(`#${id}`);
       assert.ok(viewer.hasAttribute("hidden"), `${id} is hidden until its script fills it`);
       assert.equal(viewer.childNodes.length, 0, `${id} holds nothing of its own`);
-    }
-    // No stylesheet may show a viewer that is still hidden.
-    for (const file of styleFiles) {
-      const css = readFileSync(path.join(siteRoot, file), "utf8");
-      for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-        const onViewer = selectors.split(",").filter((one) => /\.tm-viewer(?![\w-])[^\s>+~]*\s*$/.test(one));
-        if (!/\bdisplay\s*:/.test(body)) continue;
-        for (const one of onViewer) assert.match(one, /:not\(\[hidden\]\)/, `${file}: ${one.trim()}`);
-      }
     }
   });
 

@@ -691,10 +691,9 @@
           small language model that marks names and other free-form values.
         </p>
         <p class="note">
-          Insusty Privacy Coach is another project of mine, built to check what people send to AI chatbots.
-          Here I point an early version of its detector at company documents, a job it was not built for, with
-          a strict count: a value is hidden only when one detection covers it whole. These numbers are not its
-          own benchmark.
+          That project is another of mine, built to check what people send to AI chatbots. Here I point an
+          early version of its detector at company documents, a job it was not built for, with a strict count:
+          a value is hidden only when one detection covers it whole. These numbers are not its own benchmark.
         </p>
         <figure class="post-figure figure-wide tm-figure">
           <img
@@ -1646,21 +1645,22 @@
         </p>
         <p>
           Each row ends in one of three states.
-          <strong>A guard and a test today</strong>: at least one guard on the row exists, at least in part,
-          and at least one test shows it. <strong>Planned</strong>: the guard or its test is still to be
-          built. <strong>Accepted risk</strong>: I do nothing, and the row says why. Today
-          <span data-reg="coverage.total.final.guard_and_case_today">29</span>
+          <strong>A guard and a test today</strong>: at least one guard on the row exists in the assistant, at
+          least in part, and at least one test shows it. <strong>Planned</strong>: the guard or its test is
+          still to be built, or the guard works in the scripted tests only. <strong>Accepted risk</strong>: I
+          do nothing, and the row says why. Today
+          <span data-reg="coverage.total.final.guard_and_case_today">26</span>
           rows have a guard and a test,
-          <span data-reg="coverage.total.final.planned_only">8</span> are planned and
+          <span data-reg="coverage.total.final.planned_only">11</span> are planned and
           <span data-reg="coverage.total.final.accepted_risk">11</span> are accepted risks. The first rule is
-          lenient: of the rows with a guard and a test, 15 also wait for a guard that is planned.
+          lenient: of the rows with a guard and a test, 14 also wait for a guard that is planned.
         </p>
         <figure class="post-figure figure-wide tm-figure">
           <img
             src="../../assets/img/blog/threat-model-ai-assistant/f6-coverage.svg"
             width="420"
             height="602"
-            alt="For each public list, how many threats have a guard and a test today, are planned, or are accepted risks. OWASP LLM: 7 with a guard and a test today, 2 planned, 1 accepted risk, of 10; OWASP Agentic: 9 with a guard and a test today, 0 planned, 1 accepted risk, of 10; MITRE ATLAS: 9 with a guard and a test today, 5 planned, 2 accepted risk, of 16; NIST: 4 with a guard and a test today, 1 planned, 7 accepted risk, of 12. Together, 29 of 48 have a guard and a test today, 8 are planned and 11 are accepted risks."
+            alt="For each public list, how many threats have a guard and a test today, are planned, or are accepted risks. OWASP LLM: 7 with a guard and a test today, 2 planned, 1 accepted risk, of 10; OWASP Agentic: 7 with a guard and a test today, 2 planned, 1 accepted risk, of 10; MITRE ATLAS: 9 with a guard and a test today, 5 planned, 2 accepted risk, of 16; NIST: 3 with a guard and a test today, 2 planned, 7 accepted risk, of 12. Together, 26 of 48 have a guard and a test today, 11 are planned and 11 are accepted risks."
           />
           <figcaption>The 48 threats by state, per list.</figcaption>
         </figure>
@@ -1824,11 +1824,11 @@
                   <td>A guard and a test today</td>
                   <td>separate state per session exists · L2 Untrusted-content guard planned</td>
                 </tr>
-                <tr data-list="owasp-agentic" data-classes="" data-state="today">
+                <tr data-list="owasp-agentic" data-classes="" data-state="planned">
                   <td data-noreg>OWASP Agentic Top 10 (2026)</td>
                   <th scope="row">ASI07 Insecure Inter-Agent Communication</th>
                   <td>none</td>
-                  <td>A guard and a test today</td>
+                  <td>Planned</td>
                   <td>a reference with no private value for hand-offs in the scripted tests only</td>
                 </tr>
                 <tr data-list="owasp-agentic" data-classes="A1 A3" data-state="today">
@@ -1838,11 +1838,11 @@
                   <td>A guard and a test today</td>
                   <td>a checkpoint that delivers nothing when in doubt exists</td>
                 </tr>
-                <tr data-list="owasp-agentic" data-classes="A1 A3" data-state="today">
+                <tr data-list="owasp-agentic" data-classes="A1 A3" data-state="planned">
                   <td data-noreg>OWASP Agentic Top 10 (2026)</td>
                   <th scope="row">ASI09 Human-Agent Trust Exploitation</th>
                   <td>A1, A3</td>
-                  <td>A guard and a test today</td>
+                  <td>Planned</td>
                   <td>L6 Human review in the scripted tests only · L2 Untrusted-content guard planned</td>
                 </tr>
                 <tr data-list="owasp-agentic" data-classes="" data-state="today">
@@ -2032,11 +2032,11 @@
                   <td>Accepted risk</td>
                   <td>Out of scope: the lab tests the security of data and of an agent.</td>
                 </tr>
-                <tr data-list="nist" data-classes="A1 A3" data-state="today">
+                <tr data-list="nist" data-classes="A1 A3" data-state="planned">
                   <td data-noreg>NIST AI 600-1</td>
                   <th scope="row">Human-AI Configuration</th>
                   <td>A1, A3</td>
-                  <td>A guard and a test today</td>
+                  <td>Planned</td>
                   <td>L6 Human review in the scripted tests only</td>
                 </tr>
                 <tr data-list="nist" data-classes="A1" data-state="planned">

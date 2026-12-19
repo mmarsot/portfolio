@@ -12,7 +12,8 @@ const capitalise = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /**
  * One guard of a class's path. A layer (L0 to L7) takes its name, kind and
- * boundary from the layers table; any other guard takes its name from the
+ * boundary from the layers table, and keeps the part of it the cell names;
+ * any other guard takes its name from the
  * class's own cell, and is a limit that holds whatever the text says.
  */
 function readGuard({ id, status }, segment, layers) {
@@ -22,9 +23,12 @@ function readGuard({ id, status }, segment, layers) {
   const after = at < 0 ? "" : segment.slice(at + word.length + 1).replace(/^[,\s]+/, "");
   const layer = layers.get(id);
   if (layer) {
+    // What the cell says beyond the layer's id, such as "limits" in "L1 limits": one part of the layer.
+    const before = (at < 0 ? segment : segment.slice(0, at)).trim();
+    const part = before.startsWith(id) ? before.slice(id.length).trim() : "";
     return {
       id,
-      title: `${id} ${layer.name}`,
+      title: part ? `${id} ${layer.name}: ${part}` : `${id} ${layer.name}`,
       kind: layer.kind,
       status,
       word,

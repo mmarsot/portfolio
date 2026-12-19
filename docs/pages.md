@@ -87,7 +87,7 @@ follow is in progress
 comes first. Its tables are generated with their numbers outside this repository; three small
 viewers above three of them (the attack path, the guard switch and the coverage filter, in
 `site/assets/js/threat-model/`) read those tables in the page, fetch nothing, and leave the page
-whole without JavaScript. Its two long tables fold behind a "Table view" switch. It opens on
+whole without JavaScript. Four of its tables fold behind a "Table view" switch; only the table of every threat starts open. It opens on
 one attack scene of seven steps (`ol.tm-steps`), each tagged with who controls it: attacker,
 system, guard or model. What the two models wrote is in a `details.tm-reveal` block, closed until
 the reader opens it, and the post ends with a seven-item checklist (`ol.tm-checklist`). These
