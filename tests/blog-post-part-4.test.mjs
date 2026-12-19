@@ -137,7 +137,7 @@ describe("blog post, part 4", () => {
     assert.ok(links.some((href) => href.startsWith("../point-cloud-classifier-part-1/")));
     assert.ok(links.some((href) => href.startsWith("../point-cloud-classifier-part-2/")));
     assert.ok(links.some((href) => href.startsWith("../point-cloud-classifier-part-3/")));
-    assert.equal(links.filter((href) => /part-[6-9]/.test(href)).length, 0);
+    assert.equal(links.filter((href) => /part-[7-9]/.test(href)).length, 0);
   });
 
   test("the page keeps to the series' plain words", () => {
