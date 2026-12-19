@@ -55,7 +55,9 @@ bundle and `tools/blog-figures/part-2-edge-cases.json`. That file holds, per
 edge case: its class, both networks' predictions, the classes of its 5 nearest
 validation objects (cosine, full features) at every layer, and its map position
 at every layer. It names objects only `edge-1`, `edge-1-same`, `edge-1-other`
-and so on: never a dataset row or file. It was computed from the study's runs
+and so on: never a dataset row or file. The "Table view" under each of the two edge-case figures is built from the same data by
+`tools/blog-figures/part-2-edge-tables.mjs` (neighbour counts per layer; distances to the class
+centres on the map), and a test compares the page's tables with its output. It was computed from the study's runs
 outside this repo; the tests check that every case sits on an object of its
 stated class on every published map.
 
@@ -81,7 +83,7 @@ and `scans:end` comments, after a pointer to the dataset's terms. Each is a `<pc
 credits ScanObjectNN with a link to the dataset's page, never to its form or its files. The
 three objects of a case share one `group`, so they turn together.
 
-The renders are screenshots of the pointcloud-xai explorer at its resize step, stood upright.
+The renders are drawn by code from the same points the post's viewers load (stood upright, resized into the unit sphere), with the viewers' opening view and colours, so each still shows its viewer's first frame.
 Their names are neutral ids (`edge-1`, `edge-1-same`, `edge-1-other`, and so on); the map from
 ids to dataset objects stays outside the repo. The viewers read `bundles/objects/<id>.pcv`
 files: at most twelve, binary, each below 40 kB, holding about 2,000 quantised points of one

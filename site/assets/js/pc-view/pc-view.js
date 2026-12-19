@@ -48,7 +48,15 @@ class PcView extends HTMLElement {
       this.dataset.state = "idle";
     }
     this.#group = this.getAttribute("group") || `pc-view-${ownGroups++}`;
-    groups.join(this.#group, this.#listener);
+    // yaw and tilt attributes give the opening view, so the first frame can match the still picture.
+    const turn = ["yaw", "tilt"].map((name) =>
+      this.hasAttribute(name) ? Number(this.getAttribute(name)) : NaN,
+    );
+    groups.join(
+      this.#group,
+      this.#listener,
+      turn.some(Number.isFinite) ? { yaw: turn[0], tilt: turn[1] } : null,
+    );
     viewers.add(this);
     nearViewport.observe(this);
     resized.observe(this.parts.stage);
@@ -99,7 +107,7 @@ class PcView extends HTMLElement {
 
   /** Puts the group's camera back to its starting view. */
   reset() {
-    groups.setView(this.#group, DEFAULT_VIEW, this);
+    groups.setView(this.#group, groups.get(this.#group).home, this);
   }
 
   /** Fetches and draws the bundle once; on failure the still image stays (data-state="error"). */
@@ -189,7 +197,7 @@ class PcView extends HTMLElement {
     attachControls(this.parts, {
       turn: (yaw, tilt) => move({ yaw: this.view.yaw + yaw, tilt: this.view.tilt + tilt }),
       zoom: (factor) => move({ zoom: this.view.zoom * factor }),
-      reset: () => move(DEFAULT_VIEW),
+      reset: () => move(groups.get(this.#group).home),
     });
   }
 }

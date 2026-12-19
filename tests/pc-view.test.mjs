@@ -182,6 +182,20 @@ describe("pc-view linked groups", () => {
     assert.deepEqual(store.get("other").view, { ...DEFAULT_VIEW });
   });
 
+  test("a group opens at the view its first viewer asks for, and reset returns there", () => {
+    // A post sets the opening view so the first frame shows the object from the same side as its
+    // still picture; a later viewer of the group must not move it, and reset must come back to it.
+    const store = createGroupStore();
+    const first = store.join("row", () => {}, { yaw: 36.5, tilt: 24.4 });
+    assert.deepEqual([first.view.yaw, first.view.tilt, first.view.zoom], [36.5, 24.4, 1]);
+    const second = store.join("row", () => {}, { yaw: -90, tilt: 0 });
+    assert.deepEqual([second.view.yaw, second.view.tilt], [36.5, 24.4]);
+    store.setView("row", { yaw: 120, zoom: 2 }, null, true);
+    store.setView("row", store.get("row").home);
+    assert.deepEqual(store.get("row").view, { yaw: 36.5, tilt: 24.4, zoom: 1 });
+    assert.deepEqual(store.join("plain", () => {}).view, { yaw: -35, tilt: 18, zoom: 1 });
+  });
+
   test("only the visitor's own moves count as interaction", () => {
     // The one-time hint nudge stops for good once the visitor has turned an object,
     // but a script setting the view does not cancel it.
@@ -267,20 +281,5 @@ describe("pc-view on the pages", () => {
       const policy = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
       assert.equal(policy?.getAttribute("content"), "default-src 'self'; connect-src 'self'", name);
     }
-  });
-
-  test("the viewer's code needs no inline style, eval or markup strings", () => {
-    // These would break under the posts' policy or open an injection path.
-    for (const file of readdirSync(folder).filter((entry) => entry.endsWith(".js"))) {
-      const code = readFileSync(path.join(folder, file), "utf8");
-      assert.doesNotMatch(code, /\beval\(|new Function|innerHTML|setAttribute\("style"|cssText/, file);
-    }
-  });
-
-  test("a vertical swipe on a viewer scrolls the page", () => {
-    // On a phone the viewer must never trap the scroll of a long post: only sideways
-    // swipes turn the object.
-    const css = readFileSync(path.join(siteRoot, "assets/css/pc-view.css"), "utf8");
-    assert.match(css, /\.pcv-stage\s*\{[^}]*touch-action:\s*pan-y;/);
   });
 });

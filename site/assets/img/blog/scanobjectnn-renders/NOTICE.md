@@ -22,7 +22,7 @@ The form also asks users to agree to the terms of use of SceneNN and ScanNet,
 which ScanObjectNN is built on. To use the scans themselves, fill in the
 agreement form from the dataset's page.
 
-The renders are drawn with the pointcloud-xai explorer at its resize step, stood
-upright: the object in pale cream, the background the scanner caught in grey. They
+The renders are drawn by code from the points of each object, stood upright:
+the object in blue, the surroundings the scanner caught in grey. They
 are named by neutral ids only (`edge-1`, `edge-1-same`, `edge-1-other` and so
 on), never by a place in the dataset.

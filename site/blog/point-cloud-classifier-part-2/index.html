@@ -1012,6 +1012,90 @@
             teal, the class the network takes it for in coral.
           </figcaption>
         </figure>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-scroll" data-r-skip>
+            <table class="data-table">
+              <caption>
+                Map distance from each case to the centre of its own class / to the centre of the class it is
+                taken for, on each layer's map after fine-tuning, in map units. A map is a guide, not a
+                measurement: distances on it mean little. Cases: 1 a bag taken for a box, 2 a box taken for a
+                bin, 3 a table taken for a desk, 4 a sink taken for a cabinet.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Layer</th>
+                  <th scope="col">Case 1</th>
+                  <th scope="col">Case 2</th>
+                  <th scope="col">Case 3</th>
+                  <th scope="col">Case 4</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Stage 0</th>
+                  <td>0.2 / 0.3</td>
+                  <td>0.5 / 0.8</td>
+                  <td>0.4 / 0.9</td>
+                  <td>0.2 / 0.8</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 1</th>
+                  <td>0.3 / 0.3</td>
+                  <td>0.3 / 0.7</td>
+                  <td>0.3 / 0.7</td>
+                  <td>1.0 / 0.7</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 2</th>
+                  <td>0.5 / 0.5</td>
+                  <td>0.4 / 0.3</td>
+                  <td>0.2 / 0.3</td>
+                  <td>0.4 / 0.8</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 3</th>
+                  <td>0.2 / 0.2</td>
+                  <td>0.1 / 0.2</td>
+                  <td>0.3 / 0.1</td>
+                  <td>1.7 / 0.3</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 4</th>
+                  <td>0.2 / 0.2</td>
+                  <td>0.2 / 0.1</td>
+                  <td>0.6 / 0.0</td>
+                  <td>0.8 / 0.0</td>
+                </tr>
+                <tr>
+                  <th scope="row">Head, hidden layer 1</th>
+                  <td>0.1 / 0.3</td>
+                  <td>0.6 / 0.1</td>
+                  <td>0.7 / 0.0</td>
+                  <td>0.8 / 0.0</td>
+                </tr>
+                <tr>
+                  <th scope="row">Head, hidden layer 2</th>
+                  <td>0.1 / 0.2</td>
+                  <td>1.4 / 0.1</td>
+                  <td>0.8 / 0.1</td>
+                  <td>1.9 / 0.1</td>
+                </tr>
+                <tr>
+                  <th scope="row">Class scores</th>
+                  <td>0.1 / 0.4</td>
+                  <td>0.1 / 0.2</td>
+                  <td>1.4 / 0.2</td>
+                  <td>0.9 / 0.1</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p data-r-skip>
+            Four test objects, one training run: the network after fine-tuning. Distances come from the same
+            map positions as the figure.
+          </p>
+        </details>
         <figure class="post-figure figure-scroll">
           <div class="figure-scroll-box">
             <img
@@ -1026,6 +1110,165 @@
             objects, measured on the full features.
           </figcaption>
         </figure>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-scroll" data-r-skip>
+            <table class="data-table">
+              <caption>
+                Before fine-tuning: the classes of each case's 5 nearest validation objects, as counts. Cases:
+                1 a bag taken for a box, 2 a box taken for a bin, 3 a table taken for a desk, 4 a sink taken
+                for a cabinet.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Layer</th>
+                  <th scope="col">Case 1</th>
+                  <th scope="col">Case 2</th>
+                  <th scope="col">Case 3</th>
+                  <th scope="col">Case 4</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Stage 0</th>
+                  <td>2 bin, 1 bag, 1 sofa, 1 table</td>
+                  <td>1 bag, 1 bin, 1 desk, 1 sofa, 1 table</td>
+                  <td>3 bed, 1 table, 1 toilet</td>
+                  <td>3 desk, 1 chair, 1 sofa</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 1</th>
+                  <td>2 bin, 1 desk, 1 sofa, 1 table</td>
+                  <td>1 bag, 1 bin, 1 chair, 1 pillow, 1 toilet</td>
+                  <td>2 bed, 2 desk, 1 table</td>
+                  <td>2 desk, 1 chair, 1 shelf, 1 toilet</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 2</th>
+                  <td>3 bin, 1 table, 1 toilet</td>
+                  <td>3 sofa, 2 bin</td>
+                  <td>2 bed, 2 desk, 1 table</td>
+                  <td>2 sofa, 1 chair, 1 desk, 1 shelf</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 3</th>
+                  <td>2 chair, 1 bin, 1 box, 1 toilet</td>
+                  <td>2 bin, 1 box, 1 cabinet, 1 sink</td>
+                  <td>2 desk, 1 bed, 1 shelf, 1 table</td>
+                  <td>3 desk, 1 box, 1 sink</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 4</th>
+                  <td>4 bin, 1 toilet</td>
+                  <td>2 bin, 1 door, 1 shelf, 1 sink</td>
+                  <td>4 desk, 1 shelf</td>
+                  <td>2 cabinet, 2 table, 1 box</td>
+                </tr>
+                <tr>
+                  <th scope="row">Head, hidden layer 1</th>
+                  <td>4 bin, 1 bag</td>
+                  <td>5 bin</td>
+                  <td>3 desk, 2 table</td>
+                  <td>3 cabinet, 1 sink, 1 table</td>
+                </tr>
+                <tr>
+                  <th scope="row">Head, hidden layer 2</th>
+                  <td>3 bin, 2 bag</td>
+                  <td>2 bin, 2 box, 1 cabinet</td>
+                  <td>5 desk</td>
+                  <td>3 table, 2 desk</td>
+                </tr>
+                <tr>
+                  <th scope="row">Class scores</th>
+                  <td>3 bin, 2 bag</td>
+                  <td>2 bin, 2 box, 1 cabinet</td>
+                  <td>5 desk</td>
+                  <td>3 desk, 2 table</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-scroll" data-r-skip>
+            <table class="data-table">
+              <caption>
+                After fine-tuning: the classes of each case's 5 nearest validation objects, as counts. Cases:
+                1 a bag taken for a box, 2 a box taken for a bin, 3 a table taken for a desk, 4 a sink taken
+                for a cabinet.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Layer</th>
+                  <th scope="col">Case 1</th>
+                  <th scope="col">Case 2</th>
+                  <th scope="col">Case 3</th>
+                  <th scope="col">Case 4</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Stage 0</th>
+                  <td>2 sofa, 1 bag, 1 box, 1 desk</td>
+                  <td>3 bin, 1 bag, 1 shelf</td>
+                  <td>4 table, 1 desk</td>
+                  <td>2 chair, 2 sofa, 1 desk</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 1</th>
+                  <td>2 bin, 1 cabinet, 1 sofa, 1 table</td>
+                  <td>2 shelf, 1 bag, 1 bin, 1 box</td>
+                  <td>2 table, 1 chair, 1 desk, 1 toilet</td>
+                  <td>2 chair, 2 toilet, 1 shelf</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 2</th>
+                  <td>4 bin, 1 table</td>
+                  <td>3 bin, 1 bag, 1 sofa</td>
+                  <td>2 chair, 1 bed, 1 desk, 1 table</td>
+                  <td>2 sofa, 1 bed, 1 desk, 1 sink</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 3</th>
+                  <td>4 box, 1 bin</td>
+                  <td>4 bin, 1 cabinet</td>
+                  <td>4 desk, 1 table</td>
+                  <td>3 desk, 2 cabinet</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stage 4</th>
+                  <td>5 box</td>
+                  <td>3 bin, 2 box</td>
+                  <td>5 desk</td>
+                  <td>5 cabinet</td>
+                </tr>
+                <tr>
+                  <th scope="row">Head, hidden layer 1</th>
+                  <td>5 box</td>
+                  <td>4 bin, 1 box</td>
+                  <td>5 desk</td>
+                  <td>5 cabinet</td>
+                </tr>
+                <tr>
+                  <th scope="row">Head, hidden layer 2</th>
+                  <td>5 box</td>
+                  <td>4 bin, 1 box</td>
+                  <td>5 desk</td>
+                  <td>5 cabinet</td>
+                </tr>
+                <tr>
+                  <th scope="row">Class scores</th>
+                  <td>3 box, 2 bag</td>
+                  <td>4 bin, 1 box</td>
+                  <td>5 desk</td>
+                  <td>5 cabinet</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p data-r-skip>
+            Four test objects, one training run for each network; neighbours are validation objects, compared
+            on the full features.
+          </p>
+        </details>
         <ul data-r-skip>
           <li>
             <strong>1, a bag taken for a box.</strong> After fine-tuning, most of its neighbours are boxes
@@ -1072,6 +1315,8 @@
         <div class="sketch-grid scan-grid">
           <figure class="post-figure">
             <pc-view
+              yaw="36.5"
+              tilt="24.4"
               src="bundles/objects/edge-1.pcv"
               group="case-1"
               channel="part"
@@ -1080,7 +1325,7 @@
                 src="../../assets/img/blog/scanobjectnn-renders/edge-1.webp"
                 width="600"
                 height="450"
-                alt="Edge case 1 as points, stood upright: the object in pale cream, its background in grey."
+                alt="Edge case 1 as points, stood upright: the object in blue, its surroundings in grey."
             /></pc-view>
             <figcaption data-r-skip>
               <strong>Case 1</strong>, labelled a bag, taken for a box.
@@ -1092,6 +1337,8 @@
           </figure>
           <figure class="post-figure">
             <pc-view
+              yaw="36.5"
+              tilt="24.4"
               src="bundles/objects/edge-1-same.pcv"
               group="case-1"
               channel="part"
@@ -1112,6 +1359,8 @@
           </figure>
           <figure class="post-figure">
             <pc-view
+              yaw="36.5"
+              tilt="24.4"
               src="bundles/objects/edge-1-other.pcv"
               group="case-1"
               channel="part"
@@ -1134,6 +1383,8 @@
         <div class="sketch-grid scan-grid">
           <figure class="post-figure">
             <pc-view
+              yaw="36.5"
+              tilt="24.4"
               src="bundles/objects/edge-2.pcv"
               group="case-2"
               channel="part"
@@ -1142,7 +1393,7 @@
                 src="../../assets/img/blog/scanobjectnn-renders/edge-2.webp"
                 width="600"
                 height="450"
-                alt="Edge case 2 as points, stood upright: the object in pale cream, its background in grey."
+                alt="Edge case 2 as points, stood upright: the object in blue, its surroundings in grey."
             /></pc-view>
             <figcaption data-r-skip>
               <strong>Case 2</strong>, labelled a box, taken for a bin.
@@ -1154,6 +1405,8 @@
           </figure>
           <figure class="post-figure">
             <pc-view
+              yaw="36.5"
+              tilt="24.4"
               src="bundles/objects/edge-2-same.pcv"
               group="case-2"
               channel="part"
@@ -1174,6 +1427,8 @@
           </figure>
           <figure class="post-figure">
             <pc-view
+              yaw="36.5"
+              tilt="24.4"
               src="bundles/objects/edge-2-other.pcv"
               group="case-2"
               channel="part"
@@ -1197,6 +1452,8 @@
         <div class="sketch-grid scan-grid">
           <figure class="post-figure">
             <pc-view
+              yaw="36.5"
+              tilt="24.4"
               src="bundles/objects/edge-3.pcv"
               group="case-3"
               channel="part"
@@ -1205,7 +1462,7 @@
                 src="../../assets/img/blog/scanobjectnn-renders/edge-3.webp"
                 width="600"
                 height="450"
-                alt="Edge case 3 as points, stood upright: the object in pale cream, its background in grey."
+                alt="Edge case 3 as points, stood upright: the object in blue, its surroundings in grey."
             /></pc-view>
             <figcaption data-r-skip>
               <strong>Case 3</strong>, labelled a table, taken for a desk.
@@ -1217,6 +1474,8 @@
           </figure>
           <figure class="post-figure">
             <pc-view
+              yaw="36.5"
+              tilt="24.4"
               src="bundles/objects/edge-3-same.pcv"
               group="case-3"
               channel="part"
@@ -1237,6 +1496,8 @@
           </figure>
           <figure class="post-figure">
             <pc-view
+              yaw="36.5"
+              tilt="24.4"
               src="bundles/objects/edge-3-other.pcv"
               group="case-3"
               channel="part"
@@ -1259,6 +1520,8 @@
         <div class="sketch-grid scan-grid">
           <figure class="post-figure">
             <pc-view
+              yaw="36.5"
+              tilt="24.4"
               src="bundles/objects/edge-4.pcv"
               group="case-4"
               channel="part"
@@ -1267,7 +1530,7 @@
                 src="../../assets/img/blog/scanobjectnn-renders/edge-4.webp"
                 width="600"
                 height="450"
-                alt="Edge case 4 as points, stood upright: the object in pale cream, its background in grey."
+                alt="Edge case 4 as points, stood upright: the object in blue, its surroundings in grey."
             /></pc-view>
             <figcaption data-r-skip>
               <strong>Case 4</strong>, labelled a sink, taken for a cabinet.
@@ -1279,6 +1542,8 @@
           </figure>
           <figure class="post-figure">
             <pc-view
+              yaw="36.5"
+              tilt="24.4"
               src="bundles/objects/edge-4-same.pcv"
               group="case-4"
               channel="part"
@@ -1299,6 +1564,8 @@
           </figure>
           <figure class="post-figure">
             <pc-view
+              yaw="36.5"
+              tilt="24.4"
               src="bundles/objects/edge-4-other.pcv"
               group="case-4"
               channel="part"

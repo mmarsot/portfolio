@@ -8,9 +8,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
+import { parse } from "node-html-parser";
 import { fileURLToPath } from "node:url";
 import { buildPart2Figures, EDGE_BUNDLE, FIGURES_2, POST_2 } from "../tools/blog-figures/build.mjs";
 import { decodeArray } from "../tools/blog-figures/edge-cases.mjs";
+import { edgeTables } from "../tools/blog-figures/part-2-edge-tables.mjs";
 import { listSiteFiles, readPage, resolveToFile, siteRoot } from "./site-files.mjs";
 
 const page = `${POST_2}/index.html`;
@@ -59,6 +61,29 @@ describe("blog post, part 2", () => {
       shown.map((file) => path.posix.basename(file)).sort(),
       Object.keys(buildPart2Figures()).sort(),
     );
+  });
+
+  test("every figure has a table view with its exact numbers", () => {
+    // A reader who cannot read a picture (or wants the numbers) opens "Table view" right under
+    // each figure; for the two edge-case figures the tables are the ones the generator computes
+    // from the figures' own data, so picture and numbers cannot drift apart.
+    const cells = (html) =>
+      parse(html)
+        .querySelectorAll("td, th")
+        .map((cell) => cell.text.replace(/\s+/g, " ").trim());
+    const views = document.querySelectorAll("figure").flatMap((figure) => {
+      const svg = figure.querySelector("img[src$='.svg']");
+      if (!svg) return [];
+      const view = figure.querySelector("details.table-view") ?? figure.nextElementSibling;
+      assert.ok(view?.matches("details.table-view"), `${svg.getAttribute("src")} has a table view`);
+      assert.ok(view.querySelector("table"), `${svg.getAttribute("src")}'s table view holds a table`);
+      return [[path.posix.basename(svg.getAttribute("src")), view]];
+    });
+    assert.equal(views.length, Object.keys(buildPart2Figures()).length);
+    const tables = edgeTables();
+    const shown = Object.fromEntries(views);
+    assert.deepEqual(cells(shown["edge-maps.svg"].toString()), cells(tables.maps));
+    assert.deepEqual(cells(shown["edge-votes.svg"].toString()), cells(tables.votes));
   });
 
   test("each ringed edge case is an object of its stated class on every published map", () => {

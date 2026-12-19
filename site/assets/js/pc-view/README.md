@@ -32,6 +32,8 @@ with alt text, a `label`, its figure and caption, or the posts' CSP.
 | `group`    | Viewers with the same group share yaw, tilt, zoom and the active channel name.  |
 | `channel`  | Active channel name (default: the bundle's first).                              |
 | `frame`    | 0-based frame of the active channel, for a step slider; clamped.                |
+| `yaw`      | Opening turn in degrees (default -35). The group's first viewer sets it.        |
+| `tilt`     | Opening tilt in degrees (default 18). Reset returns to the opening view.        |
 | `controls` | Show one button per channel when the bundle has several.                        |
 | `hint`     | One small turn and back once drawn (once per group; never with reduced motion). |
 

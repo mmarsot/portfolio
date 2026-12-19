@@ -16,6 +16,7 @@ export function createGroupStore() {
     if (!groups.has(name)) {
       groups.set(name, {
         view: { ...DEFAULT_VIEW },
+        home: { ...DEFAULT_VIEW },
         channel: null,
         members: new Set(),
         touched: false,
@@ -33,10 +34,13 @@ export function createGroupStore() {
      * Adds a listener to a group; it is called with ("view" | "channel", source) on every change.
      * @param {string} name - the group name.
      * @param {Function} listener - the member's callback.
+     * @param {{ yaw?: number, tilt?: number }} [home] - the opening view; the group's first member sets it.
      * @returns {{ view: object, channel: string | null, touched: boolean }} the group's state now.
      */
-    join(name, listener) {
+    join(name, listener, home) {
+      const fresh = !groups.has(name);
       const group = groupOf(name);
+      if (fresh && home) group.view = group.home = clampView(home, DEFAULT_VIEW);
       group.members.add(listener);
       return this.get(name);
     },
@@ -84,10 +88,15 @@ export function createGroupStore() {
       };
       requestAnimationFrame(step);
     },
-    /** @returns {{ view: object, channel: string | null, touched: boolean }} a copy of a group's state. */
+    /** @returns {{ view: object, home: object, channel: string | null, touched: boolean }} a copy of a group's state. */
     get(name) {
       const group = groupOf(name);
-      return { view: { ...group.view }, channel: group.channel, touched: group.touched };
+      return {
+        view: { ...group.view },
+        home: { ...group.home },
+        channel: group.channel,
+        touched: group.touched,
+      };
     },
   };
 }
