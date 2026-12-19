@@ -78,8 +78,8 @@ software licences, go in a paragraph after the list. The tests check that each
 post ends with a References section, that every entry links its paper, and that
 each of those links also appears in the text before it.
 
-The parts of "Explaining a 3D point-cloud classifier" that are out are shown
-latest first, before the next part's in-progress card
+The seven parts of "Explaining a 3D point-cloud classifier" are shown latest
+first; the series is complete in its first version, so no in-progress card follows
 ([the point-cloud classifier post](blog-point-cloud-post.md)).
 
 "How do you know an AI assistant's guardrails work?" (`blog/threat-model-ai-assistant/`) is out in its first version and

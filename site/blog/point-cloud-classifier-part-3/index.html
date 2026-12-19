@@ -1021,16 +1021,19 @@
           Simple models can use this. Gradient-boosted trees given <span data-r-skip>13</span> hand-made
           numbers that describe the surroundings and never look at the object, and then up to
           <span data-r-skip>23</span> numbers that also say how the surroundings sit around the object's box,
-          name the class <span data-r="surround-simple-classifiers-range">39–55 %</span> of the time. The low
-          end is the honest one: the extra numbers let some of the object's shape in. For comparison, always
-          answering "chair", the commonest class, gets <span data-r="surround-chance-majority">13.4 %</span>,
-          and the same models trained on shuffled labels get about
-          <span data-r="surround-chance-shuffled-labels">10 %</span>. The trained network, shown the
-          surroundings alone, gets <span data-r="surround-only-accuracy-three-runs">23.4–28.9 %</span>. That
-          is above chance and below the simple models. The comparison is unfair to the network: the simple
-          models were trained to do exactly this, and the network never saw a scene with its object cut out.
-          What the simple models show is that the class can be read from the surroundings by a model that
-          looks for it.
+          name the class <span data-r="surround-simple-classifiers-range">39–55 %</span> of the time. A second
+          run of the same scripts gave
+          <span data-r="use-descriptors-context-13-gbm-accuracy">38.6 %</span> and
+          <span data-r="use-descriptors-context-23-gbm-accuracy">53.7 %</span> for the two ends, so read the
+          range to within a point or two. The low end is the honest one: the extra numbers let some of the
+          object's shape in. For comparison, always answering "chair", the commonest class, gets
+          <span data-r="surround-chance-majority">13.4 %</span>, and the same models trained on shuffled
+          labels get about <span data-r="surround-chance-shuffled-labels">10 %</span>. The trained network,
+          shown the surroundings alone, gets
+          <span data-r="surround-only-accuracy-three-runs">23.4–28.9 %</span>. That is above chance and below
+          the simple models. The comparison is unfair to the network: the simple models were trained to do
+          exactly this, and the network never saw a scene with its object cut out. What the simple models show
+          is that the class can be read from the surroundings by a model that looks for it.
         </p>
         <p>
           So the surroundings are a real cue in this dataset, and the network uses it. A cue like this may not
