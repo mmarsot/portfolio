@@ -108,11 +108,10 @@ describe("research themes on the home page", () => {
     }
   });
 
-  test("work still in progress is shown, marked as such, and is not a link", () => {
+  test("work still in progress is marked as such and is not a link", () => {
     // A post not written yet has no page, so the theme names it without leading to an empty page.
-    const pending = home.querySelectorAll("#work .work-in-progress");
-    assert.ok(pending.length > 0, "the post in progress is listed");
-    for (const item of pending) {
+    // The home page need not list one: the point-cloud series is complete in its first version.
+    for (const item of home.querySelectorAll("#work .work-in-progress")) {
       assert.equal(item.querySelectorAll("a").length, 0);
       assert.match(item.text, /in progress/i);
     }
