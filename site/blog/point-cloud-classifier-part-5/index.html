@@ -8,7 +8,7 @@
     <title>Point-cloud classifier, part 5: what each layer does · Mathieu Marsot</title>
     <meta
       name="description"
-      content="Part 4 of a series on a 3D point-cloud classifier: which cells matter, for which class? A widely used heatmap method goes wrong on this network because its empty input is not empty. A map made by swapping regions between two objects, and the checks it has to pass."
+      content="Part 5 of a series on a 3D point-cloud classifier: what does each layer do? The first three stages can do without attention, most of the work is done in stage 3, where a row must read beyond its neighbours, and stage 4 makes the rows agree."
     />
     <!-- Link previews need absolute URLs, the one exception to relative paths (AGENTS.md). -->
     <meta property="og:type" content="website" />
@@ -18,7 +18,7 @@
     />
     <meta
       property="og:description"
-      content="Part 4 of a series on a 3D point-cloud classifier: which cells matter, for which class? A widely used heatmap method goes wrong on this network because its empty input is not empty. A map made by swapping regions between two objects, and the checks it has to pass."
+      content="Part 5 of a series on a 3D point-cloud classifier: what does each layer do? The first three stages can do without attention, most of the work is done in stage 3, where a row must read beyond its neighbours, and stage 4 makes the rows agree."
     />
     <meta
       property="og:url"
@@ -944,7 +944,7 @@
             src="../../assets/img/blog/point-cloud-classifier-part-5/rows-agree.svg"
             width="380"
             height="486"
-            alt="For the 13 places in the network, left, the share of the rows' variance that lies between objects, which stays low until stage 4 and then rises to about 87 per cent. Right, the share of objects whose answer survives shuffling the rows, for the stage 3 places: about 40 per cent at the entrance, 97 per cent after block 6."
+            alt="For the 13 places in the network, left, the share of the rows' variance that lies between objects, which stays low until stage 4 and then rises to about 87 per cent. Right, the share of objects whose answer survives shuffling the rows, for the stage 3 places: 40 to 53 per cent at the entrance, 97 per cent after block 6."
           />
           <figcaption>
             Left: how alike an object's rows are, as the share of the rows' variance that lies between
