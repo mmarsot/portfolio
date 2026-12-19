@@ -9,7 +9,8 @@ sits under it, and picking a step shows that step's note. Part 2, at `site/blog/
 classifier: the errors of three trainings, where the mistakes are, the feature
 space layer by layer (the project's layer viewer embedded in the page, then
 four edge cases followed through the layers), and whether its confidence warns
-you. Later parts add attributions.
+you. [Part 3](#part-3) edits the input and counts the
+answers that change. Later parts add attributions.
 
 ## What the post is made of
 
@@ -78,7 +79,8 @@ it is taken for. The renders live in `site/assets/img/blog/scanobjectnn-renders/
 them; the repository's `README.md` points to it. The twelve point bundles the viewers load
 live in `site/blog/point-cloud-classifier-part-2/bundles/objects/`, with their own `NOTICE.md`
 in the same terms; `tests/dataset-notices.test.mjs` fails if any `.pcv` bundle under `site/`
-sits in a folder without such a notice. On the page they sit between the `scans:begin`
+sits in a folder without a notice, and if any folder but this one lacks the notice that its
+shapes are made up. On the page they sit between the `scans:begin`
 and `scans:end` comments, after a pointer to the dataset's terms. Each is a `<pc-view>` (see
 `site/assets/js/pc-view/README.md`) whose still twin is the render, in a figure whose caption
 credits ScanObjectNN with a link to the dataset's page, never to its form or its files. The
