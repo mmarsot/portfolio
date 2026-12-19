@@ -1,0 +1,142 @@
+/*
+ * Part 1's explorer caption: a dark strip joined to the bottom of the 3D view, so the step on
+ * screen is named and explained in one sentence without scrolling. It uses the view's own dark
+ * colours in both themes, with the step row's teal for data steps and orange for model steps.
+ */
+.pipeline .view {
+  border-radius: 12px 12px 0 0;
+}
+
+.view-caption {
+  position: relative;
+  padding: 0.75rem 1rem 0.85rem;
+  overflow: hidden;
+  color: #eef3ef;
+  background: #111318;
+  border-top: 1px solid #2a303b;
+  border-radius: 0 0 12px 12px;
+}
+
+/* While playing, a line along the top fills over each step's time, then starts again. */
+.caption-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 3px;
+  background: #5fd6c8;
+}
+
+.playing .caption-progress.running {
+  animation: caption-fill var(--step-time, 4.5s) linear forwards;
+}
+
+@keyframes caption-fill {
+  to {
+    width: 100%;
+  }
+}
+
+.caption-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.9rem;
+  align-items: center;
+}
+
+.caption-count {
+  color: #a9bab6;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* One dot per step: passed ones dimmed, the one on screen lit and wider. */
+.caption-dots {
+  display: flex;
+  flex: 1 0 8rem;
+  gap: 4px;
+  align-items: center;
+}
+
+.caption-dot {
+  flex: 1;
+  max-width: 1.4rem;
+  height: 4px;
+  background: #343b47;
+  border-radius: 2px;
+  transition: background-color 0.3s;
+}
+
+.caption-dot.passed {
+  background: #2f6a64;
+}
+
+.caption-dot.model.passed {
+  background: #7a4a35;
+}
+
+.caption-dot.current {
+  max-width: 2.4rem;
+  background: #5fd6c8;
+}
+
+.caption-dot.model.current {
+  background: #ffab85;
+}
+
+/* Two lines are kept for the sentence, so the explorer does not jump between steps. */
+.caption-brief {
+  min-height: 3em;
+  margin: 0.5rem 0 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.view-legend {
+  margin: 0.3rem 0 0;
+  color: #a9bab6;
+  font-size: 0.85rem;
+}
+
+/* Play is the explorer's main action: a filled teal pill, outlined while it plays. */
+.pipeline .play-steps {
+  padding: 0.45rem 1.1rem;
+  color: #111318;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.2;
+  background: #5fd6c8;
+  border: 2px solid #5fd6c8;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.pipeline .play-steps:hover {
+  background: #9ae8de;
+  border-color: #9ae8de;
+}
+
+.playing .play-steps {
+  color: #5fd6c8;
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playing .caption-progress.running {
+    animation: none;
+  }
+
+  .caption-dot {
+    transition: none;
+  }
+}
+
+/* On a phone the view is shorter, so the step row, view and caption fit on one screen. */
+@media (max-width: 640px) {
+  .pipeline .view {
+    height: min(46vh, 420px);
+    min-height: 260px;
+  }
+}

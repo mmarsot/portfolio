@@ -1,82 +1,72 @@
 /**
  * The results charts, drawn from the pointcloud-xai repository's recorded numbers
- * (pointcloud-xai-results.json): accuracy per variant, the PB_T50_RS split and
- * the most confused pairs of classes.
+ * (pointcloud-xai-results.json): test accuracy per variant, frozen and fine-tuned, the PB_T50_RS split and
+ * the explained model's most confused pairs of classes.
  */
 import { colours, count, element, svgDocument, text } from "./svg.mjs";
 
 /**
- * Validation and test accuracy per variant, as a dot plot: the gap is the message.
- * @param {{ variant: string, valAcc: number, testAcc: number }[]} scores - one row per variant.
+ * Test accuracy per variant for the frozen encoder and the fine-tuned one, as a dot plot: the
+ * line between the two dots is what fine-tuning the encoder adds.
+ * @param {{ variant: string, testAcc: number }[]} fineTuned - one row per variant.
+ * @param {{ variant: string, testAcc: number }[]} frozen - the same variants, encoder frozen.
  * @returns {string} the SVG.
  */
-export function scoresChart(scores) {
+export function scoresChart(fineTuned, frozen) {
   const left = 120;
   const right = 470;
-  const x = (percent) => left + ((percent - 80) / 15) * (right - left);
-  const [test, validation] = colours.series;
-  const body = [80, 85, 90, 95].flatMap((p) => [
+  const x = (percent) => left + ((percent - 70) / 25) * (right - left);
+  const [tuned, still] = colours.series;
+  const body = [70, 75, 80, 85, 90, 95].flatMap((p) => [
     element("line", { x1: x(p), y1: 44, x2: x(p), y2: 190, stroke: colours.grid }),
     text(x(p), 212, `${p} %`, { "font-size": 13, fill: colours.muted, "text-anchor": "middle" }),
   ]);
   body.push(
-    element("circle", { cx: 128, cy: 22, r: 6, fill: test }),
-    text(140, 27, "test", { "font-size": 13 }),
-    element("circle", { cx: 200, cy: 22, r: 6, fill: validation }),
-    text(212, 27, "validation", { "font-size": 13 }),
+    element("circle", { cx: 128, cy: 22, r: 6, fill: still }),
+    text(140, 27, "frozen encoder", { "font-size": 13 }),
+    element("circle", { cx: 262, cy: 22, r: 6, fill: tuned }),
+    text(274, 27, "fine-tuned", { "font-size": 13 }),
   );
-  scores.forEach(({ variant, valAcc, testAcc }, i) => {
+  const dot = (percent, row, fill) => [
+    element("circle", { cx: x(percent), cy: row, r: 6, fill, stroke: colours.surface, "stroke-width": 2 }),
+    text(x(percent), row - 12, percent.toFixed(1), { "font-size": 12, "text-anchor": "middle" }),
+  ];
+  fineTuned.forEach(({ variant, testAcc }, i) => {
+    const before = frozen.find((row) => row.variant === variant).testAcc;
     const row = 70 + i * 50;
     body.push(
       text(left - 12, row + 5, variant, { "font-size": 13, "text-anchor": "end", "font-weight": 700 }),
-    );
-    body.push(
       element("line", {
-        x1: x(testAcc),
+        x1: x(before),
         y1: row,
-        x2: x(valAcc),
+        x2: x(testAcc),
         y2: row,
         stroke: colours.muted,
         "stroke-width": 2,
       }),
+      ...dot(before, row, still),
+      ...dot(testAcc, row, tuned),
     );
-    body.push(
-      element("circle", {
-        cx: x(testAcc),
-        cy: row,
-        r: 6,
-        fill: test,
-        stroke: colours.surface,
-        "stroke-width": 2,
-      }),
-    );
-    body.push(
-      element("circle", {
-        cx: x(valAcc),
-        cy: row,
-        r: 6,
-        fill: validation,
-        stroke: colours.surface,
-        "stroke-width": 2,
-      }),
-    );
-    body.push(text(x(testAcc), row - 12, `${testAcc}`, { "font-size": 12, "text-anchor": "middle" }));
-    body.push(text(x(valAcc), row - 12, `${valAcc}`, { "font-size": 12, "text-anchor": "middle" }));
   });
   body.push(
-    text((left + right) / 2, 236, "overall accuracy", {
+    text((left + right) / 2, 236, "% of the test objects right", {
       "font-size": 13,
       fill: colours.muted,
       "text-anchor": "middle",
     }),
   );
-  const summary = scores.map((s) => `${s.variant}: validation ${s.valAcc} %, test ${s.testAcc} %`).join("; ");
+  const summary = fineTuned
+    .map(
+      (s) =>
+        `${s.variant}: frozen ${frozen.find((f) => f.variant === s.variant).testAcc} %, fine-tuned ${s.testAcc} %`,
+    )
+    .join("; ");
   return svgDocument(
     {
       width: 500,
       height: 250,
-      title: "Validation and test accuracy per variant",
-      description: `Overall accuracy of the fine-tuned model on each ScanObjectNN variant. ${summary}.`,
+      title: "Test accuracy per variant, encoder frozen and fine-tuned",
+      description: `Overall test accuracy of the classifier on each ScanObjectNN variant, with the encoder frozen and fine-tuned. ${summary}.`,
     },
     body,
   );
@@ -120,11 +110,12 @@ export function splitChart(split) {
 }
 
 /**
- * The most confused pairs of classes on the PB_T50_RS test set.
- * @param {{ pair: string, mistakes: number }[]} pairs - mistakes in both directions.
+ * The most confused pairs of classes of the model the series explains, on its test set.
+ * @param {{ variant: string, pairs: { pair: string, mistakes: number }[] }} mistakes - from the
+ *   results file: the variant and its pairs, counting mistakes in both directions.
  * @returns {string} the SVG.
  */
-export function pairsChart(pairs) {
+export function pairsChart({ variant, pairs }) {
   const left = 130;
   const scale = 300 / Math.max(...pairs.map((p) => p.mistakes));
   const body = pairs.flatMap(({ pair, mistakes }, i) => {
@@ -139,7 +130,7 @@ export function pairsChart(pairs) {
     {
       width: 500,
       height: 16 + pairs.length * 34,
-      title: "Most confused pairs on the PB_T50_RS test set",
+      title: `Most confused pairs on the ${variant} test set`,
       description: `Mistakes in both directions: ${pairs.map((p) => `${p.pair} ${p.mistakes}`).join(", ")}.`,
     },
     body,

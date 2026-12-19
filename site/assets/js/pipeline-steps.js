@@ -1,14 +1,15 @@
 /*
- * Part 1's data section: the pipeline explorer leads, and the note under it
- * explains why the step on screen is needed.
+ * Part 1's data section: the pipeline explorer leads, and below it every step's
+ * note stays listed as a bar the reader opens, so the whole pipeline is always in view.
  *
  * The built viewer (assets/js/pointcloud-explorer/viewer.js) is about 2.5 MB
  * with its first object, so it loads only when the reader comes near it. It
  * marks the step on screen with the class "active" on one of its step buttons;
- * this script watches for that and shows the matching note. Until the viewer
- * has drawn its step buttons, and without JavaScript, every note stays visible
- * as plain prose.
+ * this script watches for that and marks the matching note's bar.
  */
+import { captionMarkup, createCaption } from "./pipeline-caption.js";
+import { addPlayButton } from "./pipeline-play.js";
+
 /*
  * The viewer's controls. The element ids are the viewer's own: it fills the steps, knobs, texts
  * and stats by id, so they must exist before it runs. They are built here, not written in the
@@ -27,10 +28,8 @@ const viewerMarkup = `
     <div class="view" id="view">
       <div class="view-title" id="title"></div>
       <div class="view-note" id="note"></div>
-      <p class="view-legend">
-        <span id="gradient" class="gradient" hidden></span><span id="legend"></span>
-      </p>
     </div>
+    ${captionMarkup}
     <!-- The viewer keeps the step in this range; the step row above is the control a reader uses. -->
     <input id="step" type="range" min="0" max="8" value="0" aria-label="Step" hidden />
     <!-- The viewer writes a short text per step here; the step notes below say it, so it stays hidden. -->
@@ -127,59 +126,73 @@ const stepName = (note) =>
     .toLowerCase();
 
 /**
- * Once the viewer has drawn its step buttons: shows only the active step's note and controls,
- * and gives each note but the last a button to the next step.
+ * Once the viewer has drawn its step buttons: marks the active step's note, shows only its
+ * controls, and gives each note but the last a button to the next step.
  */
 function showActiveStep() {
   const buttons = [...steps.children];
   const active = buttons.findIndex((button) => button.classList.contains("active"));
   if (active < 0) return;
   notes.forEach((note, index) => {
-    note.hidden = index !== active;
+    note.classList.toggle("on-screen", index === active);
   });
+  showCaption ??= createCaption(root.querySelector(".view-caption"), notes, firstModelStep);
+  showCaption(active);
   for (const control of stepControls) {
     control.hidden = !control.dataset.steps.split(" ").includes(String(active + 1));
   }
-  if (active !== lastActive) setUpright(active === 1);
   lastActive = active;
-  if (!root.classList.contains("steps-live")) addNextButtons();
+  showUpright();
+  if (!root.classList.contains("steps-live")) {
+    addNextButtons();
+    addPlayButton(root, steps, root.querySelector(".caption-head"));
+  }
   placeGroupLabels();
   root.classList.add("steps-live");
 }
 
 /*
- * Turn upright is one checkbox: reaching that step ticks it, so the reader sees the object stand
- * up; leaving the step or moving the camera unticks it, back to the stored pose the model uses.
+ * Turn upright is one checkbox, shown at step 2 and ticked at first: from step 2 on the object
+ * stands upright, which is easier to read. Unticking it follows the stored pose the model sees
+ * through the later steps. The raw scan, step 1, always shows the stored pose.
  */
 let lastActive = -1;
+let uprightWanted = true;
+let showCaption;
+const firstModelStep = Number(root.querySelector(".step-group-model").dataset.from) - 1;
 const uprightBox = document.getElementById("upright-box");
 const uprightMenu = document.getElementById("upright");
 
-function setUpright(upright) {
-  if (uprightBox.checked === upright && uprightMenu.value === (upright ? "z_up" : "stored")) return;
-  uprightBox.checked = upright;
-  uprightMenu.value = upright ? "z_up" : "stored";
+function showUpright() {
+  uprightBox.checked = uprightWanted;
+  const pose = lastActive >= 1 && uprightWanted ? "z_up" : "stored";
+  if (uprightMenu.value === pose) return;
+  uprightMenu.value = pose;
   // The viewer redraws on an input event from its controls.
   uprightMenu.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-uprightBox.addEventListener("change", () => setUpright(uprightBox.checked));
-const view = document.getElementById("view");
-view.addEventListener("pointermove", (event) => {
-  if (event.buttons) setUpright(false);
+uprightBox.addEventListener("change", () => {
+  uprightWanted = uprightBox.checked;
+  showUpright();
 });
-view.addEventListener("wheel", () => setUpright(false), { passive: true });
 
-/** Each note's "next step" button presses the viewer's next step button. */
+/*
+ * Each note's "next step" button keeps the reader in the notes: it folds this bar, opens the next
+ * one where the reader is, and moves the viewer to that step too, without scrolling back up to it.
+ */
 function addNextButtons() {
   notes.slice(0, -1).forEach((note, index) => {
+    const nextNote = notes[index + 1];
     const next = document.createElement("button");
     next.type = "button";
     next.className = "step-next";
-    next.textContent = `Next step: ${stepName(notes[index + 1])}`;
+    next.textContent = `Next step: ${stepName(nextNote)}`;
     next.addEventListener("click", () => {
+      note.open = false;
+      nextNote.open = true;
+      nextNote.querySelector("summary").scrollIntoView({ behavior: "smooth", block: "nearest" });
       steps.children[index + 1]?.click();
-      root.scrollIntoView({ behavior: "smooth", block: "start" });
     });
     note.append(next);
   });

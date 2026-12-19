@@ -84,39 +84,57 @@
   color: var(--warning);
 }
 
+/*
+ * Every step's note is a bar below the explorer, closed until the reader opens it, so the
+ * whole pipeline stays in view. The bar of the step on screen is marked.
+ */
 .step-note {
   max-width: 46rem;
-  margin-top: 1.5rem;
+  margin-top: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: 8px;
 }
 
-/*
- * Once the viewer runs, its title already names the step, so the note's heading would repeat it.
- * It stays for screen readers, which use it as the note's label, and shows without JavaScript.
- */
-.steps-live .step-note h3 {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+.step-note:first-of-type {
+  margin-top: 1.25rem;
+}
+
+.step-note > summary {
+  /* "Next step" brings the next bar's heading into view: keep it clear of the sticky header. */
+  scroll-margin-top: 5rem;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+}
+
+.step-note > summary h3 {
+  display: inline;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.step-note[open] {
+  padding-bottom: 0.75rem;
+}
+
+.step-note[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.step-note > :not(summary) {
+  margin-right: 0.9rem;
+  margin-left: 0.9rem;
+}
+
+.step-note.on-screen {
+  border-left-color: var(--accent);
 }
 
 /* The "next step" buttons drive the viewer, so the step script adds them only once it runs. */
 .step-next {
   padding: 0.4rem 0.9rem;
   cursor: pointer;
-}
-
-/* The colour legend sits on the view, in its lower left corner, like the title in its upper one. */
-.view-legend {
-  position: absolute;
-  bottom: 0.5rem;
-  left: 0.75rem;
-  margin: 0;
-  color: #a9bab6;
-  font-size: 0.85rem;
-  pointer-events: none;
 }
 
 /* The object menu leads the controls; loading one's own file stays folded under it. */
