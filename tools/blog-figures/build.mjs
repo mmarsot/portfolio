@@ -5,10 +5,13 @@
  * bundle, part-2-edge-cases.json and part-2-checks.json; for part 3, part-3-inputs.json and part-3-inputs-scenes.json; for part 4, part-4-inputs.json and part-4-inputs-swap.json; for part 5, part-5-inputs.json, part-5-inputs-switch.json and part-5-inputs-rows.json. Run `node tools/blog-figures/build.mjs`
  * after changing any of them; the tests fail when a served figure differs from this output.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { backHeightFigure } from "./back-height.mjs";
+import { marksFigure } from "./marks.mjs";
+import { perClassFigure } from "./per-class.mjs";
+import { scoresFigure } from "./scores.mjs";
 import { answersChangedFigure } from "./answers-changed.mjs";
 import { archIdeaFigure } from "./arch-idea.mjs";
 import { classChart } from "./class-chart.mjs";
@@ -125,6 +128,10 @@ export const FIGURES_5 = "assets/img/blog/point-cloud-classifier-part-5";
 export const POST_6 = "blog/point-cloud-classifier-part-6";
 export const FIGURES_6 = "assets/img/blog/point-cloud-classifier-part-6";
 
+/** Part 7 and its figures; they come from the three part-7-inputs files alone. */
+export const POST_7 = "blog/point-cloud-classifier-part-7";
+export const FIGURES_7 = "assets/img/blog/point-cloud-classifier-part-7";
+
 /** @returns {Record<string, string>} every part-3 figure's file name and SVG text. */
 export function buildPart3Figures() {
   // Two files, so that neither grows past the repo's length limit: edits to the rows, then edits to the scene.
@@ -190,6 +197,17 @@ export function buildPart6Figures() {
   };
 }
 
+/** @returns {Record<string, string>} every part-7 figure's file name and SVG text. */
+export function buildPart7Figures() {
+  // Three files, so that none grows past the repo's length limit: the scores, the marks, the classes.
+  const read = (name) => JSON.parse(readFileSync(path.join(here, name), "utf8"));
+  return {
+    "scores.svg": scoresFigure(read("part-7-inputs-scores.json")),
+    "marks.svg": marksFigure(read("part-7-inputs-marks.json")),
+    "per-class.svg": perClassFigure(read("part-7-inputs-classes.json")),
+  };
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const [folder, figures] of [
     [FIGURES, buildFigures()],
@@ -198,7 +216,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     [FIGURES_4, buildPart4Figures()],
     [FIGURES_5, buildPart5Figures()],
     [FIGURES_6, buildPart6Figures()],
+    [FIGURES_7, buildPart7Figures()],
   ]) {
+    mkdirSync(path.join(siteRoot, folder), { recursive: true });
     for (const [name, svg] of Object.entries(figures)) {
       writeFileSync(path.join(siteRoot, folder, name), svg);
       console.log(`wrote ${folder}/${name}`);

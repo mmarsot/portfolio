@@ -145,6 +145,19 @@ files hold counts and shares only, with results-registry ids by the registry's s
 `-copy-2`). Every figure has a "Table view", and `tests/blog-post-part-6.test.mjs` checks them like part 5's test. Part 5's
 "Next" paragraph links to part 6.
 
+## Part 7
+
+Part 7, at `site/blog/point-cloud-classifier-part-7/`, is the last of the series: using the findings. It reports three
+changes of the training (grid jitter, mixing of a desk and a table, sampling by surroundings share), each on three training runs
+against three runs of the unchanged recipe, with the marks written beforehand, then the size of the noise between runs, the
+surroundings as information, and two changes not yet run. It shows no real scan. Its seven `<pc-view>` shapes are the bundles
+under `bundles/shapes/` (a made-up chair plain and with emptied blocks, a desk moved to a table at three steps, and a chair at
+two surroundings shares); the `MADE_UP_SHAPES` constant in `tests/blog-post-part-7.test.mjs` lists them. Its three figures are
+drawn by `tools/blog-figures/build.mjs`: `scores.svg` from `part-7-inputs-scores.json`, `marks.svg` from
+`part-7-inputs-marks.json` and `per-class.svg` from `part-7-inputs-classes.json`. The files hold accuracies and counts only, with
+results-registry ids by the registry's stem rule (runs 2 and 3 add `-copy-1` and `-copy-2`). Every figure has a "Table view",
+and `tests/blog-post-part-7.test.mjs` checks them like part 6's test. Part 6's "Next" paragraph links to part 7.
+
 ## Refreshing the explorer
 
 The explorer is the static viewer of the pointcloud-xai project, copied here
