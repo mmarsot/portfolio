@@ -2,7 +2,7 @@
  * Builds the figures of the blog posts "Explaining a 3D point-cloud classifier"
  * from committed inputs only: for part 1, the explorer's synthetic bundles and
  * the numbers in pointcloud-xai-results.json; for part 2, its published layer
- * bundle, part-2-edge-cases.json and part-2-checks.json; for part 3, part-3-inputs.json and part-3-inputs-scenes.json; for part 4, part-4-inputs.json and part-4-inputs-swap.json. Run `node tools/blog-figures/build.mjs`
+ * bundle, part-2-edge-cases.json and part-2-checks.json; for part 3, part-3-inputs.json and part-3-inputs-scenes.json; for part 4, part-4-inputs.json and part-4-inputs-swap.json; for part 5, part-5-inputs.json, part-5-inputs-switch.json and part-5-inputs-rows.json. Run `node tools/blog-figures/build.mjs`
  * after changing any of them; the tests fail when a served figure differs from this output.
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -23,6 +23,9 @@ import { creditByZoneFigure } from "./credit-by-zone.mjs";
 import { igPathFigure } from "./ig-path.mjs";
 import { modelDiagram } from "./model.mjs";
 import { problemFigure } from "./problem.mjs";
+import { readoutAlongDepthFigure } from "./readout-along-depth.mjs";
+import { rowsAgreeFigure } from "./rows-agree.mjs";
+import { switchOffsFigure } from "./switch-offs.mjs";
 import { reliabilityFigure } from "./reliability.mjs";
 import { resizeSketch } from "./resize-sketch.mjs";
 import { oneRegionOrdersFigure } from "./one-region-orders.mjs";
@@ -111,6 +114,10 @@ export function buildPart2Figures() {
 export const POST_4 = "blog/point-cloud-classifier-part-4";
 export const FIGURES_4 = "assets/img/blog/point-cloud-classifier-part-4";
 
+/** Part 5 and its figures; they come from the three part-5-inputs files alone. */
+export const POST_5 = "blog/point-cloud-classifier-part-5";
+export const FIGURES_5 = "assets/img/blog/point-cloud-classifier-part-5";
+
 /** @returns {Record<string, string>} every part-3 figure's file name and SVG text. */
 export function buildPart3Figures() {
   // Two files, so that neither grows past the repo's length limit: edits to the rows, then edits to the scene.
@@ -149,12 +156,29 @@ export function buildPart4Figures() {
   };
 }
 
+/** @returns {Record<string, string>} every part-5 figure's file name and SVG text. */
+export function buildPart5Figures() {
+  // Three files, so that none grows past the repo's length limit: the read-outs, the switch-offs, the rows' agreement.
+  const inputs = Object.assign(
+    {},
+    ...["part-5-inputs.json", "part-5-inputs-switch.json", "part-5-inputs-rows.json"].map((name) =>
+      JSON.parse(readFileSync(path.join(here, name), "utf8")),
+    ),
+  );
+  return {
+    "readout-along-depth.svg": readoutAlongDepthFigure(inputs),
+    "switch-offs.svg": switchOffsFigure(inputs),
+    "rows-agree.svg": rowsAgreeFigure(inputs),
+  };
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const [folder, figures] of [
     [FIGURES, buildFigures()],
     [FIGURES_2, buildPart2Figures()],
     [FIGURES_3, buildPart3Figures()],
     [FIGURES_4, buildPart4Figures()],
+    [FIGURES_5, buildPart5Figures()],
   ]) {
     for (const [name, svg] of Object.entries(figures)) {
       writeFileSync(path.join(siteRoot, folder, name), svg);

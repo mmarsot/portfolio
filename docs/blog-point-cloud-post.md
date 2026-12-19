@@ -121,6 +121,18 @@ no data; `empty-input-answers.svg`, `empty-input-right.svg` and `score-left.svg`
 ids by the registry's stem rule (runs 2 and 3 add `-copy-1` and `-copy-2`). Every figure has a "Table view",
 and `tests/blog-post-part-4.test.mjs` checks them like part 3's test. Part 3's "Next" paragraph links to part 4.
 
+## Part 5
+
+Part 5, at `site/blog/point-cloud-classifier-part-5/`, is what each layer does: a plain read-out fitted at 13 places in the
+network, the switch-offs (attention, erased content, position codes, near against far rows) and how alike an object's rows
+become. It shows no real scan. Its `<pc-view>` shapes are placeholders until the made-up chair's bundles exist: the
+`MADE_UP_SHAPES` constant in `tests/blog-post-part-5.test.mjs` lists the bundles expected under `bundles/shapes/`. Its three
+figures are drawn by `tools/blog-figures/build.mjs`: `readout-along-depth.svg` comes from `part-5-inputs.json`,
+`switch-offs.svg` from `part-5-inputs-switch.json` and `rows-agree.svg` from `part-5-inputs-rows.json`. The files hold
+aggregate accuracies and shares only, with results-registry ids by the registry's stem rule (runs 2 and 3 add `-copy-1` and
+`-copy-2`). Every figure has a "Table view", and `tests/blog-post-part-5.test.mjs` checks them like part 4's test. Part 4's
+"Next" paragraph links to part 5.
+
 ## Refreshing the explorer
 
 The explorer is the static viewer of the pointcloud-xai project, copied here
