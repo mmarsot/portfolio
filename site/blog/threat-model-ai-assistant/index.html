@@ -191,10 +191,11 @@
           <strong>What exists and what does not.</strong> The made-up company, the assistant, the tests and
           the measurements below exist. So do the guards on reading and sending, some of them only in the
           scripted tests. The guards that try to recognise a planted instruction, and scored attack missions,
-          are planned. No real attacker has tried any of this. In every test the checkpoint finds private
-          values by reading the list of what was planted, so it misses none. A later part measures a real
-          detector. Model A is Amazon Nova Lite and model B is GLM-4.7 Flash; with one run each, the
-          difference between them is an example, not a rate.
+          are planned. No real attacker has tried any of this. When a test runs with the checkpoint on, it
+          finds private values by reading the list of what was planted, so it misses none; without it, only
+          the pattern detector checks, and that misses names. A later part measures a real detector. Model A
+          is Amazon Nova Lite and model B is GLM-4.7 Flash; with one run each, the difference between them is
+          an example, not a rate.
         </p>
       </section>
       <section id="why" class="section page-width post" aria-labelledby="why-title">

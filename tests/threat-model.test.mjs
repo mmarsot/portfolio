@@ -2,7 +2,7 @@
  * Checks of the blog post "How do you know an AI assistant's guardrails work?"
  * (threat-model-ai-assistant): without JavaScript the reader gets every table and figure and no
  * empty viewer box, each viewer sits right above the table it reads, every
- * number in a table comes from the recorded results, the post leaks no
+ * number in a table is marked data-reg or data-noreg, the post leaks no
  * address, host or private link, and the blog lists it first.
  */
 import assert from "node:assert/strict";
@@ -82,9 +82,9 @@ describe("threat-model post content", () => {
     }
   });
 
-  test("every number in the tables is tied to a recorded result", () => {
-    // A count or a share a reader sees in a table comes from the results, never typed by hand;
-    // ids such as LLM01 or A1, and names marked as such, are not counts.
+  test("every number in a table is marked data-reg or data-noreg", () => {
+    // A number a reader sees in a table sits in an element marked data-reg or data-noreg;
+    // ids such as LLM01 or A1 are not numbers on their own.
     for (const id of tableIds) {
       for (const cell of post.querySelectorAll(`table#${id} :is(td, th)`)) {
         const loose = unvouchedText(cell).match(/(?<![\w.])\d+/);
