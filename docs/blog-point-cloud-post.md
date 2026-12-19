@@ -9,7 +9,8 @@ sits under it, and picking a step shows that step's note. Part 2, at `site/blog/
 classifier: the errors of three trainings, where the mistakes are, the feature
 space layer by layer (the project's layer viewer embedded in the page, then
 four edge cases followed through the layers), and whether its confidence warns
-you. Later parts add attributions.
+you. [Part 3](#part-3) edits the input and counts the
+answers that change. Later parts add attributions.
 
 ## What the post is made of
 
@@ -78,7 +79,8 @@ it is taken for. The renders live in `site/assets/img/blog/scanobjectnn-renders/
 them; the repository's `README.md` points to it. The twelve point bundles the viewers load
 live in `site/blog/point-cloud-classifier-part-2/bundles/objects/`, with their own `NOTICE.md`
 in the same terms; `tests/dataset-notices.test.mjs` fails if any `.pcv` bundle under `site/`
-sits in a folder without such a notice. On the page they sit between the `scans:begin`
+sits in a folder without a notice, and if any folder but this one lacks the notice that its
+shapes are made up. On the page they sit between the `scans:begin`
 and `scans:end` comments, after a pointer to the dataset's terms. Each is a `<pc-view>` (see
 `site/assets/js/pc-view/README.md`) whose still twin is the render, in a figure whose caption
 credits ScanObjectNN with a link to the dataset's page, never to its form or its files. The
@@ -94,6 +96,19 @@ credit, if a bundle is too large, or if any page links the dataset's form.
 
 In part 2 a registry-backed number is written as `<span data-r="id">text</span>`, checked by
 `registry/check_page.py` outside this repo; the others are marked `data-r-skip`.
+
+## Part 3
+
+Part 3, at `site/blog/point-cloud-classifier-part-3/`, edits the network's input and counts the
+answers that change. It shows no real scan: its eleven `<pc-view>` bundles under `bundles/shapes/`
+and the stills beside them are made-up chair scenes, and a test fails if the folder holds anything
+else. Its five figures (`answers-changed.svg`, `swap-shares.svg`, `directions-worth.svg`,
+`damage.svg`, `surroundings.svg`) are drawn by `tools/blog-figures/build.mjs` from
+`tools/blog-figures/part-3-inputs.json` and `part-3-inputs-scenes.json`, which hold aggregate counts and rates only, each value
+beside its results-registry id. Every figure has a "Table view". As in part 2, a registry-backed
+number carries `data-r` and the others are marked `data-r-skip`. `tests/blog-post-part-3.test.mjs` checks the figures, the
+table views, the viewers' still twins and bundle sizes, the links to the other parts, and each
+marked number whose id the two input files hold. `site/assets/css/post-part-3.css` holds the one rule the page adds: its charts keep their drawn width on a wide screen.
 
 ## Refreshing the explorer
 

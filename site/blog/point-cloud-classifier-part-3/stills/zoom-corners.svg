@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 190" width="240" height="190" role="img" aria-label="One point per filled cell, at the cell's corner">
+<style>
+  .bg{fill:#fffdf9}
+  .line{stroke:#e2d9ca;stroke-width:1;fill:none}
+  .fill{fill:#e2d9ca;fill-opacity:.65}
+  .dot{fill:#00897b}
+  .arrow{stroke:#d9622b;stroke-width:2;fill:none}
+  .head{fill:#d9622b}
+  .bar{stroke:#566262;stroke-width:2}
+  .m{fill:#566262;font:12px system-ui,sans-serif}
+  @media (prefers-color-scheme: dark){
+    .bg{fill:#152424}.line{stroke:#2b4040}.fill{fill:#2b4040;fill-opacity:.9}
+    .dot{fill:#2bb3a3}.arrow{stroke:#f0855a}.head{fill:#f0855a}.bar{stroke:#a9bab6}.m{fill:#a9bab6}
+  }
+</style>
+<rect class="bg" width="240" height="190"/>
+<rect class="fill" x="12" y="86" width="36" height="36"/>
+<rect class="fill" x="48" y="86" width="36" height="36"/>
+<rect class="fill" x="84" y="50" width="36" height="36"/>
+<rect class="fill" x="120" y="50" width="36" height="36"/>
+<rect class="fill" x="156" y="14" width="36" height="36"/>
+<rect class="fill" x="192" y="14" width="36" height="36"/>
+<line class="line" x1="12" y1="14" x2="12" y2="158"/>
+<line class="line" x1="48" y1="14" x2="48" y2="158"/>
+<line class="line" x1="84" y1="14" x2="84" y2="158"/>
+<line class="line" x1="120" y1="14" x2="120" y2="158"/>
+<line class="line" x1="156" y1="14" x2="156" y2="158"/>
+<line class="line" x1="192" y1="14" x2="192" y2="158"/>
+<line class="line" x1="228" y1="14" x2="228" y2="158"/>
+<line class="line" x1="12" y1="158" x2="228" y2="158"/>
+<line class="line" x1="12" y1="122" x2="228" y2="122"/>
+<line class="line" x1="12" y1="86" x2="228" y2="86"/>
+<line class="line" x1="12" y1="50" x2="228" y2="50"/>
+<line class="line" x1="12" y1="14" x2="228" y2="14"/>
+<circle class="dot" cx="12.0" cy="122.0" r="4"/>
+<circle class="dot" cx="48.0" cy="122.0" r="4"/>
+<circle class="dot" cx="84.0" cy="86.0" r="4"/>
+<circle class="dot" cx="120.0" cy="86.0" r="4"/>
+<circle class="dot" cx="156.0" cy="50.0" r="4"/>
+<circle class="dot" cx="192.0" cy="50.0" r="4"/>
+</svg>
