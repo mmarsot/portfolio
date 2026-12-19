@@ -25,7 +25,7 @@ only from the site, serves only synthetic objects and matches its provenance
 note and has one note per step, part 2's layer viewer may load only from the site, serves only 2-D maps,
 classes and scores in an order that is not the dataset's, and matches its provenance note, part 2's edge-case figures are what
 its generator draws and each case is an object of its stated class on the maps,
-part 2 shows real scans only as twelve credited objects, each with a still render, every folder of point bundles of real scans carries a notice quoting the dataset's terms that the README points to and every other one says its shapes are made up, part 3's figures are what its generator draws and its marked numbers match their inputs, the site's own fonts load and carry their
+part 2 shows real scans only as twelve credited objects, each with a still render, part 4 shows real scans only as two credited credit maps, every folder of point bundles of real scans carries a notice quoting the dataset's terms that the README points to and every other one says its shapes are made up, part 3's figures are what its generator draws and its marked numbers match their inputs, the site's own fonts load and carry their
 licences, the try-it box comes right after the project's introduction, hides
 what its examples contain and fills a result panel that is there from the
 start, outcome first, its Settings tab

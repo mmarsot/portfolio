@@ -84,6 +84,31 @@
           </li>
           <li class="post-card">
             <div>
+              <p class="badge">First version · part 4</p>
+              <h3>
+                <a href="point-cloud-classifier-part-4/"
+                  >Explaining a 3D point-cloud classifier, part 4: the heatmap trap</a
+                >
+              </h3>
+              <p>
+                Which cells matter, for which class? A widely used heatmap method goes wrong on this network,
+                because its empty input is not empty. A map made by swapping regions between two objects,
+                three checks it has to pass, and where even a checked map stops.
+              </p>
+              <p class="post-meta">First version, December 2026.</p>
+            </div>
+            <figure class="post-figure">
+              <img
+                src="point-cloud-classifier-part-4/stills/swap-1.png"
+                width="600"
+                height="450"
+                alt="A made-up table in blue with about a third of its regions replaced by chair points in orange."
+              />
+              <figcaption>A made-up table turning into a chair, region by region: not a scan.</figcaption>
+            </figure>
+          </li>
+          <li class="post-card">
+            <div>
               <p class="badge">First version · part 3</p>
               <h3>
                 <a href="point-cloud-classifier-part-3/"
@@ -168,10 +193,10 @@
           <li class="post-card post-in-progress">
             <div>
               <p class="badge badge-wip">In progress · next in the series</p>
-              <h3>Explaining a 3D point-cloud classifier: attributions</h3>
+              <h3>Explaining a 3D point-cloud classifier: inside the network</h3>
               <p>
-                Attributions: which points define a class, and whether attribution methods suit this kind of
-                3D model.
+                What each layer does: experiments inside the network, where a map of the input can no longer
+                help.
               </p>
               <p class="post-meta">No page yet: this card turns into a link when the post is published.</p>
             </div>
@@ -182,7 +207,10 @@
                 height="210"
                 alt="A chair drawn as a point cloud. Points on the backrest are coloured coral, for high importance; the floor and seat are teal, for low importance."
               />
-              <figcaption>Illustration drawn for this page, not a result.</figcaption>
+              <figcaption>
+                Illustration drawn for this page, not a result: the kind of map part 4 checks. The next part
+                looks inside the network.
+              </figcaption>
             </figure>
           </li>
         </ul>

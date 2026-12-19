@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 240" width="380" height="240" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+<title>The empty input is right far more often than a guess</title>
+<desc>Accuracy on the emptied input: 54.4 %, 46.1 %, 42.3 % in the first, second and third training run. Always answering the commonest class gets 13.4 %; real scans get 90.9 %.</desc>
+<style>@media (prefers-color-scheme: dark) {[fill="#ffffff"]{fill:#152424}[stroke="#ffffff"]{stroke:#152424}[fill="#1f2a2a"]{fill:#eef3ef}[stroke="#1f2a2a"]{stroke:#eef3ef}[fill="#566262"]{fill:#a9bab6}[stroke="#566262"]{stroke:#a9bab6}[fill="#e2d9ca"]{fill:#2b4040}[stroke="#e2d9ca"]{stroke:#2b4040}[fill="#f3eee5"]{fill:#1c2f2f}[stroke="#f3eee5"]{stroke:#1c2f2f}[fill="#d6cfc3"]{fill:#5f7473}[stroke="#d6cfc3"]{stroke:#5f7473}[fill="#b8ad9c"]{fill:#8a8174}[stroke="#b8ad9c"]{stroke:#8a8174}[fill="#9aa5a3"]{fill:#6f7f7c}[stroke="#9aa5a3"]{stroke:#6f7f7c}[fill="#eef7f5"]{fill:#143b37}[stroke="#eef7f5"]{stroke:#143b37}[fill="#d7efe9"]{fill:#1a4540}[stroke="#d7efe9"]{stroke:#1a4540}[fill="#fbe3d6"]{fill:#3d2216}[stroke="#fbe3d6"]{stroke:#3d2216}[fill="#00897b"]{fill:#2bb3a3}[stroke="#00897b"]{stroke:#2bb3a3}[fill="#d9622b"]{fill:#f0855a}[stroke="#d9622b"]{stroke:#f0855a}[fill="#6a4ce2"]{fill:#a594f2}[stroke="#6a4ce2"]{stroke:#a594f2}[fill="#c0392b"]{fill:#ef6b5e}[stroke="#c0392b"]{stroke:#ef6b5e}}</style>
+<rect width="380" height="240" fill="#ffffff"/>
+<text x="16" y="22" font-size="14" fill="#566262">Accuracy, out of 581 test objects</text>
+<line x1="104" y1="76" x2="104" y2="192" stroke="#e2d9ca"/>
+<text x="104" y="209" font-size="13" fill="#566262" text-anchor="middle">0</text>
+<line x1="168.5" y1="76" x2="168.5" y2="192" stroke="#e2d9ca"/>
+<text x="168.5" y="209" font-size="13" fill="#566262" text-anchor="middle">25</text>
+<line x1="233" y1="76" x2="233" y2="192" stroke="#e2d9ca"/>
+<text x="233" y="209" font-size="13" fill="#566262" text-anchor="middle">50</text>
+<line x1="297.5" y1="76" x2="297.5" y2="192" stroke="#e2d9ca"/>
+<text x="297.5" y="209" font-size="13" fill="#566262" text-anchor="middle">75</text>
+<line x1="362" y1="76" x2="362" y2="192" stroke="#e2d9ca"/>
+<text x="362" y="209" font-size="13" fill="#566262" text-anchor="middle">100</text>
+<line x1="138.6" y1="34" x2="138.6" y2="192" stroke="#1f2a2a" stroke-width="1.5"/>
+<text x="143.6" y="44" font-size="13" fill="#1f2a2a" font-weight="700">always &quot;chair&quot;: 13.4 %</text>
+<line x1="338.5" y1="52" x2="338.5" y2="192" stroke="#1f2a2a" stroke-width="1.5"/>
+<text x="332.5" y="62" font-size="13" fill="#1f2a2a" font-weight="700" text-anchor="end">real scans: 90.9 %</text>
+<text x="362" y="230" font-size="13" fill="#566262" text-anchor="end">% right</text>
+<circle cx="14" cy="102" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<text x="28" y="106.5" font-size="13" fill="#1f2a2a">first run</text>
+<line x1="104" y1="102" x2="244.3" y2="102" stroke="#00897b" stroke-width="1.5"/>
+<circle cx="244.3" cy="102" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<text x="255.3" y="106.5" font-size="13" fill="#1f2a2a" font-weight="700" stroke="#ffffff" stroke-width="4" paint-order="stroke">54.4 %</text>
+<rect x="9" y="133" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<text x="28" y="142.5" font-size="13" fill="#1f2a2a">second run</text>
+<line x1="104" y1="138" x2="223" y2="138" stroke="#d9622b" stroke-width="1.5"/>
+<rect x="218" y="133" width="10" height="10" fill="#d9622b" stroke="#d9622b" stroke-width="2"/>
+<text x="234" y="142.5" font-size="13" fill="#1f2a2a" font-weight="700" stroke="#ffffff" stroke-width="4" paint-order="stroke">46.1 %</text>
+<path d="M14 167.5 L20 178.5 L8 178.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<text x="28" y="178.5" font-size="13" fill="#1f2a2a">third run</text>
+<line x1="104" y1="174" x2="213.2" y2="174" stroke="#6a4ce2" stroke-width="1.5"/>
+<path d="M213.23978 167.5 L219.23978 178.5 L207.23978 178.5 Z" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="2"/>
+<text x="224.2" y="178.5" font-size="13" fill="#1f2a2a" font-weight="700" stroke="#ffffff" stroke-width="4" paint-order="stroke">42.3 %</text>
+</svg>
