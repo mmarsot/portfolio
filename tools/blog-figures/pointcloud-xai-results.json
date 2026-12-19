@@ -26,28 +26,123 @@
       "testMacc": 82.2
     }
   ],
-  "confusedPairs": [
+  "frozenScores": [
     {
-      "pair": "desk / table",
-      "mistakes": 36
+      "variant": "OBJ_BG",
+      "epoch": 144,
+      "valAcc": 87.6,
+      "valMacc": 85.8,
+      "testAcc": 84.3,
+      "testMacc": 83.7
     },
     {
-      "pair": "bin / box",
-      "mistakes": 31
+      "variant": "OBJ_ONLY",
+      "epoch": 115,
+      "valAcc": 84.5,
+      "valMacc": 84.1,
+      "testAcc": 81.8,
+      "testMacc": 80.5
     },
     {
-      "pair": "box / cabinet",
-      "mistakes": 25
-    },
-    {
-      "pair": "cabinet / sink",
-      "mistakes": 25
-    },
-    {
-      "pair": "cabinet / door",
-      "mistakes": 22
+      "variant": "PB_T50_RS",
+      "epoch": 164,
+      "valAcc": 80.5,
+      "valMacc": 73.4,
+      "testAcc": 74.2,
+      "testMacc": 72.0
     }
   ],
+  "seedRuns": [
+    {
+      "seed": 0,
+      "epoch": 170,
+      "valAcc": 93.7,
+      "valMacc": 92.2,
+      "testAcc": 90.9,
+      "testMacc": 89.6,
+      "testRight": 528,
+      "testObjects": 581
+    },
+    {
+      "seed": 1,
+      "epoch": 103,
+      "valAcc": 93.7,
+      "valMacc": 92.7,
+      "testAcc": 90.9,
+      "testMacc": 89.2,
+      "testRight": 528,
+      "testObjects": 581
+    },
+    {
+      "seed": 2,
+      "epoch": 110,
+      "valAcc": 93.4,
+      "valMacc": 92.3,
+      "testAcc": 90.9,
+      "testMacc": 89.6,
+      "testRight": 528,
+      "testObjects": 581
+    }
+  ],
+  "mistakes": {
+    "variant": "OBJ_BG",
+    "seed": 0,
+    "source": "the fine-tuned OBJ_BG run's recorded test confusion matrix and most confused test pairs (seed 0)",
+    "testObjects": 581,
+    "wrong": 53,
+    "pairs": [
+      {
+        "pair": "desk / table",
+        "mistakes": 8
+      },
+      {
+        "pair": "cabinet / display",
+        "mistakes": 5
+      },
+      {
+        "pair": "cabinet / sink",
+        "mistakes": 5
+      },
+      {
+        "pair": "bag / box",
+        "mistakes": 3
+      },
+      {
+        "pair": "box / cabinet",
+        "mistakes": 3
+      }
+    ],
+    "weakestClasses": [
+      {
+        "name": "box",
+        "accuracy": 71.4,
+        "testObjects": 28
+      },
+      {
+        "name": "bed",
+        "accuracy": 81.8,
+        "testObjects": 22
+      },
+      {
+        "name": "bag",
+        "accuracy": 82.4,
+        "testObjects": 17
+      },
+      {
+        "name": "desk",
+        "accuracy": 83.3,
+        "testObjects": 30
+      }
+    ],
+    "hardestVariantCheck": {
+      "variant": "PB_T50_RS",
+      "testCopies": 2882,
+      "topPair": "desk / table",
+      "topPairMistakes": 36,
+      "weakestClass": "box",
+      "weakestAccuracy": 39.8
+    }
+  },
   "pbSplit": {
     "train": 7706,
     "validation": 899,
@@ -132,5 +227,6 @@
         "test": 17
       }
     ]
-  }
+  },
+  "scoresSource": "scores and frozenScores: each run's recorded result (chosen epoch, validation and test scores); seedRuns: the fine-tuned OBJ_BG recipe trained with seeds 0, 1 and 2, nothing else changed (seed 0 is the OBJ_BG row of scores)"
 }

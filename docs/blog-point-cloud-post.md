@@ -40,7 +40,9 @@ review.
 Every chart and sketch of part 1 is an SVG drawn by `tools/blog-figures/` from two
 committed inputs: the explorer's synthetic objects (row counts per step) and
 `tools/blog-figures/pointcloud-xai-results.json` (scores, split sizes, objects per class and the
-most confused classes, copied from the pointcloud-xai project's results; the objects per class are
+mistakes of the model the series explains, fine-tuned OBJ_BG seed 0, with a PB_T50_RS cross-check,
+copied from the pointcloud-xai project's results; the scores cover both the
+fine-tuned and the frozen-encoder runs, plus the OBJ_BG fine-tune trained with seeds 0, 1 and 2, as the file's `scoresSource` says; the objects per class are
 the label counts of the dataset's OBJ_BG files, and the figures draw no point from it). To
 change a figure, change its script or its input, then run:
 
@@ -50,7 +52,8 @@ node tools/blog-figures/build.mjs
 
 The tests rebuild every figure and fail when a served file differs, when the
 post shows a figure the generator does not draw, or when the post's scores
-table differs from the results file.
+table or three-seed table differs from the results file; the sentence under the
+three-seed table must also match part 2's count of shared mistakes.
 
 Part 2's two edge-case figures are drawn from part 2's published OBJ_BG map
 bundle and `tools/blog-figures/part-2-edge-cases.json`. That file holds, per
@@ -180,13 +183,27 @@ pointcloud-xai repository, not here. It fills its controls by element id, so
 `view`, `knobs`) before loading the viewer, and only when the reader nears the
 data section, to spare the 2.5 MB download to readers who stop earlier. The
 viewer marks the step on screen with the class `active` on one of its step
-buttons; the script watches for it and shows that step's note, plus only the
+buttons; the script watches for it and marks that step's note, shows only the
 controls whose `data-steps` name that step (the pooling level only at pooling,
-for example), and adds a "Next step" button under each note; the note headings then hide, as
-the viewer's title already names the step. The glossary the viewer fills stays
+for example), and adds a "Next step" button under each note: it folds that note,
+opens the next one where the reader is and moves the viewer along, without
+scrolling up to it. From step 2 on the explorer shows the object upright, through the
+viewer's Turn upright menu, because a chair reads better standing; the model trains on
+the stored pose, y up. A checkbox at step 2 follows the stored pose instead, and the
+notes for steps 2, 6, 8 and 9 say where the two differ. Every note is a
+`<details>` bar below the explorer, closed until the reader opens it, so all
+nine steps stay listed; the browser opens them without JavaScript too. Under the
+3D view sits a caption strip (`site/assets/js/pipeline-caption.js`, styled in
+`site/assets/css/pipeline-caption.css`): "Step 3 of 9", one dot per step, and the
+step's one-sentence summary, which is the note's `data-brief`; keep each brief to
+one sentence of at most 140 characters, which a test checks. The strip leads with a
+Play button (`site/assets/js/pipeline-play.js`, reusing the workflow player's
+replay clock) that clicks through the steps every 4.5 seconds, filling a line
+along the strip's top edge, and stops on the last; any trusted
+reader event in the explorer stops it, while the clicks Play makes itself are
+untrusted and do not. The glossary the viewer fills stays
 hidden; the post marks each of its words with a "?" whose hover shows the same
-definition, and a test keeps the two in step. Until then, and
-without JavaScript, every note stays visible. The step row's chevron look is in
+definition, and a test keeps the two in step. The step row's chevron look is in
 `site/assets/css/pipeline.css`. What keeps the viewer
 same-origin is the post's Content-Security-Policy, which the browser enforces;
 open the post after a refresh and check the console shows no policy violation.

@@ -95,9 +95,9 @@ export function buildFigures() {
     "pooling.svg": poolingSketch(),
     "rows-per-level.svg": rowsChart(objects),
     "model.svg": modelDiagram(objects[0].rows.slice(1)),
-    "scores.svg": scoresChart(results.scores),
+    "scores.svg": scoresChart(results.scores, results.frozenScores),
     "split.svg": splitChart(results.pbSplit),
-    "confused-pairs.svg": pairsChart(results.confusedPairs),
+    "confused-pairs.svg": pairsChart(results.mistakes),
   };
 }
 

@@ -28,10 +28,28 @@ describe("part 1 data section", () => {
     );
   });
 
-  test("without JavaScript every note stays readable", () => {
-    // The explorer needs JavaScript; its notes do not: none is hidden in the page itself.
+  test("every note is a bar the reader can open, even without JavaScript", () => {
+    // All the steps stay listed below the explorer, each behind a bar named after its step that
+    // the browser opens on its own: the explorer needs JavaScript, its notes do not.
     assert.ok(notes.length > 0);
-    assert.ok(notes.every((note) => note.getAttribute("hidden") === undefined));
+    for (const note of notes) {
+      assert.equal(note.tagName, "DETAILS");
+      assert.equal(note.getAttribute("hidden"), undefined);
+      assert.ok(note.querySelector(":scope > summary > h3"), "the bar carries the step's heading");
+    }
+  });
+
+  test("every step has a one-sentence caption that fits under the view", () => {
+    // The caption under the 3D view explains the step on screen without scrolling. It must read
+    // at a glance while Play moves on, and stay within the two lines the strip keeps on a wide
+    // screen, so the controls below it do not jump between steps.
+    for (const note of notes) {
+      const brief = note.getAttribute("data-brief") ?? "";
+      const heading = note.querySelector("h3").text;
+      assert.ok(brief.length > 40, `${heading} has a caption`);
+      assert.ok(brief.length <= 140, `${heading}'s caption fits two lines (${brief.length} characters)`);
+      assert.match(brief, /\.$/, `${heading}'s caption is a finished sentence`);
+    }
   });
 
   test("every glossary word is explained where it appears in the post", () => {
