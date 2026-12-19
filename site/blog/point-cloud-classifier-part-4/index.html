@@ -1,0 +1,1883 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- The object viewers may load nothing from another origin; the browser enforces it. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Point-cloud classifier, part 4: the heatmap trap · Mathieu Marsot</title>
+    <meta
+      name="description"
+      content="Part 4 of a series on a 3D point-cloud classifier: which cells matter, for which class? A widely used heatmap method goes wrong on this network because its empty input is not empty. A map made by swapping regions between two objects, and the checks it has to pass."
+    />
+    <!-- Link previews need absolute URLs, the one exception to relative paths (AGENTS.md). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Point-cloud classifier, part 4: the heatmap trap · Mathieu Marsot" />
+    <meta
+      property="og:description"
+      content="Part 4 of a series on a 3D point-cloud classifier: which cells matter, for which class? A widely used heatmap method goes wrong on this network because its empty input is not empty. A map made by swapping regions between two objects, and the checks it has to pass."
+    />
+    <meta
+      property="og:url"
+      content="https://mmarsot.github.io/portfolio/blog/point-cloud-classifier-part-4/"
+    />
+    <meta property="og:image" content="https://mmarsot.github.io/portfolio/assets/img/share-card.png" />
+    <meta property="og:image:alt" content="Mathieu Marsot, his three research themes and a chair drawing" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1a1a" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../assets/css/site.css" />
+    <link rel="stylesheet" href="../../assets/css/type.css" />
+    <link rel="stylesheet" href="../../assets/css/components.css" />
+    <link rel="stylesheet" href="../../assets/css/post.css" />
+    <link rel="stylesheet" href="../../assets/css/post-part-3.css" />
+    <link rel="stylesheet" href="../../assets/css/pc-view.css" />
+    <link rel="stylesheet" href="../../assets/css/pc-view-palette.css" />
+    <link rel="stylesheet" href="../../assets/css/identity.css" />
+    <!-- The orbitable viewers of made-up shapes; see assets/js/pc-view/README.md. -->
+    <script type="module" src="../../assets/js/pc-view/pc-view.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="page-width">
+        <a class="site-name" href="../../">Mathieu Marsot</a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="../../research/">Research</a></li>
+            <li><a href="../">Blog</a></li>
+            <li><a href="../../projects/">Projects</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero page-width" aria-labelledby="page-title">
+        <p class="badge" data-r-skip>First version · part 4 of a series</p>
+        <h1 id="page-title" data-r-skip>Explaining a 3D point-cloud classifier, part 4: the heatmap trap</h1>
+        <p class="lead">
+          <a href="../point-cloud-classifier-part-3/"><span data-r-skip>Part 3</span></a> showed that the
+          answers stay with the filled cells. Which cells, for which class? The usual answer is a heatmap. A
+          widely used method draws one by starting from an empty input, and on this network that input is not
+          empty: it is right far more often than a guess. I used another method, which swaps regions between
+          two objects, and put its map through three checks. Its credits add up, by construction. It agrees
+          only moderately from one starting table to the next. And removing regions in its order lowers the
+          score faster than a random order does. Even so, the map says where the evidence is, not how the
+          network uses it.
+        </p>
+        <nav class="page-nav" aria-label="This post">
+          <a href="#recap" data-r-skip>From parts 1 to 3</a> <a href="#method">The usual method</a>
+          <a href="#trap">The trap</a> <a href="#swap">A map you can check</a>
+          <a href="#checks">Three checks</a> <a href="#result">What the map says</a>
+          <a href="#limits">Limits</a> <a href="#next">Next</a> <a href="#glossary">Glossary</a>
+          <a href="#references">References</a>
+        </nav>
+      </section>
+
+      <section id="recap" class="section page-width post" aria-labelledby="recap-title">
+        <h2 id="recap-title" data-r-skip>What you need from parts 1 to 3</h2>
+        <ul>
+          <li>
+            <strong>A scan becomes rows.</strong> Each filled <span data-r-skip>1 cm</span> cell of a grid
+            gives one row of numbers, and the network reads the rows (<a
+              href="../point-cloud-classifier-part-1/#processing"
+              >from scan to network input</a
+            >).
+          </li>
+          <li>
+            <strong>The answers stay with the filled cells.</strong> In
+            <a href="../point-cloud-classifier-part-3/"><span data-r-skip>part 3</span></a> I changed the
+            input one thing at a time. The answers stayed with the layout: the set of filled cells, which
+            holds the object, its surroundings and the size of the scan. <span data-r-skip>Part 3</span> could
+            not say which cells count.
+          </li>
+          <li>
+            <strong>One score per class.</strong> The network ends in <span data-r-skip>15</span> numbers, one
+            per class, and the largest names the answer. I call each one a
+            <span class="term"
+              >class score<button
+                class="term-mark"
+                type="button"
+                aria-describedby="term-class-score"
+                aria-label="What is class score?"
+              >
+                ?</button
+              ><span id="term-class-score" class="term-def" role="tooltip"
+                ><strong>class score</strong>: the network's number for one class, before it is turned into a
+                share. The largest score names the answer.</span
+              ></span
+            >
+            (the usual name is logit). Every map below explains one class score. Section
+            <span data-r-skip>2</span> runs on the <span data-r="n-test-objects-obj-bg">581</span> test
+            objects and on three training runs of the same recipe (<a
+              href="../point-cloud-classifier-part-2/#three-trainings"
+              ><span data-r-skip>part 2</span></a
+            >); sections <span data-r-skip>3 to 5</span> study <span data-r-skip>20</span> chairs, also on the
+            three runs.
+          </li>
+        </ul>
+      </section>
+
+      <section id="method" class="section page-width post" aria-labelledby="method-title">
+        <h2 id="method-title">1 · The method everyone reaches for</h2>
+        <p>
+          <a href="https://arxiv.org/abs/1703.01365">Integrated Gradients</a> is one of the most widely used
+          methods to draw a heatmap on a network. It needs two inputs: the real one and an
+          <span class="term"
+            >empty input<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-empty-input"
+              aria-label="What is empty input?"
+            >
+              ?</button
+            ><span id="term-empty-input" class="term-def" role="tooltip"
+              ><strong>empty input</strong>: the starting input that stands for "nothing", the point the
+              method walks away from. For an image, a black picture.</span
+            ></span
+          >
+          that stands for "nothing". It walks from the empty input to the real one in small steps. At each
+          step it asks how fast the class score rises when each number of the input is nudged. For each number
+          it averages these answers along the walk, and multiplies the average by how far that number moved
+          between the empty input and the real one.
+        </p>
+        <p>
+          What each number collects on the walk is its
+          <span class="term"
+            >credit<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-credit"
+              aria-label="What is credit?"
+            >
+              ?</button
+            ><span id="term-credit" class="term-def" role="tooltip"
+              ><strong>credit</strong>: the part of a class score that a method gives to one piece of the
+              input, such as a cell or a region.</span
+            ></span
+          >. Add up the credits of one cell's numbers and you can colour that cell. All the credits of all the
+          numbers add up to the class score of the real input minus that of the empty input. Computed in
+          steps, they miss it by a small numerical gap: a median of
+          <span data-r="attr-ig-completeness-gap">0.008 logits</span> over the
+          <span data-r="n-test-objects-obj-bg">581</span> test objects, in the first training run. Everything
+          rests on the starting input, because the method only explains the difference from it.
+        </p>
+        <figure class="post-figure figure-narrow">
+          <img
+            src="../../assets/img/blog/point-cloud-classifier-part-4/ig-path.svg"
+            width="380"
+            height="326"
+            alt="A path of six small steps from the empty input to the real input. Along it the class score rises. A bracket on the right marks the rise, and says that the credits of all the steps add up to it."
+          />
+          <figcaption data-r-skip>
+            The method in one picture: small steps from the empty input to the real one, the class score
+            rising along the path. A sketch, not data.
+          </figcaption>
+        </figure>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <ul data-r-skip>
+            <li>The path runs from the empty input (left) to the real input (right) in small steps.</li>
+            <li>The line shows the class score at each step; the method notes how it responds there.</li>
+            <li>
+              The credits of all the steps add up to the real input's class score minus the empty input's.
+            </li>
+          </ul>
+        </details>
+      </section>
+
+      <section id="trap" class="section page-width post" aria-labelledby="trap-title">
+        <h2 id="trap-title">2 · The trap</h2>
+        <p>
+          For an image the empty input is a black picture. This network gives the method less room. The method
+          needs a smooth path between two inputs of the same shape. A number can slide to zero. A row cannot
+          be half removed, and which cells are filled is settled before the network sees a number. So the
+          empty input I can build is the real scan with the nine feature numbers of every row set to zero:
+          three for the point's place, three colour slots that this dataset leaves empty, and three for the
+          surface direction. Every filled cell stays.
+        </p>
+        <p>
+          <span data-r-skip>Part 3</span> showed that the answers stay with the filled cells, so I asked the
+          network what it makes of this "empty" input, for each of the
+          <span data-r="n-test-objects-obj-bg">581</span> test objects.
+        </p>
+        <!-- Trap pair: the scan, and the same cells with their rows emptied -->
+        <div class="sketch-grid scan-grid">
+          <figure class="post-figure">
+            <pc-view
+              src="bundles/shapes/scan.pcv"
+              group="trap"
+              channel="part"
+              hint
+              label="The made-up chair as it is"
+              ><img
+                src="stills/scan.png"
+                width="600"
+                height="450"
+                alt="A made-up chair on a floor patch with a wall behind it: the chair in blue, its surroundings in faint grey."
+            /></pc-view>
+            <figcaption data-r-skip>
+              The scan: a made-up chair, not a scan, with its floor and wall.
+            </figcaption>
+          </figure>
+          <figure class="post-figure">
+            <pc-view
+              src="bundles/shapes/empty-rows.pcv"
+              group="trap"
+              channel="part"
+              label="The same cells with their rows emptied"
+              ><img
+                src="stills/empty-rows.png"
+                width="600"
+                height="450"
+                alt="The same made-up chair on a floor patch with a wall behind it, one point in each filled cell, every point faint grey. It still reads as the chair."
+            /></pc-view>
+            <figcaption data-r-skip>
+              What the method calls nothing: the same filled cells, with the numbers in their rows emptied.
+              Every point has the same colour because every row is emptied; the colour scale's legend shows a
+              single value.
+            </figcaption>
+          </figure>
+        </div>
+        <p>
+          It is right <span data-r="attr-zero-baseline-accuracy">54.4 %</span> of the time in the first
+          training run (<span data-r="attr-zero-baseline-right">316 of 581</span> objects),
+          <span data-r="attr-zero-baseline-accuracy-copy-1">46.1 %</span> in the second and
+          <span data-r="attr-zero-baseline-accuracy-copy-2">42.3 %</span> in the third. Always answering the
+          commonest class, chair, would get <span data-r="surround-chance-majority">13.4 %</span>. So a
+          network shown nothing but emptied rows is still right about half the time: the filled cells alone
+          carry a large part of the answer.
+        </p>
+        <figure class="post-figure figure-narrow">
+          <img
+            src="../../assets/img/blog/point-cloud-classifier-part-4/empty-input-right.svg"
+            width="380"
+            height="240"
+            alt="Accuracy on the emptied input in three training runs: 54.4, 46.1 and 42.3 per cent, between the 13.4 per cent of always answering chair and the 90.9 per cent of real scans."
+          />
+          <figcaption>
+            How often the empty input is right, one marker per training run. Real scans get
+            <span data-r="acc-test-with-background">90.9 %</span> in each run.
+          </figcaption>
+        </figure>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-scroll">
+            <table class="data-table">
+              <caption>
+                Accuracy of the empty input, of a constant answer and of real scans
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Input</th>
+                  <th scope="col">First run</th>
+                  <th scope="col">Second run</th>
+                  <th scope="col">Third run</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Empty input, accuracy</th>
+                  <td><span data-r="attr-zero-baseline-accuracy">54.4 %</span></td>
+                  <td><span data-r="attr-zero-baseline-accuracy-copy-1">46.1 %</span></td>
+                  <td><span data-r="attr-zero-baseline-accuracy-copy-2">42.3 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Empty input, objects right</th>
+                  <td><span data-r="attr-zero-baseline-right">316 of 581</span></td>
+                  <td><span data-r="attr-zero-baseline-right-copy-1">268 of 581</span></td>
+                  <td><span data-r="attr-zero-baseline-right-copy-2">246 of 581</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Always answering the commonest class</th>
+                  <td><span data-r="surround-chance-majority">13.4 %</span></td>
+                  <td><span data-r="surround-chance-majority">13.4 %</span></td>
+                  <td><span data-r="surround-chance-majority">13.4 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Real scans</th>
+                  <td><span data-r="acc-test-with-background">90.9 %</span></td>
+                  <td><span data-r="acc-test-with-background-copy-1">90.9 %</span></td>
+                  <td><span data-r="acc-test-with-background-copy-2">90.9 %</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <p>
+          It does not answer evenly. Cabinet is its favourite in every run: it names a cabinet
+          <span data-r="attr-zero-baseline-called-cabinet">141</span>,
+          <span data-r="attr-zero-baseline-called-cabinet-copy-1">177</span> and
+          <span data-r="attr-zero-baseline-called-cabinet-copy-2">198</span> times, though the test set holds
+          only <span data-r="n-test-class-cabinet">75</span> cabinets. Table comes second in every run.
+          Cabinet, table, box and shelf, the four it names most in the first run, take
+          <span data-r-skip>363 to 458</span> of the <span data-r="n-test-objects-obj-bg">581</span> answers.
+          The list shifts a little with the run: in the second, desk (<span
+            data-r="attr-zero-baseline-called-desk-copy-1"
+            >64</span
+          >) is named more often than shelf (<span data-r="attr-zero-baseline-called-shelf-copy-1">23</span>).
+          Chairs suffer most: it calls <span data-r="attr-zero-baseline-chairs-as-tables">46 of 78</span>,
+          <span data-r="attr-zero-baseline-chairs-as-tables-copy-1">50 of 78</span> and
+          <span data-r="attr-zero-baseline-chairs-as-tables-copy-2">63 of 78</span> chairs a table.
+        </p>
+        <figure class="post-figure figure-narrow">
+          <img
+            src="../../assets/img/blog/point-cloud-classifier-part-4/empty-input-answers.svg"
+            width="380"
+            height="545"
+            alt="For each of 15 classes, how many of 581 test objects the network calls that class when every row is emptied, in three training runs, with the number of objects of the class as a tick. Cabinet is named 141, 177 and 198 times against 75 cabinets; table 107, 97 and 147; box 80, 66 and 37; shelf 68, 23 and 76. Chair is named 9, 7 and 4 times against 78 chairs."
+          />
+          <figcaption>
+            What the network answers when every row is emptied, by class, ordered by the first training run.
+            The four classes it answers most in the first run are cabinet, table, box and shelf. The tick is
+            the number of objects of the class in the test set: a class far above its tick is over-answered.
+          </figcaption>
+        </figure>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-scroll">
+            <table class="data-table">
+              <caption>
+                Answers on the empty input, by class
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Class</th>
+                  <th scope="col">First run</th>
+                  <th scope="col">Second run</th>
+                  <th scope="col">Third run</th>
+                  <th scope="col">Objects in the test set</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">cabinet</th>
+                  <td><span data-r="attr-zero-baseline-called-cabinet">141</span></td>
+                  <td><span data-r="attr-zero-baseline-called-cabinet-copy-1">177</span></td>
+                  <td><span data-r="attr-zero-baseline-called-cabinet-copy-2">198</span></td>
+                  <td><span data-r="n-test-class-cabinet">75</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">table</th>
+                  <td><span data-r="attr-zero-baseline-called-table">107</span></td>
+                  <td><span data-r="attr-zero-baseline-called-table-copy-1">97</span></td>
+                  <td><span data-r="attr-zero-baseline-called-table-copy-2">147</span></td>
+                  <td><span data-r="n-test-class-table">54</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">box</th>
+                  <td><span data-r="attr-zero-baseline-called-box">80</span></td>
+                  <td><span data-r="attr-zero-baseline-called-box-copy-1">66</span></td>
+                  <td><span data-r="attr-zero-baseline-called-box-copy-2">37</span></td>
+                  <td><span data-r="n-test-class-box">28</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">shelf</th>
+                  <td><span data-r="attr-zero-baseline-called-shelf">68</span></td>
+                  <td><span data-r="attr-zero-baseline-called-shelf-copy-1">23</span></td>
+                  <td><span data-r="attr-zero-baseline-called-shelf-copy-2">76</span></td>
+                  <td><span data-r="n-test-class-shelf">49</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">pillow</th>
+                  <td><span data-r="attr-zero-baseline-called-pillow">43</span></td>
+                  <td><span data-r="attr-zero-baseline-called-pillow-copy-1">54</span></td>
+                  <td><span data-r="attr-zero-baseline-called-pillow-copy-2">37</span></td>
+                  <td><span data-r="n-test-class-pillow">21</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">sofa</th>
+                  <td><span data-r="attr-zero-baseline-called-sofa">36</span></td>
+                  <td><span data-r="attr-zero-baseline-called-sofa-copy-1">17</span></td>
+                  <td><span data-r="attr-zero-baseline-called-sofa-copy-2">10</span></td>
+                  <td><span data-r="n-test-class-sofa">42</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">desk</th>
+                  <td><span data-r="attr-zero-baseline-called-desk">29</span></td>
+                  <td><span data-r="attr-zero-baseline-called-desk-copy-1">64</span></td>
+                  <td><span data-r="attr-zero-baseline-called-desk-copy-2">37</span></td>
+                  <td><span data-r="n-test-class-desk">30</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">door</th>
+                  <td><span data-r="attr-zero-baseline-called-door">27</span></td>
+                  <td><span data-r="attr-zero-baseline-called-door-copy-1">40</span></td>
+                  <td><span data-r="attr-zero-baseline-called-door-copy-2">19</span></td>
+                  <td><span data-r="n-test-class-door">42</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">sink</th>
+                  <td><span data-r="attr-zero-baseline-called-sink">16</span></td>
+                  <td><span data-r="attr-zero-baseline-called-sink-copy-1">9</span></td>
+                  <td><span data-r="attr-zero-baseline-called-sink-copy-2">3</span></td>
+                  <td><span data-r="n-test-class-sink">24</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">bed</th>
+                  <td><span data-r="attr-zero-baseline-called-bed">10</span></td>
+                  <td><span data-r="attr-zero-baseline-called-bed-copy-1">7</span></td>
+                  <td><span data-r="attr-zero-baseline-called-bed-copy-2">5</span></td>
+                  <td><span data-r="n-test-class-bed">22</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">chair</th>
+                  <td><span data-r="attr-zero-baseline-called-chair">9</span></td>
+                  <td><span data-r="attr-zero-baseline-called-chair-copy-1">7</span></td>
+                  <td><span data-r="attr-zero-baseline-called-chair-copy-2">4</span></td>
+                  <td><span data-r="n-test-class-chair">78</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">bin</th>
+                  <td><span data-r="attr-zero-baseline-called-bin">8</span></td>
+                  <td><span data-r="attr-zero-baseline-called-bin-copy-1">0</span></td>
+                  <td><span data-r="attr-zero-baseline-called-bin-copy-2">2</span></td>
+                  <td><span data-r="n-test-class-bin">40</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">display</th>
+                  <td><span data-r="attr-zero-baseline-called-display">6</span></td>
+                  <td><span data-r="attr-zero-baseline-called-display-copy-1">20</span></td>
+                  <td><span data-r="attr-zero-baseline-called-display-copy-2">6</span></td>
+                  <td><span data-r="n-test-class-display">42</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">bag</th>
+                  <td><span data-r="attr-zero-baseline-called-bag">1</span></td>
+                  <td><span data-r="attr-zero-baseline-called-bag-copy-1">0</span></td>
+                  <td><span data-r="attr-zero-baseline-called-bag-copy-2">0</span></td>
+                  <td><span data-r="n-test-class-bag">17</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">toilet</th>
+                  <td><span data-r="attr-zero-baseline-called-toilet">0</span></td>
+                  <td><span data-r="attr-zero-baseline-called-toilet-copy-1">0</span></td>
+                  <td><span data-r="attr-zero-baseline-called-toilet-copy-2">0</span></td>
+                  <td><span data-r="n-test-class-toilet">17</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <p>
+          This matters because the method can only hand out the gap between the real scan and this input. Take
+          the class score of the real scan and the class score of the empty input, both for the object's true
+          class. I measured the gap between them as a share of the real scan's score, and took the median over
+          the objects of the class that the run gets right. For cabinet it is
+          <span data-r="attr-ig-explained-share-cabinet">−6 %</span>,
+          <span data-r="attr-ig-explained-share-cabinet-copy-1">6 %</span> and
+          <span data-r="attr-ig-explained-share-cabinet-copy-2">4 %</span>; for pillow
+          <span data-r="attr-ig-explained-share-pillow">−4 %</span>,
+          <span data-r="attr-ig-explained-share-pillow-copy-1">−3 %</span> and
+          <span data-r="attr-ig-explained-share-pillow-copy-2">5 %</span>. There the credits sum to almost
+          nothing. Single cells may still get large credits of both signs that cancel, so the map can look
+          busy while explaining none of the class score. Table is low too (<span
+            data-r="attr-ig-explained-share-table"
+            >9 %</span
+          >, <span data-r="attr-ig-explained-share-table-copy-1">21 %</span>,
+          <span data-r="attr-ig-explained-share-table-copy-2">17 %</span>). For bag, bin, chair and toilet the
+          share is <span data-r-skip>95 %</span> or more in every run, so there the method has the whole score
+          to hand out. A share below zero means the empty input scores higher than the real scan.
+        </p>
+        <p>
+          Some classes depend on the training run: shelf is
+          <span data-r="attr-ig-explained-share-shelf">5 %</span>,
+          <span data-r="attr-ig-explained-share-shelf-copy-1">74 %</span> and
+          <span data-r="attr-ig-explained-share-shelf-copy-2">9 %</span>, sink
+          <span data-r="attr-ig-explained-share-sink">17 %</span>,
+          <span data-r="attr-ig-explained-share-sink-copy-1">83 %</span> and
+          <span data-r="attr-ig-explained-share-sink-copy-2">122 %</span>. Door and sofa move too.
+        </p>
+        <figure class="post-figure figure-narrow">
+          <img
+            src="../../assets/img/blog/point-cloud-classifier-part-4/score-left.svg"
+            width="380"
+            height="643"
+            alt="Per class, the share of the class score left to hand out, in three training runs, on an axis from minus 20 to 140 per cent. Pillow and cabinet sit near zero in every run. Chair, bag, bin and toilet sit at 95 per cent or more in every run. Shelf, door, sink and sofa change by 40 points or more between runs. Table, desk, box, bed and display lie in between."
+          />
+          <figcaption>
+            The share of the class score left for the method to hand out, by class. Each class sits in the
+            first group whose rule it meets: within <span data-r-skip>10 points</span> of zero in every run;
+            at least <span data-r-skip>95 %</span> in every run; a spread of
+            <span data-r-skip>40 points</span> or more between runs; or none of these.
+          </figcaption>
+        </figure>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-scroll">
+            <table class="data-table">
+              <caption>
+                Share of the class score left to hand out, by class
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Class</th>
+                  <th scope="col">Group</th>
+                  <th scope="col">First run</th>
+                  <th scope="col">Second run</th>
+                  <th scope="col">Third run</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">pillow</th>
+                  <td data-r-skip>Close to nothing left, in every run</td>
+                  <td><span data-r="attr-ig-explained-share-pillow">−4 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-pillow-copy-1">−3 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-pillow-copy-2">5 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">cabinet</th>
+                  <td data-r-skip>Close to nothing left, in every run</td>
+                  <td><span data-r="attr-ig-explained-share-cabinet">−6 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-cabinet-copy-1">6 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-cabinet-copy-2">4 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">chair</th>
+                  <td data-r-skip>95 % or more left, in every run</td>
+                  <td><span data-r="attr-ig-explained-share-chair">109 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-chair-copy-1">99 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-chair-copy-2">102 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">bag</th>
+                  <td data-r-skip>95 % or more left, in every run</td>
+                  <td><span data-r="attr-ig-explained-share-bag">104 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-bag-copy-1">95 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-bag-copy-2">112 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">bin</th>
+                  <td data-r-skip>95 % or more left, in every run</td>
+                  <td><span data-r="attr-ig-explained-share-bin">112 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-bin-copy-1">117 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-bin-copy-2">116 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">toilet</th>
+                  <td data-r-skip>95 % or more left, in every run</td>
+                  <td><span data-r="attr-ig-explained-share-toilet">128 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-toilet-copy-1">130 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-toilet-copy-2">123 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">shelf</th>
+                  <td data-r-skip>Changes with the run</td>
+                  <td><span data-r="attr-ig-explained-share-shelf">5 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-shelf-copy-1">74 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-shelf-copy-2">9 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">door</th>
+                  <td data-r-skip>Changes with the run</td>
+                  <td><span data-r="attr-ig-explained-share-door">43 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-door-copy-1">17 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-door-copy-2">64 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">sink</th>
+                  <td data-r-skip>Changes with the run</td>
+                  <td><span data-r="attr-ig-explained-share-sink">17 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-sink-copy-1">83 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-sink-copy-2">122 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">sofa</th>
+                  <td data-r-skip>Changes with the run</td>
+                  <td><span data-r="attr-ig-explained-share-sofa">39 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-sofa-copy-1">96 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-sofa-copy-2">118 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">table</th>
+                  <td data-r-skip>In between</td>
+                  <td><span data-r="attr-ig-explained-share-table">9 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-table-copy-1">21 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-table-copy-2">17 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">desk</th>
+                  <td data-r-skip>In between</td>
+                  <td><span data-r="attr-ig-explained-share-desk">39 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-desk-copy-1">35 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-desk-copy-2">54 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">box</th>
+                  <td data-r-skip>In between</td>
+                  <td><span data-r="attr-ig-explained-share-box">36 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-box-copy-1">71 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-box-copy-2">70 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">bed</th>
+                  <td data-r-skip>In between</td>
+                  <td><span data-r="attr-ig-explained-share-bed">72 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-bed-copy-1">109 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-bed-copy-2">102 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">display</th>
+                  <td data-r-skip>In between</td>
+                  <td><span data-r="attr-ig-explained-share-display">114 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-display-copy-1">81 %</span></td>
+                  <td><span data-r="attr-ig-explained-share-display-copy-2">111 %</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <p>
+          The lesson is not "never use Integrated Gradients". It is a habit: before trusting a starting input,
+          ask the model what it thinks that input is. Here it answers "cabinet".
+        </p>
+        <p class="note">
+          <strong>How this could be wrong.</strong> I tried one empty input: every feature number set to zero.
+          Another, such as the average row of the training scans, would give other answers. The trap shows
+          that this choice is not neutral here, not that every choice fails. The shares are medians, and a
+          share is a ratio: an object with a small class score can push it far from the middle. Scored one
+          object at a time, as here, the third run gets one answer fewer right on real scans than in
+          <span data-r-skip>part 2</span> (<span data-r="attr-zero-baseline-real-accuracy-copy-2"
+            >90.7 %</span
+          >
+          instead of <span data-r="acc-test-with-background-copy-2">90.9 %</span>).
+        </p>
+      </section>
+
+      <section id="swap" class="section page-width post" aria-labelledby="swap-title">
+        <h2 id="swap-title">3 · A map you can check: swap regions</h2>
+        <p>
+          To check a map I want credits that add up and a starting input that is a real object. So I stopped
+          nudging numbers and swapped whole parts of the scan. I cut the scan of a chair into
+          <span data-r="attr-region-swap-regions">32</span>
+          <span class="term"
+            >region<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-region"
+              aria-label="What is region?"
+            >
+              ?</button
+            ><span id="term-region" class="term-def" role="tooltip"
+              ><strong>region</strong>: one of <span data-r-skip>32</span> pieces of a scan, object or
+              surroundings, grouped around <span data-r-skip>32</span> well-spread centres.</span
+            ></span
+          >s: pieces of the scan, object or surroundings, grouped around
+          <span data-r-skip>32</span> well-spread centres. I take a table from the training scans as the
+          starting input. Then I switch the regions from the table's points to the chair's, one at a time, in
+          a random order, and after each switch I note how much the chair score jumps. The jumps of one order
+          add up to the whole change from the table's score to the chair's. A region's credit is its average
+          jump over <span data-r="attr-region-swap-orders">64</span> orders (<span data-r-skip>32</span>
+          random orders and their reverses), so the credits add up too. One chair and one table cost about
+          <span data-r-skip>2,000</span> runs of the network.
+        </p>
+        <p>
+          Two details define the swap. The table is turned and resampled so that it has as many object points
+          and surroundings points as the chair. Then each point of the chair is paired with one point of the
+          table so that partners are as close as possible, object with object and surroundings with
+          surroundings. Switching a region means moving its points from the table's places to the chair's.
+          After every switch the scan is prepared again as a fresh input: the grid is laid anew and the
+          surface directions are estimated again. The pairing matters little: in the first training run a
+          random pairing gave nearly the same map (the two maps have a rank correlation of
+          <span data-r="attr-region-swap-pairing-agreement">0.93</span>, where
+          <span data-r-skip>1</span> means the same order of regions).
+        </p>
+        <p>
+          The four shapes below show one order: all table, a third switched, two thirds, all chair. Drag any
+          of them. They are made up, not scans.
+        </p>
+        <div class="sketch-grid scan-grid">
+          <figure class="post-figure">
+            <pc-view
+              src="bundles/shapes/swap-0.pcv"
+              group="swap"
+              channel="part"
+              label="The table, nothing switched"
+              ><img
+                src="stills/swap-0.png"
+                width="600"
+                height="450"
+                alt="A table, in blue, on a floor patch with a wall behind it."
+            /></pc-view>
+            <figcaption data-r-skip>
+              All table: a made-up table, not a scan, cut into regions (about a dozen here, 32 in the study).
+            </figcaption>
+          </figure>
+          <figure class="post-figure">
+            <pc-view
+              src="bundles/shapes/swap-1.pcv"
+              group="swap"
+              channel="part"
+              label="A third switched to the chair"
+              ><img
+                src="stills/swap-1.png"
+                width="600"
+                height="450"
+                alt="A table in blue with about a third of its regions replaced by chair points in orange."
+            /></pc-view>
+            <figcaption data-r-skip>A third of the regions switched to the chair (orange).</figcaption>
+          </figure>
+          <figure class="post-figure">
+            <pc-view
+              src="bundles/shapes/swap-2.pcv"
+              group="swap"
+              channel="part"
+              label="Two thirds switched to the chair"
+              ><img
+                src="stills/swap-2.png"
+                width="600"
+                height="450"
+                alt="A table in blue with about two thirds of its regions replaced by chair points in orange."
+            /></pc-view>
+            <figcaption data-r-skip>Two thirds of the regions switched.</figcaption>
+          </figure>
+        </div>
+        <div class="sketch-grid scan-grid">
+          <figure class="post-figure">
+            <pc-view
+              src="bundles/shapes/swap-3.pcv"
+              group="swap"
+              channel="part"
+              label="All switched: the chair"
+              ><img
+                src="stills/swap-3.png"
+                width="600"
+                height="450"
+                alt="A chair entirely in orange on the same floor patch and wall."
+            /></pc-view>
+            <figcaption data-r-skip>All regions switched: the chair.</figcaption>
+          </figure>
+        </div>
+        <p>
+          One order is not enough. Below, half of the regions are switched in two different random orders. A
+          region that goes first meets a mostly-table scene, one that goes last a mostly-chair scene, and it
+          can be worth little in the first and a lot in the second.
+        </p>
+        <div class="sketch-grid scan-grid">
+          <figure class="post-figure">
+            <pc-view
+              src="bundles/shapes/order-a.pcv"
+              group="order"
+              channel="part"
+              label="Half the regions switched, first order"
+              ><img
+                src="stills/order-a.png"
+                width="600"
+                height="450"
+                alt="Half of the table's regions replaced by chair points, in one order."
+            /></pc-view>
+            <figcaption data-r-skip>
+              Half the regions switched, in one random order: a made-up table and chair, not a scan.
+            </figcaption>
+          </figure>
+          <figure class="post-figure">
+            <pc-view
+              src="bundles/shapes/order-b.pcv"
+              group="order"
+              channel="part"
+              label="Half the regions switched, second order"
+              ><img
+                src="stills/order-b.png"
+                width="600"
+                height="450"
+                alt="Half of the table's regions replaced by chair points, in another order."
+            /></pc-view>
+            <figcaption data-r-skip>The same number of regions switched, in another random order.</figcaption>
+          </figure>
+        </div>
+
+        <p>
+          The next figure shows it for one region of one chair in each of the
+          <span data-r-skip>64</span> orders (first training run). The jumps run from
+          <span data-r="attr-one-region-jump-min">−0.26</span> to
+          <span data-r="attr-one-region-jump-max">10.39</span>, and
+          <span data-r="attr-one-region-orders-above-one">36 of 64</span> are above
+          <span data-r-skip>1</span>. Their mean, <span data-r="attr-one-region-mean-jump">2.63</span>, is the
+          region's credit against this table. I picked the chair in the middle of the twenty for stability
+          (the next section defines it) and its region with the largest credit.
+        </p>
+        <figure class="post-figure figure-narrow">
+          <img
+            src="../../assets/img/blog/point-cloud-classifier-part-4/one-region-orders.svg"
+            width="380"
+            height="446"
+            alt="The 64 jumps of the chair score when one region of one chair is switched from table to chair, sorted. They run from minus 0.26 to 10.39. A dashed line marks their mean, 2.63, and 36 of the 64 are above 1."
+          />
+          <figcaption>
+            The same region of one chair in <span data-r-skip>64</span> orders (<span data-r-skip>32</span>
+            random orders and their reverses), first training run, one dot per order, sorted from the smallest
+            jump to the largest.
+          </figcaption>
+        </figure>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-scroll">
+            <table class="data-table">
+              <caption data-r-skip>
+                The 64 jumps of one region, sorted from smallest to largest (first training run)
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Order</th>
+                  <th scope="col">Jump</th>
+                  <th scope="col">Order</th>
+                  <th scope="col">Jump</th>
+                  <th scope="col">Order</th>
+                  <th scope="col">Jump</th>
+                  <th scope="col">Order</th>
+                  <th scope="col">Jump</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" data-r-skip>1</th>
+                  <td><span data-r="attr-one-region-jump-01">−0.26</span></td>
+                  <th scope="row" data-r-skip>17</th>
+                  <td><span data-r="attr-one-region-jump-17">+0.23</span></td>
+                  <th scope="row" data-r-skip>33</th>
+                  <td><span data-r="attr-one-region-jump-33">+1.32</span></td>
+                  <th scope="row" data-r-skip>49</th>
+                  <td><span data-r="attr-one-region-jump-49">+5.22</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>2</th>
+                  <td><span data-r="attr-one-region-jump-02">−0.23</span></td>
+                  <th scope="row" data-r-skip>18</th>
+                  <td><span data-r="attr-one-region-jump-18">+0.34</span></td>
+                  <th scope="row" data-r-skip>34</th>
+                  <td><span data-r="attr-one-region-jump-34">+1.32</span></td>
+                  <th scope="row" data-r-skip>50</th>
+                  <td><span data-r="attr-one-region-jump-50">+5.26</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>3</th>
+                  <td><span data-r="attr-one-region-jump-03">−0.23</span></td>
+                  <th scope="row" data-r-skip>19</th>
+                  <td><span data-r="attr-one-region-jump-19">+0.38</span></td>
+                  <th scope="row" data-r-skip>35</th>
+                  <td><span data-r="attr-one-region-jump-35">+1.42</span></td>
+                  <th scope="row" data-r-skip>51</th>
+                  <td><span data-r="attr-one-region-jump-51">+5.62</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>4</th>
+                  <td><span data-r="attr-one-region-jump-04">−0.19</span></td>
+                  <th scope="row" data-r-skip>20</th>
+                  <td><span data-r="attr-one-region-jump-20">+0.48</span></td>
+                  <th scope="row" data-r-skip>36</th>
+                  <td><span data-r="attr-one-region-jump-36">+1.51</span></td>
+                  <th scope="row" data-r-skip>52</th>
+                  <td><span data-r="attr-one-region-jump-52">+6.06</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>5</th>
+                  <td><span data-r="attr-one-region-jump-05">−0.19</span></td>
+                  <th scope="row" data-r-skip>21</th>
+                  <td><span data-r="attr-one-region-jump-21">+0.56</span></td>
+                  <th scope="row" data-r-skip>37</th>
+                  <td><span data-r="attr-one-region-jump-37">+1.59</span></td>
+                  <th scope="row" data-r-skip>53</th>
+                  <td><span data-r="attr-one-region-jump-53">+6.34</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>6</th>
+                  <td><span data-r="attr-one-region-jump-06">−0.17</span></td>
+                  <th scope="row" data-r-skip>22</th>
+                  <td><span data-r="attr-one-region-jump-22">+0.65</span></td>
+                  <th scope="row" data-r-skip>38</th>
+                  <td><span data-r="attr-one-region-jump-38">+1.60</span></td>
+                  <th scope="row" data-r-skip>54</th>
+                  <td><span data-r="attr-one-region-jump-54">+7.32</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>7</th>
+                  <td><span data-r="attr-one-region-jump-07">−0.15</span></td>
+                  <th scope="row" data-r-skip>23</th>
+                  <td><span data-r="attr-one-region-jump-23">+0.65</span></td>
+                  <th scope="row" data-r-skip>39</th>
+                  <td><span data-r="attr-one-region-jump-39">+1.99</span></td>
+                  <th scope="row" data-r-skip>55</th>
+                  <td><span data-r="attr-one-region-jump-55">+7.32</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>8</th>
+                  <td><span data-r="attr-one-region-jump-08">−0.03</span></td>
+                  <th scope="row" data-r-skip>24</th>
+                  <td><span data-r="attr-one-region-jump-24">+0.67</span></td>
+                  <th scope="row" data-r-skip>40</th>
+                  <td><span data-r="attr-one-region-jump-40">+2.00</span></td>
+                  <th scope="row" data-r-skip>56</th>
+                  <td><span data-r="attr-one-region-jump-56">+7.39</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>9</th>
+                  <td><span data-r="attr-one-region-jump-09">−0.02</span></td>
+                  <th scope="row" data-r-skip>25</th>
+                  <td><span data-r="attr-one-region-jump-25">+0.69</span></td>
+                  <th scope="row" data-r-skip>41</th>
+                  <td><span data-r="attr-one-region-jump-41">+2.03</span></td>
+                  <th scope="row" data-r-skip>57</th>
+                  <td><span data-r="attr-one-region-jump-57">+7.57</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>10</th>
+                  <td><span data-r="attr-one-region-jump-10">−0.01</span></td>
+                  <th scope="row" data-r-skip>26</th>
+                  <td><span data-r="attr-one-region-jump-26">+0.72</span></td>
+                  <th scope="row" data-r-skip>42</th>
+                  <td><span data-r="attr-one-region-jump-42">+2.04</span></td>
+                  <th scope="row" data-r-skip>58</th>
+                  <td><span data-r="attr-one-region-jump-58">+7.90</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>11</th>
+                  <td><span data-r="attr-one-region-jump-11">+0.01</span></td>
+                  <th scope="row" data-r-skip>27</th>
+                  <td><span data-r="attr-one-region-jump-27">+0.79</span></td>
+                  <th scope="row" data-r-skip>43</th>
+                  <td><span data-r="attr-one-region-jump-43">+2.06</span></td>
+                  <th scope="row" data-r-skip>59</th>
+                  <td><span data-r="attr-one-region-jump-59">+8.09</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>12</th>
+                  <td><span data-r="attr-one-region-jump-12">+0.02</span></td>
+                  <th scope="row" data-r-skip>28</th>
+                  <td><span data-r="attr-one-region-jump-28">+0.99</span></td>
+                  <th scope="row" data-r-skip>44</th>
+                  <td><span data-r="attr-one-region-jump-44">+2.18</span></td>
+                  <th scope="row" data-r-skip>60</th>
+                  <td><span data-r="attr-one-region-jump-60">+8.41</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>13</th>
+                  <td><span data-r="attr-one-region-jump-13">+0.07</span></td>
+                  <th scope="row" data-r-skip>29</th>
+                  <td><span data-r="attr-one-region-jump-29">+1.02</span></td>
+                  <th scope="row" data-r-skip>45</th>
+                  <td><span data-r="attr-one-region-jump-45">+3.25</span></td>
+                  <th scope="row" data-r-skip>61</th>
+                  <td><span data-r="attr-one-region-jump-61">+8.74</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>14</th>
+                  <td><span data-r="attr-one-region-jump-14">+0.08</span></td>
+                  <th scope="row" data-r-skip>30</th>
+                  <td><span data-r="attr-one-region-jump-30">+1.04</span></td>
+                  <th scope="row" data-r-skip>46</th>
+                  <td><span data-r="attr-one-region-jump-46">+4.29</span></td>
+                  <th scope="row" data-r-skip>62</th>
+                  <td><span data-r="attr-one-region-jump-62">+8.95</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>15</th>
+                  <td><span data-r="attr-one-region-jump-15">+0.12</span></td>
+                  <th scope="row" data-r-skip>31</th>
+                  <td><span data-r="attr-one-region-jump-31">+1.19</span></td>
+                  <th scope="row" data-r-skip>47</th>
+                  <td><span data-r="attr-one-region-jump-47">+4.73</span></td>
+                  <th scope="row" data-r-skip>63</th>
+                  <td><span data-r="attr-one-region-jump-63">+9.03</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>16</th>
+                  <td><span data-r="attr-one-region-jump-16">+0.14</span></td>
+                  <th scope="row" data-r-skip>32</th>
+                  <td><span data-r="attr-one-region-jump-32">+1.21</span></td>
+                  <th scope="row" data-r-skip>48</th>
+                  <td><span data-r="attr-one-region-jump-48">+4.78</span></td>
+                  <th scope="row" data-r-skip>64</th>
+                  <td><span data-r="attr-one-region-jump-64">+10.39</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" colspan="3" data-r-skip>Mean of the 64 jumps (the credit)</th>
+                  <td><span data-r="attr-one-region-mean-jump">2.63</span></td>
+                  <th scope="row" colspan="3" data-r-skip>Orders with a jump above 1</th>
+                  <td><span data-r="attr-one-region-orders-above-one">36 of 64</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <p>
+          The idea is the
+          <span class="term"
+            >Shapley value<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-shapley"
+              aria-label="What is Shapley value?"
+            >
+              ?</button
+            ><span id="term-shapley" class="term-def" role="tooltip"
+              ><strong>Shapley value</strong>: a way to share a total among players: average what each player
+              adds over many random orders of arrival.</span
+            ></span
+          >, from game theory, made popular for model explanations by
+          <a href="https://arxiv.org/abs/1705.07874">Lundberg and Lee</a>: share a total among players by
+          averaging what each one adds over orders of arrival. Here the regions are the players. What I
+          compute is a sampled estimate, with one table as the reference. A different table gives a different
+          map, and the next section checks how different.
+        </p>
+        <p class="note">
+          <strong>How this could be wrong.</strong> A half-switched object is a scene no scanner made, and as
+          with the edits of <span data-r-skip>part 3</span> the network may react to its oddness rather than
+          to the region. A different cut into regions would give different credits, and I studied one
+          direction, table to chair.
+        </p>
+      </section>
+
+      <section id="checks" class="section page-width post" aria-labelledby="checks-title">
+        <h2 id="checks-title">4 · Three checks</h2>
+        <p>
+          <a href="https://arxiv.org/abs/1810.03292">Adebayo and colleagues</a> showed that some popular maps
+          hardly change when the network's weights are scrambled: a map can look right and mean nothing. So
+          before I look at a map, I ask it three questions.
+        </p>
+        <ul>
+          <li>
+            <strong>Does it add up?</strong> The credits of the
+            <span data-r="attr-region-swap-regions">32</span> regions should add up to the change of the chair
+            score. The largest gap, as a share of the change, is
+            <span data-r="attr-region-swap-completeness">4.6e-8</span>,
+            <span data-r="attr-region-swap-completeness-copy-1">4.2e-8</span> and
+            <span data-r="attr-region-swap-completeness-copy-2">5.2e-8</span> in the three runs. That holds by
+            construction, so this check tests my code, not the idea.
+          </li>
+          <li>
+            <strong>Is it stable?</strong> Make five maps of one chair, each from a different starting table.
+            They should agree on which regions matter. I measure agreement as a rank correlation:
+            <span data-r-skip>1</span> means the same order of regions, <span data-r-skip>0</span> means
+            unrelated orders. The median over <span data-r-skip>20</span> chairs is
+            <span data-r="attr-region-swap-stability">0.56</span>,
+            <span data-r="attr-region-swap-stability-copy-1">0.52</span> and
+            <span data-r="attr-region-swap-stability-copy-2">0.60</span>: moderate agreement. Chairs at
+            <span data-r-skip>0.5</span> or more (a line I drew, not a law):
+            <span data-r="attr-region-swap-chairs-above-half">18 of 20</span>,
+            <span data-r="attr-region-swap-chairs-above-half-copy-1">13 of 20</span> and
+            <span data-r="attr-region-swap-chairs-above-half-copy-2">18 of 20</span>. The second run is the
+            weaker one. The region with the most credit is the same for at least <span data-r-skip>3</span> of
+            the <span data-r-skip>5</span> tables in
+            <span data-r="attr-region-swap-top-region-agrees">60 %</span>,
+            <span data-r="attr-region-swap-top-region-agrees-copy-1">60 %</span> and
+            <span data-r="attr-region-swap-top-region-agrees-copy-2">40 %</span> of chairs. As a control, two
+            halves of the <span data-r-skip>64</span> orders for the same chair and table agree at
+            <span data-r="attr-region-swap-order-split-half">0.88</span>,
+            <span data-r="attr-region-swap-order-split-half-copy-1">0.91</span> and
+            <span data-r="attr-region-swap-order-split-half-copy-2">0.89</span>, so the disagreement between
+            tables is not sampling noise. The gradient method along the same path scored
+            <span data-r="attr-gradient-path-stability">0.48</span>, with
+            <span data-r="attr-gradient-path-chairs-above-half">9 of 20</span> chairs at
+            <span data-r-skip>0.5</span> or more, on the first run only. I did not test the difference from
+            <span data-r-skip>0.56</span>.
+          </li>
+          <li>
+            <strong>Does it predict?</strong> Build the map of a chair from four of its five tables, and keep
+            the fifth for the test. Start from the chair and switch regions back to that table's points one at
+            a time, in the map's order, and watch the chair score. Do the same in random order. This is a
+            <span class="term"
+              >removal curve<button
+                class="term-mark"
+                type="button"
+                aria-describedby="term-removal-curve"
+                aria-label="What is removal curve?"
+              >
+                ?</button
+              ><span id="term-removal-curve" class="term-def" role="tooltip"
+                ><strong>removal curve</strong>: the class score plotted against the number of regions
+                removed, one region at a time.</span
+              ></span
+            >, as in <a href="https://arxiv.org/abs/1806.07421">Petsiuk and colleagues</a>. In the map's order
+            the score falls faster than in random order for
+            <span data-r="attr-deletion-beats-random">100 %</span> of the
+            <span data-r-skip>100</span> chair-table pairs in every run. For the typical pair it is halfway to
+            the table's score after <span data-r="attr-deletion-halve-map-order-every-step">8</span>,
+            <span data-r="attr-deletion-halve-map-order-every-step-copy-1">8</span> and
+            <span data-r="attr-deletion-halve-map-order-every-step-copy-2">7</span> regions, against
+            <span data-r="attr-deletion-halve-random-order-every-step">18</span> in random order. Adding
+            regions the same way raises it faster in <span data-r="attr-insertion-beats-random">99 %</span>,
+            <span data-r="attr-insertion-beats-random-copy-1">100 %</span> and
+            <span data-r="attr-insertion-beats-random-copy-2">100 %</span> of the pairs. Part of this is size:
+            credit follows region size (section <span data-r-skip>5</span>), and a random order does not put
+            large regions first.
+          </li>
+        </ul>
+        <figure class="post-figure figure-narrow">
+          <img
+            src="../../assets/img/blog/point-cloud-classifier-part-4/removal-curves.svg"
+            width="380"
+            height="760"
+            alt="Three panels, one per training run, of the mean chair score as a share of its starting value against the number of regions removed. In the map's order the score falls to zero after about 12 regions; in random order after about 24. The score is halfway to the table's after 8, 8 and 7 regions in the map's order and 18 in random order in every run."
+          />
+          <figcaption>
+            Removal curves for the three training runs: the solid line removes regions in the map's order, the
+            dashed line in random order. Up: the chair score as a share of its value on the whole chair; it
+            goes below zero when the score itself turns negative. Each point is the mean of
+            <span data-r-skip>100</span> chair-table pairs.
+          </figcaption>
+        </figure>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-scroll">
+            <table class="data-table">
+              <caption>
+                Mean chair score as a share of its starting value, by number of regions removed
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Regions removed</th>
+                  <th scope="col">Map order, first run</th>
+                  <th scope="col">Map order, second run</th>
+                  <th scope="col">Map order, third run</th>
+                  <th scope="col">Random order, first run</th>
+                  <th scope="col">Random order, second run</th>
+                  <th scope="col">Random order, third run</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" data-r-skip>0</th>
+                  <td><span data-r="attr-removal-curve-map-order-k00">100 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k00-copy-1">100 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k00-copy-2">100 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k00">100 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k00-copy-1">100 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k00-copy-2">100 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>1</th>
+                  <td><span data-r="attr-removal-curve-map-order-k01">95 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k01-copy-1">94 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k01-copy-2">94 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k01">100 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k01-copy-1">99 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k01-copy-2">99 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>2</th>
+                  <td><span data-r="attr-removal-curve-map-order-k02">90 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k02-copy-1">88 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k02-copy-2">88 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k02">99 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k02-copy-1">98 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k02-copy-2">98 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>3</th>
+                  <td><span data-r="attr-removal-curve-map-order-k03">83 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k03-copy-1">81 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k03-copy-2">79 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k03">98 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k03-copy-1">97 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k03-copy-2">97 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>4</th>
+                  <td><span data-r="attr-removal-curve-map-order-k04">72 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k04-copy-1">74 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k04-copy-2">66 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k04">98 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k04-copy-1">96 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k04-copy-2">96 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>5</th>
+                  <td><span data-r="attr-removal-curve-map-order-k05">63 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k05-copy-1">65 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k05-copy-2">55 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k05">97 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k05-copy-1">95 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k05-copy-2">95 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>6</th>
+                  <td><span data-r="attr-removal-curve-map-order-k06">53 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k06-copy-1">53 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k06-copy-2">44 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k06">96 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k06-copy-1">94 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k06-copy-2">94 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>7</th>
+                  <td><span data-r="attr-removal-curve-map-order-k07">40 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k07-copy-1">43 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k07-copy-2">34 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k07">95 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k07-copy-1">92 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k07-copy-2">92 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>8</th>
+                  <td><span data-r="attr-removal-curve-map-order-k08">30 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k08-copy-1">34 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k08-copy-2">26 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k08">94 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k08-copy-1">90 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k08-copy-2">89 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>9</th>
+                  <td><span data-r="attr-removal-curve-map-order-k09">21 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k09-copy-1">26 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k09-copy-2">20 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k09">91 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k09-copy-1">88 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k09-copy-2">86 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>10</th>
+                  <td><span data-r="attr-removal-curve-map-order-k10">15 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k10-copy-1">18 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k10-copy-2">14 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k10">90 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k10-copy-1">86 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k10-copy-2">84 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>11</th>
+                  <td><span data-r="attr-removal-curve-map-order-k11">6 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k11-copy-1">13 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k11-copy-2">7 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k11">87 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k11-copy-1">83 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k11-copy-2">80 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>12</th>
+                  <td><span data-r="attr-removal-curve-map-order-k12">1 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k12-copy-1">9 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k12-copy-2">1 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k12">84 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k12-copy-1">79 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k12-copy-2">76 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>13</th>
+                  <td><span data-r="attr-removal-curve-map-order-k13">−4 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k13-copy-1">6 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k13-copy-2">−4 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k13">78 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k13-copy-1">73 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k13-copy-2">70 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>14</th>
+                  <td><span data-r="attr-removal-curve-map-order-k14">−9 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k14-copy-1">4 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k14-copy-2">−8 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k14">74 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k14-copy-1">67 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k14-copy-2">65 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>15</th>
+                  <td><span data-r="attr-removal-curve-map-order-k15">−12 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k15-copy-1">1 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k15-copy-2">−11 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k15">66 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k15-copy-1">60 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k15-copy-2">58 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>16</th>
+                  <td><span data-r="attr-removal-curve-map-order-k16">−15 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k16-copy-1">−3 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k16-copy-2">−13 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k16">57 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k16-copy-1">54 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k16-copy-2">50 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>17</th>
+                  <td><span data-r="attr-removal-curve-map-order-k17">−17 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k17-copy-1">−5 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k17-copy-2">−15 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k17">47 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k17-copy-1">47 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k17-copy-2">43 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>18</th>
+                  <td><span data-r="attr-removal-curve-map-order-k18">−19 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k18-copy-1">−7 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k18-copy-2">−16 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k18">36 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k18-copy-1">39 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k18-copy-2">33 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>19</th>
+                  <td><span data-r="attr-removal-curve-map-order-k19">−19 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k19-copy-1">−9 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k19-copy-2">−17 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k19">28 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k19-copy-1">31 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k19-copy-2">22 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>20</th>
+                  <td><span data-r="attr-removal-curve-map-order-k20">−20 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k20-copy-1">−10 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k20-copy-2">−18 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k20">19 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k20-copy-1">25 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k20-copy-2">14 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>21</th>
+                  <td><span data-r="attr-removal-curve-map-order-k21">−20 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k21-copy-1">−11 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k21-copy-2">−19 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k21">9 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k21-copy-1">17 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k21-copy-2">5 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>22</th>
+                  <td><span data-r="attr-removal-curve-map-order-k22">−21 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k22-copy-1">−12 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k22-copy-2">−19 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k22">3 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k22-copy-1">12 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k22-copy-2">0 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>23</th>
+                  <td><span data-r="attr-removal-curve-map-order-k23">−21 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k23-copy-1">−13 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k23-copy-2">−19 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k23">−2 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k23-copy-1">7 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k23-copy-2">−5 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>24</th>
+                  <td><span data-r="attr-removal-curve-map-order-k24">−20 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k24-copy-1">−13 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k24-copy-2">−20 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k24">−7 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k24-copy-1">1 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k24-copy-2">−9 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>25</th>
+                  <td><span data-r="attr-removal-curve-map-order-k25">−21 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k25-copy-1">−14 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k25-copy-2">−20 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k25">−11 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k25-copy-1">−3 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k25-copy-2">−13 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>26</th>
+                  <td><span data-r="attr-removal-curve-map-order-k26">−21 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k26-copy-1">−14 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k26-copy-2">−20 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k26">−14 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k26-copy-1">−5 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k26-copy-2">−15 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>27</th>
+                  <td><span data-r="attr-removal-curve-map-order-k27">−22 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k27-copy-1">−15 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k27-copy-2">−21 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k27">−17 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k27-copy-1">−8 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k27-copy-2">−17 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>28</th>
+                  <td><span data-r="attr-removal-curve-map-order-k28">−22 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k28-copy-1">−15 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k28-copy-2">−21 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k28">−18 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k28-copy-1">−11 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k28-copy-2">−18 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>29</th>
+                  <td><span data-r="attr-removal-curve-map-order-k29">−22 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k29-copy-1">−16 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k29-copy-2">−21 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k29">−20 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k29-copy-1">−13 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k29-copy-2">−20 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>30</th>
+                  <td><span data-r="attr-removal-curve-map-order-k30">−23 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k30-copy-1">−16 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k30-copy-2">−22 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k30">−22 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k30-copy-1">−16 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k30-copy-2">−21 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>31</th>
+                  <td><span data-r="attr-removal-curve-map-order-k31">−23 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k31-copy-1">−17 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k31-copy-2">−22 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k31">−23 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k31-copy-1">−17 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k31-copy-2">−22 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>32</th>
+                  <td><span data-r="attr-removal-curve-map-order-k32">−23 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k32-copy-1">−19 %</span></td>
+                  <td><span data-r="attr-removal-curve-map-order-k32-copy-2">−22 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k32">−23 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k32-copy-1">−19 %</span></td>
+                  <td><span data-r="attr-removal-curve-random-order-k32-copy-2">−22 %</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <div class="table-scroll">
+          <table class="data-table">
+            <caption>
+              Each method against the three checks
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Method</th>
+                <th scope="col">Adds up (largest gap)</th>
+                <th scope="col">Stable (rank correlation)</th>
+                <th scope="col">Predicts (better than random)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Region swap, three runs</th>
+                <td>
+                  <span data-r="attr-region-swap-completeness">4.6e-8</span>,
+                  <span data-r="attr-region-swap-completeness-copy-1">4.2e-8</span>,
+                  <span data-r="attr-region-swap-completeness-copy-2">5.2e-8</span>
+                </td>
+                <td>
+                  <span data-r="attr-region-swap-stability">0.56</span>,
+                  <span data-r="attr-region-swap-stability-copy-1">0.52</span>,
+                  <span data-r="attr-region-swap-stability-copy-2">0.60</span>
+                </td>
+                <td>
+                  <span data-r="attr-deletion-beats-random">100 %</span>,
+                  <span data-r="attr-deletion-beats-random-copy-1">100 %</span>,
+                  <span data-r="attr-deletion-beats-random-copy-2">100 %</span> of pairs
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Gradient method along the same path, first run</th>
+                <td>
+                  <span data-r="attr-gradient-path-completeness-median">0.17 %</span> for the typical pair,
+                  <span data-r="attr-gradient-path-completeness-worst">1.0 %</span> at worst
+                </td>
+                <td><span data-r="attr-gradient-path-stability">0.48</span></td>
+                <td>not measured</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Adding up is not a contest: the region swap adds up by construction.</p>
+        <p class="note">
+          <strong>How this could be wrong.</strong> The third check removes regions by the same kind of edit
+          that built the map, so the map may be rewarded for knowing the edit, not the network. The gradient
+          method's empty cells mean I did not measure them, not that it failed.
+        </p>
+      </section>
+
+      <section id="result" class="section page-width post" aria-labelledby="result-title">
+        <h2 id="result-title">5 · What the checked map says, and where it stops</h2>
+        <p>
+          With a map that has been through the checks, I can ask what it says about chairs. I cut each chair
+          into zones: the lowest, middle and upper third of its height, each split into an inner part (nearer
+          the vertical axis than half the object's largest radius) and an outer part, plus the surroundings. A
+          zone's share of the credit, divided by its share of the points, is above
+          <span data-r-skip>1</span> when it gets more than its fair share. A region that spans two zones
+          gives each a share in proportion to its points.
+        </p>
+        <!-- scans:begin. Part 4's only real ScanObjectNN scans: two chairs, each credited, as orbitable
+             viewers with still twins; bundles in bundles/objects/ and stills in stills/objects/, each
+             folder under the dataset's terms (see its NOTICE.md). -->
+        <p>
+          Two real chairs show what such a map looks like. They are the two of the twenty whose maps agreed
+          best across the five starting tables in the first training run, so they are the clearest cases, not
+          typical ones. They are scans from ScanObjectNN, shown under the
+          <a href="https://hkust-vgd.github.io/scanobjectnn/">dataset's</a> terms of use: see the note below
+          the viewers.
+        </p>
+        <p><strong>Drag either chair to turn both.</strong></p>
+        <div class="sketch-grid scan-grid">
+          <figure class="post-figure">
+            <pc-view
+              yaw="36.5"
+              tilt="24.4"
+              src="bundles/objects/map-1.pcv"
+              group="maps"
+              channel="credit"
+              label="A scanned chair as points, coloured by the credit of each region for the chair score"
+              ><img
+                src="stills/objects/map-1.webp"
+                width="600"
+                height="450"
+                alt="A scanned chair as points, coloured by the credit of each region for the chair score."
+            /></pc-view>
+            <figcaption data-r-skip>
+              <strong>Chair 1.</strong>
+              <small
+                >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
+                terms of use; credit computed by the author.</small
+              >
+            </figcaption>
+          </figure>
+          <figure class="post-figure">
+            <pc-view
+              yaw="36.5"
+              tilt="24.4"
+              src="bundles/objects/map-2.pcv"
+              group="maps"
+              channel="credit"
+              label="A second scanned chair as points, coloured by the credit of each region for the chair score"
+              ><img
+                src="stills/objects/map-2.webp"
+                width="600"
+                height="450"
+                alt="A second scanned chair as points, coloured by the credit of each region for the chair score."
+            /></pc-view>
+            <figcaption data-r-skip>
+              <strong>Chair 2.</strong>
+              <small
+                >Scan from <a href="https://hkust-vgd.github.io/scanobjectnn/">ScanObjectNN</a>, under its
+                terms of use; credit computed by the author.</small
+              >
+            </figcaption>
+          </figure>
+        </div>
+        <p>
+          How to read the colours: each chair is cut into <span data-r-skip>32</span> regions, and every point
+          takes the colour of its region's credit. Orange means the region adds to the chair score, and the
+          stronger the orange, the more it adds. Grey means the region adds about nothing. Blue would mean the
+          region counts against the chair; the few regions that do are so weak that they look grey. Each chair
+          has its own scale: its strongest region is the strongest orange, so compare where the colour sits
+          within one chair, not how strong it looks across the two.
+        </p>
+        <p class="note">
+          The scans are renders of ScanObjectNN objects, shown under the dataset's terms of use
+          (non-commercial research and education); no licence of the portfolio covers them. To work with the
+          scans themselves, fill in the dataset's agreement form from
+          <a href="https://hkust-vgd.github.io/scanobjectnn/">its page</a>.
+        </p>
+        <!-- scans:end -->
+
+        <p>
+          The upper outer part, where a chair's backrest sits, gets
+          <span data-r="attr-chair-upper-outer-enrichment">1.65×</span>,
+          <span data-r="attr-chair-upper-outer-enrichment-copy-1">1.71×</span> and
+          <span data-r="attr-chair-upper-outer-enrichment-copy-2">1.83×</span> its share, and more than its
+          share for <span data-r="attr-chair-upper-outer-chairs">17 of 20</span>,
+          <span data-r="attr-chair-upper-outer-chairs-copy-1">18 of 20</span> and
+          <span data-r="attr-chair-upper-outer-chairs-copy-2">19 of 20</span> chairs. The surroundings get
+          <span data-r="attr-chair-surroundings-enrichment">0.55×</span>,
+          <span data-r="attr-chair-surroundings-enrichment-copy-1">0.61×</span> and
+          <span data-r="attr-chair-surroundings-enrichment-copy-2">0.40×</span> their share, and no chair of
+          <span data-r-skip>19</span> gives them more than its share in any run. So for telling this chair
+          from a table, the surroundings get less credit per point than the chair. That does not contradict
+          <span data-r-skip>part 3</span>: the swap replaces a table's surroundings by the chair's, so it
+          measures only how much the chair's surroundings differ from a table's.
+        </p>
+        <figure class="post-figure figure-narrow">
+          <img
+            src="../../assets/img/blog/point-cloud-classifier-part-4/credit-by-zone.svg"
+            width="380"
+            height="413"
+            alt="For each zone of a chair, its credit share divided by its point share in three training runs, against 1, its fair share. Upper outer, middle inner and upper inner are above 1 in every run; lowest outer and surroundings are below 1 in every run; middle outer and lowest inner change side."
+          />
+          <figcaption>
+            Credit share divided by point share, by zone, median over chairs. A zone sits in the first group
+            whose rule it meets: above <span data-r-skip>1</span> in every run, below
+            <span data-r-skip>1</span> in every run, or neither. The rule is a sorting rule, not a test.
+          </figcaption>
+        </figure>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-scroll">
+            <table class="data-table">
+              <caption>
+                Credit share divided by point share, by zone of the chair
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Zone</th>
+                  <th scope="col">Credit ÷ points, first run</th>
+                  <th scope="col">second run</th>
+                  <th scope="col">third run</th>
+                  <th scope="col" data-r-skip>Chairs above 1, first run</th>
+                  <th scope="col">second run</th>
+                  <th scope="col">third run</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">upper outer</th>
+                  <td><span data-r="attr-chair-upper-outer-enrichment">1.65×</span></td>
+                  <td><span data-r="attr-chair-upper-outer-enrichment-copy-1">1.71×</span></td>
+                  <td><span data-r="attr-chair-upper-outer-enrichment-copy-2">1.83×</span></td>
+                  <td><span data-r="attr-chair-upper-outer-chairs">17 of 20</span></td>
+                  <td><span data-r="attr-chair-upper-outer-chairs-copy-1">18 of 20</span></td>
+                  <td><span data-r="attr-chair-upper-outer-chairs-copy-2">19 of 20</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">upper inner</th>
+                  <td><span data-r="attr-chair-zone-upper-centre-enrichment">1.81×</span></td>
+                  <td><span data-r="attr-chair-zone-upper-centre-enrichment-copy-1">1.15×</span></td>
+                  <td><span data-r="attr-chair-zone-upper-centre-enrichment-copy-2">1.45×</span></td>
+                  <td><span data-r="attr-chair-zone-upper-centre-chairs">10 of 11</span></td>
+                  <td><span data-r="attr-chair-zone-upper-centre-chairs-copy-1">7 of 11</span></td>
+                  <td><span data-r="attr-chair-zone-upper-centre-chairs-copy-2">8 of 11</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">middle inner</th>
+                  <td><span data-r="attr-chair-zone-middle-centre-enrichment">1.22×</span></td>
+                  <td><span data-r="attr-chair-zone-middle-centre-enrichment-copy-1">1.47×</span></td>
+                  <td><span data-r="attr-chair-zone-middle-centre-enrichment-copy-2">1.31×</span></td>
+                  <td><span data-r="attr-chair-zone-middle-centre-chairs">12 of 18</span></td>
+                  <td><span data-r="attr-chair-zone-middle-centre-chairs-copy-1">15 of 18</span></td>
+                  <td><span data-r="attr-chair-zone-middle-centre-chairs-copy-2">14 of 18</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">middle outer</th>
+                  <td><span data-r="attr-chair-zone-middle-outer-enrichment">0.96×</span></td>
+                  <td><span data-r="attr-chair-zone-middle-outer-enrichment-copy-1">1.02×</span></td>
+                  <td><span data-r="attr-chair-zone-middle-outer-enrichment-copy-2">1.03×</span></td>
+                  <td><span data-r="attr-chair-zone-middle-outer-chairs">7 of 20</span></td>
+                  <td><span data-r="attr-chair-zone-middle-outer-chairs-copy-1">11 of 20</span></td>
+                  <td><span data-r="attr-chair-zone-middle-outer-chairs-copy-2">11 of 20</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">lowest inner</th>
+                  <td><span data-r="attr-chair-zone-base-centre-enrichment">1.57×</span></td>
+                  <td><span data-r="attr-chair-zone-base-centre-enrichment-copy-1">0.70×</span></td>
+                  <td><span data-r="attr-chair-zone-base-centre-enrichment-copy-2">0.90×</span></td>
+                  <td><span data-r="attr-chair-zone-base-centre-chairs">9 of 10</span></td>
+                  <td><span data-r="attr-chair-zone-base-centre-chairs-copy-1">4 of 10</span></td>
+                  <td><span data-r="attr-chair-zone-base-centre-chairs-copy-2">4 of 10</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">lowest outer</th>
+                  <td><span data-r="attr-chair-zone-base-outer-enrichment">0.89×</span></td>
+                  <td><span data-r="attr-chair-zone-base-outer-enrichment-copy-1">0.51×</span></td>
+                  <td><span data-r="attr-chair-zone-base-outer-enrichment-copy-2">0.68×</span></td>
+                  <td><span data-r="attr-chair-zone-base-outer-chairs">7 of 20</span></td>
+                  <td><span data-r="attr-chair-zone-base-outer-chairs-copy-1">4 of 20</span></td>
+                  <td><span data-r="attr-chair-zone-base-outer-chairs-copy-2">3 of 20</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">surroundings</th>
+                  <td><span data-r="attr-chair-surroundings-enrichment">0.55×</span></td>
+                  <td><span data-r="attr-chair-surroundings-enrichment-copy-1">0.61×</span></td>
+                  <td><span data-r="attr-chair-surroundings-enrichment-copy-2">0.40×</span></td>
+                  <td><span data-r="attr-chair-surroundings-chairs-above-one">0 of 19</span></td>
+                  <td><span data-r="attr-chair-surroundings-chairs-above-one-copy-1">0 of 19</span></td>
+                  <td><span data-r="attr-chair-surroundings-chairs-above-one-copy-2">0 of 19</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <p>
+          One training run can mislead. In the first run the lowest inner zone, under the seat, got
+          <span data-r="attr-chair-zone-base-centre-enrichment">1.57×</span> its share, for
+          <span data-r="attr-chair-zone-base-centre-chairs">9 of 10</span> chairs. The other two runs give
+          <span data-r="attr-chair-zone-base-centre-enrichment-copy-1">0.70×</span> and
+          <span data-r="attr-chair-zone-base-centre-enrichment-copy-2">0.90×</span>. Trained once, I would
+          have reported a finding that does not hold.
+        </p>
+        <p>Now where the map stops. Three limits hold on all three runs.</p>
+        <ul>
+          <li>
+            <strong>No single region decides.</strong> Change only the region with the most credit, and the
+            chair score drops by <span data-r="attr-top-region-morph-drop">0.06</span>,
+            <span data-r="attr-top-region-morph-drop-copy-1">0.32</span> and
+            <span data-r="attr-top-region-morph-drop-copy-2">0.24</span> in the typical chair, where its
+            credit says <span data-r="attr-top-region-credit">1.79</span>,
+            <span data-r="attr-top-region-credit-copy-1">1.43</span> and
+            <span data-r="attr-top-region-credit-copy-2">1.50</span>. A credit is an average over orders. In
+            many of them few chair regions are in place yet, and one more makes a big jump. On the finished
+            chair the other regions still say chair, so removing one changes little. The evidence is spread
+            out and it overlaps.
+          </li>
+          <li>
+            <strong>Credit follows size.</strong> The rank correlation between a region's credit and its
+            number of points is <span data-r="attr-region-credit-vs-size">0.63</span>,
+            <span data-r="attr-region-credit-vs-size-copy-1">0.58</span> and
+            <span data-r="attr-region-credit-vs-size-copy-2">0.59</span>. Part of any map is region size.
+          </li>
+          <li>
+            <strong>Credit predicts one region's effect unevenly.</strong> A rank correlation over
+            <span data-r-skip>60</span> cases (the top region, the weakest and one random region of each
+            chair) between a region's credit and the drop when it alone is changed is
+            <span data-r="attr-top-region-credit-vs-drop">0.42</span>,
+            <span data-r="attr-top-region-credit-vs-drop-copy-1">0.70</span> and
+            <span data-r="attr-top-region-credit-vs-drop-copy-2">0.82</span>: it varies a lot.
+          </li>
+        </ul>
+        <p>
+          Two findings come from the first run only. Of <span data-r-skip>7</span> class pairs,
+          <span data-r="attr-class-pairs-unstable">3 of 7</span> gave unstable region maps: desk to table
+          (<span data-r="attr-pair-stability-desk-to-table">0.45</span>), table to desk (<span
+            data-r="attr-pair-stability-table-to-desk"
+            >0.47</span
+          >) and bin to box (<span data-r="attr-pair-stability-bin-to-box">0.47</span>). And for desk against
+          table, the band at middle height gets
+          <span data-r="attr-desk-table-mid-height-enrichment">2.0–2.1×</span> its share.
+        </p>
+        <p>
+          So the map says where the evidence is, on average over many half-built scenes. It does not say how
+          the network uses it. That needs experiments inside the network.
+        </p>
+        <p class="note">
+          <strong>How this could be wrong.</strong> The zones are medians over chairs of one dataset, and a
+          zone with under <span data-r-skip>2 %</span> of a chair's points is skipped for that chair, so the
+          number of chairs differs. And the map describes what happens when regions are switched, which may
+          differ from how the network reads a real scan.
+        </p>
+      </section>
+
+      <section id="limits" class="section page-width post" aria-labelledby="limits-title">
+        <h2 id="limits-title">6 · What this part does not show</h2>
+        <ul>
+          <li>
+            <strong>Few objects.</strong> <span data-r-skip>20</span> chairs and
+            <span data-r-skip>5</span> starting tables. The chairs are ones the first run gets right and whose
+            empty input it calls a table. No run misreads any of them on the real input (<span
+              data-r="attr-region-swap-chairs-misread"
+              >0 of 20</span
+            >), so I never studied a chair the network gets wrong.
+          </li>
+          <li>
+            <strong>Three runs, but not for everything.</strong> The region-swap numbers come from all three
+            training runs. The comparison with the gradient method, the class pairs and the desk-against-table
+            band come from the first run only.
+          </li>
+          <li>
+            <strong>No retraining.</strong> Every check edits the input of a trained network. A map says what
+            this network does.
+          </li>
+          <li>
+            <strong>Regions belong to one object.</strong> Region <span data-r-skip>7</span> of one chair is
+            not region <span data-r-skip>7</span> of another, so I compare zones across chairs.
+          </li>
+          <li>
+            <strong>One class pair in depth.</strong> Table to chair. The other pairs got only a stability
+            check, and three of seven failed it.
+          </li>
+        </ul>
+        <p>If a later part contradicts a sentence here, the later part wins, and this page will say so.</p>
+        <h3 id="carry-over">What carries over to your own model</h3>
+        <p>Four habits from this page are worth keeping:</p>
+        <ul>
+          <li>Before trusting a starting input, ask the model what it thinks that input is.</li>
+          <li>Make a map add up.</li>
+          <li>Draw it from several starting points, and report how well they agree.</li>
+          <li>Test it by removal against random order.</li>
+        </ul>
+      </section>
+
+      <section id="next" class="section page-width post" aria-labelledby="next-title">
+        <h2 id="next-title">Next: what each layer does</h2>
+        <p>
+          A map says where the evidence is. It does not say how the network uses it. For that I have to look
+          inside, layer by layer. <span data-r-skip>Part 5</span> does that. It is not published yet.
+        </p>
+      </section>
+
+      <section id="glossary" class="section page-width post" aria-labelledby="glossary-title">
+        <h2 id="glossary-title">Glossary</h2>
+        <dl data-r-skip>
+          <dt>heatmap</dt>
+          <dd>A picture that colours each part of the input by the credit it gets for one class score.</dd>
+          <dt>Integrated Gradients</dt>
+          <dd>
+            A method that walks from an empty input to the real one. For each number of the input it averages
+            how the class score responds along the way, times how far that number moves.
+          </dd>
+          <dt>empty input</dt>
+          <dd>
+            The starting input that stands for "nothing", the point the method walks away from (the usual name
+            is baseline).
+          </dd>
+          <dt>class score</dt>
+          <dd>
+            The network's number for one class, before it is turned into a share. The largest score names the
+            answer.
+          </dd>
+          <dt>credit</dt>
+          <dd>The part of a class score that a method gives to one piece of the input, such as a cell.</dd>
+          <dt>region</dt>
+          <dd>One of 32 pieces of a scan, object or surroundings, grouped around 32 well-spread centres.</dd>
+          <dt>Shapley value</dt>
+          <dd>
+            A way to share a total among players: average what each player adds over many random orders of
+            arrival.
+          </dd>
+          <dt>removal curve</dt>
+          <dd>The class score plotted against the number of regions removed, one region at a time.</dd>
+          <dt>layout</dt>
+          <dd>
+            The set of grid cells that hold at least one point of the scan. It holds the object, its
+            surroundings and the size of the scan.
+          </dd>
+        </dl>
+      </section>
+
+      <section id="references" class="section page-width post" aria-labelledby="references-title">
+        <h2 id="references-title">References</h2>
+        <ul class="references" data-r-skip>
+          <li>
+            Integrated Gradients: M. Sundararajan, A. Taly and Q. Yan,
+            <a href="https://arxiv.org/abs/1703.01365">Axiomatic Attribution for Deep Networks</a>, ICML 2017.
+          </li>
+          <li>
+            Shapley values for model explanations: S. M. Lundberg and S.-I. Lee,
+            <a href="https://arxiv.org/abs/1705.07874">A Unified Approach to Interpreting Model Predictions</a
+            >, NeurIPS 2017.
+          </li>
+          <li>
+            Sanity checks for maps: J. Adebayo, J. Gilmer, M. Muelly, I. Goodfellow, M. Hardt and B. Kim,
+            <a href="https://arxiv.org/abs/1810.03292">Sanity Checks for Saliency Maps</a>, NeurIPS 2018.
+          </li>
+          <li>
+            Removal and insertion curves: V. Petsiuk, A. Das and K. Saenko,
+            <a href="https://arxiv.org/abs/1806.07421"
+              >RISE: Randomized Input Sampling for Explanation of Black-box Models</a
+            >, BMVC 2018.
+          </li>
+        </ul>
+        <p>
+          Apart from the two scanned chairs, every shape on this page is made up: the chair, the table, the
+          floor and the wall were drawn by code. The figures hold counts, medians and means only, never a
+          point of a scan: what the empty input is called, the share of each class score left to hand out, the
+          jumps of one region, the removal curves and the credit of each zone of a chair.
+        </p>
+        <p class="post-meta" data-r-skip>First version, December 2026.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="page-width">
+        <p>
+          <a href="https://github.com/mmarsot">GitHub</a> ·
+          <a href="https://scholar.google.com/citations?user=PIYIsuUAAAAJ">Google Scholar</a> ·
+          <a href="https://www.linkedin.com/in/mathieu-marsot-469069206/">LinkedIn</a>
+        </p>
+        <p>A static site with no tracking and no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

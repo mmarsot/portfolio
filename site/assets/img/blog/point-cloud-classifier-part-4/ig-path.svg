@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 326" width="380" height="326" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+<title>Integrated Gradients walks from the empty input to the real input</title>
+<desc>A path of small steps from the empty input to the real input. Along it the class score rises. At each step the method notes how the class score responds. The credits of all the steps add up to the difference between the class score of the real input and that of the empty input.</desc>
+<style>@media (prefers-color-scheme: dark) {[fill="#ffffff"]{fill:#152424}[stroke="#ffffff"]{stroke:#152424}[fill="#1f2a2a"]{fill:#eef3ef}[stroke="#1f2a2a"]{stroke:#eef3ef}[fill="#566262"]{fill:#a9bab6}[stroke="#566262"]{stroke:#a9bab6}[fill="#e2d9ca"]{fill:#2b4040}[stroke="#e2d9ca"]{stroke:#2b4040}[fill="#f3eee5"]{fill:#1c2f2f}[stroke="#f3eee5"]{stroke:#1c2f2f}[fill="#d6cfc3"]{fill:#5f7473}[stroke="#d6cfc3"]{stroke:#5f7473}[fill="#b8ad9c"]{fill:#8a8174}[stroke="#b8ad9c"]{stroke:#8a8174}[fill="#9aa5a3"]{fill:#6f7f7c}[stroke="#9aa5a3"]{stroke:#6f7f7c}[fill="#eef7f5"]{fill:#143b37}[stroke="#eef7f5"]{stroke:#143b37}[fill="#d7efe9"]{fill:#1a4540}[stroke="#d7efe9"]{stroke:#1a4540}[fill="#fbe3d6"]{fill:#3d2216}[stroke="#fbe3d6"]{stroke:#3d2216}[fill="#00897b"]{fill:#2bb3a3}[stroke="#00897b"]{stroke:#2bb3a3}[fill="#d9622b"]{fill:#f0855a}[stroke="#d9622b"]{stroke:#f0855a}[fill="#6a4ce2"]{fill:#a594f2}[stroke="#6a4ce2"]{stroke:#a594f2}[fill="#c0392b"]{fill:#ef6b5e}[stroke="#c0392b"]{stroke:#ef6b5e}}</style>
+<rect width="380" height="326" fill="#ffffff"/>
+<text x="16" y="22" font-size="14" fill="#566262">One method, in one picture</text>
+<text x="16" y="48" font-size="13" fill="#566262">class score</text>
+<line x1="44" y1="204" x2="328" y2="204" stroke="#566262" stroke-dasharray="3 4"/>
+<line x1="296" y1="84" x2="328" y2="84" stroke="#566262" stroke-dasharray="3 4"/>
+<path d="M322 84 H328 V204 H322" fill="none" stroke="#00897b" stroke-width="2.5"/>
+<text x="336" y="140" font-size="13" fill="#00897b" font-weight="700">score</text>
+<text x="336" y="156" font-size="13" fill="#00897b" font-weight="700">gain</text>
+<line x1="44" y1="262" x2="296" y2="262" stroke="#566262" stroke-width="1.5"/>
+<line x1="44" y1="204" x2="44" y2="262" stroke="#e2d9ca" stroke-dasharray="2 3"/>
+<line x1="44" y1="256" x2="44" y2="268" stroke="#566262" stroke-width="1.5"/>
+<line x1="86" y1="195.1" x2="86" y2="262" stroke="#e2d9ca" stroke-dasharray="2 3"/>
+<line x1="86" y1="256" x2="86" y2="268" stroke="#566262" stroke-width="1.5"/>
+<line x1="128" y1="172.9" x2="128" y2="262" stroke="#e2d9ca" stroke-dasharray="2 3"/>
+<line x1="128" y1="256" x2="128" y2="268" stroke="#566262" stroke-width="1.5"/>
+<line x1="170" y1="144" x2="170" y2="262" stroke="#e2d9ca" stroke-dasharray="2 3"/>
+<line x1="170" y1="256" x2="170" y2="268" stroke="#566262" stroke-width="1.5"/>
+<line x1="212" y1="115.1" x2="212" y2="262" stroke="#e2d9ca" stroke-dasharray="2 3"/>
+<line x1="212" y1="256" x2="212" y2="268" stroke="#566262" stroke-width="1.5"/>
+<line x1="254" y1="92.9" x2="254" y2="262" stroke="#e2d9ca" stroke-dasharray="2 3"/>
+<line x1="254" y1="256" x2="254" y2="268" stroke="#566262" stroke-width="1.5"/>
+<line x1="296" y1="84" x2="296" y2="262" stroke="#e2d9ca" stroke-dasharray="2 3"/>
+<line x1="296" y1="256" x2="296" y2="268" stroke="#566262" stroke-width="1.5"/>
+<path d="M44.0 204.0 L50.3 203.8 L56.6 203.1 L62.9 202.1 L69.2 200.6 L75.5 198.8 L81.8 196.7 L88.1 194.3 L94.4 191.5 L100.7 188.5 L107.0 185.3 L113.3 181.8 L119.6 178.1 L125.9 174.2 L132.2 170.2 L138.5 166.0 L144.8 161.8 L151.1 157.4 L157.4 153.0 L163.7 148.5 L170.0 144.0 L176.3 139.5 L182.6 135.0 L188.9 130.6 L195.2 126.2 L201.5 122.0 L207.8 117.8 L214.1 113.8 L220.4 109.9 L226.7 106.2 L233.0 102.8 L239.3 99.5 L245.6 96.5 L251.9 93.7 L258.2 91.3 L264.5 89.2 L270.8 87.4 L277.1 85.9 L283.4 84.9 L289.7 84.2 L296.0 84.0" fill="none" stroke="#1f2a2a" stroke-width="2.5"/>
+<circle cx="44" cy="204" r="4.5" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="86" cy="195.1" r="4.5" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="128" cy="172.9" r="4.5" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="170" cy="144" r="4.5" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="212" cy="115.1" r="4.5" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="254" cy="92.9" r="4.5" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="296" cy="84" r="4.5" fill="#ffffff" stroke="#1f2a2a" stroke-width="2"/>
+<circle cx="44" cy="262" r="6.5" fill="#ffffff" stroke="#1f2a2a" stroke-width="2.5"/>
+<circle cx="296" cy="262" r="6.5" fill="#1f2a2a" stroke="#1f2a2a" stroke-width="2.5"/>
+<text x="44" y="290" font-size="13" fill="#1f2a2a" font-weight="700" text-anchor="start">empty input</text>
+<text x="310" y="290" font-size="13" fill="#1f2a2a" font-weight="700" text-anchor="end">real input</text>
+<text x="170" y="310" font-size="13" fill="#566262" text-anchor="middle">small steps along the path</text>
+<text x="300" y="228" font-size="13" fill="#1f2a2a" text-anchor="end" stroke="#ffffff" stroke-width="4" paint-order="stroke">the credits of all the</text>
+<text x="300" y="244" font-size="13" fill="#1f2a2a" text-anchor="end" stroke="#ffffff" stroke-width="4" paint-order="stroke">steps add up to this gain</text>
+</svg>

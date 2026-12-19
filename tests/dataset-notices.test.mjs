@@ -11,6 +11,12 @@ import { listSiteFiles, siteRoot } from "./site-files.mjs";
 
 const DATASET_PAGE = "https://hkust-vgd.github.io/scanobjectnn/";
 
+/** The only folders allowed to serve points of real scans. */
+const SCAN_FOLDERS = [
+  "blog/point-cloud-classifier-part-2/bundles/objects",
+  "blog/point-cloud-classifier-part-4/bundles/objects",
+];
+
 /** A folder's notice opens with this title when its shapes are drawn by code, from no dataset. */
 const MADE_UP_TITLE = /^# Made-up shapes: not from any dataset\n/;
 
@@ -52,9 +58,9 @@ describe("dataset notices", () => {
   test("a folder of made-up shapes says that none of its points is a scan", () => {
     // A reader who finds point bundles without the dataset's terms beside them can tell why:
     // the folder's notice states that the shapes are drawn by code and come from no dataset.
-    // Only the first post that shows real scans may serve them, so any other folder must say this.
+    // Only the posts that show real scans may serve them (SCAN_FOLDERS), so any other folder must say this.
     for (const folder of bundleFolders()) {
-      if (folder === "blog/point-cloud-classifier-part-2/bundles/objects") continue;
+      if (SCAN_FOLDERS.includes(folder)) continue;
       const notice = noticeOf(folder);
       assert.match(
         notice,
@@ -63,6 +69,11 @@ describe("dataset notices", () => {
       );
       assert.match(notice, /No file\s+here holds a point of a scanned object/, folder);
     }
+  });
+
+  test("real scans are served only from the listed folders, each with the dataset's notice", () => {
+    // Real points sit only where a post shows them on purpose; adding a folder means editing this list.
+    assert.deepEqual(scanFolders(), [...SCAN_FOLDERS].sort());
   });
 
   test("the repository's README points to each folder's notice", () => {

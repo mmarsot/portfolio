@@ -2,7 +2,7 @@
  * Builds the figures of the blog posts "Explaining a 3D point-cloud classifier"
  * from committed inputs only: for part 1, the explorer's synthetic bundles and
  * the numbers in pointcloud-xai-results.json; for part 2, its published layer
- * bundle, part-2-edge-cases.json and part-2-checks.json; for part 3, part-3-inputs.json and part-3-inputs-scenes.json. Run `node tools/blog-figures/build.mjs`
+ * bundle, part-2-edge-cases.json and part-2-checks.json; for part 3, part-3-inputs.json and part-3-inputs-scenes.json; for part 4, part-4-inputs.json and part-4-inputs-swap.json. Run `node tools/blog-figures/build.mjs`
  * after changing any of them; the tests fail when a served figure differs from this output.
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -14,15 +14,22 @@ import { classChart } from "./class-chart.mjs";
 import { confusionMatrixFigure } from "./confusion-matrix.mjs";
 import { damageFigure } from "./damage.mjs";
 import { directionsWorthFigure } from "./directions-worth.mjs";
+import { emptyInputAnswersFigure } from "./empty-input-answers.mjs";
+import { emptyInputRightFigure } from "./empty-input-right.mjs";
 import { edgeMapsFigure, edgeVotesFigure } from "./edge-cases.mjs";
 import { errorOverlapFigure } from "./error-overlap.mjs";
 import { hardPartsFigure } from "./hard-parts.mjs";
+import { creditByZoneFigure } from "./credit-by-zone.mjs";
+import { igPathFigure } from "./ig-path.mjs";
 import { modelDiagram } from "./model.mjs";
 import { problemFigure } from "./problem.mjs";
 import { reliabilityFigure } from "./reliability.mjs";
 import { resizeSketch } from "./resize-sketch.mjs";
+import { oneRegionOrdersFigure } from "./one-region-orders.mjs";
+import { removalCurvesFigure } from "./removal-curves.mjs";
 import { pairsChart, scoresChart, splitChart } from "./results-charts.mjs";
 import { rowsChart } from "./rows-chart.mjs";
+import { scoreLeftFigure } from "./score-left.mjs";
 import { setSizesFigure } from "./set-sizes.mjs";
 import { orderingSketch, poolingSketch, voxelSketch } from "./sketches.mjs";
 import { surroundingsFigure } from "./surroundings.mjs";
@@ -100,6 +107,10 @@ export function buildPart2Figures() {
   };
 }
 
+/** Part 4 and its figures; they come from part-4-inputs.json alone (and one diagram that draws no data). */
+export const POST_4 = "blog/point-cloud-classifier-part-4";
+export const FIGURES_4 = "assets/img/blog/point-cloud-classifier-part-4";
+
 /** @returns {Record<string, string>} every part-3 figure's file name and SVG text. */
 export function buildPart3Figures() {
   // Two files, so that neither grows past the repo's length limit: edits to the rows, then edits to the scene.
@@ -118,11 +129,32 @@ export function buildPart3Figures() {
   };
 }
 
+/** @returns {Record<string, string>} every part-4 figure's file name and SVG text. */
+export function buildPart4Figures() {
+  // Two files, so that neither grows past the repo's length limit: the empty input, then the region swap.
+  const inputs = Object.assign(
+    {},
+    ...["part-4-inputs.json", "part-4-inputs-swap.json"].map((name) =>
+      JSON.parse(readFileSync(path.join(here, name), "utf8")),
+    ),
+  );
+  return {
+    "ig-path.svg": igPathFigure(),
+    "empty-input-answers.svg": emptyInputAnswersFigure(inputs),
+    "empty-input-right.svg": emptyInputRightFigure(inputs),
+    "score-left.svg": scoreLeftFigure(inputs),
+    "one-region-orders.svg": oneRegionOrdersFigure(inputs),
+    "removal-curves.svg": removalCurvesFigure(inputs),
+    "credit-by-zone.svg": creditByZoneFigure(inputs),
+  };
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const [folder, figures] of [
     [FIGURES, buildFigures()],
     [FIGURES_2, buildPart2Figures()],
     [FIGURES_3, buildPart3Figures()],
+    [FIGURES_4, buildPart4Figures()],
   ]) {
     for (const [name, svg] of Object.entries(figures)) {
       writeFileSync(path.join(siteRoot, folder, name), svg);
