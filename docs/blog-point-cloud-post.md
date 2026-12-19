@@ -21,7 +21,7 @@ through the layers. Later parts add attributions.
 | Old explorer URL | `site/blog/point-cloud-classifier-part-1/explorer/index.html`  | Written by hand: sends old links to the post                                      |
 | Explorer viewer  | `site/assets/js/pointcloud-explorer/viewer.js`                 | Built output copied from the pointcloud-xai project                               |
 | Explorer objects | `site/blog/point-cloud-classifier-part-1/bundles/...`          | Generated synthetic objects, copied with the viewer                               |
-| Part 2           | `site/blog/point-cloud-classifier-part-2/index.html`           | Written by hand; every number carries `data-r`                                    |
+| Part 2           | `site/blog/point-cloud-classifier-part-2/index.html`           | Written by hand; registry-backed numbers carry `data-r`                           |
 | Object viewers   | `site/assets/js/pc-view/*`, `.../part-2/bundles/objects/*.pcv` | `<pc-view>` of twelve chosen objects (see below)                                  |
 | Layer viewer     | `site/assets/js/pointcloud-layers/layers.js`                   | Built output copied from the pointcloud-xai project                               |
 | Layer maps       | `site/blog/point-cloud-classifier-part-2/bundles/layers/...`   | Exported from the study's runs, see below                                         |
@@ -91,8 +91,8 @@ object and its class. They are the only real points the site serves. The tests f
 are more than twelve, if a bundle is not named like a render, if a viewer lacks its still twin or
 credit, if a bundle is too large, or if any page links the dataset's form.
 
-Every number of part 2 is a registry entry: it is written as
-`<span data-r="id">text</span>`, checked by `registry/check_page.py` outside this repo.
+In part 2 a registry-backed number is written as `<span data-r="id">text</span>`, checked by
+`registry/check_page.py` outside this repo; the others are marked `data-r-skip`.
 
 ## Refreshing the explorer
 

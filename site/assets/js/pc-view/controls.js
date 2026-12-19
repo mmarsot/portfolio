@@ -3,9 +3,10 @@
  *
  * The post is long and is read by scrolling, so no gesture that scrolls the
  * page is ever taken: the stage has `touch-action: pan-y` (pc-view.css), so a
- * vertical finger drag scrolls the page and only a horizontal one turns the
- * object; two fingers tilt (move together) and zoom (pinch). A plain mouse
- * wheel scrolls the page; only ctrl+wheel (also a trackpad pinch) zooms.
+ * vertical finger swipe scrolls the page and a sideways one turns the object;
+ * a two-finger pinch zooms. Tilt needs a mouse drag or the up and down arrow
+ * keys. A plain mouse wheel scrolls the page; only ctrl+wheel (also a trackpad
+ * pinch) zooms.
  */
 
 export const KEY_STEPS = { yaw: 10, tilt: 8, zoom: 1.2 };

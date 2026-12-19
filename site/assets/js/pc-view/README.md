@@ -46,11 +46,11 @@ page's linked-group store.
 
 ## Input, and why a phone can always scroll
 
-The stage has `touch-action: pan-y`: a vertical swipe scrolls the post, a
-sideways one turns the object, two fingers tilt (move together) and zoom
-(pinch). A plain mouse wheel scrolls the page; only ctrl+wheel (also a trackpad
-pinch) zooms. The mouse drags to turn and tilt. When the stage has focus: arrow
-keys turn and tilt, `+`/`-` zoom, `0` or `Home` reset; other keys stay with the
+The stage has `touch-action: pan-y`: a vertical swipe scrolls the post, one
+finger swiped sideways turns the object and a pinch zooms; tilt needs a mouse
+drag or the keyboard (up and down arrow keys). A plain mouse wheel scrolls the
+page; only ctrl+wheel (also a trackpad pinch) zooms. The mouse drags to turn
+and tilt. When the stage has focus: arrow keys turn and tilt, `+`/`-` zoom, `0` or `Home` reset; other keys stay with the
 page. The `+`, `−` and reset buttons are real buttons. The hint ("Drag to
 turn", "Swipe sideways to turn" on touch screens) goes at the first interaction.
 

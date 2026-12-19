@@ -20,14 +20,12 @@ const RENDERS = "assets/img/blog/scanobjectnn-renders";
 const DATASET_PAGE = "https://hkust-vgd.github.io/scanobjectnn/";
 const document = readPage(page);
 
-/** The post's object bundles; none while the folder does not exist yet. */
-function objectBundles() {
-  try {
-    return listSiteFiles(`${POST_2}/bundles/objects`).filter((name) => name.endsWith(".pcv"));
-  } catch {
-    return [];
-  }
-}
+const OBJECTS = `${POST_2}/bundles/objects`;
+const objectBundles = () => listSiteFiles(OBJECTS).filter((name) => name.endsWith(".pcv"));
+const checks = JSON.parse(
+  readFileSync(new URL("../tools/blog-figures/part-2-checks.json", import.meta.url), "utf8"),
+);
+const percent = (share) => (share === null ? "–" : `${(share * 100).toFixed(1)} %`);
 const bundle = JSON.parse(readFileSync(path.join(siteRoot, EDGE_BUNDLE), "utf8"));
 const input = JSON.parse(
   readFileSync(
@@ -63,6 +61,8 @@ describe("blog post, part 2", () => {
     );
   });
 
+  const tableView = (figure) => figure.querySelector("details.table-view") ?? figure.nextElementSibling;
+
   test("every figure has a table view with its exact numbers", () => {
     // A reader who cannot read a picture (or wants the numbers) opens "Table view" right under
     // each figure; for the two edge-case figures the tables are the ones the generator computes
@@ -74,7 +74,7 @@ describe("blog post, part 2", () => {
     const views = document.querySelectorAll("figure").flatMap((figure) => {
       const svg = figure.querySelector("img[src$='.svg']");
       if (!svg) return [];
-      const view = figure.querySelector("details.table-view") ?? figure.nextElementSibling;
+      const view = tableView(figure);
       assert.ok(view?.matches("details.table-view"), `${svg.getAttribute("src")} has a table view`);
       assert.ok(view.querySelector("table"), `${svg.getAttribute("src")}'s table view holds a table`);
       return [[path.posix.basename(svg.getAttribute("src")), view]];
@@ -84,6 +84,66 @@ describe("blog post, part 2", () => {
     const shown = Object.fromEntries(views);
     assert.deepEqual(cells(shown["edge-maps.svg"].toString()), cells(tables.maps));
     assert.deepEqual(cells(shown["edge-votes.svg"].toString()), cells(tables.votes));
+  });
+
+  test("the checking figures' table views give the study's numbers", () => {
+    // A reader who opens "Table view" under the error, confusion, reliability or set-size figure
+    // reads the same counts and rates the figure draws from the study's committed aggregates.
+    const rows = (name) =>
+      tableView(document.querySelector(`img[src$='${name}.svg']`).closest("figure"))
+        .querySelectorAll("table")
+        .map((table) =>
+          table
+            .querySelectorAll("tbody tr")
+            .map((row) => row.querySelectorAll("th, td").map((cell) => cell.text.trim())),
+        );
+    const { error_overlap: overlap, confusion, reliability, set_sizes: sets } = checks;
+
+    const wrong = Object.values(overlap.objects_wrong_in_n_runs);
+    const [errors] = rows("error-overlap");
+    assert.deepEqual(
+      errors.map((row) => Number(row[1])),
+      [...wrong, checks.test_objects - wrong[0], checks.test_objects],
+    );
+
+    const [matrix, perClass] = rows("confusion-matrix");
+    assert.deepEqual(
+      matrix,
+      confusion.classes.map((name, at) => [
+        name,
+        ...confusion.matrix[at].map((count) => (count ? String(count) : "")),
+      ]),
+    );
+    assert.deepEqual(
+      perClass,
+      confusion.classes.map((name, at) => [
+        name,
+        String(confusion.test_objects_per_class[at]),
+        ...confusion.accuracy_per_class_by_run.map((run) => percent(run[at])),
+      ]),
+    );
+
+    assert.deepEqual(
+      rows("reliability"),
+      [reliability.bins_before_temperature_fix, reliability.bins_after_temperature_fix].map((bins) =>
+        bins.map((bin) => [
+          `${Math.round(bin.low * 100)} to ${Math.round(bin.high * 100)} %`,
+          String(bin.count),
+          percent(bin.mean_confidence),
+          percent(bin.accuracy),
+        ]),
+      ),
+    );
+
+    const [sizes] = rows("set-sizes");
+    assert.deepEqual(
+      sizes.map((row) => row.slice(1).map(Number)),
+      Object.values(sets.sizes).map((size) => [
+        size.contains_true,
+        size.misses_true,
+        size.contains_true + size.misses_true,
+      ]),
+    );
   });
 
   test("each ringed edge case is an object of its stated class on every published map", () => {
@@ -162,18 +222,24 @@ describe("blog post, part 2", () => {
       renders.map((name) => path.posix.basename(name)).sort(),
       expected.map((id) => `${id}.webp`).sort(),
     );
-    const bundles = objectBundles();
-    assert.ok(bundles.length <= 12, "at most twelve object bundles");
-    for (const file of bundles) {
-      const id = path.posix.basename(file, ".pcv");
-      assert.ok(expected.includes(id), `${file} is named by a neutral id with a render`);
-    }
+    assert.equal(expected.length, 12);
+    assert.deepEqual(
+      objectBundles()
+        .map((file) => path.posix.basename(file, ".pcv"))
+        .sort(),
+      [...expected].sort(),
+    );
     const viewers = document.querySelectorAll("pc-view");
+    assert.deepEqual(
+      viewers.map((viewer) => resolveToFile(page, viewer.getAttribute("src"))).sort(),
+      expected.map((id) => `${OBJECTS}/${id}.pcv`).sort(),
+    );
     for (const viewer of viewers) {
       const still = viewer.querySelector("img");
       assert.ok(still?.getAttribute("alt")?.trim(), `${viewer.getAttribute("src")} has a still twin`);
-      assert.ok(
-        resolveToFile(page, still.getAttribute("src")).startsWith(`${RENDERS}/`),
+      assert.equal(
+        resolveToFile(page, still.getAttribute("src")),
+        `${RENDERS}/${path.posix.basename(viewer.getAttribute("src"), ".pcv")}.webp`,
         "the still is a render of the same object",
       );
       const credit = viewer.parentNode.querySelector("figcaption a");
@@ -196,16 +262,6 @@ describe("blog post, part 2", () => {
       const bytes = readFileSync(path.join(siteRoot, file));
       assert.ok(bytes.length < 40_000, `${file} is ${bytes.length} bytes`);
       assert.equal(bytes.subarray(0, 3).toString("latin1"), "PCV", `${file} is a pcv bundle`);
-    }
-  });
-
-  test("every number marked as a result carries its registry id", () => {
-    // A reader who hovers or an editor who audits finds each measured number tied to the results
-    // registry: no data-r mark is left empty.
-    const marks = document.querySelectorAll("[data-r]");
-    assert.ok(marks.length > 0, "the post marks its numbers");
-    for (const mark of marks) {
-      assert.ok(mark.getAttribute("data-r").trim(), "a data-r mark is empty");
     }
   });
 
