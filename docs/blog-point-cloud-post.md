@@ -72,7 +72,10 @@ Real ScanObjectNN objects appear as twelve renders, each also an orbitable viewe
 part 2's four edge cases beside its nearest validation object of its own class and of the class
 it is taken for. The renders live in `site/assets/img/blog/scanobjectnn-renders/`, whose
 `NOTICE.md` quotes the dataset's terms of use and says no licence of this repository covers
-them; the repository's `README.md` points to it. On the page they sit between the `scans:begin`
+them; the repository's `README.md` points to it. The twelve point bundles the viewers load
+live in `site/blog/point-cloud-classifier-part-2/bundles/objects/`, with their own `NOTICE.md`
+in the same terms; `tests/dataset-notices.test.mjs` fails if any `.pcv` bundle under `site/`
+sits in a folder without such a notice. On the page they sit between the `scans:begin`
 and `scans:end` comments, after a pointer to the dataset's terms. Each is a `<pc-view>` (see
 `site/assets/js/pc-view/README.md`) whose still twin is the render, in a figure whose caption
 credits ScanObjectNN with a link to the dataset's page, never to its form or its files. The

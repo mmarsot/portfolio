@@ -49,7 +49,10 @@ and how to add a project page.
 
 ## Third-party material
 
-The renders in `site/assets/img/blog/scanobjectnn-renders/` are derived from
-the ScanObjectNN dataset. They remain subject to that dataset's terms of use and
-are not covered by any licence of this repository: see that folder's
-[NOTICE.md](site/assets/img/blog/scanobjectnn-renders/NOTICE.md).
+The renders in `site/assets/img/blog/scanobjectnn-renders/` and the point
+bundles in `site/blog/point-cloud-classifier-part-2/bundles/objects/` are
+derived from the ScanObjectNN dataset. They remain subject to that dataset's
+terms of use and are not covered by any licence of this repository: see each
+folder's NOTICE.md,
+[for the renders](site/assets/img/blog/scanobjectnn-renders/NOTICE.md) and
+[for the point bundles](site/blog/point-cloud-classifier-part-2/bundles/objects/NOTICE.md).
