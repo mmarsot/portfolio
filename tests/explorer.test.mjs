@@ -55,10 +55,15 @@ describe("pipeline explorer", () => {
 
   test("the post runs the viewer from the site and offers only the published bundles", () => {
     // The post's step script loads the built viewer from the site, and the object menu lists
-    // exactly the bundle files served.
+    // exactly the bundle files served. (The opening chair's viewer and scan are the only other
+    // scripts, both from the site.)
     const document = readPage(explorerPage);
     const scripts = document.querySelectorAll("script").map((script) => script.getAttribute("src"));
-    assert.deepEqual(scripts, ["../../assets/js/pipeline-steps.js"]);
+    assert.deepEqual(scripts, [
+      "../../assets/js/pipeline-steps.js",
+      "../../assets/js/pc-view/pc-view.js",
+      "../../assets/js/opening-scan.js",
+    ]);
     const viewerPath = document.getElementById("pipeline").getAttribute("data-viewer");
     assert.equal(viewerPath, "../../assets/js/pointcloud-explorer/viewer.js");
     const { bundles } = JSON.parse(read(`${bundleFolder}/index.json`));

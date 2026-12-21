@@ -106,11 +106,10 @@ describe("blog post, part 3", () => {
     assert.ok(compared > 0, "no marked number was compared with an input");
   });
 
-  test("the post links parts 1 and 2 and no part that is not published", () => {
+  test("the post links part 1 and no part that is not published", () => {
     // A reader can go back to the earlier parts; nothing leads to a page that does not exist yet.
     const links = document.querySelectorAll("a[href]").map((link) => link.getAttribute("href"));
     assert.ok(links.some((href) => href.startsWith("../point-cloud-classifier-part-1/")));
-    assert.ok(links.some((href) => href.startsWith("../point-cloud-classifier-part-2/")));
     assert.equal(links.filter((href) => /part-[8-9]/.test(href)).length, 0);
   });
 });

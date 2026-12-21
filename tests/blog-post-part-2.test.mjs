@@ -2,17 +2,15 @@
  * Checks of the blog post "Explaining a 3D point-cloud classifier, part 2":
  * its edge-case figures are what the figure generator draws from committed
  * inputs, each edge case is a real object of its stated class on the published
- * maps, and real scans appear only as twelve credited objects with still twins.
+ * maps, and real scans appear only as twelve objects with still twins, credited once in the intro.
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
-import { parse } from "node-html-parser";
 import { fileURLToPath } from "node:url";
 import { buildPart2Figures, EDGE_BUNDLE, FIGURES_2, POST_2 } from "../tools/blog-figures/build.mjs";
 import { decodeArray } from "../tools/blog-figures/edge-cases.mjs";
-import { edgeTables } from "../tools/blog-figures/part-2-edge-tables.mjs";
 import { listSiteFiles, readPage, resolveToFile, siteRoot } from "./site-files.mjs";
 
 const page = `${POST_2}/index.html`;
@@ -22,10 +20,6 @@ const document = readPage(page);
 
 const OBJECTS = `${POST_2}/bundles/objects`;
 const objectBundles = () => listSiteFiles(OBJECTS).filter((name) => name.endsWith(".pcv"));
-const checks = JSON.parse(
-  readFileSync(new URL("../tools/blog-figures/part-2-checks.json", import.meta.url), "utf8"),
-);
-const percent = (share) => (share === null ? "–" : `${(share * 100).toFixed(1)} %`);
 const bundle = JSON.parse(readFileSync(path.join(siteRoot, EDGE_BUNDLE), "utf8"));
 const input = JSON.parse(
   readFileSync(
@@ -63,14 +57,9 @@ describe("blog post, part 2", () => {
 
   const tableView = (figure) => figure.querySelector("details.table-view") ?? figure.nextElementSibling;
 
-  test("every figure has a table view with its exact numbers", () => {
+  test("every figure has a table view", () => {
     // A reader who cannot read a picture (or wants the numbers) opens "Table view" right under
-    // each figure; for the two edge-case figures the tables are the ones the generator computes
-    // from the figures' own data, so picture and numbers cannot drift apart.
-    const cells = (html) =>
-      parse(html)
-        .querySelectorAll("td, th")
-        .map((cell) => cell.text.replace(/\s+/g, " ").trim());
+    // each figure; the tests of each figure check its numbers.
     const views = document.querySelectorAll("figure").flatMap((figure) => {
       const svg = figure.querySelector("img[src$='.svg']");
       if (!svg) return [];
@@ -80,70 +69,6 @@ describe("blog post, part 2", () => {
       return [[path.posix.basename(svg.getAttribute("src")), view]];
     });
     assert.equal(views.length, Object.keys(buildPart2Figures()).length);
-    const tables = edgeTables();
-    const shown = Object.fromEntries(views);
-    assert.deepEqual(cells(shown["edge-maps.svg"].toString()), cells(tables.maps));
-    assert.deepEqual(cells(shown["edge-votes.svg"].toString()), cells(tables.votes));
-  });
-
-  test("the checking figures' table views give the study's numbers", () => {
-    // A reader who opens "Table view" under the error, confusion, reliability or set-size figure
-    // reads the same counts and rates the figure draws from the study's committed aggregates.
-    const rows = (name) =>
-      tableView(document.querySelector(`img[src$='${name}.svg']`).closest("figure"))
-        .querySelectorAll("table")
-        .map((table) =>
-          table
-            .querySelectorAll("tbody tr")
-            .map((row) => row.querySelectorAll("th, td").map((cell) => cell.text.trim())),
-        );
-    const { error_overlap: overlap, confusion, reliability, set_sizes: sets } = checks;
-
-    const wrong = Object.values(overlap.objects_wrong_in_n_runs);
-    const [errors] = rows("error-overlap");
-    assert.deepEqual(
-      errors.map((row) => Number(row[1])),
-      [...wrong, checks.test_objects - wrong[0], checks.test_objects],
-    );
-
-    const [matrix, perClass] = rows("confusion-matrix");
-    assert.deepEqual(
-      matrix,
-      confusion.classes.map((name, at) => [
-        name,
-        ...confusion.matrix[at].map((count) => (count ? String(count) : "")),
-      ]),
-    );
-    assert.deepEqual(
-      perClass,
-      confusion.classes.map((name, at) => [
-        name,
-        String(confusion.test_objects_per_class[at]),
-        ...confusion.accuracy_per_class_by_run.map((run) => percent(run[at])),
-      ]),
-    );
-
-    assert.deepEqual(
-      rows("reliability"),
-      [reliability.bins_before_temperature_fix, reliability.bins_after_temperature_fix].map((bins) =>
-        bins.map((bin) => [
-          `${Math.round(bin.low * 100)} to ${Math.round(bin.high * 100)} %`,
-          String(bin.count),
-          percent(bin.mean_confidence),
-          percent(bin.accuracy),
-        ]),
-      ),
-    );
-
-    const [sizes] = rows("set-sizes");
-    assert.deepEqual(
-      sizes.map((row) => row.slice(1).map(Number)),
-      Object.values(sets.sizes).map((size) => [
-        size.contains_true,
-        size.misses_true,
-        size.contains_true + size.misses_true,
-      ]),
-    );
   });
 
   test("each ringed edge case is an object of its stated class on every published map", () => {
@@ -197,7 +122,7 @@ describe("blog post, part 2", () => {
     }
   });
 
-  test("real scans appear only as twelve credited objects, each with a still twin", () => {
+  test("real scans appear only as twelve objects, each with a still twin, credited in the intro", () => {
     // Visitors may turn a few chosen real objects, never download a scan: at most twelve bundles,
     // each named by a neutral id that matches a render, and every viewer keeps its still picture
     // (alt text and a credit linking the dataset's page) for readers without JavaScript.
@@ -229,9 +154,10 @@ describe("blog post, part 2", () => {
         .sort(),
       [...expected].sort(),
     );
+    // The opening figure shows one of these objects again: the set of objects is what is bounded.
     const viewers = document.querySelectorAll("pc-view");
     assert.deepEqual(
-      viewers.map((viewer) => resolveToFile(page, viewer.getAttribute("src"))).sort(),
+      [...new Set(viewers.map((viewer) => resolveToFile(page, viewer.getAttribute("src"))))].sort(),
       expected.map((id) => `${OBJECTS}/${id}.pcv`).sort(),
     );
     for (const viewer of viewers) {
@@ -242,15 +168,33 @@ describe("blog post, part 2", () => {
         `${RENDERS}/${path.posix.basename(viewer.getAttribute("src"), ".pcv")}.webp`,
         "the still is a render of the same object",
       );
-      const credit = viewer.parentNode.querySelector("figcaption a");
-      assert.equal(credit?.getAttribute("href"), DATASET_PAGE, viewer.getAttribute("src"));
+    }
+    // The intro states the scans' source and terms once, for every view; captions carry no credit.
+    assert.ok(
+      document.querySelector(`.hero p.lead a[href="${DATASET_PAGE}"]`),
+      "the intro credits the dataset",
+    );
+    for (const viewer of viewers) {
+      const caption = viewer.closest("figure").querySelector("figcaption");
+      assert.doesNotMatch(
+        caption?.text ?? "",
+        /Scan from/,
+        `${viewer.getAttribute("src")} has no credit line`,
+      );
     }
     const shown = document
       .querySelectorAll("img")
       .filter((img) => resolveToFile(page, img.getAttribute("src")).startsWith(`${RENDERS}/`));
-    assert.deepEqual(shown.map((img) => resolveToFile(page, img.getAttribute("src"))).sort(), renders.sort());
+    assert.deepEqual(
+      [...new Set(shown.map((img) => resolveToFile(page, img.getAttribute("src"))))].sort(),
+      renders.sort(),
+    );
     const html = document.toString();
-    assert.ok(html.indexOf(DATASET_PAGE) < html.indexOf(RENDERS), "the terms come before the first render");
+    const afterOpening = html.indexOf("</figure>", html.indexOf("opening-map-figure"));
+    assert.ok(
+      html.indexOf(DATASET_PAGE, afterOpening) < html.indexOf(RENDERS, afterOpening),
+      "the intro states the terms right after the opening figure, before any other render",
+    );
   });
 
   test("each object bundle holds one chosen object, small and in the viewer's own format", () => {

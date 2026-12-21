@@ -1,0 +1,188 @@
+/*
+ * Part 2's object map (object-map.js), fused with the layer viewer: a themed map painted over the
+ * viewer's own, the panel that says what the lens covers, the picked odd object's 3D scan; and the
+ * colour key of the odd objects' vote figure.
+ */
+
+/* The map's own colours, read by draw.js: a calm ground, a lighter lens, ink for outlines. */
+.object-map {
+  --map-ground: #fbf8f2;
+  --map-lens: #ffffff;
+  --map-ink: #1f2a2a;
+}
+
+@media (prefers-color-scheme: dark) {
+  .object-map {
+    --map-ground: #0b1414;
+    --map-lens: #1d3130;
+    --map-ink: #eef3ef;
+  }
+
+  /*
+   * Part 2's 3D scan figures follow the dark theme too: their legend and channel buttons sit on the
+   * card, which is white for photos. Kept to part 2's page, which alone loads this file.
+   */
+  .post-figure:has(> pc-view) {
+    background: var(--surface);
+  }
+}
+
+/*
+ * Once the object map runs, its canvas covers the viewer's map, which is light in both themes, and
+ * takes the pointer: the lens replaces the viewer's name-on-hover tooltip.
+ */
+.object-map-live .map-view {
+  background: var(--map-ground);
+  border: 1px solid var(--border);
+}
+
+.object-map-live .map-view .tooltip {
+  display: none;
+}
+
+.object-map-canvas {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+}
+
+.object-map-canvas:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* The layer's title and note stay above the painted map, in the theme's text colours. */
+.object-map-live .map-view :is(.view-title, .view-note) {
+  z-index: 1;
+}
+
+.object-map-live .map-view .view-title {
+  color: var(--text);
+}
+
+.object-map-live .map-view .view-note {
+  color: var(--text-muted);
+}
+
+/* The viewer's class buttons match the themed map, instead of the light map they were made for. */
+.object-map-live .classes button {
+  background: var(--map-ground);
+  color: var(--text);
+}
+
+/* What the lens covers, or the picked dot: one sentence that updates as the lens moves. */
+.object-map-panel {
+  min-height: 3.2em;
+  margin: 0.7rem 0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+  background: var(--surface-muted);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+}
+
+.object-map-panel:empty {
+  display: none;
+}
+
+/* The card beside a picked dot: what it is, what the network answers, an odd object's 3D scan. */
+.object-map-card {
+  position: absolute;
+  z-index: 2;
+  width: min(18rem, calc(100% - 16px));
+  padding: 0.5rem 0.65rem 0.6rem;
+  font-size: 0.85rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  animation: object-map-card-open 140ms ease-out;
+}
+
+.object-map-card[hidden] {
+  display: none;
+}
+
+.object-map-card p {
+  margin: 0 0 0.4rem;
+}
+
+/* True label and prediction, as a two-column key and value list; a wrong prediction is marked. */
+.object-map-card dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.1rem 0.75rem;
+  margin: 0 0 0.4rem;
+}
+
+.object-map-card dt {
+  color: var(--text-muted);
+}
+
+.object-map-card dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.object-map-card .object-map-wrong {
+  color: var(--danger);
+}
+
+.object-map-card-title {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.object-map-close {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+.object-map-close:hover,
+.object-map-close:focus-visible {
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.object-map-card p:last-child {
+  margin: 0.35rem 0 0;
+  font-size: 0.8125rem;
+}
+
+/* The card grows out of the dot it names: motion that answers the click, and only that. */
+@keyframes object-map-card-open {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .object-map-card {
+    animation: none;
+  }
+}
+
+/* The case list is for screen readers: sighted readers find the cases ringed on the map. */
+.object-map-cases {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

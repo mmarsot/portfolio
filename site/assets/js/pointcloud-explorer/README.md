@@ -24,3 +24,10 @@ Built output, not source: do not edit these files by hand.
   - `chair.json`: 2078986 bytes; SHA-256 `2217e4ea754a2c26a3d7467f5905d65a5fe2107e089d291f698e4badfed6341a`
   - `mug.json`: 2187299 bytes; SHA-256 `b530ca876c149c4114f68e38e59c139cc6636d8aa8945d41c1dd18ead756ca58`
   - `table.json`: 2029056 bytes; SHA-256 `68fb6670ba142ab8f98b59e8b17864ba39640260cb1ed8c9db4e5203d722152f`
+
+## Pending change for the next rebuild
+
+The post defines "normal" as "the vector orthogonal to the surface at a point: which way that
+bit of surface faces." (reworded in review); the viewer's hidden glossary still says "the
+direction perpendicular to the surface". At the next rebuild, take the post's wording into the
+viewer's glossary, then delete the `REWORDED` entry in `tests/pipeline-steps.test.mjs`.

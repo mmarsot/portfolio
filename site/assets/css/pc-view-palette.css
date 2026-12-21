@@ -6,7 +6,9 @@
  * getComputedStyle, so changing a value here recolours every viewer.
  */
 
-pc-view {
+/* .pcv-palette lends the same colours to a key drawn outside a viewer. */
+pc-view,
+.pcv-palette {
   --pcv-category-1: #0072b2;
   --pcv-category-2: #d55e00;
   --pcv-category-3: #009e73;
@@ -30,7 +32,8 @@ pc-view {
 }
 
 @media (prefers-color-scheme: dark) {
-  pc-view {
+  pc-view,
+  .pcv-palette {
     --pcv-category-1: #56b4e9;
     --pcv-category-2: #ff8f4d;
     --pcv-category-3: #2fc49a;

@@ -7,96 +7,9 @@
  * marks the step on screen with the class "active" on one of its step buttons;
  * this script watches for that and marks the matching note's bar.
  */
-import { captionMarkup, createCaption } from "./pipeline-caption.js";
+import { createCaption } from "./pipeline-caption.js";
+import { viewerMarkup } from "./pipeline-markup.js";
 import { addPlayButton } from "./pipeline-play.js";
-
-/*
- * The viewer's controls. The element ids are the viewer's own: it fills the steps, knobs, texts
- * and stats by id, so they must exist before it runs. They are built here, not written in the
- * page, because without JavaScript they would be dead controls. A control shows only on the
- * steps in its data-steps (numbered from 1); the others the viewer needs keep their defaults.
- */
-const viewerMarkup = `
-<!-- The step row spans both columns, so all nine steps fit on one line. -->
-<p class="step-groups" aria-hidden="true">
-  <span class="step-group-data" data-from="1">Data</span>
-  <span class="step-group-model" data-from="8">Model</span>
-</p>
-<nav id="steps" class="steps" aria-label="Steps"></nav>
-<div class="layout">
-  <section class="view-column" aria-label="3D view">
-    <div class="view" id="view">
-      <div class="view-title" id="title"></div>
-      <div class="view-note" id="note"></div>
-    </div>
-    ${captionMarkup}
-    <!-- The viewer keeps the step in this range; the step row above is the control a reader uses. -->
-    <input id="step" type="range" min="0" max="8" value="0" aria-label="Step" hidden />
-    <!-- The viewer writes a short text per step here; the step notes below say it, so it stays hidden. -->
-    <p id="text" hidden></p>
-    <!-- The viewer writes its glossary here; the post explains those words where they appear. -->
-    <dl id="glossary" hidden></dl>
-  </section>
-  <!-- A group, not a form: the knobs only redraw the view and never submit. -->
-  <div id="knobs" class="knobs" role="group" aria-label="Knobs">
-    <!-- The object is the one control every step shares, so it leads the column. -->
-    <fieldset class="object-choice">
-      <legend>Object</legend>
-      <select id="bundle" aria-label="Object"></select>
-      <details>
-        <summary>or open a bundle file</summary>
-        <input id="file" type="file" accept=".json,application/json" aria-label="Open a bundle file" />
-      </details>
-    </fieldset>
-    <fieldset data-steps="">
-      <legend>Colour by</legend>
-      <select id="colour" aria-label="Colour by"></select>
-    </fieldset>
-    <fieldset data-steps="2">
-      <label><input id="upright-box" type="checkbox" /> Turn upright</label>
-      <!-- The viewer reads this menu; the checkbox above sets it. -->
-      <select id="upright" aria-label="Turn upright" hidden>
-        <option value="stored">no</option>
-        <option value="z_up">yes</option>
-      </select>
-    </fieldset>
-    <fieldset data-steps="4">
-      <legend>Random stretch <small>(training only)</small></legend>
-      <select id="stretch" aria-label="Random stretch"></select>
-    </fieldset>
-    <fieldset data-steps="7">
-      <legend>Voxel size <output id="voxel-value"></output></legend>
-      <input id="voxel" type="range" min="0" max="2" step="1" value="1" aria-label="Voxel size" />
-    </fieldset>
-    <fieldset data-steps="9">
-      <legend>Pooling level <output id="level-value"></output></legend>
-      <input
-        id="level"
-        type="range"
-        min="1"
-        max="4"
-        step="1"
-        value="4"
-        aria-label="Pooling level"
-      />
-    </fieldset>
-    <fieldset data-steps="8">
-      <legend>Show</legend>
-      <label><input id="path" type="checkbox" checked /> the ordering path</label>
-    </fieldset>
-    <fieldset data-steps="">
-      <legend>Show</legend>
-      <label><input id="ghost" type="checkbox" checked /> the previous step in grey</label>
-      <label id="heat-label"
-        ><input id="heat" type="checkbox" /> what changed, as a heatmap
-        <small id="heat-steps"></small
-      ></label>
-    </fieldset>
-    <dl id="stats" class="stats"></dl>
-  </div>
-</div>
-<p id="status" class="status" role="status"></p>
-`;
 
 const root = document.getElementById("pipeline");
 document.getElementById("pipeline-viewer").innerHTML = viewerMarkup;

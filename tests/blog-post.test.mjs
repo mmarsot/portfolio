@@ -64,31 +64,18 @@ describe("blog post, part 1", () => {
     );
   });
 
-  test("each remark mark describes the hidden note right under its paragraph", () => {
-    // A careful reader hovers or focuses the mark to read the note, and a screen reader hears the
-    // note as the mark's description; the note sits right after the paragraph it belongs to.
-    const marks = document.querySelectorAll(".remark-mark");
-    assert.ok(marks.length > 0);
-    for (const mark of marks) {
-      assert.equal(mark.tagName, "BUTTON");
-      const note = document.getElementById(mark.getAttribute("aria-describedby"));
-      assert.ok(note?.classList.contains("remark-note"), mark.getAttribute("aria-describedby"));
-      assert.equal(mark.closest("p").nextElementSibling, note);
-    }
-  });
-
-  test("the scores table shows the recorded results, frozen / fine-tuned in each cell", () => {
-    // A reader comparing the table with the chart above it sees the same numbers, each variant's
-    // frozen score first and its fine-tuned score after the slash, as in part 2, in %, as the caption says.
+  test("the scores table shows OBJ_BG's recorded results, frozen / fine-tuned in each cell", () => {
+    // A reader sees the study's one dataset version, its frozen score first and its fine-tuned
+    // score after the slash, as in part 2, in %, as the caption says.
     const rows = document
       .querySelectorAll("#scores-table tbody tr")
       .map((row) => row.querySelectorAll("th, td").map((cell) => cell.text.trim().replace(/\s+/g, " ")));
     const pair = (tuned, frozen, format) => `${format(frozen)} / ${format(tuned)}`;
     const score = (value) => value.toFixed(1);
-    const expected = results.scores.map((tuned, i) => {
-      const frozen = results.frozenScores[i];
+    const studied = (run) => run.variant === "OBJ_BG";
+    const expected = results.scores.filter(studied).map((tuned) => {
+      const frozen = results.frozenScores.find(studied);
       return [
-        tuned.variant,
         pair(tuned.epoch, frozen.epoch, String),
         ...["valAcc", "valMacc", "testAcc", "testMacc"].map((key) => pair(tuned[key], frozen[key], score)),
       ];
@@ -101,8 +88,9 @@ describe("blog post, part 1", () => {
   });
 
   test("the three-seed table and its summary show the recorded runs", () => {
-    // A reader sees the three trainings of one recipe as recorded, and the sentence under the
-    // table repeats part 2's count of mistakes shared by all three, so the two parts agree.
+    // A reader sees the three trainings of one recipe as recorded: the sentence under the table
+    // gives their shared score, and the overlap figure's caption gives the mistakes they share,
+    // the counts part 2 relies on, so the two parts agree.
     const rows = document
       .querySelectorAll("#seeds-table tbody tr")
       .map((row) => row.querySelectorAll("th, td").map((cell) => cell.text.trim().replace(" %", "")));
@@ -123,17 +111,21 @@ describe("blog post, part 1", () => {
     for (const run of results.seedRuns)
       assert.equal(run.testObjects - run.testRight, overlap.mistakes_per_run);
     assert.match(summary, new RegExp(`${first.testRight} of the ${first.testObjects} test objects`));
-    assert.match(
-      summary,
-      new RegExp(`${overlap.mistakes_per_run} wrong objects, only ${wrongEverywhere} are wrong in all three`),
-    );
-    assert.match(summary, new RegExp(`${wrongSomewhere} objects are wrong in at least one`));
+    // The overlap itself is told by the figure under the summary, in its caption.
+    const caption = document
+      .querySelector('img[src$="error-overlap.svg"]')
+      .closest("figure")
+      .querySelector("figcaption")
+      .text.replace(/\s+/g, " ");
+    assert.match(caption, new RegExp(`each get ${overlap.mistakes_per_run} of the ${first.testObjects}`));
+    assert.match(caption, new RegExp(`only ${wrongEverywhere} objects are wrong in all three`));
+    assert.match(caption, new RegExp(`the ${wrongSomewhere} objects that at least one`));
   });
 
   test("the explained model's mistakes are told from its recorded results", () => {
-    // The section that names the model the series explains describes that model, OBJ_BG: its
-    // most confused pairs and weakest classes as recorded, and the hardest variant's cross-check.
-    const section = document.getElementById("explained-model-title").parentNode;
+    // The results describe the model the series explains, fine-tuned on OBJ_BG: its most
+    // confused pairs and weakest classes as recorded.
+    const section = document.getElementById("mistakes").parentNode;
     const prose = section.text.replace(/\s+/g, " ");
     const { mistakes } = results;
     const shown = mistakes.pairs.reduce((sum, pair) => sum + pair.mistakes, 0);
@@ -145,12 +137,93 @@ describe("blog post, part 1", () => {
       new RegExp(`Box is the weakest class: ${weakest.accuracy} % of its ${weakest.testObjects} test`),
     );
     for (const cls of next) assert.match(prose, new RegExp(`${cls.name} \\(${cls.accuracy} %\\)`, "i"));
-    const check = mistakes.hardestVariantCheck;
-    assert.match(
-      prose,
-      new RegExp(`with ${check.topPairMistakes} mistakes over ${check.testCopies.toLocaleString("en")}`),
+  });
+
+  test("the intro outlines all seven parts, each by its own title, linked in order", () => {
+    // A reader sees the whole series up front and can jump to any part; the outline uses each
+    // part's own title, so it cannot drift from the parts.
+    const items = document.querySelectorAll(".series-outline li");
+    assert.equal(items.length, 7);
+    items.forEach((item, at) => {
+      const part = at + 1;
+      const pagePath = `blog/point-cloud-classifier-part-${part}/index.html`;
+      const title = readPage(pagePath).querySelector("h1").text.replace(/\s+/g, " ").trim();
+      const name = title.slice(title.toLowerCase().indexOf(`part ${part}: `) + `part ${part}: `.length);
+      const link = item.querySelector("a");
+      if (part === 1) assert.equal(link, null, "part 1 is this page");
+      else assert.equal(link.getAttribute("href"), `../point-cloud-classifier-part-${part}/`);
+      const shown = (link ?? item.querySelector("strong")).text.trim();
+      assert.equal(shown.toLowerCase(), name.toLowerCase(), `part ${part}`);
+    });
+    assert.ok(
+      document.querySelectorAll(".hero ul.tags li").length >= 5,
+      "keywords say what the series covers",
     );
-    assert.match(prose, new RegExp(`with ${check.weakestAccuracy} % right`));
+  });
+
+  test("each section leads with its point and folds the detail until a reader opens it", () => {
+    // A reader gets the takeaway and the figures first; the method behind them waits in closed
+    // "More: …" folds that say what they hold, so the first read stays short.
+    const folds = document.querySelectorAll("details.more");
+    assert.ok(folds.length >= 3, "the model and results sections fold their detail");
+    for (const fold of folds) {
+      assert.ok(!fold.hasAttribute("open"), "closed at first");
+      assert.match(fold.querySelector("summary").text.trim(), /^More: \S/);
+      assert.ok(fold.querySelector("p, ul"), "it holds the detail");
+      const section = fold.closest("section");
+      const lead = section.querySelectorAll("p").find((paragraph) => !paragraph.closest("details"));
+      assert.ok(lead, `${section.id} keeps its point in view`);
+    }
+  });
+
+  test("the post studies OBJ_BG only and names the other versions only with the dataset", () => {
+    // A reader meets the three versions of the dataset once, where the data is presented, and
+    // every result after that is on OBJ_BG.
+    const after = document.querySelectorAll("#model, #processing, #training, #results, #next");
+    assert.equal(after.length, 5);
+    for (const section of after) assert.doesNotMatch(section.text, /OBJ_ONLY|PB_T50_RS/, section.id);
+    assert.match(document.getElementById("data").text, /we keep only OBJ_BG/);
+  });
+
+  const tableRows = (name) =>
+    document
+      .querySelector(`img[src$='${name}.svg']`)
+      .closest("figure")
+      .nextElementSibling.querySelectorAll("table")
+      .map((table) =>
+        table
+          .querySelectorAll("tbody tr")
+          .map((row) => row.querySelectorAll("th, td").map((cell) => cell.text.trim())),
+      );
+
+  test("the mistake figures' table views give the three runs' recorded numbers", () => {
+    // A reader who opens "Table view" under the error-overlap or confusion-matrix figure reads the
+    // counts and rates those figures draw from the study's committed aggregates.
+    const { error_overlap: overlap, confusion } = partTwo;
+    const percent = (share) => (share === null ? "–" : `${(share * 100).toFixed(1)} %`);
+    const wrong = Object.values(overlap.objects_wrong_in_n_runs);
+    const [errors] = tableRows("error-overlap");
+    assert.deepEqual(
+      errors.map((row) => Number(row[1])),
+      [...wrong, partTwo.test_objects - wrong[0], partTwo.test_objects],
+    );
+
+    const [matrix, perClass] = tableRows("confusion-matrix");
+    assert.deepEqual(
+      matrix,
+      confusion.classes.map((name, at) => [
+        name,
+        ...confusion.matrix[at].map((count) => (count ? String(count) : "")),
+      ]),
+    );
+    assert.deepEqual(
+      perClass,
+      confusion.classes.map((name, at) => [
+        name,
+        String(confusion.test_objects_per_class[at]),
+        ...confusion.accuracy_per_class_by_run.map((run) => percent(run[at])),
+      ]),
+    );
   });
 
   test("an old link to the separate explorer page lands on the explorer in the post", () => {

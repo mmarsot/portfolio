@@ -3,11 +3,11 @@
 Part 1 of the blog series "Explaining a 3D point-cloud classifier" lives at
 `site/blog/point-cloud-classifier-part-1/`. It opens with the problem (name
 the object a point cloud shows) and what makes point clouds hard, then the
-dataset, every step that turns a scan into the network's input, the model and
-its scores. Its data section embeds the pipeline explorer: one note per step
-sits under it, and picking a step shows that step's note. Part 2, at `site/blog/point-cloud-classifier-part-2/`, checks the
-classifier: the errors of three trainings, where the mistakes are, the feature
-space layer by layer (the project's layer viewer embedded in the page, then
+dataset (three versions are presented, and the series keeps only OBJ_BG),
+every step that turns a scan into the network's input, the model, its scores,
+three trainings of one recipe and where their mistakes fall. Its data section embeds the pipeline explorer: one note per step
+sits under it, and picking a step shows that step's note. Part 2, at `site/blog/point-cloud-classifier-part-2/`, looks
+inside the classifier: the feature space layer by layer (the project's layer viewer embedded in the page, then
 four edge cases followed through the layers), and whether its confidence warns
 you. [Part 3](#part-3) edits the input and counts the
 answers that change. [Part 4](#part-4) tests heatmaps, and [part 5](#part-5) looks at what each layer does.
@@ -35,12 +35,22 @@ A post page has no hard length limit (`tools/check.sh` only warns above 400): it
 is one long page of prose, and splitting it would make it harder to read and
 review.
 
+Write each section straight to the point: its takeaway first, the vital numbers
+in a figure or table, and the detail behind them (method, recipe, side facts) in
+a closed `details.more` fold whose summary starts "More:" and says what it
+holds, like part 1's step notes. `tests/blog-post.test.mjs` checks part 1's
+folds stay closed and leave each section's point in view.
+
+Parts 1 and 2 use the reading layout, and part 1 opens on a turnable chair:
+see [blog-reading-layout.md](blog-reading-layout.md).
+
 ## Figures
 
-Every chart and sketch of part 1 is an SVG drawn by `tools/blog-figures/` from two
-committed inputs: the explorer's synthetic objects (row counts per step) and
-`tools/blog-figures/pointcloud-xai-results.json` (scores, split sizes, objects per class and the
-mistakes of the model the series explains, fine-tuned OBJ_BG seed 0, with a PB_T50_RS cross-check,
+Every chart and sketch of part 1, and its opening chair, is drawn by `tools/blog-figures/` from three
+committed inputs: `tools/blog-figures/part-2-checks.json` for the three trainings' error overlap and
+confusion matrix (see below), and the explorer's synthetic objects (row counts per step) and
+`tools/blog-figures/pointcloud-xai-results.json` (scores, objects per class and the
+mistakes of the model the series explains, fine-tuned OBJ_BG seed 0,
 copied from the pointcloud-xai project's results; the scores cover both the
 fine-tuned and the frozen-encoder runs, plus the OBJ_BG fine-tune trained with seeds 0, 1 and 2, as the file's `scoresSource` says; the objects per class are
 the label counts of the dataset's OBJ_BG files, and the figures draw no point from it). To
@@ -52,50 +62,71 @@ node tools/blog-figures/build.mjs
 
 The tests rebuild every figure and fail when a served file differs, when the
 post shows a figure the generator does not draw, or when the post's scores
-table or three-seed table differs from the results file; the sentence under the
-three-seed table must also match part 2's count of shared mistakes.
+table (OBJ_BG only) or three-seed table differs from the results file; the
+sentence under the three-seed table must also match the count of shared
+mistakes in `part-2-checks.json`, and the error-overlap and confusion-matrix
+table views must give its numbers.
 
-Part 2's two edge-case figures are drawn from part 2's published OBJ_BG map
-bundle and `tools/blog-figures/part-2-edge-cases.json`. That file holds, per
-edge case: its class, both networks' predictions, the classes of its 5 nearest
-validation objects (cosine, full features) at every layer, and its map position
-at every layer. It names objects only `edge-1`, `edge-1-same`, `edge-1-other`
-and so on: never a dataset row or file. The "Table view" under each of the two edge-case figures is built from the same data by
-`tools/blog-figures/part-2-edge-tables.mjs` (neighbour counts per layer; distances to the class
-centres on the map), and a test compares the page's tables with its output. It was computed from the study's runs
-outside this repo; the tests check that every case sits on an object of its
-stated class on every published map.
+Part 2 opens on its layer viewer, fused with an object map that adds a lens,
+picked dots, outlined mistakes and the four edge cases ringed, with their 3D
+scans: see `site/assets/js/object-map/README.md`. Part 2's edge cases are four
+test objects the fine-tuned network gets wrong, recorded in
+`tools/blog-figures/part-2-edge-cases.json`. That file holds, per edge case: its
+class, both networks' predictions, the classes of its 5 nearest training
+objects (cosine, full features) at every layer, and its map position at every
+layer. It names objects only `edge-1`, `edge-1-same`, `edge-1-other` and so on:
+never a dataset row or file. The opening figure and the object map read their
+places from it; no figure draws the neighbour votes any more. The file was
+computed from the study's runs outside this repo; the tests check that every
+case sits on an object of its stated class on every published map.
 
-Part 2's four checking figures (`error-overlap.svg`, `confusion-matrix.svg`, `reliability.svg`,
-`set-sizes.svg`) are drawn from `tools/blog-figures/part-2-checks.json`: aggregate counts and rates
-only (errors shared between three training runs, a 15 x 15 confusion matrix with per-class
-accuracy, ten reliability bins, prediction-set sizes), each group listing the results-registry ids
-it comes from. It was computed from the study's saved model outputs; no object is named. Each
-figure has a "Table view" under it (`details.table-view`) with the exact numbers.
+Two checking figures of part 1 are drawn from `tools/blog-figures/part-2-checks.json`
+(`error-overlap.svg` and `confusion-matrix.svg`): errors shared between three training runs and a
+15 x 15 confusion matrix with per-class accuracy, each group listing the results-registry ids it
+comes from. The file also holds prediction-set sizes and the four odd objects' class shares, the
+data of part 2's former "Does it know when it is wrong?" section, kept for a later part outside
+the repo. It was computed from the study's saved model outputs; no
+dataset object is named. Each figure has a "Table view" under it (`details.table-view`) with the
+exact numbers.
 
 ## Real scans in parts 2 and 4
 
-Real ScanObjectNN objects appear as twelve renders, each also an orbitable viewer: each of
-part 2's four edge cases beside its nearest validation object of its own class and of the class
-it is taken for. The renders live in `site/assets/img/blog/scanobjectnn-renders/`, whose
-`NOTICE.md` quotes the dataset's terms of use and says no licence of this repository covers
-them; the repository's `README.md` points to it. The twelve point bundles the viewers load
-live in `site/blog/point-cloud-classifier-part-2/bundles/objects/`, with their own `NOTICE.md`
-in the same terms; `tests/dataset-notices.test.mjs` fails if any `.pcv` bundle under `site/`
-sits in a folder without a notice, and if any folder but this one lacks the notice that its
-shapes are made up. On the page they sit between the `scans:begin`
-and `scans:end` comments, after a pointer to the dataset's terms. Each is a `<pc-view>` (see
-`site/assets/js/pc-view/README.md`) whose still twin is the render, in a figure whose caption
-credits ScanObjectNN with a link to the dataset's page, never to its form or its files. The
-three objects of a case share one `group`, so they turn together.
+Real ScanObjectNN objects appear as twelve renders, each also an orbitable viewer: each of part 2's
+four edge cases beside its nearest training object (at stage 4, after fine-tuning) of its own class
+and of the class it is taken for. The renders live in `site/assets/img/blog/scanobjectnn-renders/`,
+whose `NOTICE.md` quotes the dataset's terms of use and says no licence of this repository covers
+them; the repository's `README.md` points to it. The twelve point bundles the viewers load live in
+`site/blog/point-cloud-classifier-part-2/bundles/objects/`, with their own `NOTICE.md` in the same
+terms; `tests/dataset-notices.test.mjs` fails if any `.pcv` bundle under `site/` sits in a folder
+without a notice, and if any folder but this one lacks the notice that its shapes are made up. On
+the page they sit between the `scans:begin` and `scans:end` comments, after a pointer to the
+dataset's terms. Each is a `<pc-view>` (see `site/assets/js/pc-view/README.md`) whose still twin is
+the render. The captions carry no credit line: the intro credits ScanObjectNN once, with its terms
+and a link to the dataset's page, never to its form or its files. The three objects of a case share
+one `group`, so they turn together and share the active channel. All twelve bundles (`edge-1.pcv` to
+`edge-4.pcv` and their `-same` and `-other` neighbours) also carry two diverging channels, `swap`
+(region-swap credit, answer minus true class, from a matched training object of a third class, a
+table or for case 3 a chair: part 4's method) and `direction` (each point's stage-3 row placed
+between the average training object of the true class and of the answer: part 6's method); the three
+bundles of a row hold them on the failure's scale, so one key reads all three (a stronger neighbour
+region shows at full colour). They colour the same scans, so the count of twelve holds. Each case is
+its own block: its row puts the failure in the middle, its nearest training object of the true class
+on the left and of the answer on the right, so the heatmaps' purple-to-orange key under the row
+(purple, not blue, which marks the object) runs from one neighbour to the other; a choice under the
+key (`site/assets/js/case-study.js`, styled in `case-study.css`) switches the middle viewer's
+channel, which its group passes to the two neighbours, and a paragraph says what we see and the
+likely cause. The key borrows the viewers' colours through the `.pcv-palette` class of
+`pc-view-palette.css`. They were computed outside this repo, case 1 by the interpretability study,
+cases 2 to 4 with the same script generalised, and the neighbours with a copy of it for training
+scans; the numbers the text prints are in the results registry (`tests/edge-heatmaps.test.mjs`).
 
 The renders are drawn by code from the same points the post's viewers load (stood upright, resized into the unit sphere), with the viewers' opening view and colours, so each still shows its viewer's first frame.
 Their names are neutral ids (`edge-1`, `edge-1-same`, `edge-1-other`, and so on); the map from
 ids to dataset objects stays outside the repo. The viewers read `bundles/objects/<id>.pcv`
 files: at most twelve, binary, each below 40 kB, holding about 2,000 quantised points of one
 object and its class. With part 4's two credit maps they are the only real points the site serves: fourteen objects in all, under the series-wide cap of sixteen. `tests/dataset-notices.test.mjs` allows real scans only in the folders of its `SCAN_FOLDERS` list (part 2's and part 4's `bundles/objects/`). The tests fail if there
-are more than twelve, if a bundle is not named like a render, if a viewer lacks its still twin or
-credit, if a bundle is too large, or if any page links the dataset's form.
+are more than twelve, if a bundle is not named like a render, if a viewer lacks its still twin, if
+the intro does not credit the dataset, if a bundle is too large, or if any page links the dataset's form.
 
 In part 2 a registry-backed number is written as `<span data-r="id">text</span>`, checked by
 `registry/check_page.py` outside this repo; the others are marked `data-r-skip`.
@@ -180,14 +211,15 @@ that project:
 `viewer.js` is a built artifact: its behaviour is verified by the tests of the
 pointcloud-xai repository, not here. It fills its controls by element id, so
 `site/assets/js/pipeline-steps.js` builds that markup (ids such as `steps`,
-`view`, `knobs`) before loading the viewer, and only when the reader nears the
+`view`, `knobs`, written in `pipeline-markup.js`) before loading the viewer, and only when the reader nears the
 data section, to spare the 2.5 MB download to readers who stop earlier. The
 viewer marks the step on screen with the class `active` on one of its step
 buttons; the script watches for it and marks that step's note, shows only the
 controls whose `data-steps` name that step (the pooling level only at pooling,
 for example), and adds a "Next step" button under each note: it folds that note,
 opens the next one where the reader is and moves the viewer along, without
-scrolling up to it. From step 2 on the explorer shows the object upright, through the
+scrolling up to it. The view is centred on the page; its controls sit in a
+settings fold on the view's top right, a gear button named "Settings", closed at first. From step 2 on the explorer shows the object upright, through the
 viewer's Turn upright menu, because a chair reads better standing; the model trains on
 the stored pose, y up. A checkbox at step 2 follows the stored pose instead, and the
 notes for steps 2, 6, 8 and 9 say where the two differ. Every note is a
@@ -199,11 +231,14 @@ step's one-sentence summary, which is the note's `data-brief`; keep each brief t
 one sentence of at most 140 characters, which a test checks. The strip leads with a
 Play button (`site/assets/js/pipeline-play.js`, reusing the workflow player's
 replay clock) that clicks through the steps every 4.5 seconds, filling a line
-along the strip's top edge, and stops on the last; any trusted
+along the strip's top edge, and stops on the last. On the random-stretch step it
+switches the stretch menu between the object's draws every quarter step, so the
+shape visibly moves, and puts the menu back when it moves on; any trusted
 reader event in the explorer stops it, while the clicks Play makes itself are
 untrusted and do not. The glossary the viewer fills stays
 hidden; the post marks each of its words with a "?" whose hover shows the same
-definition, and a test keeps the two in step. The step row's chevron look is in
+definition, and a test keeps the two in step. A word the post rewords waits in
+the explorer README's pending change for the next viewer rebuild. The step row's chevron look is in
 `site/assets/css/pipeline.css`. What keeps the viewer
 same-origin is the post's Content-Security-Policy, which the browser enforces;
 open the post after a refresh and check the console shows no policy violation.
@@ -230,20 +265,32 @@ and bringing your own data is a planned follow-up. To refresh the viewer:
 1. Build that project's `web/` folder as for the explorer, and copy
    `dist/layers.js` to `site/assets/js/pointcloud-layers/`.
 2. Export the maps with `python -m pointcloud_xai.layer_viewer runs` in that
-   project, and copy `layers-obj_bg.json`, `layers-obj_only.json` and
-   `layers-pb_t50_rs.json` to part 2's `bundles/layers/`, changing their
+   project, and copy `layers-obj_bg.json` (the series studies OBJ_BG only) to
+   part 2's `bundles/layers/`, changing its
    `"source":"local"` to `"source":"published"` (the viewer warns about
-   `local` bundles). Keep that folder's `index.json` listing them.
-3. Put each bundle's objects in a fresh random order before publishing: apply
+   `local` bundles). Keep that folder's `index.json` listing it.
+3. Replace each layer's `knn` scores (frozen as `before`, fine-tuned as
+   `after`) with the vote of the 5 nearest training objects, as right answers
+   out of 581: the export votes with validation objects, the post with
+   training objects (registry ids `layer-knn-train-obj-bg-*`).
+4. Put each bundle's objects in a fresh random order before publishing: apply
    one random permutation, not kept anywhere, to the rows of every array of
    that bundle (the labels and each layer's before and after positions). The
    export lists objects in the dataset's test-file order, class by class, so
    unshuffled rows would tie each dot to its place in that file; a test fails
    on a bundle that is still class-sorted.
-4. Rebuild the part 2 figures with `node tools/blog-figures/build.mjs`, since
-   the edge-case maps draw the bundle's dots in its order.
 5. Update the commit, sizes and SHA-256 hashes in
    `site/assets/js/pointcloud-layers/README.md`, and run `tools/check.sh`.
+
+Until the viewer labels its layer buttons itself, `site/assets/js/layer-groups.js`
+relabels them on part 2 ("stage 0" to "scores", under Encoder and Head, styled
+like part 1's pipeline steps) and leaves any buttons it does not recognise
+alone; `tests/layer-groups.test.mjs` fails if a rebuilt viewer writes other
+button texts. At the next rebuild, move those labels into the viewer and delete
+the script, its stylesheet and their tags (see the provenance README). The
+viewer's own glossary list stays in the page, hidden: its words are defined in
+"?" notes where they appear, so its outdated neighbour-vote definition (against
+validation objects) is never shown.
 
 These maps come from the dataset's test objects, which part 1's explorer never
 publishes. They are allowed because a bundle holds only each object's 2-D map

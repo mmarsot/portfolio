@@ -18,6 +18,11 @@
   display: none;
 }
 
+/* explorer.css lays the dataset row out as flex, which would override its hidden attribute. */
+.layer-viewer .source[hidden] {
+  display: none;
+}
+
 /* The long dataset names must not push the menu past a phone's screen. */
 .layer-viewer .source label {
   max-width: 100%;
@@ -79,12 +84,37 @@
   accent-color: var(--accent);
 }
 
+.states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
 .states label {
+  position: relative;
   margin: 0.15rem 0;
 }
 
+/* Each network shows its short name; its detail opens as a note on hover, or when its button has
+   the keyboard's focus or a tap. */
 .states small {
+  position: absolute;
+  top: calc(100% + 0.2rem);
+  left: 0;
+  z-index: 5;
+  display: none;
+  width: max-content;
+  max-width: 14rem;
+  padding: 0.35rem 0.6rem;
   color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.states label:is(:hover, :focus-within) small {
+  display: block;
 }
 
 .classes {
@@ -165,4 +195,21 @@
 
 .layer-viewer .stats dd {
   white-space: nowrap;
+}
+
+/* The line that names the scores under the curve, as small as the curve's key. */
+.layer-viewer .stats-key {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+/* On a wide screen the controls sit at the viewer's right edge: a score's note opens leftwards,
+   over the map, so it stays on screen. Phones keep the posts' full-width note. */
+@media (min-width: 48rem) {
+  .layer-viewer .knobs .term-def {
+    right: 0;
+    left: auto;
+    max-width: min(20rem, calc(100vw - 2.5rem));
+  }
 }

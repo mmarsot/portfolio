@@ -94,10 +94,10 @@ describe("blog post, part 6", () => {
     }
   });
 
-  test("the post links parts 1 to 5 and no part that is not published", () => {
+  test("the post links parts 1 and 3 to 5 and no part that is not published", () => {
     // A reader can go back to the earlier parts; nothing leads to a page that does not exist yet.
     const links = document.querySelectorAll("a[href]").map((link) => link.getAttribute("href"));
-    for (const number of [1, 2, 3, 4, 5]) {
+    for (const number of [1, 3, 4, 5]) {
       assert.ok(links.some((href) => href.startsWith(`../point-cloud-classifier-part-${number}/`)));
     }
     assert.equal(links.filter((href) => /part-[8-9]/.test(href)).length, 0);
