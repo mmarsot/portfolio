@@ -8,14 +8,14 @@
     <title>Explaining a point-cloud classifier, part 1 · Mathieu Marsot</title>
     <meta
       name="description"
-      content="Part 1 of a series on explaining a 3D point-cloud classifier: an interactive explorer of the data steps, what each step does to a scan, the model, its fine-tuning and its scores."
+      content="Part 1 of a series on explaining a 3D point-cloud classifier: an interactive explorer of the data steps, what each step does to a scan, the model, its fine-tuning, its scores and its mistakes."
     />
     <!-- Link previews need absolute URLs, the one exception to relative paths (AGENTS.md). -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Explaining a point-cloud classifier, part 1 · Mathieu Marsot" />
     <meta
       property="og:description"
-      content="Part 1 of a series on explaining a 3D point-cloud classifier: an interactive explorer of the data steps, what each step does to a scan, the model, its fine-tuning and its scores."
+      content="Part 1 of a series on explaining a 3D point-cloud classifier: an interactive explorer of the data steps, what each step does to a scan, the model, its fine-tuning, its scores and its mistakes."
     />
     <meta
       property="og:url"
@@ -34,9 +34,16 @@
     <link rel="stylesheet" href="../../assets/css/explorer.css" />
     <link rel="stylesheet" href="../../assets/css/pipeline.css" />
     <link rel="stylesheet" href="../../assets/css/pipeline-caption.css" />
+    <link rel="stylesheet" href="../../assets/css/pc-view.css" />
+    <link rel="stylesheet" href="../../assets/css/pc-view-palette.css" />
+    <link rel="stylesheet" href="../../assets/css/opening.css" />
+    <link rel="stylesheet" href="../../assets/css/post-reading.css" />
     <link rel="stylesheet" href="../../assets/css/identity.css" />
     <!-- Loads the built explorer when the reader nears it; see assets/js/pointcloud-explorer/README.md. -->
     <script type="module" src="../../assets/js/pipeline-steps.js"></script>
+    <!-- The turnable chair that opens the post; see assets/js/pc-view/README.md. -->
+    <script type="module" src="../../assets/js/pc-view/pc-view.js"></script>
+    <script type="module" src="../../assets/js/opening-scan.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -54,25 +61,108 @@
       </div>
     </header>
 
-    <main id="main">
+    <main id="main" class="reading">
       <section class="hero page-width" aria-labelledby="page-title">
-        <p class="badge">First version · part 1 of a series</p>
-        <h1 id="page-title">Explaining a 3D point-cloud classifier, part 1: training the classifier</h1>
+        <h1 id="page-title">
+          Explaining a 3D point-cloud classifier<span class="title-sep">, </span
+          ><span class="title-part">Part 1: training the classifier</span>
+        </h1>
+        <!-- The task in one picture: a turnable chair goes in, one class name comes out. A scan line
+             passes down the chair once on load (assets/js/opening-scan.js); then it rests. -->
+        <figure class="opening-figure" data-r-skip>
+          <p class="opening-head opening-head-in">Input: a point cloud</p>
+          <pc-view
+            src="bundles/opening/chair.pcv"
+            channel="scan"
+            frame="9"
+            label="A made-up chair as 2,048 points: drag to turn it"
+            ><img
+              src="../../assets/img/blog/point-cloud-classifier-part-1/opening-chair.svg"
+              width="600"
+              height="450"
+              alt="A made-up chair drawn as 2,048 points on a patch of floor."
+          /></pc-view>
+          <p class="opening-note">2,048 points, each just (x, y, z)</p>
+          <p class="opening-model">
+            <span class="opening-box"><strong>classifier</strong> (trained)</span>
+          </p>
+          <p class="opening-head opening-head-out">Output: one of 15 classes</p>
+          <ul class="opening-classes" aria-label="The 15 classes; the answer is chair">
+            <li>bag</li>
+            <li>bin</li>
+            <li>box</li>
+            <li>cabinet</li>
+            <li class="opening-answer">chair</li>
+            <li>desk</li>
+            <li>display</li>
+            <li>door</li>
+            <li>shelf</li>
+            <li>table</li>
+            <li>bed</li>
+            <li>pillow</li>
+            <li>sink</li>
+            <li>sofa</li>
+            <li>toilet</li>
+          </ul>
+          <figcaption>The task: a point cloud goes in, the name of the object comes out.</figcaption>
+        </figure>
         <p class="lead">
           More and more machines see the world in 3D. Depth cameras in phones, lidar on cars and robots, and
-          scanners that map whole buildings all measure where surfaces are in space, not just what colour they
-          are. What they return is a point cloud: thousands of points, each a position on a surface. It is the
-          raw form of 3D data, before anyone turns it into a mesh or a picture, so a model that reads point
-          clouds directly works on what the sensor actually saw. That is why point clouds sit behind so much
-          of how robots grasp, vehicles find obstacles and buildings get mapped.
+          scanners that map whole buildings all measure where surfaces are in space. What they return is a
+          point cloud: thousands of points, each a position on a surface, the raw form of 3D data before
+          anyone turns it into a mesh or a picture. Point clouds sit behind how robots grasp, vehicles find
+          obstacles and buildings get mapped.
         </p>
         <p class="lead">
-          What does a modern point-cloud classifier look at when it names an object? This series will dive
-          into that with explainability methods. This first part sets the stage: the data, every step that
-          turns a scan into the network's input, the model, and how well it classifies.
+          Many tasks start from a point cloud: splitting a scan into its parts, finding every object in a
+          room, following things as they move. This series takes the simplest: one object, already picked out
+          of a scanned room, and one label to give it. On that task it takes one modern classifier, a
+          pretrained transformer, and asks what it looks at when it names an object. It is a tour of
+          explainability on 3D data: each method is tried on the same model, with its checks and its limits.
         </p>
+        <ul class="tags" aria-label="Keywords">
+          <li>point clouds</li>
+          <li>transformers</li>
+          <li>explainability</li>
+          <li>feature space</li>
+          <li>prediction sets</li>
+          <li>attribution heatmaps</li>
+          <li>ablation</li>
+          <li>steering</li>
+        </ul>
+        <!-- The series at a glance: each part's title and the question it answers. -->
+        <ol class="series-outline" data-r-skip>
+          <li>
+            <strong>Training the classifier</strong> (this part): the data, the model, how a scan becomes the
+            network's input, and how well it classifies.
+          </li>
+          <li>
+            <a href="../point-cloud-classifier-part-2/">Inside the feature space</a>: where in the network the
+            classes come apart, four objects it gets wrong, and whether its confidence can be trusted.
+          </li>
+          <li>
+            <a href="../point-cloud-classifier-part-3/">What the network reads</a>: where points sit, which
+            way surfaces face, or what surrounds the object.
+          </li>
+          <li>
+            <a href="../point-cloud-classifier-part-4/">The heatmap trap</a>: why a widely used heatmap method
+            fails on this network, and a map you can check instead.
+          </li>
+          <li>
+            <a href="../point-cloud-classifier-part-5/">What each layer does</a>: switching parts of the
+            network off to find where the work is done.
+          </li>
+          <li>
+            <a href="../point-cloud-classifier-part-6/">What makes a chair a chair</a>: made-up shapes, real
+            scans, and pushing the answer from inside the network.
+          </li>
+          <li>
+            <a href="../point-cloud-classifier-part-7/">Using the findings</a>: three changes to the training,
+            and what the noise lets us conclude.
+          </li>
+        </ol>
         <nav class="page-nav" aria-label="This post">
-          <a href="#problem">The problem</a> <a href="#point-clouds">Point clouds</a>
+          <a href="#point-clouds">Point clouds</a>
           <a href="#data">The dataset</a> <a href="#model">The model</a>
           <a href="#processing">Data processing</a> <a href="#training">Training</a>
           <a href="#results">Results</a> <a href="#next">Conclusion</a>
@@ -80,18 +170,10 @@
         </nav>
       </section>
 
-      <section id="problem" class="section page-width post" aria-labelledby="problem-title">
-        <h2 id="problem-title">The problem</h2>
-        <figure class="post-figure figure-wide">
-          <img
-            src="../../assets/img/blog/point-cloud-classifier-part-1/problem.svg"
-            width="640"
-            height="290"
-            alt="A chair drawn as 2,048 points goes into a trained classifier, which answers with one of 15 class names: chair."
-          />
-        </figure>
+      <section id="point-clouds" class="section page-width post" aria-labelledby="point-clouds-title">
+        <h2 id="point-clouds-title">What a point cloud is, and why it is hard</h2>
         <p>
-          A 3D scanner does not return a picture. It returns
+          A 3D scanner does not return a picture but
           <span class="term"
             >a point cloud<button
               class="term-mark"
@@ -104,19 +186,8 @@
               ><strong>point cloud</strong>: a 3D shape stored as a list of points, each with an x, y, z
               position.</span
             ></span
-          >: a few thousand points, each one a position on the surface of an object. In this series we train a
-          model that looks at such a cloud and names the object: a chair, a table, a sofa, one of 15 classes.
-          Once it works, the later parts ask what the trained model actually looks at. This first part is
-          about the training: what point clouds are and why they are hard, the data, the model, how a scan
-          becomes the model's input, the training, and how well it classifies.
-        </p>
-      </section>
-
-      <section id="point-clouds" class="section page-width post" aria-labelledby="point-clouds-title">
-        <h2 id="point-clouds-title">What a point cloud is, and why it is hard</h2>
-        <p>
-          A point cloud is nothing more than a list of positions. That plain form is exactly what makes it
-          hard to learn from:
+          >: a few thousand points, each a position on an object's surface. It is just a list of positions,
+          and that is what makes it hard to learn from:
         </p>
         <figure class="post-figure figure-wide">
           <img
@@ -128,12 +199,11 @@
         </figure>
         <ul>
           <li>
-            <strong>No order.</strong> The points come as a plain list. Shuffle the list and it is still the
-            same object, so the model's answer must not depend on the order.
+            <strong>No order.</strong> Shuffle the list and it is the same object, so the answer must not
+            depend on the order.
           </li>
           <li>
-            <strong>No grid.</strong> An image is a grid: every pixel has a fixed place and fixed neighbours,
-            so a network can use
+            <strong>No grid.</strong> An image is a grid of pixels with fixed neighbours, so a network can use
             <span class="term"
               >convolution<button
                 class="term-mark"
@@ -148,21 +218,18 @@
                 image.</span
               ></span
             >
-            <a href="https://arxiv.org/abs/1603.07285">filters</a>. Points have no grid, and no point knows
-            its neighbours until something finds them.
+            filters. Points have no grid: no point knows its neighbours until something finds them.
           </li>
           <li>
             <strong>No correspondence.</strong> Point 17 of one chair has nothing to do with point 17 of
-            another chair, so two clouds cannot be compared point by point.
+            another, so clouds cannot be compared point by point.
           </li>
           <li>
-            <strong>No alignment.</strong> Objects arrive at any position, size and rotation, so the same
-            chair can have completely different coordinates in two scans.
+            <strong>No alignment.</strong> The same chair can arrive at any position, size and rotation.
           </li>
           <li>
-            <strong>Uneven sampling.</strong> A scanner only measures along its lines of sight, so surfaces
-            close to it and facing it get many points, far or slanted ones get few, and faces it could not see
-            get none. It also catches
+            <strong>Uneven sampling.</strong> A scanner sees only along its lines of sight: near, facing
+            surfaces get many points, far or slanted ones few, hidden ones none. It also catches
             <span class="term"
               >background<button
                 class="term-mark"
@@ -184,10 +251,9 @@
       <section id="data" class="section page-width post" aria-labelledby="data-title">
         <h2 id="data-title">The dataset</h2>
         <p>
-          The data is <strong><a href="https://arxiv.org/abs/1908.04616">ScanObjectNN</a></strong
-          >, a benchmark of real indoor objects scanned in 3D and sorted into 15 classes: bag, bin, box,
-          cabinet, chair, desk, display, door, shelf, table, bed, pillow, sink, sofa and toilet. Each object
-          is stored as 2,048 points.
+          We use <strong><a href="https://arxiv.org/abs/1908.04616">ScanObjectNN</a></strong
+          >, a benchmark of real indoor objects scanned in 3D, 2,048 points each, in 15 classes: bag, bin,
+          box, cabinet, chair, desk, display, door, shelf, table, bed, pillow, sink, sofa and toilet.
         </p>
         <figure class="post-figure figure-wide">
           <img
@@ -198,8 +264,8 @@
           />
         </figure>
         <p>
-          The classes are far from even: chair has 395 objects, bag only 77. In all, 2,309 objects are for
-          training and 581 for testing. The data comes in three variants:
+          The classes are uneven: chair has 395 objects, bag 77. 2,309 objects are for training and 581 for
+          testing. The data comes in three variants:
         </p>
         <ul>
           <li><strong>OBJ_ONLY</strong>: the object alone.</li>
@@ -219,30 +285,53 @@
             alt="The same chair three times: alone (OBJ_ONLY), with the floor the scanner caught (OBJ_BG), and with its floor shifted, turned and scaled over a pale copy of where it was (PB_T50_RS)."
           />
         </figure>
+        <p>
+          Here we keep only OBJ_BG, the closest to a real acquisition: the object with the floor and clutter
+          caught around it. Every model and score below is on OBJ_BG.
+        </p>
       </section>
 
       <section id="model" class="section page-width post" aria-labelledby="model-title">
         <h2 id="model-title">The model</h2>
         <p>
-          In this blog, we won't train a new model from scratch: the model is based on
+          We don't train from scratch: the model is
           <strong><a href="https://arxiv.org/abs/2603.03283">Utonia-small</a></strong
           >, a pretrained point-cloud encoder from the
           <a href="https://arxiv.org/abs/2312.10035">Point Transformer V3</a> family, with a small
           classification head on top.
         </p>
         <p>
-          The encoder works in levels (the later parts call them stages and number them 0 to 4). At each level
-          it orders the cubes along a path, cuts the list into groups, lets each
+          Point positions and
           <span class="term"
-            >row<button class="term-mark" type="button" aria-describedby="term-row" aria-label="What is row?">
+            >normals<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-normal"
+              aria-label="What is normal?"
+            >
               ?</button
-            ><span id="term-row" class="term-def" role="tooltip"
-              ><strong>row</strong>: one small cube of space as the network holds it, a list of numbers that
-              describe that cube. The network keeps one row per cube, like the rows of a table. If you know
-              language models, a row is the equivalent of a token.</span
+            ><span id="term-normal" class="term-def" role="tooltip"
+              ><strong>normal</strong>: the vector orthogonal to the surface at a point: which way that bit of
+              surface faces.</span
             ></span
           >
-          look at the rows of its group, then
+          are combined into
+          <span class="term"
+            >rows<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-row"
+              aria-label="What is row?"
+            >
+              ?</button
+            ><span id="term-row" class="term-def" role="tooltip"
+              ><strong>row</strong>: one small cube of space as the network holds it: a list of numbers made
+              from the position and normal of the point kept there. The network keeps one row per cube, like
+              the rows of a table. If you know language models, a row is the equivalent of a token.</span
+            ></span
+          >, one per small cube of space. The encoder works in levels (later parts call them stages 0 to 4).
+          At each level it orders the cubes along a path, cuts the list into groups, lets each row look at the
+          rows of its group, then
           <span class="term"
             >merges neighbouring cubes<button
               class="term-mark"
@@ -278,23 +367,28 @@
             notes mark where later parts look.
           </figcaption>
         </figure>
-        <p>
-          The encoder's last level is averaged into one vector of 432 numbers per object, the <em>latent</em>.
-          A new head (432 → 256 → 128 → 15) turns it into one score per class.
-        </p>
-        <p>
-          In all, the model has about 37.4 million parameters: 37.2 million in the encoder and about 146,000
-          in the head. The experiments ran on a single consumer graphics card, an NVIDIA RTX 4060 Ti with 8 GB
-          of memory.
-        </p>
+        <details class="more">
+          <summary>More: the head and the model's size</summary>
+          <div class="more-body">
+            <p>
+              The last level is averaged into one vector of 432 numbers, the <em>latent</em>, and a new head
+              (432 → 256 → 128 → 15) turns it into one score per class.
+            </p>
+            <p>
+              The model has about 37.4 million parameters, 37.2 million in the encoder and about 146,000 in
+              the head. Everything ran on one consumer graphics card, an NVIDIA RTX 4060 Ti with 8 GB of
+              memory.
+            </p>
+          </div>
+        </details>
       </section>
 
       <!-- Data steps: assets/js/pipeline-steps.js builds the explorer (it needs JavaScript), its caption and Play, and marks the step on screen. -->
       <section id="processing" class="section page-width post" aria-labelledby="processing-title">
         <h2 id="processing-title">From scan to network input</h2>
         <p>
-          Nine steps lead from a scan to what the model works on. Pick a step in the explorer to see what it
-          does in 3D; the note below says why it is needed.
+          Nine steps turn a scan into the model's input. Pick one in the explorer to see it in 3D; its note
+          says why it is needed.
         </p>
         <div
           id="pipeline"
@@ -309,29 +403,27 @@
           >
             <summary><h3 id="step-1-title">1. Raw scan: the starting point</h3></summary>
             <p>
-              This is what the dataset stores: 2,048 points per object, each just a position. In OBJ_BG the
-              scanner also caught some background, such as the floor. Every later step starts from this list.
+              What the dataset stores: 2,048 points per object, each just a position, with some background
+              such as the floor. Every later step starts from this list.
             </p>
           </details>
 
           <details
             class="step-note"
-            data-brief="Agree on which way is up. The explorer stands the object up from here on; the model trains on the stored pose, where y is up."
+            data-brief="In ScanObjectNN every object is already stored the same way up, along y, so for the model this step does nothing."
           >
             <summary><h3 id="step-2-title">2. Turn upright: agree on which way is up</h3></summary>
             <p>
-              Datasets disagree on which axis points up, and a model compares shapes more easily when they all
-              stand the same way. The model is trained on the stored orientation, where y is up, so for it
-              <em>Turn upright</em> changes nothing. The explorer still turns the object upright from this
-              step on, because a chair is easier to read standing; untick <em>Turn upright</em> here to follow
-              the stored pose the model sees through the later steps.
+              In ScanObjectNN every object is already stored the same way up, along y, so for the model this
+              step does nothing. The explorer still stands the object up from here on, because a chair reads
+              better standing; open the settings gear on the view and untick <em>Turn upright</em> to see the
+              stored pose the model sees.
             </p>
             <p>
-              The turn is one fixed rotation for the whole dataset, 90 degrees about the x axis, so the stored
-              y axis becomes z. Nothing is detected object by object: the dataset stores every object the same
-              way, so the only question is which axis is up. The data answers it. Horizontal surfaces such as
-              floors, seats and table tops face along y more often than along x or z, and the flattest layer
-              of points, the floor, sits at the low end of y. So y is up.
+              The turn is one fixed rotation for the whole dataset, 90 degrees about x, so stored y becomes z.
+              Nothing is detected per object; the data says which axis is up: floors, seats and table tops
+              face along y more often than along x or z, and the flattest layer, the floor, sits at the low
+              end of y.
             </p>
           </details>
 
@@ -341,9 +433,8 @@
           >
             <summary><h3 id="step-3-title">3. Resize: every object gets the same size</h3></summary>
             <p>
-              Scans arrive at any position and size. Each object is moved so that its centroid sits at the
-              origin, then scaled so that its farthest point lies at distance 1 (the blue circles in the
-              view). This has consequences:
+              Each object is moved so its centroid sits at the origin, then scaled so its farthest point lies
+              at distance 1 (the blue circles in the view). Consequences:
             </p>
             <figure class="post-figure figure-wide">
               <img
@@ -356,8 +447,8 @@
             </figure>
             <ul>
               <li>
-                <strong>Real size is gone.</strong> A mug and a sofa arrive at the same size. Whatever
-                separates two classes in size is gone; they must be told apart by shape alone.
+                <strong>Real size is gone.</strong> A mug and a sofa arrive the same size, so classes must be
+                told apart by shape alone.
               </li>
               <li>
                 <strong>The grid becomes relative.</strong> The
@@ -373,8 +464,8 @@
                     ><strong>voxel</strong>: a small cube of space; the 3D version of a pixel.</span
                   ></span
                 >
-                of step 7 are 0.01 wide in these units: 1 % of the object's radius, whatever its real size. A
-                small object keeps as much detail as a large one.
+                of step 7 are 0.01 wide: 1 % of the object's radius, whatever its real size, so a small object
+                keeps as much detail as a large one.
               </li>
               <li>
                 <strong>Background counts.</strong> The farthest point can be a floor point, so an object with
@@ -382,7 +473,7 @@
               </li>
               <li>
                 <strong>Positions are inputs.</strong> The same object at another scale is a different input,
-                so every later experiment keeps this exact scaling.
+                so every later experiment keeps this scaling.
               </li>
             </ul>
           </details>
@@ -407,8 +498,8 @@
                   classify.</span
                 ></span
               >, a <em>random stretch</em> multiplies each axis by its own factor between 0.9 and 1.1, drawn
-              again every epoch; pick one in the menu beside the view to see it. The model sees each object
-              with slightly new proportions every time, so it learns shapes rather than exact proportions.
+              again every epoch (pick one under the settings gear on the view). Seeing new proportions every
+              time, the model learns shapes rather than exact proportions.
             </p>
           </details>
 
@@ -418,23 +509,22 @@
           >
             <summary><h3 id="step-5-title">5. Surface direction: how the surface faces</h3></summary>
             <p>
-              Nothing moves in this step. A lone point says where the surface is, not which way it faces.
+              Nothing moves. A lone point says where the surface is, not which way it faces, so
               <em>Surface direction</em> gives each point its
               <span class="term"
                 >normal<button
                   class="term-mark"
                   type="button"
-                  aria-describedby="term-normal"
+                  aria-describedby="term-normal-step"
                   aria-label="What is normal?"
                 >
                   ?</button
-                ><span id="term-normal" class="term-def" role="tooltip"
-                  ><strong>normal</strong>: the direction perpendicular to the surface at a point: which way
-                  that bit of surface faces.</span
+                ><span id="term-normal-step" class="term-def" role="tooltip"
+                  ><strong>normal</strong>: the vector orthogonal to the surface at a point: which way that
+                  bit of surface faces.</span
                 ></span
-              >, the way the surface faces there, pointing away from the centre. Each prepared point then
-              carries 9 numbers: its position, a colour and its normal. ScanObjectNN has no colour, so 3 of
-              the 9 are always zero.
+              >, pointing away from the centre. Each prepared point then carries 9 numbers: position, colour
+              and normal. ScanObjectNN has no colour, so 3 of them are always zero.
             </p>
           </details>
 
@@ -444,11 +534,11 @@
           >
             <summary><h3 id="step-6-title">6. Stand on the floor: only a shift</h3></summary>
             <p>
-              <em>Stand on the floor</em> shifts the object so that its lowest point along z sits at height
-              zero. In the explorer, where the object is upright, that puts its base on the floor. The model
-              sees the stored pose, where y is up, so there the same shift sets the object's front or back to
-              zero, not its base; untick <em>Turn upright</em> at step 2 to see it. Either way it is only a
-              shift: the shape does not change.
+              <em>Stand on the floor</em> shifts the object so its lowest point along z sits at height zero.
+              Upright, as in the explorer, that puts its base on the floor. In the stored pose the model sees,
+              y is up, so the same shift puts its front or back at zero instead (untick
+              <em>Turn upright</em> under the settings gear at step 2 to see it). Either way the shape does
+              not change.
             </p>
           </details>
 
@@ -467,13 +557,12 @@
               <figcaption>One point kept per cube.</figcaption>
             </figure>
             <p>
-              A scanner samples some parts more densely than others, and the network needs a grid to find
-              neighbours. Space is cut into cubes of 0.01, which the explorer calls 1 cm: that is their size
-              on an object 2 m across. When several points share a cube, only the first one in file order is
-              kept; the network sees one row per cube. The preparation records which row stands for each
-              dropped point, which later lets a score on a row be painted back on every point. On the
-              synthetic chair, 1,988 of 2,048 points survive (2,033 with half-size cubes, 1,805 with
-              double-size ones). The grid barely thins the object.
+              Scanners sample some parts more densely than others, and the network needs a grid to find
+              neighbours. Space is cut into cubes of 0.01 (the explorer's 1 cm: their size on an object 2 m
+              across), and only the first point in file order is kept per cube: one row per cube. The
+              preparation records which row stands for each dropped point, so a score on a row can later be
+              painted back on every point. The grid barely thins the object: the synthetic chair keeps 1,988
+              of 2,048 points (2,033 with half-size cubes, 1,805 with double-size ones).
             </p>
           </details>
 
@@ -507,15 +596,13 @@
                 ></span
               >
               reads a list. A space-filling path visits every cube once, so cubes close in the list are close
-              in space, and the list is cut into groups of 1,024 rows. Each row attends only to the rows of
-              its group. The groups are needed for speed and memory:
-              <a href="https://arxiv.org/abs/1706.03762">attention</a> compares every row with every other
-              row, so its cost grows with the square of the list's length. Groups of 1,024 keep that cost
-              fixed per group, which lets the same encoder run on scans of hundreds of thousands of points.
-              The order does not tell the model where a row is; positions enter attention separately. The
-              order only decides who shares a group. The encoder alternates between four such paths, so a cut
-              between two groups moves from block to block. The explorer draws the path on the upright object,
-              so it winds a little differently from the one on the stored pose the model sees.
+              in space, and the list is cut into groups of 1,024 rows that attend only to each other. Groups
+              keep <a href="https://arxiv.org/abs/1706.03762">attention</a> affordable: its cost grows with
+              the square of the list's length, so fixed-size groups let the same encoder run on scans of
+              hundreds of thousands of points. The order only decides who shares a group; positions enter
+              attention separately. The encoder alternates between four paths, so group borders move from
+              block to block. (The explorer draws the path on the upright object, so it differs a little from
+              the model's.)
             </p>
           </details>
 
@@ -534,10 +621,10 @@
               <figcaption>Each block becomes one row.</figcaption>
             </figure>
             <p>
-              To name an object, the network must see it whole, not one cube at a time. It zooms out four
-              times, with cubes of 2, 4, 8 and 16 times the voxel size. The rows inside each cube merge into
-              one (the white dots in the view), at their mean position, and their features are combined. This,
-              not the voxel grid, is where the object is summarised:
+              To name an object, the network must see it whole. It zooms out four times, with cubes of 2, 4, 8
+              and 16 times the voxel size: the rows in each cube merge into one (the white dots in the view),
+              at their mean position, with their features combined. This, not the voxel grid, is where the
+              object is summarised:
             </p>
             <figure class="post-figure figure-wide">
               <img
@@ -552,10 +639,9 @@
               </figcaption>
             </figure>
             <p>
-              These steps interact. The chair keeps 130 rows at the last level in the stored pose the model
-              sees, but 156 turned upright, as the explorer shows it; one random stretch of the stored chair
-              gives 136. Small changes to the input move the cube borders, and the model sees a slightly
-              different summary. The random stretch knob at step 4 shows this directly.
+              These steps interact. At the last level the chair keeps 130 rows in the stored pose, 156 turned
+              upright and 136 after one random stretch: small input changes move the cube borders, so the
+              model sees a slightly different summary.
             </p>
           </details>
         </div>
@@ -564,15 +650,12 @@
       <section id="training" class="section page-width post" aria-labelledby="training-title">
         <h2 id="training-title">Training</h2>
         <p>
-          On each variant we train two versions of the classifier: one fine-tunes the whole encoder along with
-          the head, the other keeps the encoder frozen and trains only the head. The frozen runs change
-          nothing else: same data, head, schedule and epoch choice, so the gap between the two is what
-          training the encoder adds. The recipe below is the fine-tune's; the results score both, and part 2
-          compares them further.
+          We train two versions: one fine-tunes the encoder with the head, the other keeps the encoder frozen
+          and trains only the head. Everything else is the same (data, head, schedule, epoch choice), so the
+          gap between them is what training the encoder adds. Part 2 compares them further.
         </p>
         <p>
-          The recipe follows the official Utonia fine-tune for ScanObjectNN where it fits on an 8 GB graphics
-          card:
+          The recipe follows the official Utonia fine-tune for ScanObjectNN, as far as an 8 GB card allows:
         </p>
         <ul>
           <li>300 epochs, 64 objects per step (two passes of 32), AdamW with a one-cycle cosine schedule.</li>
@@ -584,61 +667,26 @@
           <li>One view per object at test time, no voting.</li>
         </ul>
         <p>
-          The official fine-tune picks its epoch on the test set. Here the epoch is picked on a
-          <strong>validation split</strong>: 15 % of each class's training objects, held out
-          <em>by object</em>, so no object sits on both sides. The test set is scored once, at the chosen
-          epoch.<button
-            class="remark-mark"
-            type="button"
-            aria-describedby="note-pb-split"
-            aria-label="A remark for careful readers"
-          >
-            ⓘ
-          </button>
+          The official fine-tune picks its epoch on the test set. We pick it on a
+          <strong>validation split</strong>, 15 % of each class's training objects held out
+          <em>by object</em>, and score the test set once, at that epoch.
         </p>
-        <aside id="note-pb-split" class="remark-note" aria-label="A remark for careful readers">
-          <p>
-            In PB_T50_RS each object appears as about five copies, each randomly shifted, rotated and scaled.
-            That makes the split hard: the copies are shuffled, and nothing in the files says which object a
-            copy comes from. Copies are placed by matching them against every object of their class. A copy
-            that plausibly matches a held-out object never trains: it validates or, if it also matches a
-            training object, it is left out.
-          </p>
-          <figure class="post-figure figure-wide">
-            <img
-              src="../../assets/img/blog/point-cloud-classifier-part-1/split.svg"
-              width="500"
-              height="152"
-              alt="Bar: of 11,416 PB_T50_RS training copies, 7,706 train, 899 validate and 2,811 are excluded."
-            />
-          </figure>
-        </aside>
-        <p class="note">
-          <strong>Caveat.</strong> Utonia's pretraining data lists 2,903 raw ScanObjectNN objects, without
-          labels: about every object of the training and test sets (2,309 + 581). The encoder has seen the
-          test shapes, though never their labels. The scores below are therefore not comparable with models
-          pretrained without ScanObjectNN, and we draw no such comparison.
+        <p>
+          Utonia's pretraining data lists 2,903 unlabelled ScanObjectNN objects, about every training and test
+          object (2,309 + 581). The encoder has seen the test shapes, never their labels, so these scores are
+          not comparable with models pretrained without ScanObjectNN; we make no such comparison.
         </p>
       </section>
 
       <section id="results" class="section page-width post" aria-labelledby="results-title">
         <h2 id="results-title">Results</h2>
-        <figure class="post-figure figure-wide">
-          <img
-            src="../../assets/img/blog/point-cloud-classifier-part-1/scores.svg"
-            width="500"
-            height="250"
-            alt="Dot plot of test accuracy, encoder frozen then fine-tuned. OBJ_BG: 84.3 % then 90.9 %. OBJ_ONLY: 81.8 % then 87.1 %. PB_T50_RS: 74.2 % then 84.9 %."
-          />
-        </figure>
         <div class="table-scroll">
           <table id="scores-table" class="data-table">
             <caption>
-              Scores per variant in %, each cell frozen / fine-tuned
+              Scores on OBJ_BG in %, each cell frozen / fine-tuned
             </caption>
             <thead>
               <tr>
-                <th scope="col">Variant</th>
                 <th scope="col">Chosen epoch</th>
                 <th scope="col">Val acc</th>
                 <th scope="col">Val mAcc</th>
@@ -648,64 +696,54 @@
             </thead>
             <tbody>
               <tr>
-                <th scope="row">OBJ_BG</th>
                 <td>144 / 170</td>
                 <td>87.6 / 93.7</td>
                 <td>85.8 / 92.2</td>
                 <td>84.3 / 90.9</td>
                 <td>83.7 / 89.6</td>
               </tr>
-              <tr>
-                <th scope="row">OBJ_ONLY</th>
-                <td>115 / 218</td>
-                <td>84.5 / 93.4</td>
-                <td>84.1 / 93.4</td>
-                <td>81.8 / 87.1</td>
-                <td>80.5 / 86.1</td>
-              </tr>
-              <tr>
-                <th scope="row">PB_T50_RS</th>
-                <td>164 / 202</td>
-                <td>80.5 / 89.9</td>
-                <td>73.4 / 86.8</td>
-                <td>74.2 / 84.9</td>
-                <td>72.0 / 82.2</td>
-              </tr>
             </tbody>
           </table>
         </div>
         <p class="post-meta">
-          One run per variant and encoder, seed 0, 300 epochs, scored at the epoch chosen on validation. mAcc
-          is the mean of the per-class accuracies, so every class counts the same.
+          One run per encoder, seed 0, 300 epochs, scored at the epoch chosen on validation. mAcc is the mean
+          of the per-class accuracies, so every class counts the same.
         </p>
         <p>
-          A head on the frozen pretrained features already gets 74 to 84 % of the test objects right: the
-          pretrained encoder holds most of what tells the classes apart. Fine-tuning the encoder adds 5 to 7
-          points on OBJ_BG and OBJ_ONLY, and about 11 on PB_T50_RS, the hardest variant. Test mAcc sits under
-          overall accuracy in all six runs, by up to 2.7 points on PB_T50_RS: when every class counts the
-          same, a weak class such as box weighs as much as a large one.
+          A head on the frozen features already gets 84.3 % of the test objects right: the pretrained encoder
+          holds most of what separates the classes. Fine-tuning adds 6.6 points.
         </p>
+        <details class="more">
+          <summary>More: mAcc, and why validation reads higher</summary>
+          <div class="more-body">
+            <p>
+              Test mAcc sits under accuracy, by 0.6 (frozen) and 1.3 points (fine-tuned), because a weak class
+              such as box weighs as much as a large one.
+            </p>
+            <p>
+              Validation reads higher than test: the epoch is the best of 300 validation scores on only 348
+              objects, so only the test numbers are free of that selection. The fine-tuned run stops learning
+              early: its training accuracy reaches 99.9 % before epoch 110, and validation then moves by about
+              half a point. The frozen head stops near 98 %: on the pretrained features alone, it cannot fit
+              every training object.
+            </p>
+          </div>
+        </details>
+        <h3 id="three-trainings">Three trainings, the same score, different mistakes</h3>
         <p>
-          Validation reads higher than test on every variant and both encoders. The epoch is the best of 300
-          validation scores, and the validation set is small (348 objects). Only the test numbers are free of
-          the epoch-selection bias. The fine-tuned runs have nothing left to learn well before the end:
-          training accuracy reaches 99.9 % between epoch 77 and epoch 109, depending on the variant, and
-          validation then moves by about half a point. The frozen heads stop near 98 % training accuracy (92 %
-          on PB_T50_RS): on the pretrained features alone, the head cannot fit every training object.
+          Is the score a property of the recipe, or of one lucky training? We trained the fine-tuned model
+          twice more, with seeds 1 and 2, changing nothing else.
         </p>
-        <h3 id="explained-model-title">OBJ_BG, the model we explain next</h3>
-        <p>
-          OBJ_BG is the closest to a real acquisition: the scanned object with the floor and clutter caught
-          around it. For simplicity, from part 2 on we only consider this setup: the classifier fine-tuned on
-          OBJ_BG.
-        </p>
-        <p>
-          To be thorough, we first check that its score is stable: a property of the recipe, not of one lucky
-          training. A training's randomness comes from a seed, a number that fixes the order the objects come
-          in, the random stretches and the blocks that stochastic depth drops. We trained the fine-tuned model
-          on OBJ_BG twice more, with seeds 1 and 2, and changed nothing else: same split, same recipe, same
-          epoch choice on validation.
-        </p>
+        <details class="more">
+          <summary>More: what a seed changes</summary>
+          <div class="more-body">
+            <p>
+              A training's randomness comes from its seed, a number that fixes the order of the objects, the
+              random stretches and the blocks that stochastic depth drops. The frozen model was trained once,
+              with seed 0.
+            </p>
+          </div>
+        </details>
         <div class="table-scroll">
           <table id="seeds-table" class="data-table">
             <caption>
@@ -750,15 +788,547 @@
           </table>
         </div>
         <p>
-          All three get 528 of the 581 test objects right, 90.9 %. Test mAcc moves by 0.4 points, and the
-          chosen epoch ranges from 103 to 170. The scores agree; the mistakes do not. Of each run's 53 wrong
-          objects, only 25 are wrong in all three runs, and 86 objects are wrong in at least one.
-          <a href="../point-cloud-classifier-part-2/#three-trainings">Part 2</a> starts from these
-          differences. The other variants and the frozen runs were trained once, with seed 0.
+          All three get 528 of the 581 test objects right, 90.9 %, and test mAcc moves by only 0.4 points. The
+          scores agree; the mistakes do not:
         </p>
+        <figure class="post-figure">
+          <img
+            src="../../assets/img/blog/point-cloud-classifier-part-1/error-overlap.svg"
+            width="520"
+            height="262"
+            alt="A bar of all 581 test objects: 495 never wrong, then a zoomed bar of the 86 objects wrong somewhere: 38 in one training run, 23 in two and 25 in all three. Fewer than half of one run&#x27;s 53 mistakes are shared by all three."
+          />
+          <figcaption>
+            Three training runs of the same recipe each get
+            <span data-r="test-errors-with-background-per-copy">53</span> of the
+            <span data-r="n-test-objects-obj-bg">581</span> test objects wrong, yet only
+            <span data-r="errors-shared-by-all-three-copies">25</span> objects are wrong in all three. The
+            lower bar zooms in on the <span data-r="errors-by-any-copy">86</span> objects that at least one
+            run gets wrong.
+          </figcaption>
+        </figure>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-scroll">
+            <table class="data-table">
+              <caption>
+                Test objects by the number of training runs that get them wrong
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Group</th>
+                  <th scope="col">Test objects</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Wrong in no run</th>
+                  <td><span data-r="errors-wrong-in-no-copies">495</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Wrong in exactly one run</th>
+                  <td><span data-r="errors-wrong-in-1-copies">38</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Wrong in exactly two runs</th>
+                  <td><span data-r="errors-wrong-in-2-copies">23</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Wrong in all three runs</th>
+                  <td><span data-r="errors-shared-by-all-three-copies">25</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Wrong in at least one run</th>
+                  <td><span data-r="errors-by-any-copy">86</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">All test objects</th>
+                  <td><span data-r="n-test-objects-obj-bg">581</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            One line: <span data-r="n-test-objects-obj-bg">581</span> test objects, three training runs. Each
+            run gets <span data-r="test-errors-with-background-per-copy">53</span> objects wrong;
+            <span data-r="errors-shared-by-all-three-copies">25</span> of them,
+            <span data-r="share-of-errors-shared-by-all-three">47 %</span>, are wrong in all three runs.
+          </p>
+        </details>
         <p>
-          Unless we say otherwise, the series explains the seed 0 model. Its mistakes are not spread evenly:
-          the five most confused pairs of classes account for 24 of its 53 wrong test objects.
+          So one run's mistakes mix objects that are hard for this recipe with the luck of that training, and
+          the score cannot tell them apart.
+        </p>
+        <h3 id="mistakes">Where the mistakes are</h3>
+        <p>Unless we say otherwise, for simplicity, the series explains the seed 0 model.</p>
+        <p>
+          A
+          <span class="term"
+            >confusion matrix<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-confusion-matrix"
+              aria-label="What is confusion matrix?"
+            >
+              ?</button
+            ><span id="term-confusion-matrix" class="term-def" role="tooltip"
+              ><strong>confusion matrix</strong>: a table of counts: one row per true class, one column per
+              answer.</span
+            ></span
+          >
+          shows where its mistakes go: right answers sit on the diagonal, every other cell is a mistake, and a
+          cell and its mirror across the diagonal say how often two classes are swapped.
+        </p>
+        <figure class="post-figure figure-scroll">
+          <div class="figure-scroll-box">
+            <img
+              src="../../assets/img/blog/point-cloud-classifier-part-1/confusion-matrix.svg"
+              width="795"
+              height="531"
+              alt="A 15 by 15 grid of counts for the seed 0 run: rows are the true class, columns the answer, with the right answers on the diagonal. The largest mistake count is 5, table objects taken for desk. To the right, the number of test objects and the accuracy of each class in three training runs; box is lowest at 71.4 % for seed 0."
+            />
+          </div>
+          <figcaption>
+            Rows are the true class and columns the answer of the seed 0 run on the
+            <span data-r="n-test-objects-obj-bg">581</span> test objects. The dots at the right show each
+            class's accuracy in all three training runs.
+          </figcaption>
+        </figure>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-scroll" data-r-skip>
+            <table class="data-table">
+              <caption>
+                <span data-r="confusion-matrix-with-background">15 × 15 matrix</span>
+                of the seed 0 run: rows are the true class, columns the answer; blank is zero
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">True class</th>
+                  <th scope="col">bag</th>
+                  <th scope="col">bin</th>
+                  <th scope="col">box</th>
+                  <th scope="col">cabinet</th>
+                  <th scope="col">chair</th>
+                  <th scope="col">desk</th>
+                  <th scope="col">display</th>
+                  <th scope="col">door</th>
+                  <th scope="col">shelf</th>
+                  <th scope="col">table</th>
+                  <th scope="col">bed</th>
+                  <th scope="col">pillow</th>
+                  <th scope="col">sink</th>
+                  <th scope="col">sofa</th>
+                  <th scope="col">toilet</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">bag</th>
+                  <td>14</td>
+                  <td></td>
+                  <td>2</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>1</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">bin</th>
+                  <td>2</td>
+                  <td>37</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>1</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">box</th>
+                  <td>1</td>
+                  <td>2</td>
+                  <td>20</td>
+                  <td>2</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>1</td>
+                  <td>1</td>
+                  <td></td>
+                  <td></td>
+                  <td>1</td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">cabinet</th>
+                  <td></td>
+                  <td></td>
+                  <td>1</td>
+                  <td>67</td>
+                  <td></td>
+                  <td></td>
+                  <td>2</td>
+                  <td>1</td>
+                  <td></td>
+                  <td>1</td>
+                  <td></td>
+                  <td></td>
+                  <td>3</td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">chair</th>
+                  <td>1</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>77</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">desk</th>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>25</td>
+                  <td></td>
+                  <td></td>
+                  <td>2</td>
+                  <td>3</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">display</th>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>3</td>
+                  <td>1</td>
+                  <td></td>
+                  <td>38</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">door</th>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>2</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>40</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">shelf</th>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>1</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>45</td>
+                  <td>3</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">table</th>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>5</td>
+                  <td></td>
+                  <td>1</td>
+                  <td></td>
+                  <td>48</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">bed</th>
+                  <td></td>
+                  <td></td>
+                  <td>1</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>18</td>
+                  <td>1</td>
+                  <td></td>
+                  <td>2</td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">pillow</th>
+                  <td>1</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>20</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">sink</th>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>2</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>22</td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">sofa</th>
+                  <td></td>
+                  <td></td>
+                  <td>1</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>41</td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row">toilet</th>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>1</td>
+                  <td></td>
+                  <td>16</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <caption>
+                Test objects and accuracy of each class in each training run
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Class</th>
+                  <th scope="col">Test objects</th>
+                  <th scope="col">First run</th>
+                  <th scope="col">Second run</th>
+                  <th scope="col">Third run</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">bag</th>
+                  <td><span data-r="n-test-class-bag">17</span></td>
+                  <td><span data-r="acc-class-bag-with-background">82.4 %</span></td>
+                  <td><span data-r="acc-class-bag-with-background-copy-1">82.4 %</span></td>
+                  <td><span data-r="acc-class-bag-with-background-copy-2">82.4 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">bin</th>
+                  <td><span data-r="n-test-class-bin">40</span></td>
+                  <td><span data-r="acc-class-bin-with-background">92.5 %</span></td>
+                  <td><span data-r="acc-class-bin-with-background-copy-1">87.5 %</span></td>
+                  <td><span data-r="acc-class-bin-with-background-copy-2">90.0 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">box</th>
+                  <td><span data-r="n-test-class-box">28</span></td>
+                  <td><span data-r="acc-class-box-with-background">71.4 %</span></td>
+                  <td><span data-r="acc-class-box-with-background-copy-1">57.1 %</span></td>
+                  <td><span data-r="acc-class-box-with-background-copy-2">67.9 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">cabinet</th>
+                  <td><span data-r="n-test-class-cabinet">75</span></td>
+                  <td><span data-r="acc-class-cabinet-with-background">89.3 %</span></td>
+                  <td><span data-r="acc-class-cabinet-with-background-copy-1">93.3 %</span></td>
+                  <td><span data-r="acc-class-cabinet-with-background-copy-2">92.0 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">chair</th>
+                  <td><span data-r="n-test-class-chair">78</span></td>
+                  <td><span data-r="acc-class-chair-with-background">98.7 %</span></td>
+                  <td><span data-r="acc-class-chair-with-background-copy-1">98.7 %</span></td>
+                  <td><span data-r="acc-class-chair-with-background-copy-2">100.0 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">desk</th>
+                  <td><span data-r="n-test-class-desk">30</span></td>
+                  <td><span data-r="acc-class-desk-with-background">83.3 %</span></td>
+                  <td><span data-r="acc-class-desk-with-background-copy-1">86.7 %</span></td>
+                  <td><span data-r="acc-class-desk-with-background-copy-2">76.7 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">display</th>
+                  <td><span data-r="n-test-class-display">42</span></td>
+                  <td><span data-r="acc-class-display-with-background">90.5 %</span></td>
+                  <td><span data-r="acc-class-display-with-background-copy-1">97.6 %</span></td>
+                  <td><span data-r="acc-class-display-with-background-copy-2">95.2 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">door</th>
+                  <td><span data-r="n-test-class-door">42</span></td>
+                  <td><span data-r="acc-class-door-with-background">95.2 %</span></td>
+                  <td><span data-r="acc-class-door-with-background-copy-1">97.6 %</span></td>
+                  <td><span data-r="acc-class-door-with-background-copy-2">90.5 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">shelf</th>
+                  <td><span data-r="n-test-class-shelf">49</span></td>
+                  <td><span data-r="acc-class-shelf-with-background">91.8 %</span></td>
+                  <td><span data-r="acc-class-shelf-with-background-copy-1">91.8 %</span></td>
+                  <td><span data-r="acc-class-shelf-with-background-copy-2">91.8 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">table</th>
+                  <td><span data-r="n-test-class-table">54</span></td>
+                  <td><span data-r="acc-class-table-with-background">88.9 %</span></td>
+                  <td><span data-r="acc-class-table-with-background-copy-1">85.2 %</span></td>
+                  <td><span data-r="acc-class-table-with-background-copy-2">88.9 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">bed</th>
+                  <td><span data-r="n-test-class-bed">22</span></td>
+                  <td><span data-r="acc-class-bed-with-background">81.8 %</span></td>
+                  <td><span data-r="acc-class-bed-with-background-copy-1">90.9 %</span></td>
+                  <td><span data-r="acc-class-bed-with-background-copy-2">95.5 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">pillow</th>
+                  <td><span data-r="n-test-class-pillow">21</span></td>
+                  <td><span data-r="acc-class-pillow-with-background">95.2 %</span></td>
+                  <td><span data-r="acc-class-pillow-with-background-copy-1">95.2 %</span></td>
+                  <td><span data-r="acc-class-pillow-with-background-copy-2">100.0 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">sink</th>
+                  <td><span data-r="n-test-class-sink">24</span></td>
+                  <td><span data-r="acc-class-sink-with-background">91.7 %</span></td>
+                  <td><span data-r="acc-class-sink-with-background-copy-1">87.5 %</span></td>
+                  <td><span data-r="acc-class-sink-with-background-copy-2">91.7 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">sofa</th>
+                  <td><span data-r="n-test-class-sofa">42</span></td>
+                  <td><span data-r="acc-class-sofa-with-background">97.6 %</span></td>
+                  <td><span data-r="acc-class-sofa-with-background-copy-1">97.6 %</span></td>
+                  <td><span data-r="acc-class-sofa-with-background-copy-2">92.9 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">toilet</th>
+                  <td><span data-r="n-test-class-toilet">17</span></td>
+                  <td><span data-r="acc-class-toilet-with-background">94.1 %</span></td>
+                  <td><span data-r="acc-class-toilet-with-background-copy-1">88.2 %</span></td>
+                  <td><span data-r="acc-class-toilet-with-background-copy-2">88.2 %</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Box is the weakest class: <span data-r="acc-class-box-with-background-min-of-3">57.1 %</span> to
+            <span data-r="acc-class-box-with-background-max-of-3">71.4 %</span> across the three runs.
+            Accuracy per class for the three training runs,
+            <span data-r="n-test-objects-obj-bg">581</span> test objects.
+          </p>
+        </details>
+        <p>
+          Its mistakes are not spread evenly: the five most confused pairs of classes account for 24 of its 53
+          wrong test objects.
         </p>
         <figure class="post-figure figure-wide">
           <img
@@ -771,25 +1341,36 @@
         </figure>
         <p>
           Box is the weakest class: 71.4 % of its 28 test objects are right. Bed (81.8 %), bag (82.4 %) and
-          desk (83.3 %) follow. These classes have only 17 to 30 test objects each, so one object moves a
-          class by several points. The hardest variant tells the same story on more objects: on PB_T50_RS,
-          desk and table are again the top pair, with 36 mistakes over 2,882 test copies, and box is again the
-          weakest class, with 39.8 % right. These pairs are where the next part starts.
+          desk (83.3 %) follow. With 17 to 30 test objects each, one object moves these classes by several
+          points.
+        </p>
+        <p>
+          The pairs make sense when you look at the objects (<a
+            href="../point-cloud-classifier-part-2/#edge-cases"
+            >part 2</a
+          >
+          shows some). A desk and a table are both a flat top on legs, told apart mostly by use. A cabinet, a
+          display and a sink are boxy shapes with a face on one side. Shape alone says little to separate
+          them.
         </p>
       </section>
 
       <section id="next" class="section page-width post" aria-labelledby="next-title">
         <h2 id="next-title">Conclusion</h2>
+        <p>We now have:</p>
+        <ul>
+          <li>a classifier that gets nine test objects in ten right;</li>
+          <li>a frozen baseline that shows what fine-tuning adds;</li>
+          <li>
+            three seeds that agree on the score but not on the mistakes, which fall mostly between look-alike
+            classes.
+          </li>
+        </ul>
+        <p>The question now is not how well the model does but how it works.</p>
         <p>
-          That is where we stop with training. We have a classifier that gets nine test objects in ten right,
-          a frozen baseline that shows what fine-tuning adds, and three seeds that agree on the score but not
-          on the mistakes. From here on, the question is no longer how well the model does but how it works.
-        </p>
-        <p>
-          In <a href="../point-cloud-classifier-part-2/">Part 2</a>, we will start diving into the model:
-          where the misclassifications happen, which classes it confuses, where in the network the classes
-          come apart, and whether its confidence can be trusted. Later parts ask what the network reads in a
-          scan and how it turns that into a class.
+          <a href="../point-cloud-classifier-part-2/">Part 2</a> dives in: where in the network the classes
+          come apart, a few objects it gets wrong, and whether its confidence can be trusted. Later parts ask
+          what the network reads in a scan and how it turns that into a class.
         </p>
       </section>
 
@@ -818,11 +1399,6 @@
           <li>
             Transformers: A. Vaswani et al.,
             <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>, NeurIPS 2017.
-          </li>
-          <li>
-            Convolutions: V. Dumoulin and F. Visin,
-            <a href="https://arxiv.org/abs/1603.07285">A guide to convolution arithmetic for deep learning</a
-            >, arXiv 2016.
           </li>
         </ul>
         <p>

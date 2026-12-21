@@ -1,0 +1,47 @@
+/*
+ * A warning sign in the corner of part 2's layer map: hovering it, or focusing it (a tap on a
+ * phone), shows why a map can mislead. The sign and its card follow the page's theme, like the
+ * post's other notes.
+ */
+.map-warning {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.map-warning-mark {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--warning);
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: help;
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  border-radius: 50%;
+}
+
+.map-warning-note {
+  display: none;
+  width: min(22rem, calc(100vw - 5rem));
+  margin: 0.4rem 0 0;
+  padding: 0.6rem 0.8rem;
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  background: var(--surface);
+  border: 1px solid var(--warning);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.map-warning:hover .map-warning-note,
+.map-warning-mark:focus + .map-warning-note {
+  display: block;
+}

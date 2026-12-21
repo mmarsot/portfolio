@@ -54,12 +54,13 @@ describe("no third-party loading", () => {
     // after the visitor chooses to download the model; that worker lets out nothing but
     // model file downloads (tests/private-ai.test.mjs).
     const modelWorker = "assets/js/private-ai-worker.js";
-    // The point-cloud viewers (the pipeline explorer, the layer viewer and <pc-view>) may use
+    // The point-cloud viewers (the pipeline explorer, the layer viewer, part 2's object map and <pc-view>) may use
     // fetch, and no other network API, to read their bundles: their pages' Content-Security-Policy
     // keeps that same-origin (tests/explorer.test.mjs, tests/layer-viewer.test.mjs, tests/pc-view.test.mjs).
     const bundleViewers = [
       "assets/js/pointcloud-explorer/viewer.js",
       "assets/js/pointcloud-layers/layers.js",
+      "assets/js/object-map/object-map.js",
       "assets/js/pc-view/pc-view.js",
     ];
     const modelBundle = (file) => file.startsWith("assets/js/private-ai/");

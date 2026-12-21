@@ -1,0 +1,65 @@
+/*
+ * Part 2's opening figure (<figure class="opening-map-figure">): a drawing of the maps with a panel
+ * that leaves a frame for the ringed object's 3D scan, and the scan laid over that frame. The
+ * frame's place comes from VIEWER_FRAME in tools/blog-figures/opening-map.mjs, as a share of the
+ * drawing (510, 280, 252 wide of 980 × 486; pc-view keeps it 4:3); tests/opening-map.test.mjs keeps the two in step.
+ */
+
+.opening-map-figure {
+  display: grid;
+}
+
+/* Like every post's opening picture, it sits on the page with no card (post-reading.css matches a
+   figure whose picture is a direct child; this one's sits in the stage). */
+.reading .hero > .post-figure.opening-map-figure:has(> .opening-map-stage) {
+  max-width: 50rem;
+  margin-inline: auto;
+  background: none;
+  border: 0;
+}
+
+.opening-map-stage {
+  position: relative;
+}
+
+.opening-map-stage > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.opening-map-stage > pc-view {
+  position: absolute;
+  left: 52.0408%;
+  top: 57.6132%;
+  width: 25.7143%;
+  --pcv-fade: var(--surface);
+  --pcv-ring: transparent;
+}
+
+/* The scan floats in the drawn frame: no frame of its own, no zoom buttons, no legend and no
+   "drag" hint (dragging still turns it). */
+.opening-map-stage > pc-view > img,
+.opening-map-stage .pcv-stage {
+  background: transparent;
+  border-color: transparent;
+}
+
+.opening-map-stage :is(.pcv-tools, .pcv-legend, .pcv-hint) {
+  display: none;
+}
+
+/* Wide enough: the caption fills the empty space under the first two maps, beside the panel. */
+@media (min-width: 48rem) {
+  .opening-map-figure > * {
+    grid-area: 1 / 1;
+  }
+
+  .reading .hero > .opening-map-figure > figcaption {
+    align-self: end;
+    justify-self: start;
+    width: 46%;
+    margin: 0 0 9%;
+    text-align: left;
+  }
+}

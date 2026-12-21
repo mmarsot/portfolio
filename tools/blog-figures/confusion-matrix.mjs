@@ -81,12 +81,9 @@ export function confusionMatrixFigure({ confusion }) {
   );
   body.push(...rightPanel(classes, support, accuracy));
   const noteY = MATRIX_TOP + size * CELL + 24;
+  // The colours need no key: a confusion matrix's diagonal is the familiar part.
   body.push(
-    text(MATRIX_LEFT, noteY, "Grey: right answers. Coral: mistakes, darker when there are more.", {
-      "font-size": 13,
-      fill: colours.muted,
-    }),
-    text(MATRIX_LEFT, noteY + 18, "Blank: none. Dots to the right: accuracy of each class.", {
+    text(MATRIX_LEFT, noteY, "Blank: none. Dots to the right: accuracy of each class.", {
       "font-size": 13,
       fill: colours.muted,
     }),
@@ -97,7 +94,7 @@ export function confusionMatrixFigure({ confusion }) {
   return svgDocument(
     {
       width: WIDTH,
-      height: noteY + 28,
+      height: noteY + 10,
       title: "Confusion matrix of the first training run, with per-class accuracy of all three",
       description: `A ${size} by ${size} grid of test counts: rows are the true class, columns the answer, first training run. The largest off-diagonal count is ${worst} (${pairs.map(({ a, b }) => `${a} taken for ${b}`).join("; ")}). Beside it, for each class, the number of test objects and its accuracy in the three training runs on a ${LOW} to 100 % axis.`,
     },

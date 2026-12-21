@@ -108,6 +108,24 @@ details.table-view .table-scroll {
   margin: 0.75rem 0;
 }
 
+/* "More: …": the detail behind a section's point, folded until a reader asks for it. */
+details.more {
+  max-width: 46rem;
+  margin: 0 0 1.25rem;
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid var(--border);
+}
+
+details.more summary {
+  color: var(--accent-strong);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+details.more[open] summary {
+  margin-bottom: 0.5rem;
+}
+
 .data-table {
   width: 100%;
   border-collapse: collapse;
@@ -164,52 +182,6 @@ details.table-view .table-scroll {
 }
 
 /*
- * A remark for careful readers: detail a section must state but that would break its flow. It
- * stays hidden under its paragraph and shows as a card while the ⓘ mark is hovered or focused
- * (a tap on a phone), or while the pointer is on the card itself.
- */
-.remark-mark {
-  padding: 0 0.15rem;
-  color: var(--accent);
-  font: inherit;
-  font-size: 0.95em;
-  line-height: 1;
-  cursor: help;
-  background: none;
-  border: 0;
-}
-
-.remark-note {
-  position: absolute;
-  z-index: 5;
-  display: none;
-  width: min(40rem, calc(100vw - 2.5rem));
-  margin-top: -0.75rem;
-  padding: 0.75rem 1rem;
-  color: var(--text-muted);
-  font-size: 0.92rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  box-shadow: var(--shadow);
-}
-
-/* Covers the gap under the mark, so the card stays while the pointer travels down to it. */
-.remark-note::before {
-  position: absolute;
-  right: 0;
-  bottom: 100%;
-  left: 0;
-  height: 0.75rem;
-  content: "";
-}
-
-p:has(.remark-mark:hover, .remark-mark:focus-visible, .remark-mark:focus) + .remark-note,
-.remark-note:hover {
-  display: block;
-}
-
-/*
  * A word the explorer's glossary defines carries a small "?" mark; hovering the word or focusing
  * the mark (a tap on a phone) shows its definition just under it.
  */
@@ -224,7 +196,7 @@ p:has(.remark-mark:hover, .remark-mark:focus-visible, .remark-mark:focus) + .rem
   padding: 0 0.1rem;
   color: var(--accent);
   font: inherit;
-  font-size: 0.75em;
+  font-size: 0.8em;
   font-weight: 700;
   vertical-align: super;
   line-height: 0;
@@ -288,4 +260,16 @@ p:has(.remark-mark:hover, .remark-mark:focus-visible, .remark-mark:focus) + .rem
   .data-table td {
     padding-inline: 0.35rem;
   }
+}
+
+/* Part 1's outline of the series: one line per part, under the lead. */
+.series-outline {
+  max-width: 46rem;
+  margin: 1.25rem 0 1.5rem;
+  padding-left: 1.5rem;
+  color: var(--text-muted);
+}
+
+.series-outline li {
+  margin-bottom: 0.35rem;
 }

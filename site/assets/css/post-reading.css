@@ -1,0 +1,228 @@
+/*
+ * The reading layout of the reworked posts (parts 1 and 2 of the point-cloud series), on a
+ * <main class="reading">: lines of about 70 characters, a tighter heading scale, and on wide
+ * screens a centred column of text, figures wider than it on both sides, and the short notes and
+ * "More" folds in the margin beside it. Only those posts link this file, so the other posts keep
+ * post.css alone.
+ */
+
+/* About 70 characters a line at the body size: long lines tire the eye on the way back. */
+.reading {
+  --reading-measure: 37rem;
+  --reading-margin: 15rem;
+  --reading-gap: 2.25rem;
+}
+
+.reading .post > :is(p, ul, ol, h3, details.more) {
+  max-width: var(--reading-measure);
+}
+
+.reading .post > :is(p, ul, ol) {
+  line-height: 1.65;
+}
+
+/* One step between each level of heading, set tight, so titles read as titles and not as prose.
+   The series' name is the title; the part's own name stands apart on the line below it, smaller
+   and in the accent colour. Its leading comma is there for screen readers only. */
+.reading h1 {
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  line-height: 1.05;
+}
+
+.reading .title-part {
+  display: block;
+  margin-top: 0.6rem;
+  color: var(--accent);
+  font-size: 0.55em;
+  line-height: 1.2;
+}
+
+/* A post's opening picture sits on the page itself, under the title: no card in either theme, its
+   caption centred. (:has matches the dark theme's figure-card rule, so this one, later, wins.) */
+.reading .hero > .post-figure:has(> img) {
+  max-width: 50rem;
+  margin-inline: auto;
+  background: none;
+  border: 0;
+}
+
+.reading .hero > .post-figure img {
+  max-width: 100%;
+}
+
+.reading .hero > details.table-view {
+  margin-bottom: 1.75rem;
+}
+
+.reading .hero > .post-figure figcaption {
+  max-width: 37rem;
+  margin-inline: auto;
+  background: none;
+  border: 0;
+  text-align: center;
+}
+
+.reading .title-sep {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.reading h2 {
+  font-size: clamp(1.45rem, 3vw, 1.85rem);
+  line-height: 1.15;
+}
+
+.reading .hero {
+  padding-top: 3rem;
+  padding-bottom: 0;
+}
+
+/* The lead's larger type holds the same 70 characters in a wider line. */
+.reading .hero > .lead {
+  max-width: 42rem;
+  line-height: 1.5;
+}
+
+/*
+ * Every control a reader taps or clicks is at least 44px each way, the size of a fingertip: the
+ * viewers' buttons, sliders and menus, the folds' titles, and a checkbox or radio button through
+ * its label. Text stays centred in the taller box.
+ */
+.reading :is(button, select, summary, input[type="range"], input[type="file"]) {
+  min-height: 2.75rem;
+  align-content: center;
+}
+
+.reading button {
+  min-width: 2.75rem;
+}
+
+/* The glossary's "?" inside a sentence keeps the line's height: an invisible area around it,
+   44px across, takes the tap instead. */
+.reading .term > .term-mark {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.reading .term > .term-mark::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+  transform: translate(-50%, -50%);
+}
+
+.reading label:has(> input:is([type="checkbox"], [type="radio"])) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+/*
+ * Wide screens: the text is a centred column. Each section and the opening block are a grid of
+ * three columns: empty space, the text, and a margin at least as wide as a note. While the window
+ * has room the two outer columns are equal, so the text sits in the middle; when it narrows, the
+ * left one gives way first. Text goes in the middle column; a note or a "More" fold goes in the
+ * margin, level with the paragraph before it; figures, viewers and tables span all three,
+ * centred, so they are wider than the text on both sides. The title and the opening lines start
+ * with the text and may run into the margin. Grid items keep their margins apart, so only bottom
+ * margins space the blocks.
+ */
+@media (min-width: 64rem) {
+  .reading :is(.hero, .post:not([hidden])) {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1fr) minmax(0, var(--reading-measure))
+      minmax(calc(var(--reading-gap) + var(--reading-margin)), 1fr);
+    align-items: start;
+  }
+
+  .reading :is(.hero, .post) > * {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 100%;
+  }
+
+  .reading .post > :not(h3) {
+    margin-top: 0;
+  }
+
+  .reading :is(.hero, .post) > :is(p, ul, ol, dl, h2, h3, nav, details.more) {
+    grid-column: 2;
+  }
+
+  .reading .hero > p.lead {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+
+  /* The title page: the label and the title centred over the opening figure, the series' name
+     on one line. */
+  .reading .hero > h1 {
+    text-align: center;
+  }
+
+  .reading .hero > h1 {
+    white-space: nowrap;
+  }
+
+  .reading .hero > p.badge {
+    width: auto;
+  }
+
+  /* A figure's "Table view" keeps the figure's width; the explorer's step notes sit under the
+     middle of the explorer, like the text. */
+  .reading :is(.hero, .post) > details.table-view {
+    max-width: 46rem;
+  }
+
+  .reading .pipeline > .step-note {
+    margin-inline: auto;
+  }
+
+  /* A paragraph with two notes after it spans two rows, so the notes stack beside it. */
+  .reading .post > :is(p, ul, ol):has(+ :is(.note, details.more) + :is(.note, details.more)) {
+    grid-row: span 2;
+  }
+
+  .reading .post > :is(.note, details.more) {
+    grid-column: 3;
+    justify-self: start;
+    max-width: var(--reading-margin);
+    margin-left: var(--reading-gap);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  /* An opened "More" fold floats as a card over the text, anchored at its margin title, so the
+     section does not grow and nothing below it moves. */
+  .reading .post > details.more {
+    position: relative;
+    width: var(--reading-margin);
+  }
+
+  .reading .post > details.more > .more-body {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    right: 0;
+    z-index: 2;
+    width: min(28rem, calc(100vw - 2rem));
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 0.85rem 1.1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+  }
+
+  .reading .post > details.more > .more-body > :last-child {
+    margin-bottom: 0;
+  }
+}

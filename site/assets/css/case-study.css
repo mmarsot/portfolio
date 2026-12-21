@@ -1,0 +1,216 @@
+/*
+ * Part 2's error study. Each failure sits in the middle of its row, with its nearest training
+ * object of the true class on the left and of the network's answer on the right. Under the row,
+ * one colour key whose ends name those two classes, as the heatmaps run from one to the other,
+ * and the choice of colouring (assets/js/case-study.js).
+ */
+.case-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: center;
+  max-width: 62rem;
+  margin: 0.25rem 0 0.75rem;
+}
+
+/* The case heatmaps run purple to orange, not blue to orange: blue already marks the object in
+   the object-and-background colouring of every scan, so a blue heatmap end would read as
+   "object". Purple-orange stays readable with the common colour-vision deficiencies. */
+.case-row pc-view,
+.case-lens {
+  --pcv-diverging-1: #5e3c99;
+  --pcv-diverging-2: #a593cf;
+  --pcv-diverging-3: #c9c3b8;
+  --pcv-diverging-4: #eba16c;
+  --pcv-diverging-5: #b84e14;
+}
+
+@media (prefers-color-scheme: dark) {
+  .case-row pc-view,
+  .case-lens {
+    --pcv-diverging-1: #c2a5f0;
+    --pcv-diverging-2: #7d66a8;
+    --pcv-diverging-3: #5d6966;
+    --pcv-diverging-4: #ad6a3c;
+    --pcv-diverging-5: #ff9a5c;
+  }
+}
+
+.case-row .post-figure {
+  margin: 0;
+  background: var(--surface);
+}
+
+/* The radius also trims the pale corners baked into each render. */
+.case-row .post-figure img {
+  max-width: none;
+  border-radius: 11px;
+}
+
+/* On a phone the failure comes first, full width, and its two neighbours share the row under it. */
+.case-main {
+  grid-column: 1 / -1;
+  order: -1;
+}
+
+@media (min-width: 48rem) {
+  .case-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+
+  .case-main {
+    grid-column: auto;
+    order: 0;
+  }
+}
+
+/* The viewers' own keys and channel buttons give way to the row's key and choice. */
+.case-row .pcv-foot {
+  display: none;
+}
+
+/* The two neighbours are small: no zoom buttons or hint over them; they still turn when dragged,
+   and with the failure, whose buttons stay. */
+.case-side :is(.pcv-tools, .pcv-hint) {
+  display: none;
+}
+
+/* The failure's caption reads like the opening figure's panel: its true label, then the
+   network's answer in the colour of a mistake. */
+.case-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+}
+
+.case-verdict span {
+  display: grid;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.case-verdict strong {
+  color: var(--text);
+  font-size: 1.15rem;
+}
+
+.case-verdict .case-wrong {
+  color: var(--danger);
+}
+
+.case-lens {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  max-width: 62rem;
+  margin: 0 0 1.25rem;
+}
+
+.case-key {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* One key at a time: object and background, or the ramp of the heatmap shown. */
+.case-lens[data-channel="part"] .case-key-ramp,
+.case-lens:not([data-channel="part"]) .case-key-part {
+  display: none;
+}
+
+.case-swatch {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-left: 0.6rem;
+  border-radius: 50%;
+  background: var(--pcv-category-1);
+  vertical-align: -0.05rem;
+}
+
+.case-swatch-background {
+  background: var(--pcv-muted);
+}
+
+/* The ramp spans the row, so its blue end sits under the true class and its orange end under
+   the answer. */
+.case-key-ramp {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  font-weight: 600;
+}
+
+.case-ramp-bar {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--pcv-diverging-1),
+    var(--pcv-diverging-2),
+    var(--pcv-diverging-3),
+    var(--pcv-diverging-4),
+    var(--pcv-diverging-5)
+  );
+}
+
+.case-end-low {
+  color: var(--pcv-diverging-1);
+}
+
+.case-end-high {
+  color: var(--pcv-diverging-5);
+}
+
+/* The choice is one rounded strip of three segments; the chosen one is filled. */
+.case-choice {
+  display: inline-flex;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0.2rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.case-choice legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.case-choice label {
+  position: relative;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.case-choice input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.case-choice label:hover {
+  color: var(--text);
+}
+
+.case-choice label:has(input:checked) {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.case-choice label:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}

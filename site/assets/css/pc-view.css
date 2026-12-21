@@ -81,7 +81,7 @@ pc-view[data-state="ready"] .pcv-canvas {
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   line-height: 1;
   cursor: pointer;
 }
@@ -107,7 +107,7 @@ pc-view[data-state="ready"] .pcv-canvas {
   border-radius: 1rem;
   background: var(--surface-muted);
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   pointer-events: none;
   transform: translateX(-50%);
 }
@@ -132,7 +132,7 @@ pc-view[data-state="ready"] .pcv-canvas {
   min-height: 2.45rem;
   padding-top: 0.45rem;
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
 }
 
 .pcv-legend,
@@ -181,6 +181,8 @@ pc-view[data-state="ready"] .pcv-canvas {
 .pcv-ramp-ends {
   display: flex;
   justify-content: space-between;
+  /* Word labels ("towards bag", "neither") must not run into each other. */
+  gap: 0.5rem;
 }
 
 /* Small viewers (a grid of twelve, a phone): smaller buttons, the reset button as an icon. */
@@ -198,6 +200,6 @@ pc-view[data-state="ready"] .pcv-canvas {
 
   .pcv-hint {
     bottom: 0.3rem;
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
   }
 }

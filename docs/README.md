@@ -15,6 +15,12 @@ Pages about how this site works, for anyone changing it.
 - [The point-cloud classifier post](blog-point-cloud-post.md): what the
   blog series' parts are made of, how to rebuild their figures and refresh
   their explorer and layer viewer.
+- [Writing rules for blog posts](blog-writing-rules.md): voice, structure,
+  numbers and figures, as the captain set them on parts 1 and 2; read before
+  drafting any post.
+- [The reading layout](blog-reading-layout.md): the centred column, margin
+  notes, type and control sizes of the reworked posts, and part 1's opening
+  chair.
 - [The `<pc-view>` point-cloud viewer](../site/assets/js/pc-view/README.md):
   the small orbitable 3D view for blog posts, its bundle format and its
   unpublished QA page (`tools/pc-view-demo/`).

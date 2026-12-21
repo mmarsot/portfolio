@@ -1,0 +1,75 @@
+/*
+ * Part 2's layer buttons, regrouped by layer-groups.js, read like part 1's pipeline row: joined
+ * chevrons, the encoder's stages in teal and the head's layers in orange, a small title above each
+ * group. Only a nav the script recognised gets .layer-groups, so a viewer it left alone keeps its
+ * own look. Temporary, like the script: it moves into the viewer at its next rebuild.
+ */
+.layer-group-titles {
+  position: relative;
+  height: 1.1rem;
+  margin: 0.5rem 0 0.15rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.layer-group-titles span {
+  position: absolute;
+  top: 0;
+  padding-left: 0.4rem;
+}
+
+.layer-group-encoder {
+  color: var(--accent);
+}
+
+.layer-group-head {
+  color: var(--warning);
+}
+
+.steps.layer-groups {
+  flex-wrap: nowrap;
+  gap: 0;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+.steps.layer-groups button {
+  flex: 0 0 auto;
+  margin-left: -0.35rem;
+  padding: 0.4rem 0.8rem 0.4rem 1.05rem;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 0;
+  background: var(--accent-soft);
+  clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 50%, calc(100% - 0.6rem) 100%, 0 100%, 0.6rem 50%);
+}
+
+.steps.layer-groups button:first-child {
+  margin-left: 0;
+  padding-left: 0.8rem;
+  clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 50%, calc(100% - 0.6rem) 100%, 0 100%);
+}
+
+.steps.layer-groups button.layer-head {
+  background: var(--warning-soft);
+}
+
+.steps.layer-groups button:hover {
+  filter: brightness(0.95);
+}
+
+.steps.layer-groups button.active {
+  background: var(--accent);
+  color: var(--page-background);
+}
+
+.steps.layer-groups button.layer-head.active {
+  background: var(--warning);
+}
+
+/* The joined row does not wrap; letting the viewer's column shrink makes it scroll sideways on a
+   phone instead of pushing the map past the screen's edge. */
+.layer-viewer .view-column {
+  min-width: 0;
+}

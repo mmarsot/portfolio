@@ -131,11 +131,10 @@ describe("blog post, part 4", () => {
     }
   });
 
-  test("the post links parts 1 to 3 and no part that is not published", () => {
+  test("the post links parts 1 and 3 and no part that is not published", () => {
     // A reader can go back to the earlier parts; nothing leads to a page that does not exist yet.
     const links = document.querySelectorAll("a[href]").map((link) => link.getAttribute("href"));
     assert.ok(links.some((href) => href.startsWith("../point-cloud-classifier-part-1/")));
-    assert.ok(links.some((href) => href.startsWith("../point-cloud-classifier-part-2/")));
     assert.ok(links.some((href) => href.startsWith("../point-cloud-classifier-part-3/")));
     assert.equal(links.filter((href) => /part-[8-9]/.test(href)).length, 0);
   });

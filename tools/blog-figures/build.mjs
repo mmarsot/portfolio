@@ -1,8 +1,9 @@
 /**
  * Builds the figures of the blog posts "Explaining a 3D point-cloud classifier"
  * from committed inputs only: for part 1, the explorer's synthetic bundles and
- * the numbers in pointcloud-xai-results.json; for part 2, its published layer
- * bundle, part-2-edge-cases.json and part-2-checks.json; for part 3, part-3-inputs.json and part-3-inputs-scenes.json; for part 4, part-4-inputs.json and part-4-inputs-swap.json; for part 5, part-5-inputs.json, part-5-inputs-switch.json and part-5-inputs-rows.json. Run `node tools/blog-figures/build.mjs`
+ * the numbers in pointcloud-xai-results.json, with the three training runs'
+ * mistakes from part-2-checks.json; for part 2, part-2-edge-cases.json and the
+ * published map bundle; for part 3, part-3-inputs.json and part-3-inputs-scenes.json; for part 4, part-4-inputs.json and part-4-inputs-swap.json; for part 5, part-5-inputs.json, part-5-inputs-switch.json and part-5-inputs-rows.json. Run `node tools/blog-figures/build.mjs`
  * after changing any of them; the tests fail when a served figure differs from this output.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -20,26 +21,24 @@ import { damageFigure } from "./damage.mjs";
 import { directionsWorthFigure } from "./directions-worth.mjs";
 import { emptyInputAnswersFigure } from "./empty-input-answers.mjs";
 import { emptyInputRightFigure } from "./empty-input-right.mjs";
-import { edgeMapsFigure, edgeVotesFigure } from "./edge-cases.mjs";
+import { openingMapFigure } from "./opening-map.mjs";
 import { errorOverlapFigure } from "./error-overlap.mjs";
 import { hardPartsFigure } from "./hard-parts.mjs";
 import { creditByZoneFigure } from "./credit-by-zone.mjs";
 import { igPathFigure } from "./ig-path.mjs";
 import { modelDiagram } from "./model.mjs";
-import { problemFigure } from "./problem.mjs";
+import { openingBundle, openingStill } from "./opening-chair.mjs";
 import { pushFigure } from "./push.mjs";
 import { realEditsFigure } from "./real-edits.mjs";
 import { readoutAlongDepthFigure } from "./readout-along-depth.mjs";
 import { rowsAgreeFigure } from "./rows-agree.mjs";
 import { switchOffsFigure } from "./switch-offs.mjs";
-import { reliabilityFigure } from "./reliability.mjs";
 import { resizeSketch } from "./resize-sketch.mjs";
 import { oneRegionOrdersFigure } from "./one-region-orders.mjs";
 import { removalCurvesFigure } from "./removal-curves.mjs";
-import { pairsChart, scoresChart, splitChart } from "./results-charts.mjs";
+import { pairsChart } from "./results-charts.mjs";
 import { rowsChart } from "./rows-chart.mjs";
 import { scoreLeftFigure } from "./score-left.mjs";
-import { setSizesFigure } from "./set-sizes.mjs";
 import { orderingSketch, poolingSketch, voxelSketch } from "./sketches.mjs";
 import { surroundingsFigure } from "./surroundings.mjs";
 import { swapSharesFigure } from "./swap-shares.mjs";
@@ -52,6 +51,8 @@ const siteRoot = path.resolve(here, "../../site");
 export const POST = "blog/point-cloud-classifier-part-1";
 export const BUNDLES = `${POST}/bundles/blog`;
 export const FIGURES = "assets/img/blog/point-cloud-classifier-part-1";
+/** The 3D chair that opens part 1, built from the same synthetic chair. */
+export const OPENING_BUNDLE = `${POST}/bundles/opening/chair.pcv`;
 
 /** Part 2, the layer bundle its edge cases come from, and its figures. */
 export const POST_2 = "blog/point-cloud-classifier-part-2";
@@ -83,8 +84,9 @@ export function buildFigures() {
   const results = JSON.parse(readFileSync(path.join(here, "pointcloud-xai-results.json"), "utf8"));
   const objects = OBJECTS.map((name) => ({ name, rows: bundleRows(name) }));
   const chair = JSON.parse(readFileSync(path.join(siteRoot, BUNDLES, "chair.json"), "utf8"));
+  const checks = JSON.parse(readFileSync(path.join(here, "part-2-checks.json"), "utf8"));
   return {
-    "problem.svg": problemFigure(chair),
+    "opening-chair.svg": openingStill(chair),
     "hard-parts.svg": hardPartsFigure(),
     "classes.svg": classChart(results.classCounts.classes),
     "variants.svg": variantsFigure(chair),
@@ -95,24 +97,23 @@ export function buildFigures() {
     "pooling.svg": poolingSketch(),
     "rows-per-level.svg": rowsChart(objects),
     "model.svg": modelDiagram(objects[0].rows.slice(1)),
-    "scores.svg": scoresChart(results.scores, results.frozenScores),
-    "split.svg": splitChart(results.pbSplit),
     "confused-pairs.svg": pairsChart(results.mistakes),
+    "error-overlap.svg": errorOverlapFigure(checks),
+    "confusion-matrix.svg": confusionMatrixFigure(checks),
   };
+}
+
+/** @returns {Buffer} the opening chair's pcv bundle. */
+export function buildOpeningBundle() {
+  return openingBundle(JSON.parse(readFileSync(path.join(siteRoot, BUNDLES, "chair.json"), "utf8")));
 }
 
 /** @returns {Record<string, string>} every part-2 figure's file name and SVG text. */
 export function buildPart2Figures() {
-  const bundle = JSON.parse(readFileSync(path.join(siteRoot, EDGE_BUNDLE), "utf8"));
   const input = JSON.parse(readFileSync(path.join(here, "part-2-edge-cases.json"), "utf8"));
-  const checks = JSON.parse(readFileSync(path.join(here, "part-2-checks.json"), "utf8"));
+  const map = JSON.parse(readFileSync(path.join(siteRoot, EDGE_BUNDLE), "utf8"));
   return {
-    "edge-maps.svg": edgeMapsFigure(bundle, input),
-    "edge-votes.svg": edgeVotesFigure(input),
-    "error-overlap.svg": errorOverlapFigure(checks),
-    "confusion-matrix.svg": confusionMatrixFigure(checks),
-    "reliability.svg": reliabilityFigure(checks),
-    "set-sizes.svg": setSizesFigure(checks),
+    "opening-map.svg": openingMapFigure(map, input),
   };
 }
 
@@ -224,4 +225,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       console.log(`wrote ${folder}/${name}`);
     }
   }
+  mkdirSync(path.dirname(path.join(siteRoot, OPENING_BUNDLE)), { recursive: true });
+  writeFileSync(path.join(siteRoot, OPENING_BUNDLE), buildOpeningBundle());
+  console.log(`wrote ${OPENING_BUNDLE}`);
 }

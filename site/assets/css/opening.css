@@ -1,0 +1,185 @@
+/*
+ * The opening figure of part 1 (<figure class="opening-figure">): the task in one picture, a
+ * turnable chair, the classifier and the 15 class names in a small grid with the answer marked.
+ * It sits on the page itself, with no box or band around it. assets/js/opening-scan.js plays its
+ * scan once.
+ */
+
+.opening-figure {
+  display: grid;
+  grid-template-areas: "in-head" "view" "note" "model" "out-head" "classes" "caption";
+  gap: 0.6rem 2rem;
+  justify-items: center;
+  margin: 1.5rem 0 2.5rem;
+}
+
+/* The chair in the post's teal and the floor in its sand, as in the still picture; far points
+   fade into the page, and the ground ring is left out (the floor's own points show "down"), since
+   the chair has no box of its own to hold the ring. */
+.opening-figure pc-view {
+  grid-area: view;
+  width: min(100%, 26rem);
+  --pcv-category-1: #00897b;
+  --pcv-muted: #b8ad9c;
+  --pcv-fade: var(--page-background);
+  --pcv-ring: transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+  .opening-figure pc-view {
+    --pcv-category-1: #2bb3a3;
+    --pcv-muted: #8a8174;
+  }
+}
+
+/* The chair floats on the page: no frame, no background, no zoom or reset buttons (dragging
+   turns it, and the keyboard still zooms and resets), and no legend. */
+.opening-figure pc-view > img,
+.opening-figure .pcv-stage {
+  background: transparent;
+  border-color: transparent;
+}
+
+.opening-figure :is(.pcv-tools, .pcv-legend) {
+  display: none;
+}
+
+.opening-head {
+  margin: 0;
+  font-weight: 700;
+}
+
+.opening-head-in {
+  grid-area: in-head;
+}
+
+.opening-head-out {
+  grid-area: out-head;
+}
+
+.opening-note {
+  grid-area: note;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* Arrows on both sides of the box: down on a phone, across on a wide screen. */
+.opening-model {
+  grid-area: model;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.opening-model::before,
+.opening-model::after {
+  content: "\2193" / "";
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.opening-box {
+  padding: 0.7rem 1.1rem;
+  border: 1.5px solid var(--accent);
+  border-radius: 0.6rem;
+  background: var(--accent-soft);
+  text-align: center;
+}
+
+.opening-box strong {
+  display: block;
+  color: var(--text);
+}
+
+/* The 15 names as a compact grid of three columns, small and quiet, so the one answer stands out. */
+.opening-classes {
+  grid-area: classes;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 0.2rem 0.4rem;
+  margin: 0;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  list-style: none;
+}
+
+.opening-classes li {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+}
+
+/* The answer: marked with a tick on a tinted pill. During the scan it waits, unmarked. */
+.opening-answer {
+  color: var(--warning);
+  font-weight: 700;
+  background: var(--warning-soft);
+  border-color: var(--warning);
+}
+
+.opening-answer::after {
+  content: " \2713" / "";
+}
+
+.opening-figure[data-scan="running"] .opening-answer {
+  color: var(--text-muted);
+  font-weight: 400;
+  background: transparent;
+  border-color: transparent;
+}
+
+.opening-figure[data-scan="running"] .opening-answer::after {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .opening-answer,
+  .opening-answer::after {
+    transition:
+      color 300ms ease,
+      background-color 300ms ease,
+      border-color 300ms ease,
+      opacity 300ms ease;
+  }
+}
+
+.opening-figure figcaption {
+  grid-area: caption;
+  max-width: 37rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+@media (min-width: 48rem) {
+  .opening-figure {
+    grid-template-columns: minmax(0, 26rem) auto auto;
+    grid-template-areas:
+      "in-head . out-head"
+      "view model classes"
+      "note . classes"
+      "caption caption caption";
+    justify-content: center;
+    align-items: center;
+  }
+
+  .opening-head-out,
+  .opening-classes {
+    justify-self: start;
+  }
+
+  .opening-model {
+    flex-direction: row;
+  }
+
+  .opening-model::before,
+  .opening-model::after {
+    content: "\2192" / "";
+  }
+}

@@ -268,8 +268,10 @@ describe("pc-view on the pages", () => {
         const still = viewer.querySelector("img");
         assert.ok(still?.getAttribute("alt")?.trim(), `${where} has a still image with alt text`);
         assert.ok(viewer.getAttribute("label")?.trim(), `${where} has a label`);
-        assert.equal(viewer.parentNode.tagName, "FIGURE", `${where} sits in a figure`);
-        assert.ok(viewer.parentNode.querySelector("figcaption")?.text.trim(), `${where} has a caption`);
+        // A viewer may sit in a stage inside its figure, laid over a drawing (part 2's opening).
+        const figure = viewer.closest("figure");
+        assert.ok(figure, `${where} sits in a figure`);
+        assert.ok(figure.querySelector("figcaption")?.text.trim(), `${where} has a caption`);
       }
     }
   });

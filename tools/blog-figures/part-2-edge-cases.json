@@ -1,5 +1,5 @@
 {
-  "about": "Edge cases of part 2, from the OBJ_BG runs of the pointcloud-xai study (fine-tuned and frozen encoder): each object's class, both networks' predictions, the classes of its 5 nearest validation objects (cosine, full features) at every layer, and its place on each layer's published map. Objects are named by neutral ids only.",
+  "about": "Edge cases of part 2, from the OBJ_BG runs of the pointcloud-xai study (fine-tuned and frozen encoder): each object's class, both networks' predictions, the classes of its 5 nearest training objects (cosine, full features; the run's 1,961 training objects, read without augmentation) at every layer, and its place on each layer's published map. Objects are named by neutral ids only.",
   "variant": "obj_bg",
   "layers": ["stage_0", "stage_1", "stage_2", "stage_3", "stage_4", "hidden_1", "hidden_2", "logits"],
   "cases": [
@@ -12,24 +12,24 @@
       },
       "votes": {
         "before": [
-          ["sofa", "bin", "table", "bin", "bag"],
-          ["table", "bin", "bin", "sofa", "desk"],
-          ["bin", "table", "toilet", "bin", "bin"],
-          ["bin", "toilet", "chair", "box", "chair"],
-          ["bin", "toilet", "bin", "bin", "bin"],
-          ["bin", "bin", "bin", "bag", "bin"],
-          ["bin", "bin", "bag", "bag", "bin"],
-          ["bag", "bin", "bin", "bag", "bin"]
+          ["bin", "bin", "box", "sofa", "shelf"],
+          ["bin", "bin", "shelf", "bin", "table"],
+          ["bin", "bin", "bin", "bin", "box"],
+          ["bin", "chair", "bin", "bag", "chair"],
+          ["bag", "table", "bin", "bin", "box"],
+          ["bin", "bag", "bin", "bag", "bin"],
+          ["bag", "bin", "bin", "bag", "bin"],
+          ["bag", "bin", "bag", "bin", "bin"]
         ],
         "after": [
-          ["sofa", "bag", "sofa", "box", "desk"],
-          ["sofa", "bin", "cabinet", "bin", "table"],
-          ["bin", "bin", "bin", "bin", "table"],
-          ["box", "bin", "box", "box", "box"],
+          ["sofa", "bin", "bin", "desk", "box"],
+          ["bin", "bin", "bin", "bin", "box"],
+          ["bin", "bin", "bin", "bin", "box"],
+          ["box", "box", "box", "bin", "box"],
           ["box", "box", "box", "box", "box"],
           ["box", "box", "box", "box", "box"],
           ["box", "box", "box", "box", "box"],
-          ["box", "box", "box", "bag", "bag"]
+          ["box", "bag", "bag", "bag", "bag"]
         ]
       },
       "map": {
@@ -74,24 +74,24 @@
       },
       "votes": {
         "before": [
-          ["bag", "bin", "sofa", "desk", "table"],
-          ["pillow", "bag", "bin", "toilet", "chair"],
-          ["bin", "sofa", "sofa", "bin", "sofa"],
-          ["bin", "box", "bin", "sink", "cabinet"],
-          ["bin", "sink", "shelf", "bin", "door"],
-          ["bin", "bin", "bin", "bin", "bin"],
-          ["cabinet", "bin", "box", "box", "bin"],
-          ["bin", "cabinet", "bin", "box", "box"]
+          ["box", "box", "bin", "shelf", "shelf"],
+          ["bin", "sofa", "bin", "box", "display"],
+          ["box", "bin", "display", "bin", "bin"],
+          ["box", "bin", "bin", "bed", "box"],
+          ["table", "box", "bed", "bin", "bin"],
+          ["box", "bin", "box", "box", "bin"],
+          ["box", "box", "box", "box", "box"],
+          ["box", "box", "box", "box", "box"]
         ],
         "after": [
-          ["shelf", "bag", "bin", "bin", "bin"],
-          ["bag", "bin", "shelf", "box", "shelf"],
-          ["bin", "bin", "sofa", "bin", "bag"],
-          ["bin", "cabinet", "bin", "bin", "bin"],
-          ["box", "bin", "bin", "bin", "box"],
-          ["bin", "bin", "bin", "box", "bin"],
-          ["bin", "box", "bin", "bin", "bin"],
-          ["bin", "box", "bin", "bin", "bin"]
+          ["box", "sofa", "desk", "cabinet", "chair"],
+          ["chair", "cabinet", "pillow", "pillow", "box"],
+          ["display", "bin", "box", "bin", "bag"],
+          ["bin", "bin", "cabinet", "box", "box"],
+          ["bin", "bin", "bin", "bin", "bin"],
+          ["bin", "bin", "bin", "bin", "bin"],
+          ["bin", "bin", "bin", "bin", "bin"],
+          ["bin", "bin", "bin", "bin", "bin"]
         ]
       },
       "map": {
@@ -136,20 +136,20 @@
       },
       "votes": {
         "before": [
-          ["bed", "bed", "table", "toilet", "bed"],
-          ["desk", "bed", "table", "desk", "bed"],
-          ["desk", "bed", "desk", "table", "bed"],
-          ["table", "desk", "desk", "bed", "shelf"],
-          ["desk", "desk", "desk", "desk", "shelf"],
-          ["desk", "desk", "table", "table", "desk"],
+          ["bed", "toilet", "pillow", "bed", "bed"],
+          ["shelf", "pillow", "bed", "shelf", "desk"],
+          ["desk", "sofa", "table", "sofa", "bed"],
+          ["desk", "desk", "desk", "desk", "desk"],
+          ["cabinet", "desk", "table", "desk", "desk"],
+          ["desk", "desk", "desk", "desk", "desk"],
           ["desk", "desk", "desk", "desk", "desk"],
           ["desk", "desk", "desk", "desk", "desk"]
         ],
         "after": [
-          ["table", "table", "table", "table", "desk"],
-          ["desk", "table", "toilet", "table", "chair"],
-          ["chair", "desk", "bed", "table", "chair"],
-          ["desk", "desk", "desk", "desk", "table"],
+          ["box", "bed", "toilet", "pillow", "bed"],
+          ["bed", "table", "chair", "bed", "desk"],
+          ["chair", "bed", "table", "chair", "desk"],
+          ["desk", "desk", "desk", "desk", "desk"],
           ["desk", "desk", "desk", "desk", "desk"],
           ["desk", "desk", "desk", "desk", "desk"],
           ["desk", "desk", "desk", "desk", "desk"],
@@ -198,20 +198,20 @@
       },
       "votes": {
         "before": [
-          ["chair", "sofa", "desk", "desk", "desk"],
-          ["chair", "toilet", "shelf", "desk", "desk"],
-          ["sofa", "shelf", "chair", "sofa", "desk"],
-          ["desk", "sink", "desk", "box", "desk"],
-          ["cabinet", "table", "cabinet", "table", "box"],
-          ["sink", "cabinet", "table", "cabinet", "cabinet"],
-          ["desk", "table", "desk", "table", "table"],
-          ["table", "desk", "desk", "desk", "table"]
+          ["sofa", "bin", "chair", "toilet", "table"],
+          ["desk", "desk", "toilet", "toilet", "sofa"],
+          ["desk", "cabinet", "sofa", "cabinet", "sofa"],
+          ["cabinet", "cabinet", "box", "cabinet", "bin"],
+          ["cabinet", "table", "cabinet", "cabinet", "shelf"],
+          ["table", "box", "cabinet", "table", "shelf"],
+          ["table", "table", "table", "table", "table"],
+          ["table", "table", "table", "table", "table"]
         ],
         "after": [
-          ["sofa", "chair", "sofa", "chair", "desk"],
-          ["toilet", "shelf", "chair", "toilet", "chair"],
-          ["bed", "sofa", "desk", "sofa", "sink"],
-          ["cabinet", "cabinet", "desk", "desk", "desk"],
+          ["toilet", "sofa", "sofa", "sofa", "toilet"],
+          ["chair", "sofa", "bin", "shelf", "toilet"],
+          ["sofa", "toilet", "cabinet", "cabinet", "desk"],
+          ["cabinet", "cabinet", "cabinet", "desk", "cabinet"],
           ["cabinet", "cabinet", "cabinet", "cabinet", "cabinet"],
           ["cabinet", "cabinet", "cabinet", "cabinet", "cabinet"],
           ["cabinet", "cabinet", "cabinet", "cabinet", "cabinet"],

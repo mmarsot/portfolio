@@ -83,160 +83,6 @@
       ]
     ]
   },
-  "reliability": {
-    "registry_ids": [
-      "reliability-bins-before-with-background",
-      "reliability-bins-after-with-background",
-      "reliability-top-bin-count-before-with-background",
-      "reliability-top-bin-count-after-with-background",
-      "validation-accuracy-with-background"
-    ],
-    "run": "first training run",
-    "bins_before_temperature_fix": [
-      {
-        "low": 0.0,
-        "high": 0.1,
-        "count": 0,
-        "mean_confidence": null,
-        "accuracy": null
-      },
-      {
-        "low": 0.1,
-        "high": 0.2,
-        "count": 0,
-        "mean_confidence": null,
-        "accuracy": null
-      },
-      {
-        "low": 0.2,
-        "high": 0.30000000000000004,
-        "count": 0,
-        "mean_confidence": null,
-        "accuracy": null
-      },
-      {
-        "low": 0.30000000000000004,
-        "high": 0.4,
-        "count": 1,
-        "mean_confidence": 0.38788489113188324,
-        "accuracy": 1.0
-      },
-      {
-        "low": 0.4,
-        "high": 0.5,
-        "count": 3,
-        "mean_confidence": 0.4667265794948316,
-        "accuracy": 0.0
-      },
-      {
-        "low": 0.5,
-        "high": 0.6000000000000001,
-        "count": 2,
-        "mean_confidence": 0.5628423999949271,
-        "accuracy": 1.0
-      },
-      {
-        "low": 0.6000000000000001,
-        "high": 0.7000000000000001,
-        "count": 3,
-        "mean_confidence": 0.6476963533069685,
-        "accuracy": 0.6666666666666666
-      },
-      {
-        "low": 0.7000000000000001,
-        "high": 0.8,
-        "count": 8,
-        "mean_confidence": 0.7590583318210539,
-        "accuracy": 0.375
-      },
-      {
-        "low": 0.8,
-        "high": 0.9,
-        "count": 1,
-        "mean_confidence": 0.8679333322097521,
-        "accuracy": 0.0
-      },
-      {
-        "low": 0.9,
-        "high": 1.0,
-        "count": 563,
-        "mean_confidence": 0.9978153961614906,
-        "accuracy": 0.9236234458259325
-      }
-    ],
-    "bins_after_temperature_fix": [
-      {
-        "low": 0.0,
-        "high": 0.1,
-        "count": 0,
-        "mean_confidence": null,
-        "accuracy": null
-      },
-      {
-        "low": 0.1,
-        "high": 0.2,
-        "count": 0,
-        "mean_confidence": null,
-        "accuracy": null
-      },
-      {
-        "low": 0.2,
-        "high": 0.30000000000000004,
-        "count": 4,
-        "mean_confidence": 0.28104173791412307,
-        "accuracy": 0.5
-      },
-      {
-        "low": 0.30000000000000004,
-        "high": 0.4,
-        "count": 6,
-        "mean_confidence": 0.3559086210358628,
-        "accuracy": 0.3333333333333333
-      },
-      {
-        "low": 0.4,
-        "high": 0.5,
-        "count": 6,
-        "mean_confidence": 0.456103198871378,
-        "accuracy": 0.3333333333333333
-      },
-      {
-        "low": 0.5,
-        "high": 0.6000000000000001,
-        "count": 6,
-        "mean_confidence": 0.5417317589091254,
-        "accuracy": 0.5
-      },
-      {
-        "low": 0.6000000000000001,
-        "high": 0.7000000000000001,
-        "count": 9,
-        "mean_confidence": 0.6607850934345469,
-        "accuracy": 0.5555555555555556
-      },
-      {
-        "low": 0.7000000000000001,
-        "high": 0.8,
-        "count": 25,
-        "mean_confidence": 0.7536611876795482,
-        "accuracy": 0.64
-      },
-      {
-        "low": 0.8,
-        "high": 0.9,
-        "count": 38,
-        "mean_confidence": 0.8582110566086856,
-        "accuracy": 0.7631578947368421
-      },
-      {
-        "low": 0.9,
-        "high": 1.0,
-        "count": 487,
-        "mean_confidence": 0.9729396686281794,
-        "accuracy": 0.9630390143737166
-      }
-    ]
-  },
   "set_sizes": {
     "registry_ids": [
       "set-size-1-contains-true",
@@ -273,5 +119,70 @@
       }
     },
     "empty_sets": 0
+  },
+  "odd_object_sets": {
+    "registry_ids": [
+      "edge-1-answer-set",
+      "edge-1-confidence-before",
+      "edge-2-answer-set",
+      "edge-2-confidence-before",
+      "edge-3-answer-set",
+      "edge-3-confidence-before",
+      "edge-4-answer-set",
+      "edge-4-confidence-before"
+    ],
+    "run": "first training run",
+    "about": "The four odd objects of the edge-case section (neutral ids only): each one's five largest class percentages, before any temperature, and the cut-off a class must reach to enter the 95 % answer set, fitted on the validation objects.",
+    "cutoff": 0.006473,
+    "cases": [
+      {
+        "id": "edge-1",
+        "true": "bag",
+        "answer": "box",
+        "classes": [
+          ["box", 0.485354],
+          ["bag", 0.478268],
+          ["sofa", 0.017524],
+          ["pillow", 0.010121],
+          ["toilet", 0.001854]
+        ]
+      },
+      {
+        "id": "edge-2",
+        "true": "box",
+        "answer": "bin",
+        "classes": [
+          ["bin", 0.791684],
+          ["box", 0.14443],
+          ["cabinet", 0.035487],
+          ["bag", 0.013451],
+          ["table", 0.004215]
+        ]
+      },
+      {
+        "id": "edge-3",
+        "true": "table",
+        "answer": "desk",
+        "classes": [
+          ["desk", 0.999765],
+          ["table", 0.000178],
+          ["cabinet", 1.8e-5],
+          ["shelf", 1.2e-5],
+          ["box", 7e-6]
+        ]
+      },
+      {
+        "id": "edge-4",
+        "true": "sink",
+        "answer": "cabinet",
+        "classes": [
+          ["cabinet", 0.996558],
+          ["desk", 0.001931],
+          ["sink", 0.000264],
+          ["door", 0.000247],
+          ["box", 0.00023]
+        ]
+      }
+    ]
   }
 }

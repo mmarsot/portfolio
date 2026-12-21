@@ -1,7 +1,7 @@
 /*
  * Part 1's data section: the pipeline explorer (explorer.css) leads, with its
- * steps drawn as one row of chevrons, only the controls of the step on screen
- * in the column beside the view, and one note per step below it.
+ * steps drawn as one row of chevrons, the view centred with its settings folded on
+ * its right edge (only the step on screen's controls), and one note per step below it.
  * assets/js/pipeline-steps.js hides the other steps' controls and notes.
  */
 
@@ -66,7 +66,7 @@
   position: relative;
   height: 1.1rem;
   margin: 0.75rem 0 0.15rem;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -154,12 +154,80 @@
 
 .object-choice input[type="file"] {
   margin-top: 0.3rem;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
 }
 
-/* The column beside the view holds one control and a few counts, so it stays narrow. */
-@media (min-width: 56rem) {
-  .pipeline .layout {
-    grid-template-columns: minmax(0, 1fr) 14rem;
+/*
+ * The view is the one column, centred on the page with its step row. Its settings fold into a
+ * small "Settings" button on the view's top right; opened, the panel floats over the view's right
+ * edge, so the view never moves.
+ */
+.pipeline .steps {
+  justify-content: safe center;
+}
+
+.pipeline .layout {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 58rem;
+  margin-inline: auto;
+}
+
+.pipeline .view-column {
+  position: relative;
+}
+
+/* On a phone the fold sits under the view, where it covers nothing. */
+.knobs-panel {
+  margin-top: 0.75rem;
+  text-align: right;
+}
+
+.knobs-panel > summary {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  padding: 0.55rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+@media (min-width: 48rem) {
+  .knobs-panel {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 1;
+    width: min(15rem, calc(100% - 1rem));
+    max-height: calc(min(62vh, 560px) - 1rem);
+    margin: 0;
+    overflow-y: auto;
   }
+
+  .knobs-panel > summary {
+    color: #eef3ef;
+    background: rgb(255 255 255 / 0.12);
+    border-color: rgb(255 255 255 / 0.25);
+  }
+}
+
+/* The gear takes the text's colour, so it shows in both themes. */
+.knobs-icon {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: currentColor;
+}
+
+.knobs-panel[open] > summary {
+  margin-bottom: 0.4rem;
+}
+
+.knobs-panel > .knobs {
+  padding: 0.6rem;
+  text-align: left;
+  background: var(--page-background);
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
 }
