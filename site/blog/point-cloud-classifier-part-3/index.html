@@ -40,6 +40,7 @@
     <link rel="stylesheet" href="../../assets/css/attribution-views.css" />
     <link rel="stylesheet" href="../../assets/css/class-pairs.css" />
     <link rel="stylesheet" href="../../assets/css/swap-player.css" />
+    <link rel="stylesheet" href="../../assets/css/swap-player-boxes.css" />
     <link rel="stylesheet" href="../../assets/css/post-reading.css" />
     <link rel="stylesheet" href="../../assets/css/identity.css" />
     <!-- The orbitable object viewers; see assets/js/pc-view/README.md. -->
@@ -429,10 +430,12 @@
               /></pc-view>
               <p class="view-label">After</p>
             </div>
+            <p class="swap-box" data-box="first" data-level="1" data-r-skip>
+              <span class="swap-box-label">jump</span>
+              <span class="swap-box-value">+0.25</span>
+            </p>
           </div>
-          <p class="swap-line" data-order="first" aria-live="polite" data-r-skip>
-            First order, switched 9th: score −1.8 → −1.6, jump +0.25
-          </p>
+          <p class="swap-line" data-order="first" data-r-skip>First order, switched 9th: score −1.8 → −1.6</p>
           <div class="view-row swap-row">
             <div class="view-cell">
               <pc-view
@@ -468,13 +471,22 @@
               /></pc-view>
               <p class="view-label">After</p>
             </div>
+            <p class="swap-box" data-box="second" data-level="3" data-r-skip>
+              <span class="swap-box-label">jump</span>
+              <span class="swap-box-value">+1.70</span>
+            </p>
           </div>
-          <p class="swap-line" data-order="second" aria-live="polite" data-r-skip>
-            Second order, switched 2nd: score −1.5 → 0.2, jump +1.70
+          <p class="swap-line" data-order="second" data-r-skip>
+            Second order, switched 2nd: score −1.5 → 0.2
           </p>
-          <p class="swap-credit" aria-live="polite" data-r-skip>
-            This region's credit, its mean jump over the 64 orders: 0.97.
-          </p>
+          <div class="swap-credit-row">
+            <p class="swap-credit">This region's credit is its mean jump over the 64 orders.</p>
+            <p class="swap-box" data-box="credit" data-level="2" data-r-skip>
+              <span class="swap-box-label">credit</span>
+              <span class="swap-box-value">0.97</span>
+            </p>
+          </div>
+          <p class="swap-announce" aria-live="polite" data-r-skip></p>
           <figcaption>
             Pick a <span class="key-swatch key-region" aria-hidden="true"></span> region on either axis: the
             same switch moves the chair score by a different amount in each order; the region's credit is its

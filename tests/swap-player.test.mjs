@@ -1,6 +1,6 @@
 /**
  * Part 3's swap player: for any region a reader picks, the four viewers show that region before
- * and after its switch in each order, the lines under them give the true scores and jump, either
+ * and after its switch in each order, the lines under them give the true scores, either
  * panel's axis or a click in either plot picks a region and moves both axes to it, and without
  * JavaScript the figure shows the default region the static chart highlights.
  */
@@ -13,7 +13,7 @@ import { POST_3 } from "../tools/blog-figures/part-3.mjs";
 import { readPage, siteRoot } from "./site-files.mjs";
 
 const load = (file) => import(pathToFileURL(path.join(siteRoot, "assets/js/swap-player", file)).href);
-const { creditLine, firstStepOf, placeOf, rowLine, stepText, viewersFor } = await load("selection.js");
+const { firstStepOf, placeOf, rowLine, stepText, viewersFor } = await load("selection.js");
 const { nearestStep, panelFrame, sliderPlacement, stepSegment } = await load("layout.js");
 const document = readPage(`${POST_3}/index.html`);
 const figure = document.querySelector(".swap-player");
@@ -69,38 +69,23 @@ describe("part 3's swap player", () => {
     }
   });
 
-  test("each row's line gives the true scores and the region's own jump", () => {
-    // The line is the figure's point: "score a → b, jump c". Each number is its own value rounded
-    // (scores to one decimal, the jump to two), never adjusted to make the line add up.
+  test("each row's line gives the true scores", () => {
+    // The line is "score a → b"; the jump between them is in the row's box (swap-player-boxes
+    // tests). Each score is its own value rounded to one decimal, never adjusted to fit the jump.
     for (const step of steps) {
       const place = placeOf(data, step);
-      for (const [index, order] of ["first", "second"].entries()) {
+      for (const order of ["first", "second"]) {
         const line = rowLine(data, step, order);
-        const match = /switched (\d+)(?:st|nd|rd|th): score (\S+) → (\S+), jump ([+\u2212]?\d+\.\d\d)$/.exec(
-          line,
-        );
+        const match = /switched (\d+)(?:st|nd|rd|th): score (\S+) → (\S+)$/.exec(line);
         assert.ok(match, line);
-        const [before, after, jump] = match.slice(2).map(number);
+        const [before, after] = match.slice(2).map(number);
         const at = place[order];
         assert.equal(Number(match[1]), at);
-        assert.ok(Math.abs(jump - data.jumps[place.region][index]) < 1e-9, `${line}: the region's jump`);
         assert.ok(Math.abs(before - data.tracks[order][at - 1]) <= 0.05 + 1e-9, line);
         assert.ok(Math.abs(after - data.tracks[order][at]) <= 0.05 + 1e-9, line);
         assert.doesNotMatch(line, /\u22120\.0(?!\d)/, "no minus zero");
         assert.doesNotMatch(line, /-/, "a true minus sign");
       }
-    }
-  });
-
-  test("the credit line gives the mean of the region's 64 jumps", () => {
-    // The figure's point: a region's credit is its mean jump over all orders.
-    for (const step of steps) {
-      const { region } = placeOf(data, step);
-      const jumps = data.jumps[region];
-      assert.equal(jumps.length, data.orders);
-      const mean = jumps.reduce((sum, value) => sum + value, 0) / jumps.length;
-      const shown = number(/: (\S+)\.$/.exec(creditLine(data, step))[1]);
-      assert.ok(Math.abs(shown - mean) <= 0.015, `step ${step}: ${shown} against ${mean}`);
     }
   });
 
@@ -154,7 +139,7 @@ describe("part 3's swap player", () => {
 
   test("without JavaScript the figure shows the default region, the one the static chart highlights", () => {
     // The markup is what a reader sees before the module starts: the static chart drawn for the
-    // default region, the four stills and the three lines of that region, with both axes' sliders
+    // default region, the four stills and the two lines of that region, with both axes' sliders
     // set to it and hidden until they work.
     const step = data.default_step;
     const place = placeOf(data, step);
@@ -201,11 +186,7 @@ describe("part 3's swap player", () => {
     for (const order of ["first", "second"]) {
       const line = figure.querySelector(`.swap-line[data-order='${order}']`);
       assert.equal(squash(line.text), rowLine(data, step, order));
-      assert.equal(line.getAttribute("aria-live"), "polite");
     }
-    assert.equal(squash(figure.querySelector(".swap-credit").text), creditLine(data, step));
-    assert.match(squash(figure.querySelector(".swap-line[data-order='first']").text), /jump \+0\.25$/);
-    assert.match(squash(figure.querySelector(".swap-line[data-order='second']").text), /jump \+1\.70$/);
   });
 
   test("the player's data file holds aggregates only", () => {

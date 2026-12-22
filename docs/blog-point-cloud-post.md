@@ -176,9 +176,11 @@ redraws `swap-score.svg` as inline SVG coloured by `swap-player.css`, `layout.js
 `selection.js` are its pure parts) draws one panel per order, each over an x-axis that is a range
 input; a reader picks a region on either axis, or by a click on a step, and the other axis follows
 to that region's step in its order; four viewers show it before and after its switch in each order (bundle k − 1 at frame 0 of
-the `switch` channel, bundle k at frame 1), with the scores, jumps and credit from
-`bundles/objects/swap-player.json`. Without JavaScript it keeps the static chart and the default
-region's stills. `tests/swap-player.test.mjs` checks it.
+the `switch` channel, bundle k at frame 1), with the scores from `bundles/objects/swap-player.json`
+under each row and, beside it, the jump in a box coloured on the credit ramp (`boxes.js`,
+`swap-player-boxes.css`; one scale for the pair, up to its largest jump); a last box gives the
+credit. Without JavaScript it keeps the static chart and the default region's stills and boxes.
+`tests/swap-player.test.mjs` and `tests/swap-player-boxes.test.mjs` check it.
 
 ## Refreshing the explorer
 

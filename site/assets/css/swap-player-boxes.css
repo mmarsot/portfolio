@@ -1,0 +1,207 @@
+/*
+ * The swap player's boxes: the region's jump beside each row of viewers and its credit beside the
+ * last line, each a value on a colour. One background per level of boxes.js's levelOf, -8 to 8,
+ * sampled evenly along the page's diverging credit ramp (pc-view-palette.css, light and dark), with
+ * black ink, or white where white reads better; tests/swap-player.test.mjs recomputes both from the
+ * palette and checks every pair reads at 4.5:1 or more.
+ */
+/* A jump or the credit: its value large on its colour, from a level that boxes.js sets. */
+.swap-box {
+  grid-column: 3;
+  justify-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0.6rem 0.2rem;
+  background: var(--swap-box-fill, var(--surface));
+  color: var(--swap-box-ink, #000000);
+  border: 1px solid var(--text-muted);
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.swap-box-label {
+  font-size: 0.8125rem;
+}
+
+.swap-box-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+@container swap-player (min-width: 39.5rem) {
+  .swap-box-value {
+    font-size: 1.6rem;
+  }
+}
+
+/* The one line a screen reader announces per selection; the page shows the same numbers. */
+.swap-announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.swap-box[data-level="-8"] {
+  --swap-box-fill: #1f5fa8;
+}
+
+.swap-box[data-level="-7"] {
+  --swap-box-fill: #3872b4;
+}
+
+.swap-box[data-level="-6"] {
+  --swap-box-fill: #5285bf;
+}
+
+.swap-box[data-level="-5"] {
+  --swap-box-fill: #6b97cb;
+}
+
+.swap-box[data-level="-4"] {
+  --swap-box-fill: #84aad6;
+}
+
+.swap-box[data-level="-3"] {
+  --swap-box-fill: #95b0cf;
+}
+
+.swap-box[data-level="-2"] {
+  --swap-box-fill: #a7b7c7;
+}
+
+.swap-box[data-level="-1"] {
+  --swap-box-fill: #b8bdc0;
+}
+
+.swap-box[data-level="0"] {
+  --swap-box-fill: #c9c3b8;
+}
+
+.swap-box[data-level="1"] {
+  --swap-box-fill: #d2bba5;
+}
+
+.swap-box[data-level="2"] {
+  --swap-box-fill: #dab292;
+}
+
+.swap-box[data-level="3"] {
+  --swap-box-fill: #e3aa7f;
+}
+
+.swap-box[data-level="4"] {
+  --swap-box-fill: #eba16c;
+}
+
+.swap-box[data-level="5"] {
+  --swap-box-fill: #de8c56;
+}
+
+.swap-box[data-level="6"] {
+  --swap-box-fill: #d27840;
+}
+
+.swap-box[data-level="7"] {
+  --swap-box-fill: #c5632a;
+}
+
+.swap-box[data-level="8"] {
+  --swap-box-fill: #b84e14;
+}
+
+/* The darker levels take white ink, the others black. */
+.swap-box[data-level="-8"],
+.swap-box[data-level="-7"],
+.swap-box[data-level="8"] {
+  --swap-box-ink: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  .swap-box[data-level="-8"] {
+    --swap-box-fill: #6eaaf0;
+  }
+
+  .swap-box[data-level="-7"] {
+    --swap-box-fill: #649cdc;
+  }
+
+  .swap-box[data-level="-6"] {
+    --swap-box-fill: #5a8dc7;
+  }
+
+  .swap-box[data-level="-5"] {
+    --swap-box-fill: #507fb3;
+  }
+
+  .swap-box[data-level="-4"] {
+    --swap-box-fill: #46709e;
+  }
+
+  .swap-box[data-level="-3"] {
+    --swap-box-fill: #4c6e90;
+  }
+
+  .swap-box[data-level="-2"] {
+    --swap-box-fill: #526d82;
+  }
+
+  .swap-box[data-level="-1"] {
+    --swap-box-fill: #576b74;
+  }
+
+  .swap-box[data-level="0"] {
+    --swap-box-fill: #5d6966;
+  }
+
+  .swap-box[data-level="1"] {
+    --swap-box-fill: #71695c;
+  }
+
+  .swap-box[data-level="2"] {
+    --swap-box-fill: #856a51;
+  }
+
+  .swap-box[data-level="3"] {
+    --swap-box-fill: #996a47;
+  }
+
+  .swap-box[data-level="4"] {
+    --swap-box-fill: #ad6a3c;
+  }
+
+  .swap-box[data-level="5"] {
+    --swap-box-fill: #c27644;
+  }
+
+  .swap-box[data-level="6"] {
+    --swap-box-fill: #d6824c;
+  }
+
+  .swap-box[data-level="7"] {
+    --swap-box-fill: #eb8e54;
+  }
+
+  .swap-box[data-level="8"] {
+    --swap-box-fill: #ff9a5c;
+  }
+
+  /* The darker levels take white ink, the others black. */
+  .swap-box[data-level="-4"],
+  .swap-box[data-level="-3"],
+  .swap-box[data-level="-2"],
+  .swap-box[data-level="-1"],
+  .swap-box[data-level="0"],
+  .swap-box[data-level="1"],
+  .swap-box[data-level="2"],
+  .swap-box[data-level="3"] {
+    --swap-box-ink: #ffffff;
+  }
+}

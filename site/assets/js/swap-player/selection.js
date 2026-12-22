@@ -90,31 +90,28 @@ export function viewersFor(data, step, folder) {
  * @param {object} data - swap-player.json.
  * @param {number} step - the first order's step of the selected region.
  * @param {"first" | "second"} order
- * @returns {string} e.g. "First order, switched 9th: score −1.8 → −1.6, jump +0.25".
+ * @returns {string} e.g. "First order, switched 9th: score −1.8 → −1.6"; the jump is in its box.
  */
 export function rowLine(data, step, order) {
   const place = placeOf(data, step);
   const at = place[order];
   const scores = data.tracks[order];
-  const jump = data.jumps[place.region][order === "first" ? 0 : 1];
   const name = ORDERS.find((entry) => entry.key === order).name;
-  // Scores to one decimal and the jump to two: each is its own value rounded, and a reader does
-  // not expect numbers of different precision to add up to the last digit.
+  // Scores to one decimal and the jump (in its box) to two: each is its own value rounded, and a
+  // reader does not expect numbers of different precision to add up to the last digit.
   return (
     `${name}, switched ${ordinal(at)}: score ${formatNumber(scores[at - 1], false, 1)} \u2192 ` +
-    `${formatNumber(scores[at], false, 1)}, jump ${formatNumber(jump, true)}`
+    `${formatNumber(scores[at], false, 1)}`
   );
 }
 
 /**
- * The line under the four viewers: the region's credit.
- * @param {object} data - swap-player.json.
- * @param {number} step - the first order's step of the selected region.
+ * The line beside the credit's box: what the credit is (its value is in the box).
+ * @param {{ orders: number }} data - swap-player.json.
  * @returns {string}
  */
-export function creditLine(data, step) {
-  const { region } = placeOf(data, step);
-  return `This region's credit, its mean jump over the ${data.orders} orders: ${formatNumber(data.credit[region])}.`;
+export function creditLine(data) {
+  return `This region's credit is its mean jump over the ${data.orders} orders.`;
 }
 
 /** The spoken value of both axes' sliders: the picked region's place in each order. */

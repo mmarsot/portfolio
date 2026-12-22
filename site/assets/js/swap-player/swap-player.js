@@ -2,14 +2,17 @@
  * Part 3's swap player: one panel per order with the chair score after each switch (draw.js),
  * whose x-axis is a slider. Moving either thumb, or clicking a step in either plot, picks a region;
  * both panels draw its switch in the accent colour and the other thumb moves to its step in that
- * order. Four viewers show the scene before and after the switch in each order, and the lines
- * under them give the scores, the jumps and the region's credit (selection.js). Without
+ * order. Four viewers show the scene before and after the switch in each order, the lines under
+ * them give the scores (selection.js), and a box beside each row gives the jump, beside the last
+ * line the credit, on a colour scale fixed for the pair (boxes.js). One hidden line reads it all
+ * out once per selection. Without
  * JavaScript, or if the data file fails to load, the figure keeps its markup: the static chart and
  * the default region's four views, as still pictures or viewers.
  */
 import { buildPanel, buildStrip } from "./draw.js";
 import { nearestStep, panelFrame } from "./layout.js";
-import { ORDERS, creditLine, firstStepOf, placeOf, rowLine, stepText, viewersFor } from "./selection.js";
+import { announcement, boxesFor } from "./boxes.js";
+import { ORDERS, firstStepOf, placeOf, rowLine, stepText, viewersFor } from "./selection.js";
 
 /** How long a thumb must rest before the four viewers fetch their bundles. */
 const SETTLE_MS = 150;
@@ -28,9 +31,13 @@ async function start(figure) {
     line: figure.querySelector(`.swap-line[data-order='${key}']`),
   }));
   const cells = [...figure.querySelectorAll(".swap-row > .view-cell")];
-  const credit = figure.querySelector(".swap-credit");
-  const parts = panels.flatMap(({ box, axis, line }) => [box, axis, line]);
-  if (!still || !chart || !stripBox || !credit || parts.some((part) => !part) || cells.length !== 4) return;
+  const boxes = ["first", "second", "credit"].map((key) =>
+    figure.querySelector(`.swap-box[data-box='${key}']`),
+  );
+  const values = boxes.map((box) => box?.querySelector(".swap-box-value"));
+  const spoken = figure.querySelector(".swap-announce");
+  const parts = [...panels.flatMap(({ box, axis, line }) => [box, axis, line]), ...values, spoken];
+  if (!still || !chart || !stripBox || parts.some((part) => !part) || cells.length !== 4) return;
   let data;
   try {
     const response = await fetch(figure.dataset.swap);
@@ -51,7 +58,8 @@ async function start(figure) {
   let viewersAt = Number(panels[0].axis.getAttribute("value"));
   let timer = 0;
 
-  const choose = (wanted) => {
+  // The first drawing matches the markup: nothing new to read out until the reader picks.
+  const choose = (wanted, speak = true) => {
     const step = Math.min(data.steps.first.length, Math.max(1, Math.round(wanted)));
     const place = placeOf(data, step);
     for (const panel of panels) {
@@ -61,7 +69,11 @@ async function start(figure) {
       panel.line.textContent = rowLine(data, step, panel.key);
     }
     strip.show(step);
-    credit.textContent = creditLine(data, step);
+    boxesFor(data, step).forEach(({ text, level }, index) => {
+      values[index].textContent = text;
+      boxes[index].dataset.level = String(level);
+    });
+    if (speak) spoken.textContent = announcement(data, step);
     clearTimeout(timer);
     timer = setTimeout(() => {
       if (step === viewersAt) return;
@@ -85,7 +97,7 @@ async function start(figure) {
   }
   still.remove();
   chart.hidden = false;
-  choose(firstStepOf(data, "first", Number(panels[0].axis.value)));
+  choose(firstStepOf(data, "first", Number(panels[0].axis.value)), false);
 }
 
 /**
