@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 442" width="380" height="442" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+<title>How GLiNER2 goes from a text to a marked name</title>
+<desc>The label &quot;name&quot; and the text &quot;Call Claire Dubois&quot; enter together. The word table, 768 MB, gives each piece its row of 768 numbers. Twelve layers, each an attention part and a dense part, then the head, 455 MB in all, multiply them. Out comes &quot;Claire Dubois&quot;, marked as a name.</desc>
+<style>@media (prefers-color-scheme: dark) {[fill="#ffffff"]{fill:#152424}[stroke="#ffffff"]{stroke:#152424}[fill="#1f2a2a"]{fill:#eef3ef}[stroke="#1f2a2a"]{stroke:#eef3ef}[fill="#566262"]{fill:#a9bab6}[stroke="#566262"]{stroke:#a9bab6}[fill="#e2d9ca"]{fill:#2b4040}[stroke="#e2d9ca"]{stroke:#2b4040}[fill="#f3eee5"]{fill:#1c2f2f}[stroke="#f3eee5"]{stroke:#1c2f2f}[fill="#d6cfc3"]{fill:#5f7473}[stroke="#d6cfc3"]{stroke:#5f7473}[fill="#b8ad9c"]{fill:#8a8174}[stroke="#b8ad9c"]{stroke:#8a8174}[fill="#9aa5a3"]{fill:#6f7f7c}[stroke="#9aa5a3"]{stroke:#6f7f7c}[fill="#eef7f5"]{fill:#143b37}[stroke="#eef7f5"]{stroke:#143b37}[fill="#d7efe9"]{fill:#1a4540}[stroke="#d7efe9"]{stroke:#1a4540}[fill="#fbe3d6"]{fill:#3d2216}[stroke="#fbe3d6"]{stroke:#3d2216}[fill="#00897b"]{fill:#2bb3a3}[stroke="#00897b"]{stroke:#2bb3a3}[fill="#d9622b"]{fill:#f0855a}[stroke="#d9622b"]{stroke:#f0855a}[fill="#6a4ce2"]{fill:#a594f2}[stroke="#6a4ce2"]{stroke:#a594f2}[fill="#c0392b"]{fill:#ef6b5e}[stroke="#c0392b"]{stroke:#ef6b5e}}</style>
+<rect width="380" height="442" fill="#ffffff"/>
+<rect x="10" y="10" width="49.5" height="26" rx="6" fill="#ffffff" stroke="#566262" stroke-width="1.5"/>
+<text x="34.8" y="28" font-size="13" fill="#1f2a2a" text-anchor="middle">name</text>
+<rect x="63.5" y="10" width="49.5" height="26" rx="6" fill="#f3eee5" stroke="#566262" stroke-width="0"/>
+<text x="88.3" y="28" font-size="13" fill="#1f2a2a" text-anchor="middle">Call</text>
+<rect x="117" y="10" width="49.5" height="26" rx="6" fill="#f3eee5" stroke="#566262" stroke-width="0"/>
+<text x="141.8" y="28" font-size="13" fill="#1f2a2a" text-anchor="middle">Claire</text>
+<rect x="170.5" y="10" width="49.5" height="26" rx="6" fill="#f3eee5" stroke="#566262" stroke-width="0"/>
+<text x="195.3" y="28" font-size="13" fill="#1f2a2a" text-anchor="middle">Dubois</text>
+<text x="238" y="22" font-size="14" fill="#1f2a2a" font-weight="700">Label and text</text>
+<path d="M34.75 41 v14 m-4 -5 l4 5 l4 -5" fill="none" stroke="#566262" stroke-width="1.5"/>
+<path d="M88.25 41 v14 m-4 -5 l4 5 l4 -5" fill="none" stroke="#566262" stroke-width="1.5"/>
+<path d="M141.75 41 v14 m-4 -5 l4 5 l4 -5" fill="none" stroke="#566262" stroke-width="1.5"/>
+<path d="M195.25 41 v14 m-4 -5 l4 5 l4 -5" fill="none" stroke="#566262" stroke-width="1.5"/>
+<rect x="8" y="62" width="214" height="5" fill="#00897b" fill-opacity="0.3"/>
+<rect x="8" y="69" width="214" height="5" fill="#00897b" fill-opacity="0.3"/>
+<rect x="8" y="76" width="214" height="5" fill="#00897b" fill-opacity="1"/>
+<rect x="8" y="83" width="214" height="5" fill="#00897b" fill-opacity="0.3"/>
+<rect x="8" y="90" width="214" height="5" fill="#00897b" fill-opacity="0.3"/>
+<rect x="8" y="97" width="214" height="5" fill="#00897b" fill-opacity="1"/>
+<rect x="8" y="104" width="214" height="5" fill="#00897b" fill-opacity="0.3"/>
+<rect x="8" y="111" width="214" height="5" fill="#00897b" fill-opacity="0.3"/>
+<rect x="8" y="118" width="214" height="5" fill="#00897b" fill-opacity="0.3"/>
+<rect x="8" y="125" width="214" height="5" fill="#00897b" fill-opacity="1"/>
+<rect x="8" y="132" width="214" height="5" fill="#00897b" fill-opacity="0.3"/>
+<rect x="8" y="139" width="214" height="5" fill="#00897b" fill-opacity="0.3"/>
+<rect x="8" y="146" width="214" height="5" fill="#00897b" fill-opacity="1"/>
+<rect x="8" y="153" width="214" height="5" fill="#00897b" fill-opacity="0.3"/>
+<text x="238" y="80" font-size="14" fill="#1f2a2a" font-weight="700">Word table</text>
+<text x="238" y="99" font-size="13" fill="#566262">reads one row</text>
+<text x="238" y="117" font-size="13" fill="#566262">per word piece</text>
+<text x="238" y="135" font-size="13" fill="#566262">768 MB</text>
+<path d="M34.75 164 v14 m-4 -5 l4 5 l4 -5" fill="none" stroke="#566262" stroke-width="1.5"/>
+<path d="M88.25 164 v14 m-4 -5 l4 5 l4 -5" fill="none" stroke="#566262" stroke-width="1.5"/>
+<path d="M141.75 164 v14 m-4 -5 l4 5 l4 -5" fill="none" stroke="#566262" stroke-width="1.5"/>
+<path d="M195.25 164 v14 m-4 -5 l4 5 l4 -5" fill="none" stroke="#566262" stroke-width="1.5"/>
+<rect x="8" y="185" width="70.3" height="10" fill="#d9622b"/>
+<rect x="80.3" y="185" width="141.7" height="10" fill="#d9622b"/>
+<rect x="8" y="198" width="70.3" height="10" fill="#d9622b"/>
+<rect x="80.3" y="198" width="141.7" height="10" fill="#d9622b"/>
+<rect x="8" y="211" width="70.3" height="10" fill="#d9622b"/>
+<rect x="80.3" y="211" width="141.7" height="10" fill="#d9622b"/>
+<rect x="8" y="224" width="70.3" height="10" fill="#d9622b"/>
+<rect x="80.3" y="224" width="141.7" height="10" fill="#d9622b"/>
+<rect x="8" y="237" width="70.3" height="10" fill="#d9622b"/>
+<rect x="80.3" y="237" width="141.7" height="10" fill="#d9622b"/>
+<rect x="8" y="250" width="70.3" height="10" fill="#d9622b"/>
+<rect x="80.3" y="250" width="141.7" height="10" fill="#d9622b"/>
+<rect x="8" y="263" width="70.3" height="10" fill="#d9622b"/>
+<rect x="80.3" y="263" width="141.7" height="10" fill="#d9622b"/>
+<rect x="8" y="276" width="70.3" height="10" fill="#d9622b"/>
+<rect x="80.3" y="276" width="141.7" height="10" fill="#d9622b"/>
+<rect x="8" y="289" width="70.3" height="10" fill="#d9622b"/>
+<rect x="80.3" y="289" width="141.7" height="10" fill="#d9622b"/>
+<rect x="8" y="302" width="70.3" height="10" fill="#d9622b"/>
+<rect x="80.3" y="302" width="141.7" height="10" fill="#d9622b"/>
+<rect x="8" y="315" width="70.3" height="10" fill="#d9622b"/>
+<rect x="80.3" y="315" width="141.7" height="10" fill="#d9622b"/>
+<rect x="8" y="328" width="70.3" height="10" fill="#d9622b"/>
+<rect x="80.3" y="328" width="141.7" height="10" fill="#d9622b"/>
+<text x="238" y="212" font-size="14" fill="#1f2a2a" font-weight="700">12 layers</text>
+<text x="238" y="231" font-size="13" fill="#566262">attention (left),</text>
+<text x="238" y="249" font-size="13" fill="#566262">then dense (right)</text>
+<rect x="8" y="349" width="214" height="28" fill="#d9622b"/>
+<text x="238" y="361" font-size="14" fill="#1f2a2a" font-weight="700">Head</text>
+<text x="238" y="380" font-size="13" fill="#566262">scores the words</text>
+<text x="238" y="306" font-size="13" fill="#566262">455 MB with the head</text>
+<path d="M34.75 382 v14 m-4 -5 l4 5 l4 -5" fill="none" stroke="#566262" stroke-width="1.5"/>
+<path d="M88.25 382 v14 m-4 -5 l4 5 l4 -5" fill="none" stroke="#566262" stroke-width="1.5"/>
+<path d="M141.75 382 v14 m-4 -5 l4 5 l4 -5" fill="none" stroke="#566262" stroke-width="1.5"/>
+<path d="M195.25 382 v14 m-4 -5 l4 5 l4 -5" fill="none" stroke="#566262" stroke-width="1.5"/>
+<text x="88.3" y="420" font-size="13" fill="#1f2a2a" text-anchor="middle">Call</text>
+<rect x="117" y="402" width="103" height="26" rx="6" fill="#1f2a2a"/>
+<text x="168.5" y="420" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">Claire Dubois</text>
+<text x="238" y="420" font-size="14" fill="#1f2a2a">marked as a name</text>
+</svg>

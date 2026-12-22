@@ -2,7 +2,7 @@
 
 Parts 1 to 3 of the point-cloud series ([blog-point-cloud-post.md](blog-point-cloud-post.md))
 are the reworked posts, and "Model quantization" ([pages.md](pages.md#references-and-current-posts))
-uses the same layout. This page says what they share and how each opens.
+uses the same layout, as do "Compressing GLiNER" and the Insusty Privacy Coach project page. This page says what they share and how each opens.
 
 ## Layout, type and controls
 

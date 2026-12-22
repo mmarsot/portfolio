@@ -4,16 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Insusty Privacy Coach · PII redaction for AI chats · mmarsot</title>
-    <meta
-      name="description"
-      content="Insusty Privacy Coach redacts secrets and personal details from what you send to AI chatbots, on your own computer. How it works, how it measures up, and how it could guard an AI assistant inside a company."
-    />
+    <meta name="description" content="Hides secrets and personal details before an AI chatbot sees them." />
     <!-- Link previews need absolute URLs, the one exception to relative paths (AGENTS.md). -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Insusty Privacy Coach · PII redaction for AI chats · mmarsot" />
     <meta
       property="og:description"
-      content="Insusty Privacy Coach redacts secrets and personal details from what you send to AI chatbots, on your own computer. How it works, how it measures up, and how it could guard an AI assistant inside a company."
+      content="Hides secrets and personal details before an AI chatbot sees them."
     />
     <meta property="og:url" content="https://mmarsot.github.io/portfolio/projects/insusty-privacy-coach/" />
     <meta property="og:image" content="https://mmarsot.github.io/portfolio/assets/img/share-card.png" />
@@ -25,10 +22,13 @@
     <link rel="stylesheet" href="../../assets/css/site.css" />
     <link rel="stylesheet" href="../../assets/css/type.css" />
     <link rel="stylesheet" href="../../assets/css/components.css" />
+    <link rel="stylesheet" href="../../assets/css/post.css" />
+    <link rel="stylesheet" href="../../assets/css/post-reading.css" />
     <link rel="stylesheet" href="../../assets/css/try-it.css" />
     <link rel="stylesheet" href="../../assets/css/try-it-result.css" />
     <link rel="stylesheet" href="../../assets/css/try-it-settings.css" />
     <link rel="stylesheet" href="../../assets/css/identity.css" />
+    <link rel="stylesheet" href="../../assets/css/privacy-coach.css" />
     <script type="module" src="../../assets/js/try-it.js"></script>
   </head>
   <body>
@@ -47,18 +47,28 @@
       </div>
     </header>
 
-    <main id="main">
+    <main id="main" class="reading">
       <section class="hero page-width" aria-labelledby="page-title">
-        <nav class="page-nav" aria-label="This project">
-          <a href="#try-it">Try it</a> <a href="#workflow">Company workflow</a>
-          <a href="company-flow/">Workflow player</a> <a href="#links">Links</a>
-        </nav>
-        <ul class="tags" aria-label="Topics">
-          <li>Privacy</li>
-          <li>PII redaction</li>
-          <li>Chrome extension</li>
-        </ul>
-        <h1 id="page-title">Insusty Privacy Coach</h1>
+        <img
+          class="coach-logo"
+          src="../../assets/img/projects/insusty-privacy-coach/logo.png"
+          width="96"
+          height="96"
+          alt="The Insusty logo: Poka, a smiling dog, in a round frame"
+        />
+        <h1 id="page-title">
+          Insusty Privacy Coach<span class="title-sep">, </span
+          ><span class="title-part">Hide it before the chatbot sees it</span>
+        </h1>
+        <figure class="post-figure coach-opening">
+          <img
+            src="../../assets/img/projects/insusty-privacy-coach/opening.svg"
+            width="380"
+            height="324"
+            alt="You type: please refund Camille Martin on account FR76 3000 6000 0112 3456 7890 189 and write to camille.martin@example.com. The chatbot gets: please refund [NAME] on account [FINANCIAL] and write to [EMAIL]."
+          />
+          <figcaption>Green: found by the rules; orange: by the private AI, once turned on.</figcaption>
+        </figure>
         <p class="lead">
           A Chrome extension that checks what you send to ChatGPT, Claude and Gemini, and removes secrets and
           personal details before they leave your browser. The checks run on your own computer.
@@ -77,18 +87,33 @@
             >
           </li>
         </ul>
+        <nav class="page-nav" aria-label="This project">
+          <a href="#try-it">Try it</a> <a href="#what">What it does</a> <a href="#results">Results</a>
+          <a href="#workflow">Company workflow</a> <a href="company-flow/">Workflow player</a>
+          <a href="#links">To read next</a>
+        </nav>
       </section>
 
-      <section id="try-it" class="section page-width" aria-labelledby="try-it-title">
+      <section id="try-it" class="section page-width post" aria-labelledby="try-it-title">
         <h2 id="try-it-title">Try it yourself</h2>
         <p>
-          Type or paste some text, or start from a made-up example, and see what the extension would hide
-          before it reaches a chatbot. The box runs the extension's own rule-based detector inside this page:
-          what you type never leaves your browser.
+          Type some text or load a made-up example, and see what the extension would hide. It all runs inside
+          this page: what you type never leaves your browser.
         </p>
+        <details class="more">
+          <summary>More: names, and the AI model</summary>
+          <div class="more-body">
+            <p>
+              The box starts with the extension's rules, which find things with a shape. To find names too,
+              turn on AI redaction in Settings, on a laptop or desktop: the page then downloads the model from
+              Hugging Face and runs it here. Only that download is kept on reload, not your settings. The box
+              is the extension's compiled code,
+              <a href="../../assets/js/detector/THIRD_PARTY_NOTICES.txt">licences included</a>.
+            </p>
+          </div>
+        </details>
         <p class="muted" data-no-script>
-          The try-it box needs JavaScript, which is off in this browser. The rest of the page works without
-          it.
+          The try-it box needs JavaScript, which is off in this browser. The rest of the page works.
         </p>
         <div class="try-it-box" data-box hidden>
           <div class="try-it-tabs" role="tablist" aria-label="Try-it box">
@@ -127,89 +152,105 @@
             <div class="try-it-output" data-found></div>
           </div>
         </div>
-        <p class="muted">
-          The rules find things with a shape. Names and other free-form details are left unless you turn on AI
-          redaction in Settings: on a laptop or desktop, the page can then download the extension's on-device
-          model from Hugging Face and run it here, so your text still never leaves your browser. The Settings
-          tab starts at the extension's defaults and is forgotten on reload; only a downloaded model is kept.
-          The detector is the extension's compiled code;
-          <a href="../../assets/js/detector/THIRD_PARTY_NOTICES.txt"
-            >the licences of the open-source parts it includes</a
+      </section>
+
+      <section id="what" class="section page-width post" aria-labelledby="what-title">
+        <h2 id="what-title">Rules first, then a private AI</h2>
+        <p>
+          <strong>Rules find what has a shape:</strong> API keys and other secrets, card and bank numbers,
+          national IDs, dates of birth, phone numbers, e-mail and postal addresses.
+        </p>
+        <p>
+          <strong>A private AI finds the rest.</strong> Describe what else to hide, such as customer names or
+          project code names, and <a href="https://arxiv.org/abs/2605.09973">GLiNER2-PII</a>, a small model
+          that runs on your computer, looks for it. It adds to the rules and never replaces them.
+        </p>
+        <p>
+          <strong>A lighter version is coming to the extension:</strong> it takes 1.15 GB of memory instead of
+          2.47 GB, for a download of 267 MB instead of 446 MB, and it finds nearly as much. We explain how in
+          <a href="../../blog/compressing-gliner/">Compressing GLiNER</a>. To use it yourself,
+          <a href="https://huggingface.co/Insusty/on-device-models/tree/main/gliner2-pii-multi-v1-q8"
+            >the model is on Hugging Face</a
           >.
         </p>
-      </section>
-
-      <section class="section page-width" aria-labelledby="what-title">
-        <h2 id="what-title">What it does</h2>
         <p>
-          When you paste something into a chatbot, two things can go wrong: a password, an IBAN or a client's
-          name leaks, or harmless text gets hidden and gets in your way. The extension looks for both, in
-          three layers.
+          <strong>Files are checked too.</strong> A file that cannot be read is reported as such, not passed
+          off as checked.
         </p>
-        <ul class="feature-grid">
-          <li>
-            <h3>Rules for things with a shape</h3>
-            <p>
-              API keys and other secrets, card and bank numbers, national IDs, dates of birth, phone numbers,
-              e-mail and postal addresses.
-            </p>
-          </li>
-          <li>
-            <h3>Private AI for your own labels</h3>
-            <p>
-              Describe what else to hide, such as customer names or project code names, and an on-device model
-              looks for it. It adds to the rules and never replaces them.
-            </p>
-          </li>
-          <li>
-            <h3>Files, not only text</h3>
-            <p>
-              Attached documents are checked too, and a file that cannot be read is reported as such rather
-              than passed off as checked.
-            </p>
-          </li>
-        </ul>
-        <p class="muted">
-          By default the extension asks each time: it shows what it found in a review dialog before the prompt
-          is sent, so a false alarm costs a click, not a leak.
-        </p>
+        <p>By default you see what it found before the prompt is sent: a false alarm costs a click.</p>
       </section>
 
-      <section class="section page-width" aria-labelledby="results-title">
+      <section id="results" class="section page-width post" aria-labelledby="results-title">
         <h2 id="results-title">Measured in the open</h2>
         <p>
-          A separate, public benchmark tests the extension against Microsoft Presidio on test data where every
-          name, number and key is made up. Headline results from the run of 14 December 2026:
+          On realistic prompts, the extension hides 97.9% of what should be hidden. A separate, public
+          benchmark compares it with <a href="https://github.com/microsoft/presidio">Microsoft Presidio</a>,
+          on test data where every name, number and key is made up.
         </p>
-        <dl class="stat-grid">
-          <div class="stat">
-            <dt>Items redacted in realistic prompts</dt>
-            <dd>97.9% <small>Presidio: 66.7%</small></dd>
-          </div>
-          <div class="stat">
-            <dt>Secrets and API keys found</dt>
-            <dd>117 of 117 <small>Presidio: not supported</small></dd>
-          </div>
-          <div class="stat">
-            <dt>Redacted values really gone from files</dt>
-            <dd>662 of 662 <small>Presidio reads text only</small></dd>
-          </div>
-        </dl>
-        <p class="muted">
-          It does not win everywhere: on the Gretel finance dataset Presidio still finds more (61.8% against
-          49.3%), mainly street addresses and national IDs. The
+        <div class="table-scroll">
+          <table class="data-table wrap-labels">
+            <caption>
+              Rules and files, run of 14 December 2026.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Test</th>
+                <th scope="col">Insusty</th>
+                <th scope="col">Presidio</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Items redacted in realistic prompts</th>
+                <td>97.9%</td>
+                <td>66.7%</td>
+              </tr>
+              <tr>
+                <th scope="row">Secrets and API keys found</th>
+                <td>117 of 117</td>
+                <td>not supported</td>
+              </tr>
+              <tr>
+                <th scope="row">Redacted values really gone from files</th>
+                <td>662 of 662</td>
+                <td>reads text only</td>
+              </tr>
+              <tr>
+                <th scope="row">Items found in Gretel finance documents</th>
+                <td>49.3%</td>
+                <td>61.8%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          It does not win everywhere: in the Gretel documents, Presidio finds more, mainly street addresses
+          and national IDs. The
           <a href="https://github.com/mmarsot/InsustyPrivacyCoachEvaluation#results">benchmark's results</a>
-          give every number, its caveats and the commands to reproduce it.
+          give every number and the commands to reproduce it.
         </p>
       </section>
 
-      <section id="workflow" class="section page-width" aria-labelledby="workflow-title">
+      <section id="workflow" class="section page-width post" aria-labelledby="workflow-title">
         <h2 id="workflow-title">What could be built around it: a company checkpoint</h2>
         <p>
           The same detector can guard more than one person's chat. Picture an AI assistant working inside a
-          company, and the detector as a mandatory checkpoint on everything the assistant sends on. This is a
-          design concept, shown here with a made-up company.
+          company: everything it sends on goes through the detector first, and each recipient gets only what
+          it may see. This is a design concept, with a made-up company.
         </p>
+        <details class="more">
+          <summary>More: the six steps</summary>
+          <div class="more-body">
+            <ol class="steps">
+              <li><strong>Someone asks</strong> for a task, such as answering a refund request.</li>
+              <li><strong>The assistant reads</strong> only what that person may open.</li>
+              <li><strong>Every send is checked,</strong> a fixed step the assistant cannot skip.</li>
+              <li><strong>Each recipient gets what it may see;</strong> placeholders hide the rest.</li>
+              <li><strong>The check stays inside,</strong> on a model the company runs.</li>
+              <li><strong>Inbound mail is untrusted:</strong> what it tries to send out is still masked.</li>
+            </ol>
+          </div>
+        </details>
         <figure class="diagram">
           <!-- On narrow screens the diagram keeps a readable size and scrolls sideways. -->
           <section class="diagram-scroll" aria-label="Company checkpoint diagram" tabindex="0">
@@ -217,76 +258,34 @@
               src="../../assets/img/company-checkpoint.svg"
               width="960"
               height="620"
-              alt="Diagram of the company checkpoint. The steps below describe it in full."
+              alt="Diagram of the company checkpoint. The six steps beside it describe it in full."
             />
           </section>
           <figcaption>
-            Teams, the assistant and the checkpoint sit inside the company; the hosted AI model, customers and
-            unknown senders sit outside.
+            Inside: the teams, the assistant and the checkpoint. Outside: the hosted model and the senders.
             <a href="../../assets/img/company-checkpoint.svg">Open the diagram full size</a>.
           </figcaption>
         </figure>
-        <ol class="steps">
-          <li>
-            <strong>Someone asks.</strong> A person in a team asks the assistant to do a task, such as
-            answering a customer's refund request.
-          </li>
-          <li>
-            <strong>The assistant reads within its rights.</strong> It opens only the documents that person's
-            access rights allow. Reads stay inside the company and are not checked.
-          </li>
-          <li>
-            <strong>Every send goes through the checkpoint.</strong> Whenever the assistant sends information
-            on, to another team, to a hosted AI model or to an outside mail address, the detector runs first.
-            It is a fixed step, not a tool the assistant may choose to skip.
-          </li>
-          <li>
-            <strong>Each recipient gets only what it may see.</strong> The detector keeps the values the
-            recipient is entitled to and replaces the rest with placeholders such as
-            <code>[CUSTOMER_NAME_1]</code>. A hosted model gets ordinary details at most; secrets and company
-            strategy stay masked.
-          </li>
-          <li>
-            <strong>The check itself stays inside.</strong> Custom labels, such as customer names or deal
-            values, are found by a local model the company runs, so nothing leaves during the check.
-          </li>
-          <li>
-            <strong>Inbound mail is untrusted.</strong> Mail from an unknown sender can hide instructions
-            aimed at the assistant. If such an instruction makes it try to mail data out, the checkpoint still
-            masks what that address may not see.
-          </li>
-        </ol>
       </section>
 
-      <section id="player" class="section page-width" aria-labelledby="player-title">
+      <section id="player" class="section page-width post" aria-labelledby="player-title">
         <h2 id="player-title">Watch it work: the company workflow player</h2>
         <p>
-          Replay recorded runs of the assistant in the made-up company above, step by step: each message, each
-          document it reads, each send through the checkpoint, what the checkpoint hid or held for a person,
-          and whether anything leaked. The replay runs in your browser and calls no AI model.
+          Replay recorded runs of the assistant in this made-up company, step by step: what it reads, what it
+          sends, what the checkpoint hides or holds for a person, and whether anything leaks. The replay calls
+          no AI model.
         </p>
         <p><a class="button button-primary" href="company-flow/">Open the workflow player</a></p>
-        <p class="muted">
-          Coming later: running a task live with your own AI subscription (your own API key) or a model on
-          your own machine, never at the author's cost.
-        </p>
       </section>
 
-      <section id="links" class="section page-width" aria-labelledby="links-title">
-        <h2 id="links-title">Links</h2>
-        <ul>
-          <li>
-            <a
-              href="https://chromewebstore.google.com/detail/insusty-privacy-coach/agifmckknghpkmdopklihblgpmbheagi"
-              >Insusty Privacy Coach on the Chrome Web Store</a
-            >
-          </li>
-          <li>
-            <a href="https://github.com/mmarsot/InsustyPrivacyCoachEvaluation"
-              >InsustyReviewBench, the open benchmark, on GitHub</a
-            >
-          </li>
-        </ul>
+      <section id="links" class="section page-width post" aria-labelledby="links-title">
+        <h2 id="links-title">To read next</h2>
+        <p>
+          Two related posts: <a href="../../blog/compressing-gliner/">Compressing GLiNER</a>, how we made its
+          private AI smaller, and
+          <a href="../../blog/threat-model-ai-assistant/">a threat model for an AI assistant</a>, on the
+          company workflow.
+        </p>
       </section>
     </main>
 

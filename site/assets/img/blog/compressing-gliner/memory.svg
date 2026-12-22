@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 254" width="380" height="254" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+<title>How wide the layers' numbers are on disk, in memory and when multiplied</title>
+<desc>First version: on disk 16 bits, in memory 32 bits, multiplied 32 bits; 2.47 GB in use. New version: on disk 8 bits, in memory 8 bits, multiplied 8 bits; 1.15 GB in use.</desc>
+<style>@media (prefers-color-scheme: dark) {[fill="#ffffff"]{fill:#152424}[stroke="#ffffff"]{stroke:#152424}[fill="#1f2a2a"]{fill:#eef3ef}[stroke="#1f2a2a"]{stroke:#eef3ef}[fill="#566262"]{fill:#a9bab6}[stroke="#566262"]{stroke:#a9bab6}[fill="#e2d9ca"]{fill:#2b4040}[stroke="#e2d9ca"]{stroke:#2b4040}[fill="#f3eee5"]{fill:#1c2f2f}[stroke="#f3eee5"]{stroke:#1c2f2f}[fill="#d6cfc3"]{fill:#5f7473}[stroke="#d6cfc3"]{stroke:#5f7473}[fill="#b8ad9c"]{fill:#8a8174}[stroke="#b8ad9c"]{stroke:#8a8174}[fill="#9aa5a3"]{fill:#6f7f7c}[stroke="#9aa5a3"]{stroke:#6f7f7c}[fill="#eef7f5"]{fill:#143b37}[stroke="#eef7f5"]{stroke:#143b37}[fill="#d7efe9"]{fill:#1a4540}[stroke="#d7efe9"]{stroke:#1a4540}[fill="#fbe3d6"]{fill:#3d2216}[stroke="#fbe3d6"]{stroke:#3d2216}[fill="#00897b"]{fill:#2bb3a3}[stroke="#00897b"]{stroke:#2bb3a3}[fill="#d9622b"]{fill:#f0855a}[stroke="#d9622b"]{stroke:#f0855a}[fill="#6a4ce2"]{fill:#a594f2}[stroke="#6a4ce2"]{stroke:#a594f2}[fill="#c0392b"]{fill:#ef6b5e}[stroke="#c0392b"]{stroke:#ef6b5e}}</style>
+<rect width="380" height="254" fill="#ffffff"/>
+<text x="64" y="18" font-size="13" fill="#566262" text-anchor="middle">On disk</text>
+<text x="190" y="18" font-size="13" fill="#566262" text-anchor="middle">In memory</text>
+<text x="316" y="18" font-size="13" fill="#566262" text-anchor="middle">Multiplied</text>
+<text x="8" y="50" font-size="14" fill="#1f2a2a" font-weight="700">First version</text>
+<text x="372" y="50" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="end">2.47 GB in use</text>
+<rect x="8" y="90.4" width="112" height="25.6" fill="#d9622b"/>
+<text x="64" y="133" font-size="13" fill="#1f2a2a" text-anchor="middle">16 bits</text>
+<rect x="134" y="64.8" width="112" height="51.2" fill="#d9622b"/>
+<text x="190" y="133" font-size="13" fill="#1f2a2a" text-anchor="middle">32 bits</text>
+<rect x="260" y="64.8" width="112" height="51.2" fill="#d9622b"/>
+<text x="316" y="133" font-size="13" fill="#1f2a2a" text-anchor="middle">32 bits</text>
+<text x="8" y="162" font-size="14" fill="#1f2a2a" font-weight="700">New version</text>
+<text x="372" y="162" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="end">1.15 GB in use</text>
+<rect x="8" y="215.2" width="112" height="12.8" fill="#d9622b"/>
+<text x="64" y="245" font-size="13" fill="#1f2a2a" text-anchor="middle">8 bits</text>
+<rect x="134" y="215.2" width="112" height="12.8" fill="#d9622b"/>
+<text x="190" y="245" font-size="13" fill="#1f2a2a" text-anchor="middle">8 bits</text>
+<rect x="260" y="215.2" width="112" height="12.8" fill="#d9622b"/>
+<text x="316" y="245" font-size="13" fill="#1f2a2a" text-anchor="middle">8 bits</text>
+</svg>

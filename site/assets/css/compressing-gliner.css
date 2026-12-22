@@ -1,0 +1,202 @@
+/*
+ * The "Compressing GLiNER" post: its drawn figures' size, its code sample and the block-scales
+ * explorer. The layers keep the orange of the drawn figures (tools/blog-figures/
+ * compressing-gliner.mjs), lighter in the dark theme.
+ */
+.block-scales {
+  --layers: #d9622b;
+  max-width: 34rem;
+  margin: 1.25rem 0 1.5rem;
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .block-scales {
+    --layers: #f0855a;
+  }
+}
+
+/* Drawn 380px wide for phones; past about 30rem their text would outgrow the page's. */
+.gliner-figure img {
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 0.75rem;
+}
+
+.reading .hero > .gliner-figure img {
+  max-width: 36rem;
+}
+
+.block-scales-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  align-items: center;
+}
+
+.block-scales-controls label {
+  gap: 0.4rem;
+}
+
+.block-scales-size {
+  display: flex;
+  flex: 1 1 16rem;
+  align-items: center;
+}
+
+.block-scales-size input {
+  flex: 1 1 6rem;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+.block-scales-value {
+  min-width: 2rem;
+  font-weight: 700;
+}
+
+.block-scales fieldset {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Read by screen readers only: the two choices say "bits" themselves. */
+.block-scales legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.block-scales svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.block-scales text {
+  fill: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.block-scales .rounded {
+  fill: var(--layers);
+}
+
+.block-scales .original {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.block-scales .axis {
+  stroke: var(--text-muted);
+}
+
+.block-scales .block-edge {
+  stroke: var(--border);
+  stroke-width: 2;
+}
+
+.block-scales-readout {
+  margin: 0.5rem 0 0;
+}
+
+/* A code sample wider than a phone scrolls inside its box, not the page. */
+.code-sample {
+  max-width: 46rem;
+  margin: 0 0 1.25rem;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+/* The opening figure, drawn in the page: a part shows its bits when hovered, focused or tapped. */
+.files-figure {
+  --table: #00897b;
+  --layers: #d9622b;
+  --rest: #b8ad9c;
+  display: block;
+  width: 100%;
+  max-width: 36rem;
+  height: auto;
+  margin: 0 auto;
+  padding: 0.75rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .files-figure {
+    --table: #2bb3a3;
+    --layers: #f0855a;
+    --rest: #8a8174;
+  }
+
+  .post-figure:has(> .files-figure) {
+    background: var(--surface);
+  }
+}
+
+.files-figure text {
+  fill: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+}
+
+.files-figure .files-size {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-anchor: end;
+}
+
+.files-figure .files-name {
+  fill: var(--surface);
+  font-weight: 700;
+}
+
+.files-table rect {
+  fill: var(--table);
+}
+
+.files-layers rect {
+  fill: var(--layers);
+}
+
+.files-rest rect {
+  fill: var(--rest);
+}
+
+.files-part {
+  cursor: help;
+  outline: none;
+}
+
+.files-part .files-tip {
+  visibility: hidden;
+}
+
+.files-part:is(:hover, :focus) .files-tip {
+  visibility: visible;
+}
+
+/* Hovering one part hides the line of another that still has the focus. */
+.files-figure:has(.files-part:hover) .files-part:not(:hover) .files-tip {
+  visibility: hidden;
+}
+
+.files-part:is(:hover, :focus) rect {
+  stroke: var(--text);
+  stroke-width: 2;
+}

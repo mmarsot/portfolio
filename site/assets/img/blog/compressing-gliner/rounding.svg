@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 228" width="380" height="228" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+<title>Four numbers stored in 8 and in 4 bits</title>
+<desc>Original: 0.62, −0.31, 0.05, −0.90. In 8 bits: 87, −44, 7, −127; times 0.0071: 0.62, −0.31, 0.05, −0.90. In 4 bits: 5, −2, 0, −7; times 0.1286: 0.64, −0.26, 0.00, −0.90.</desc>
+<style>@media (prefers-color-scheme: dark) {[fill="#ffffff"]{fill:#152424}[stroke="#ffffff"]{stroke:#152424}[fill="#1f2a2a"]{fill:#eef3ef}[stroke="#1f2a2a"]{stroke:#eef3ef}[fill="#566262"]{fill:#a9bab6}[stroke="#566262"]{stroke:#a9bab6}[fill="#e2d9ca"]{fill:#2b4040}[stroke="#e2d9ca"]{stroke:#2b4040}[fill="#f3eee5"]{fill:#1c2f2f}[stroke="#f3eee5"]{stroke:#1c2f2f}[fill="#d6cfc3"]{fill:#5f7473}[stroke="#d6cfc3"]{stroke:#5f7473}[fill="#b8ad9c"]{fill:#8a8174}[stroke="#b8ad9c"]{stroke:#8a8174}[fill="#9aa5a3"]{fill:#6f7f7c}[stroke="#9aa5a3"]{stroke:#6f7f7c}[fill="#eef7f5"]{fill:#143b37}[stroke="#eef7f5"]{stroke:#143b37}[fill="#d7efe9"]{fill:#1a4540}[stroke="#d7efe9"]{stroke:#1a4540}[fill="#fbe3d6"]{fill:#3d2216}[stroke="#fbe3d6"]{stroke:#3d2216}[fill="#00897b"]{fill:#2bb3a3}[stroke="#00897b"]{stroke:#2bb3a3}[fill="#d9622b"]{fill:#f0855a}[stroke="#d9622b"]{stroke:#f0855a}[fill="#6a4ce2"]{fill:#a594f2}[stroke="#6a4ce2"]{stroke:#a594f2}[fill="#c0392b"]{fill:#ef6b5e}[stroke="#c0392b"]{stroke:#ef6b5e}}</style>
+<rect width="380" height="228" fill="#ffffff"/>
+<text x="8" y="24" font-size="13" fill="#1f2a2a">Original</text>
+<text x="158" y="24" font-size="14" fill="#1f2a2a" text-anchor="middle">0.62</text>
+<text x="220" y="24" font-size="14" fill="#1f2a2a" text-anchor="middle">−0.31</text>
+<text x="282" y="24" font-size="14" fill="#1f2a2a" text-anchor="middle">0.05</text>
+<text x="344" y="24" font-size="14" fill="#1f2a2a" text-anchor="middle">−0.90</text>
+<line x1="8" y1="46" x2="372" y2="46" stroke="#e2d9ca"/>
+<text x="8" y="78" font-size="14" fill="#1f2a2a" font-weight="700">In 8 bits</text>
+<rect x="132" y="59" width="52" height="28" rx="6" fill="#d9622b"/>
+<text x="158" y="78" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">87</text>
+<rect x="194" y="59" width="52" height="28" rx="6" fill="#d9622b"/>
+<text x="220" y="78" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">−44</text>
+<rect x="256" y="59" width="52" height="28" rx="6" fill="#d9622b"/>
+<text x="282" y="78" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">7</text>
+<rect x="318" y="59" width="52" height="28" rx="6" fill="#d9622b"/>
+<text x="344" y="78" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">−127</text>
+<text x="8" y="112" font-size="13" fill="#1f2a2a">× 0.0071</text>
+<text x="158" y="112" font-size="14" fill="#1f2a2a" text-anchor="middle">0.62</text>
+<text x="220" y="112" font-size="14" fill="#1f2a2a" text-anchor="middle">−0.31</text>
+<text x="282" y="112" font-size="14" fill="#1f2a2a" text-anchor="middle">0.05</text>
+<text x="344" y="112" font-size="14" fill="#1f2a2a" text-anchor="middle">−0.90</text>
+<line x1="8" y1="142" x2="372" y2="142" stroke="#e2d9ca"/>
+<text x="8" y="174" font-size="14" fill="#1f2a2a" font-weight="700">In 4 bits</text>
+<rect x="132" y="155" width="52" height="28" rx="6" fill="#d9622b"/>
+<text x="158" y="174" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">5</text>
+<rect x="194" y="155" width="52" height="28" rx="6" fill="#d9622b"/>
+<text x="220" y="174" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">−2</text>
+<rect x="256" y="155" width="52" height="28" rx="6" fill="#d9622b"/>
+<text x="282" y="174" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">0</text>
+<rect x="318" y="155" width="52" height="28" rx="6" fill="#d9622b"/>
+<text x="344" y="174" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">−7</text>
+<text x="8" y="208" font-size="13" fill="#1f2a2a">× 0.1286</text>
+<text x="158" y="208" font-size="14" fill="#1f2a2a" text-anchor="middle">0.64</text>
+<text x="220" y="208" font-size="14" fill="#1f2a2a" text-anchor="middle">−0.26</text>
+<text x="282" y="208" font-size="14" fill="#1f2a2a" text-anchor="middle">0.00</text>
+<text x="344" y="208" font-size="14" fill="#1f2a2a" text-anchor="middle">−0.90</text>
+</svg>

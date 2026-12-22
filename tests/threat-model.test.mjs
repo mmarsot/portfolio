@@ -132,14 +132,16 @@ describe("threat-model post content", () => {
   });
 
   test("the blog lists the post outside the groups, with its figure described", () => {
-    // The post belongs to no group: a reader finds its card first under "Other posts", and it opens this post.
+    // The post belongs to no group: a reader finds its card under "Other posts", and it opens this post.
     const blog = readPage("blog/index.html");
-    const first = blog.querySelector("#other-posts .post-list > .post-card");
-    assert.equal(
-      resolveToFile("blog/index.html", first.querySelector("h3 a").getAttribute("href")),
-      pagePath,
-    );
-    const image = first.querySelector("img");
+    const card = blog
+      .querySelectorAll("#other-posts .post-list > .post-card")
+      .find(
+        (item) =>
+          resolveToFile("blog/index.html", item.querySelector("h3 a").getAttribute("href")) === pagePath,
+      );
+    assert.ok(card, "the post has a card under Other posts");
+    const image = card.querySelector("img");
     const inPost = post
       .querySelectorAll("main figure img")
       .find((img) => img.getAttribute("src").endsWith(path.posix.basename(image.getAttribute("src"))));

@@ -1,0 +1,38 @@
+/* The Privacy Coach project page, on top of the reading layout: the logo over the title, a small
+   opening picture, in a card because it shows a screen's content, and room between the buttons
+   and the links of the page. */
+.reading .hero > .coach-logo {
+  width: 6rem;
+  height: 6rem;
+  margin-bottom: 0.75rem;
+}
+
+.reading .hero > .coach-opening img {
+  max-width: 30rem;
+  margin-inline: auto;
+  padding: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.reading .hero > .button-row {
+  margin-bottom: 1.25rem;
+}
+
+/* The box's "?" buttons keep their small circle; the reading layout's fingertip size goes to an
+   invisible area around it. */
+.reading .try-it .try-it-help-button {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.reading .try-it .try-it-help-button::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+  transform: translate(-50%, -50%);
+}

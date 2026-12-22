@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 134" width="380" height="134" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+<title>Names found, by how the layers are stored and multiplied</title>
+<desc>One scale per layer input (8-bit arithmetic): 47.7 %; One scale per 32 numbers (8-bit arithmetic): 85.5 %.</desc>
+<style>@media (prefers-color-scheme: dark) {[fill="#ffffff"]{fill:#152424}[stroke="#ffffff"]{stroke:#152424}[fill="#1f2a2a"]{fill:#eef3ef}[stroke="#1f2a2a"]{stroke:#eef3ef}[fill="#566262"]{fill:#a9bab6}[stroke="#566262"]{stroke:#a9bab6}[fill="#e2d9ca"]{fill:#2b4040}[stroke="#e2d9ca"]{stroke:#2b4040}[fill="#f3eee5"]{fill:#1c2f2f}[stroke="#f3eee5"]{stroke:#1c2f2f}[fill="#d6cfc3"]{fill:#5f7473}[stroke="#d6cfc3"]{stroke:#5f7473}[fill="#b8ad9c"]{fill:#8a8174}[stroke="#b8ad9c"]{stroke:#8a8174}[fill="#9aa5a3"]{fill:#6f7f7c}[stroke="#9aa5a3"]{stroke:#6f7f7c}[fill="#eef7f5"]{fill:#143b37}[stroke="#eef7f5"]{stroke:#143b37}[fill="#d7efe9"]{fill:#1a4540}[stroke="#d7efe9"]{stroke:#1a4540}[fill="#fbe3d6"]{fill:#3d2216}[stroke="#fbe3d6"]{stroke:#3d2216}[fill="#00897b"]{fill:#2bb3a3}[stroke="#00897b"]{stroke:#2bb3a3}[fill="#d9622b"]{fill:#f0855a}[stroke="#d9622b"]{stroke:#f0855a}[fill="#6a4ce2"]{fill:#a594f2}[stroke="#6a4ce2"]{stroke:#a594f2}[fill="#c0392b"]{fill:#ef6b5e}[stroke="#c0392b"]{stroke:#ef6b5e}}</style>
+<rect width="380" height="134" fill="#ffffff"/>
+<text x="8" y="20" font-size="14" fill="#1f2a2a" font-weight="700">One scale per layer input</text>
+<text x="372" y="20" font-size="13" fill="#566262" text-anchor="end">8-bit arithmetic</text>
+<rect x="8" y="30" width="300" height="24" fill="#f3eee5"/>
+<rect x="8" y="30" width="143.1" height="24" fill="#566262"/>
+<text x="372" y="48" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="end">47.7 %</text>
+<text x="8" y="86" font-size="14" fill="#1f2a2a" font-weight="700">One scale per 32 numbers</text>
+<text x="372" y="86" font-size="13" fill="#566262" text-anchor="end">8-bit arithmetic</text>
+<rect x="8" y="96" width="300" height="24" fill="#f3eee5"/>
+<rect x="8" y="96" width="256.5" height="24" fill="#566262"/>
+<text x="372" y="114" font-size="14" fill="#1f2a2a" font-weight="700" text-anchor="end">85.5 %</text>
+</svg>

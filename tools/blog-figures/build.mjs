@@ -5,7 +5,9 @@
  * mistakes from part-2-checks.json; for part 2, part-2-edge-cases.json and the
  * published map bundle; for part 3, part-3-inputs-swap.json, the swap player's swap-player.json and a sketch
  * (part-3.mjs). It also builds the figures of "Model quantization", from quantization-inputs.json
- * and a made-up example (gptq-example.mjs). Run `node tools/blog-figures/build.mjs`
+ * and a made-up example (gptq-example.mjs), and those of "Compressing GLiNER", from
+ * compressing-gliner-inputs.json and made-up examples, and the picture that opens the Insusty
+ * Privacy Coach project page (coach-opening.mjs). Run `node tools/blog-figures/build.mjs`
  * after changing any of them; the tests fail when a served figure differs from this output.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -13,9 +15,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { archIdeaFigure } from "./arch-idea.mjs";
 import { classChart } from "./class-chart.mjs";
+import { memoryFigure, namesFigure, roundingFigure } from "./compressing-gliner.mjs";
+import { coachOpeningFigure } from "./coach-opening.mjs";
 import { confusionMatrixFigure } from "./confusion-matrix.mjs";
 import { openingMapFigure } from "./opening-map.mjs";
 import { errorOverlapFigure } from "./error-overlap.mjs";
+import { structureFigure } from "./gliner-structure.mjs";
 import { gptqExampleFigure } from "./gptq-example.mjs";
 import { hardPartsFigure } from "./hard-parts.mjs";
 import { modelDiagram } from "./model.mjs";
@@ -46,6 +51,13 @@ export const FIGURES_2 = "assets/img/blog/point-cloud-classifier-part-2";
 /** The "Model quantization" post and its figures. */
 export const POST_QUANTIZATION = "blog/model-quantization";
 export const FIGURES_QUANTIZATION = "assets/img/blog/model-quantization";
+
+/** The "Compressing GLiNER" post and its figures. */
+export const POST_GLINER = "blog/compressing-gliner";
+export const FIGURES_GLINER = "assets/img/blog/compressing-gliner";
+
+/** The folder of the Insusty Privacy Coach project page's opening picture. */
+export const FIGURES_COACH = "assets/img/projects/insusty-privacy-coach";
 
 /** The objects drawn in the rows chart, in series order. */
 const OBJECTS = ["chair", "table", "mug"];
@@ -112,12 +124,26 @@ export function buildQuantizationFigures() {
   };
 }
 
+/** @returns {Record<string, string>} every figure of the "Compressing GLiNER" post but its opening one, drawn in the page. */
+export function buildGlinerFigures() {
+  const inputs = JSON.parse(readFileSync(path.join(here, "compressing-gliner-inputs.json"), "utf8"));
+  return {
+    "structure.svg": structureFigure(inputs),
+    "rounding.svg": roundingFigure(),
+    "collapse.svg": namesFigure(inputs.collapse),
+    "fix.svg": namesFigure(inputs.fix),
+    "memory.svg": memoryFigure(inputs),
+  };
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const [folder, figures] of [
     [FIGURES, buildFigures()],
     [FIGURES_2, buildPart2Figures()],
     [FIGURES_3, buildPart3Figures()],
     [FIGURES_QUANTIZATION, buildQuantizationFigures()],
+    [FIGURES_GLINER, buildGlinerFigures()],
+    [FIGURES_COACH, { "opening.svg": coachOpeningFigure() }],
   ]) {
     mkdirSync(path.join(siteRoot, folder), { recursive: true });
     for (const [name, svg] of Object.entries(figures)) {

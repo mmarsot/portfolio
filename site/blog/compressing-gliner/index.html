@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Compressing GLiNER: from 1,241 MB to 267 MB · Mathieu Marsot</title>
+    <meta
+      name="description"
+      content="How quantization works, trick by trick, on GLiNER2-PII: a file almost five times smaller, less than half the memory of our first version, and nearly the same names found."
+    />
+    <!-- Link previews need absolute URLs, the one exception to relative paths (AGENTS.md). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Compressing GLiNER: from 1,241 MB to 267 MB · Mathieu Marsot" />
+    <meta
+      property="og:description"
+      content="How quantization works, trick by trick, on GLiNER2-PII: a file almost five times smaller, less than half the memory of our first version, and nearly the same names found."
+    />
+    <meta property="og:url" content="https://mmarsot.github.io/portfolio/blog/compressing-gliner/" />
+    <meta property="og:image" content="https://mmarsot.github.io/portfolio/assets/img/share-card.png" />
+    <meta property="og:image:alt" content="Mathieu Marsot, his three research themes and a chair drawing" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1a1a" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../assets/css/site.css" />
+    <link rel="stylesheet" href="../../assets/css/type.css" />
+    <link rel="stylesheet" href="../../assets/css/components.css" />
+    <link rel="stylesheet" href="../../assets/css/post.css" />
+    <link rel="stylesheet" href="../../assets/css/post-reading.css" />
+    <link rel="stylesheet" href="../../assets/css/identity.css" />
+    <link rel="stylesheet" href="../../assets/css/compressing-gliner.css" />
+    <!-- The block-scales explorer: a large number against its neighbours, with one scale or several. -->
+    <script type="module" src="../../assets/js/block-scales/block-scales.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="page-width">
+        <a class="site-name" href="../../">Mathieu Marsot</a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="../../research/">Research</a></li>
+            <li><a href="../">Blog</a></li>
+            <li><a href="../../projects/">Projects</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="reading">
+      <section class="hero page-width" aria-labelledby="page-title">
+        <h1 id="page-title">
+          Compressing GLiNER<span class="title-sep">, </span
+          ><span class="title-part">From 1,241 MB to 267 MB, trick by trick</span>
+        </h1>
+        <figure class="post-figure gliner-figure">
+          <svg
+            class="files-figure"
+            viewBox="0 0 380 262"
+            role="group"
+            aria-label="The model's file in its three versions, drawn to scale"
+          >
+            <text x="8" y="20">Original</text>
+            <text x="372" y="20" class="files-size">1,241 MB</text>
+            <g
+              class="files-part files-table"
+              tabindex="0"
+              role="img"
+              aria-label="Original. Word table: 32 bits, 768 MB"
+            >
+              <rect x="8.0" y="30" width="225.3" height="36" />
+              <text x="16.0" y="53" class="files-name">word table</text>
+              <text x="8" y="82" class="files-tip">Word table: 32 bits, 768 MB</text>
+            </g>
+            <g
+              class="files-part files-layers"
+              tabindex="0"
+              role="img"
+              aria-label="Original. Layers: 32 bits, 455 MB"
+            >
+              <rect x="233.3" y="30" width="133.5" height="36" />
+              <text x="241.3" y="53" class="files-name">layers</text>
+              <text x="8" y="82" class="files-tip">Layers: 32 bits, 455 MB</text>
+            </g>
+            <g
+              class="files-part files-rest"
+              tabindex="0"
+              role="img"
+              aria-label="Original. The rest, mostly the tokenizer: 18 MB"
+            >
+              <rect x="366.7" y="30" width="5.3" height="36" />
+              <text x="8" y="82" class="files-tip">The rest, mostly the tokenizer: 18 MB</text>
+            </g>
+            <text x="8" y="108">First version</text>
+            <text x="372" y="108" class="files-size">446 MB</text>
+            <g
+              class="files-part files-table"
+              tabindex="0"
+              role="img"
+              aria-label="First version. Word table: 8 bits, 193 MB"
+            >
+              <rect x="8.0" y="118" width="56.6" height="36" />
+              <text x="8" y="170" class="files-tip">Word table: 8 bits, 193 MB</text>
+            </g>
+            <g
+              class="files-part files-layers"
+              tabindex="0"
+              role="img"
+              aria-label="First version. Layers: 16 bits, 236 MB"
+            >
+              <rect x="64.6" y="118" width="69.2" height="36" />
+              <text x="8" y="170" class="files-tip">Layers: 16 bits, 236 MB</text>
+            </g>
+            <g
+              class="files-part files-rest"
+              tabindex="0"
+              role="img"
+              aria-label="First version. The rest, mostly the tokenizer: 17 MB"
+            >
+              <rect x="133.8" y="118" width="5.0" height="36" />
+              <text x="8" y="170" class="files-tip">The rest, mostly the tokenizer: 17 MB</text>
+            </g>
+            <text x="8" y="196">New version</text>
+            <text x="372" y="196" class="files-size">267 MB</text>
+            <g
+              class="files-part files-table"
+              tabindex="0"
+              role="img"
+              aria-label="New version. Word table: 4 bits, 120 MB"
+            >
+              <rect x="8.0" y="206" width="35.2" height="36" />
+              <text x="8" y="258" class="files-tip">Word table: 4 bits, 120 MB</text>
+            </g>
+            <g
+              class="files-part files-layers"
+              tabindex="0"
+              role="img"
+              aria-label="New version. Layers: 8 bits, 130 MB"
+            >
+              <rect x="43.2" y="206" width="38.1" height="36" />
+              <text x="8" y="258" class="files-tip">Layers: 8 bits, 130 MB</text>
+            </g>
+            <g
+              class="files-part files-rest"
+              tabindex="0"
+              role="img"
+              aria-label="New version. The rest, mostly the tokenizer: 17 MB"
+            >
+              <rect x="81.3" y="206" width="5.0" height="36" />
+              <text x="8" y="258" class="files-tip">The rest, mostly the tokenizer: 17 MB</text>
+            </g>
+          </svg>
+          <figcaption>The model's file, drawn to scale. Hover or tap a part to see its bits.</figcaption>
+        </figure>
+        <p class="lead">
+          <a href="https://arxiv.org/abs/2311.08526">GLiNER</a> reads a text and marks whatever you ask it
+          for: names, addresses, project code names. Store its numbers in 8 bits instead of 32, and it still
+          finds almost everything. Switch its arithmetic to 8 bits as well, to save memory while it runs, and
+          it loses almost half of the names.
+        </p>
+        <p class="lead">
+          In this post, we look at what happens there, and at how to go from a model quantized in its file to
+          a model quantized at inference. Our file goes from 1,241 MB to 267 MB, and the memory of the browser
+          extension that runs it from 2.47 GB to 1.15 GB, with nearly the same names found.
+        </p>
+        <!-- PROJECT NAME AND LINKS, START: one of the two places this page names and links the project; the other ends the conclusion. -->
+        <p>
+          The extension is <a href="../../projects/insusty-privacy-coach/">Insusty Privacy Coach</a>, which
+          hides personal details before a prompt reaches a chatbot. Its
+          <a href="https://github.com/mmarsot/InsustyPrivacyCoachEvaluation">benchmark is public</a>.
+        </p>
+        <!-- PROJECT NAME AND LINKS, END -->
+        <nav class="page-nav" aria-label="This post">
+          <a href="#inside">What to compress</a> <a href="#rounding">Rounding</a>
+          <a href="#file">In the file</a> <a href="#trap">The collapse</a> <a href="#memory">At inference</a>
+          <a href="#cost">What it costs</a> <a href="#conclusion">Conclusion</a>
+          <a href="#references">References</a>
+        </nav>
+      </section>
+
+      <section id="inside" class="section page-width post" aria-labelledby="inside-title">
+        <h2 id="inside-title">Two kinds of numbers to compress</h2>
+        <p>
+          Our model is based on <a href="https://arxiv.org/abs/2605.09973">GLiNER2-PII</a>, the version of
+          <a href="https://arxiv.org/abs/2507.18546">GLiNER2</a> trained on personal data: 307 million numbers
+          of 32 bits each. They sit in two places, and are used in two very different ways.
+        </p>
+        <figure class="post-figure gliner-figure">
+          <img
+            src="../../assets/img/blog/compressing-gliner/structure.svg"
+            width="380"
+            height="442"
+            alt="From top to bottom: the label name and the text Call Claire Dubois; the word table, 768 MB, which reads one row per word piece; 12 layers, each with an attention part and a dense part, then the head, 455 MB in all; and the result, Claire Dubois, marked as a name."
+          />
+          <figcaption>A made-up text with one label, name. Strong green: the rows that are read.</figcaption>
+        </figure>
+        <p>
+          <strong
+            >The
+            <span class="term"
+              >word table<button
+                class="term-mark"
+                type="button"
+                aria-describedby="term-word-table"
+                aria-label="What is word table?"
+              >
+                ?</button
+              ><span id="term-word-table" class="term-def" role="tooltip"
+                ><strong>word table</strong>: the table that gives each word piece its list of 768 numbers,
+                the first thing the network reads.</span
+              ></span
+            >
+            is looked up.</strong
+          >
+          It holds 768 numbers for each of 250,112 word pieces, enough for many languages, and takes 62% of
+          the file. A text only reads the rows of its own words.
+        </p>
+        <p>
+          <strong
+            >The
+            <span class="term"
+              >layers<button
+                class="term-mark"
+                type="button"
+                aria-describedby="term-layer"
+                aria-label="What is layers?"
+              >
+                ?</button
+              ><span id="term-layer" class="term-def" role="tooltip"
+                ><strong>layer</strong>: a step of the network that multiplies its inputs by a grid of stored
+                numbers, its weights.</span
+              ></span
+            >
+            are multiplied.</strong
+          >
+          Every text goes through all of them, so they decide the speed, and they are where rounding errors
+          can pile up.
+        </p>
+        <details class="more">
+          <summary>More: how GLiNER2 reads a text</summary>
+          <div class="more-body">
+            <p>
+              The labels you ask for are written in front of the text, and both go through one encoder, a
+              multilingual <a href="https://arxiv.org/abs/2111.09543">DeBERTa-v3</a>. A small head then scores
+              every short run of words against every label. We keep the runs that score above a threshold.
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section id="rounding" class="section page-width post" aria-labelledby="rounding-title">
+        <h2 id="rounding-title">Quantizing to 8 bits, a piece of cake!</h2>
+        <p>
+          Stored in 8 bits, our model finds as many names as before, give or take 0.2 points.
+          <span class="term"
+            >Quantization<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-quantization"
+              aria-label="What is quantization?"
+            >
+              ?</button
+            ><span id="term-quantization" class="term-def" role="tooltip"
+              ><strong>quantization</strong>: storing a network's numbers in fewer bits, by rounding each one
+              to a short list of allowed values.</span
+            ></span
+          >
+          stores small whole numbers instead of precise ones, plus one
+          <span class="term"
+            >scale<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-scale"
+              aria-label="What is scale?"
+            >
+              ?</button
+            ><span id="term-scale" class="term-def" role="tooltip"
+              ><strong>scale</strong>: the number that turns a stored whole number back into the value it
+              stands for.</span
+            ></span
+          >
+          to turn them back. The largest number of the group sets the scale, and everything else is rounded to
+          a multiple of it.
+        </p>
+        <figure class="post-figure gliner-figure">
+          <img
+            src="../../assets/img/blog/compressing-gliner/rounding.svg"
+            width="380"
+            height="228"
+            alt="Four numbers: 0.62, −0.31, 0.05 and −0.90. In 8 bits they are stored as 87, −44, 7 and −127, and times 0.0071 they come back as 0.62, −0.31, 0.05 and −0.90. In 4 bits they are stored as 5, −2, 0 and −7, and times 0.1286 they come back as 0.64, −0.26, 0.00 and −0.90."
+          />
+          <figcaption>Four made-up numbers sharing one scale. Orange: what is stored.</figcaption>
+        </figure>
+        <p>
+          In 8 bits nothing visible is lost. In 4 bits the smallest number is gone. So there are two things to
+          choose: how many bits, and <strong>how many numbers share a scale</strong>. For the file, the first
+          is what counts. At inference, the second decides everything.
+        </p>
+        <details class="more">
+          <summary>More: going further</summary>
+          <div class="more-body">
+            <p>
+              There is a good <a href="https://arxiv.org/abs/2103.13630">survey of quantization methods</a>.
+              We also shrank a very different network, a 3D classifier, by looking for the layers it can
+              spare: see <a href="../model-quantization/">Model quantization</a>.
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section id="file" class="section page-width post" aria-labelledby="file-title">
+        <h2 id="file-title">Quantized in the file: 3.8 times smaller</h2>
+        <p>
+          With the layers and the word table in 8 bits, the file goes from 1,241 MB to 326 MB, and what the
+          model finds barely moves.
+        </p>
+        <p>
+          <strong>Layers: one scale per output.</strong> A layer computes many outputs, each with its own row
+          of weights. Each row gets its own scale.
+        </p>
+        <p>
+          <strong>Word table: one scale per row.</strong> The order matters: look up the rows first, then turn
+          only those back into 32 bits. The full table never has to exist.
+        </p>
+        <p>
+          On disk, everything is small. In memory, not yet: the runtime turns the layers back into 32 bits as
+          soon as it loads the model. So now we just have to turn on 8-bit arithmetic, and the model should be
+          almost 3.8 times smaller at inference too.
+        </p>
+      </section>
+
+      <section id="trap" class="section page-width post" aria-labelledby="trap-title">
+        <h2 id="trap-title">Switch the arithmetic to 8 bits, and the score collapses</h2>
+        <p>
+          It takes one function call: <code>quantize_dynamic</code>, from
+          <a href="https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html"
+            >ONNX Runtime</a
+          >, which runs the model. Here is what happens:
+        </p>
+        <figure class="post-figure gliner-figure">
+          <img
+            src="../../assets/img/blog/compressing-gliner/collapse.svg"
+            width="380"
+            height="200"
+            alt="Names found. Original, 32 bits everywhere: 86.9 %. 8 bits in the file with 32-bit arithmetic: 85.1 %. 8 bits at inference too, with 8-bit arithmetic: 47.7 %."
+          />
+          <figcaption>
+            Share of the marked names found, on a sample of 689 texts. On all 6,149, the first two are 0.2
+            points apart or less.
+          </figcaption>
+        </figure>
+        <p>
+          Rounding the file to 8 bits changed almost nothing. Multiplying in 8 bits loses almost half of the
+          names. That is why, in our first version, we went back to 16 bits in the file and kept 32 bits at
+          inference: 446 MB to download, and no gain in memory for the layers.
+        </p>
+        <h3>What 8-bit arithmetic does to the model</h3>
+        <p>
+          A layer multiplies two sets of numbers: its <strong>weights</strong>, which never change, and its
+          <strong>inputs</strong>, which come from the layer before and are new for each text. In the file,
+          only the weights are rounded. To multiply in 8 bits, both sides must be whole numbers, so the inputs
+          get rounded too, in every layer, with a single scale for all the inputs of a layer.
+        </p>
+        <p>
+          That single scale is the problem, because GLiNER's inputs are very uneven. In the dense part of its
+          fourth layer, a typical input is about 0.3 and the largest about 53, at the same position in all 80
+          texts we looked at. The largest sets the scale, so the steps are at least 0.2 wide, and
+          <strong>23% of the inputs become zero</strong>.
+        </p>
+        <p>
+          The dense parts suffer most. In a simulation, rounding only the inputs of the attention parts still
+          finds 85.6% of the names; rounding only those of the dense parts, 59.2%.
+        </p>
+        <p>Play with the figure below: make the large number larger, and watch the small ones.</p>
+        <div class="block-scales" hidden>
+          <div class="block-scales-controls">
+            <label class="block-scales-size"
+              >Large number
+              <input type="range" min="1" max="200" step="1" value="100" aria-label="Large number" />
+              <span class="block-scales-value">100</span></label
+            >
+            <fieldset>
+              <legend>Bits per number</legend>
+              <label><input type="radio" name="block-scales-bits" value="8" checked /> 8 bits</label
+              ><label><input type="radio" name="block-scales-bits" value="4" /> 4 bits</label>
+            </fieldset>
+          </div>
+          <svg
+            viewBox="0 0 380 284"
+            role="img"
+            aria-label="Twelve made-up numbers and what rounding leaves of them, with one scale for all and with one scale per block of four"
+          ></svg>
+          <p class="block-scales-readout" aria-live="polite"></p>
+        </div>
+        <p class="muted">
+          Made-up numbers. Outline: the original; orange: once rounded. The large bar is cut.
+        </p>
+        <h3>The fix: a scale for every 32 numbers</h3>
+        <p>
+          A layer typically takes 768 inputs for each word piece, so 76,800 for a text of 100 word pieces, and
+          they all shared one scale. Give each
+          <span class="term"
+            >block<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-block"
+              aria-label="What is block?"
+            >
+              ?</button
+            ><span id="term-block" class="term-def" role="tooltip"
+              ><strong>block</strong>: a run of neighbouring numbers, here 32, that share one scale.</span
+            ></span
+          >
+          of 32 inputs its own scale instead, 24 per word piece, and a large one only hurts its neighbours. In
+          that same layer, 1.4% of the inputs become zero instead of 23%, and the names come back:
+        </p>
+        <details class="more">
+          <summary>More: other ways out</summary>
+          <div class="more-body">
+            <p>
+              Language models have the same large numbers.
+              <a href="https://arxiv.org/abs/2208.07339">LLM.int8()</a> keeps them apart, in 16 bits.
+              <a href="https://arxiv.org/abs/2211.10438">SmoothQuant</a> moves part of them into the weights.
+            </p>
+            <p>
+              <a href="https://arxiv.org/abs/2404.00456">QuaRot</a> rotates the numbers before rounding, which
+              spreads a large one over many. It works on GLiNER too: in a simulation, with one scale per layer
+              input, names go from 46.4% to 86.2%. But the rotation has to be computed as well, and we have
+              not measured what it costs.
+            </p>
+          </div>
+        </details>
+        <figure class="post-figure gliner-figure">
+          <img
+            src="../../assets/img/blog/compressing-gliner/fix.svg"
+            width="380"
+            height="134"
+            alt="Names found with 8-bit arithmetic. One scale per layer input: 47.7 %. One scale per 32 numbers: 85.5 %."
+          />
+          <figcaption>The same 689 texts. Both multiply in 8 bits.</figcaption>
+        </figure>
+      </section>
+
+      <section id="memory" class="section page-width post" aria-labelledby="memory-title">
+        <h2 id="memory-title">New version: quantized at inference</h2>
+        <p>
+          With blocks, the score holds in 8-bit arithmetic, so the layers never need to be unpacked. That is
+          what brings the memory down.
+        </p>
+        <figure class="post-figure gliner-figure">
+          <img
+            src="../../assets/img/blog/compressing-gliner/memory.svg"
+            width="380"
+            height="254"
+            alt="First version: the layers' numbers take 16 bits on disk, 32 in memory and 32 when multiplied; 2.47 GB in use. New version: 8 bits on disk, in memory and when multiplied; 1.15 GB in use."
+          />
+          <figcaption>
+            Bits per number of a layer, from the file to the multiplication, and the memory of the extension's
+            process with the model loaded, on the processor. The first version we shipped kept its layers in
+            16 bits on disk.
+          </figcaption>
+        </figure>
+        <p>
+          <strong>Layers in 8 bits, in blocks of 32.</strong> ONNX Runtime has an operation that multiplies
+          packed blocks as they are,
+          <a
+            href="https://github.com/microsoft/onnxruntime/blob/main/docs/ContribOperators.md#com.microsoft.MatMulNBits"
+            ><code>MatMulNBits</code></a
+          >, and a tool that rewrites a model to use it:
+        </p>
+        <details class="more">
+          <summary>More: preparing the graph</summary>
+          <div class="more-body">
+            <p>
+              The tool only packs a <code>MatMul</code> that reads its weights directly, and skips the others
+              without failing. An exported GLiNER hides some: rewrite each <code>Gemm</code> as
+              <code>MatMul</code> plus <code>Add</code>, and apply each <code>Transpose</code> to the weights
+              once and for all. Then count the packed layers.
+            </p>
+            <p>
+              Store identical tensors once: DeBERTa reads two of its projections twice, and the export may
+              hold two copies.
+            </p>
+          </div>
+        </details>
+        <pre
+          class="code-sample"
+          tabindex="0"
+        ><code>from onnxruntime.quantization.matmul_nbits_quantizer import MatMulNBitsQuantizer
+
+# accuracy_level=4: round the layer's inputs to 8 bits too, block by block
+quantizer = MatMulNBitsQuantizer(
+    model, bits=8, block_size=32, is_symmetric=True, accuracy_level=4
+)
+quantizer.process()
+quantizer.model.save_model_to_file("encoder.onnx")</code></pre>
+        <p>
+          <strong>One more for the road: the word table in 4 bits.</strong> This one has nothing to do with
+          the arithmetic, and nothing stopped us from doing it in the first version: we stopped at 8 bits and
+          did not try lower. With blocks of 32 there too, the table goes from 193 MB to 120 MB, and what the
+          model finds barely moves. No ready-made lookup did this for us, so a few ordinary operations after
+          the lookup split each byte into its two numbers and apply the scales.
+        </p>
+        <details class="more">
+          <summary>More: scales take room too</summary>
+          <div class="more-body">
+            <p>
+              With one 32-bit scale per 32 numbers, an 8-bit layer really takes 9 bits per number, and the
+              4-bit table 5.
+            </p>
+            <p>
+              Storing the table's scales in 16 bits saves 12 MB, but many graphics cards do not offer 16-bit
+              numbers in the browser. We kept 32, with the same values, so that one file runs everywhere.
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section id="cost" class="section page-width post" aria-labelledby="cost-title">
+        <h2 id="cost-title">What it costs</h2>
+        <p>Almost nothing in what the model finds, and some speed on the processor.</p>
+        <div class="table-scroll">
+          <table class="data-table wrap-labels">
+            <caption>
+              <span class="term"
+                >Recall<button
+                  class="term-mark"
+                  type="button"
+                  aria-describedby="term-recall"
+                  aria-label="What is recall?"
+                >
+                  ?</button
+                ><span id="term-recall" class="term-def" role="tooltip"
+                  ><strong>recall</strong>: out of the names marked in a text, the share the model
+                  finds.</span
+                ></span
+              >, in %: what the model finds out of what is marked. Names for the public sets, custom labels
+              for our prompts.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Texts</th>
+                <th scope="col">Original</th>
+                <th scope="col">First</th>
+                <th scope="col">New</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Gretel, finance, English</th>
+                <td>89.7</td>
+                <td>89.5</td>
+                <td>89.3</td>
+              </tr>
+              <tr>
+                <th scope="row">Gretel, finance, French</th>
+                <td>86.7</td>
+                <td>86.5</td>
+                <td>86.7</td>
+              </tr>
+              <tr>
+                <th scope="row">Nemotron-PII</th>
+                <td>85.6</td>
+                <td>85.6</td>
+                <td>85.8</td>
+              </tr>
+              <tr>
+                <th scope="row">TAB, court rulings</th>
+                <td>84.0</td>
+                <td>84.0</td>
+                <td>83.2</td>
+              </tr>
+              <tr>
+                <th scope="row">Our 809 prompts</th>
+                <td>48.2</td>
+                <td>48.4</td>
+                <td>48.1</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Our own prompts ask for labels described in plain words, which is much harder; what counts here is
+          that the score does not move. <a href="https://arxiv.org/abs/2202.00443">TAB</a>, real court
+          rulings, loses the most: 0.8 points. When we ask for ten types of personal data at once, no type
+          loses more than 0.5 points of recall.
+        </p>
+        <details class="more">
+          <summary>More: is the difference real?</summary>
+          <div class="more-body">
+            <p>
+              Against the first version, recall changes by −0.4 points on all public names (95% interval −0.7
+              to +0.1) and by −0.3 on our prompts (−1.2 to +0.5). Both intervals include zero.
+            </p>
+            <p>
+              False alarms barely move either. The largest loss of precision is 2.1 points, on postal
+              addresses.
+            </p>
+          </div>
+        </details>
+        <p>
+          <strong>Slower on the processor, not on the graphics card.</strong> A short prompt takes about 0.5 s
+          on the processor, against 0.3 s with the first version. The 8 bits are not to blame: with one scale
+          per layer input, 8-bit arithmetic was about a quarter faster than 32-bit. The blocks are what costs
+          time, probably because a processor has to stop every 32 numbers to apply their scales. On the
+          graphics card both versions take about 0.13 s. There, the new version uses 1.48 GB, plus 0.9 GB of
+          the card's own memory. We checked its answers on the card on 800 of our 6,149 texts only: it finds
+          as much as on the processor.
+        </p>
+        <p>
+          <strong>Layers in 4 bits: not worth it.</strong> Rounding all of them loses 9 points on our prompts,
+          and we tried three ways to do better. <a href="https://arxiv.org/abs/2210.17323">GPTQ</a>, which
+          corrects each rounding error on the numbers that follow, loses 6. With a
+          <a href="https://arxiv.org/abs/2404.00456">rotation</a> on top, it loses 2.
+        </p>
+        <p>
+          Then we put each part of each layer in 4 bits alone. Most of the loss comes from a single one: the
+          attention of the last layer. With that part and one other kept in 8 bits, GPTQ loses 1 to 2 points
+          on our prompts, but 3 to 5 on postal addresses, for only 39 MB less. We did not ship it. These three
+          were simulated, not built.
+        </p>
+        <details class="more">
+          <summary>More: other things we dropped</summary>
+          <div class="more-body">
+            <p>
+              Much of the 4-bit loss is lower confidence: with a lower threshold, most of it comes back. We
+              found that threshold after seeing the results, so it needs a fresh test.
+            </p>
+            <p>
+              We also removed repeated work from the model's graph. It ran 1.4 times faster outside the
+              browser, but only 2 to 8% faster inside.
+            </p>
+          </div>
+        </details>
+        <p class="muted">
+          Speed and memory were measured on one fast desktop, with other programs running for the speed: trust
+          the ratios more than the seconds.
+        </p>
+      </section>
+
+      <section id="conclusion" class="section page-width post" aria-labelledby="conclusion-title">
+        <h2 id="conclusion-title">Conclusion</h2>
+        <p>
+          We rounded GLiNER's layers and word table to 8 bits, then the table to 4: the file went from 1,241
+          MB to 267 MB. We also moved the arithmetic to 8 bits, with one scale per 32 numbers, and the
+          extension's memory went from 2.47 GB in our first version to 1.15 GB. What the model finds barely
+          moved.
+        </p>
+        <p>
+          <strong>8-bit arithmetic can be tricky.</strong> The same 8 bits lose almost half of the names with
+          one scale per layer input, and almost none with one scale per 32 numbers. So measure what your model
+          finds after each step, not only the size of its file.
+        </p>
+        <p>
+          To shrink the model even more, we also tested <a href="https://arxiv.org/abs/2210.17323">GPTQ</a>, a
+          <a href="https://arxiv.org/abs/2404.00456">rotation</a>, and 4 bits for only some parts of the
+          layers. Each one costs more in what the model finds than we think the space is worth.
+        </p>
+        <!-- PROJECT NAME AND LINK, SECOND AND LAST PLACE: -->
+        <p>
+          To test the model, check out the
+          <a href="../../projects/insusty-privacy-coach/">Insusty Privacy Coach project</a>.
+        </p>
+      </section>
+
+      <section id="glossary" class="section page-width post" aria-labelledby="glossary-title">
+        <h2 id="glossary-title">Glossary</h2>
+        <dl>
+          <dt>quantization</dt>
+          <dd>
+            Storing a network's numbers in fewer bits, by rounding each one to a short list of allowed values.
+          </dd>
+          <dt>scale</dt>
+          <dd>The number that turns a stored whole number back into the value it stands for.</dd>
+          <dt>block</dt>
+          <dd>A run of neighbouring numbers, here 32, that share one scale.</dd>
+          <dt>word table</dt>
+          <dd>
+            The table that gives each word piece its list of 768 numbers, the first thing the network reads.
+          </dd>
+          <dt>layer</dt>
+          <dd>A step of the network that multiplies its inputs by a grid of stored numbers, its weights.</dd>
+          <dt>recall</dt>
+          <dd>Out of the names marked in a text, the share the model finds.</dd>
+        </dl>
+      </section>
+
+      <section id="references" class="section page-width post" aria-labelledby="references-title">
+        <h2 id="references-title">References</h2>
+        <ul class="references">
+          <li>
+            GLiNER: U. Zaratiana, N. Tomeh, P. Holat and T. Charnois,
+            <a href="https://arxiv.org/abs/2311.08526"
+              >GLiNER: Generalist Model for Named Entity Recognition using Bidirectional Transformer</a
+            >, 2023.
+          </li>
+          <li>
+            GLiNER2: U. Zaratiana, G. Pasternak, O. Boyd, G. Hurn-Maloney and A. Lewis,
+            <a href="https://arxiv.org/abs/2507.18546"
+              >GLiNER2: An Efficient Multi-Task Information Extraction System with Schema-Driven Interface</a
+            >, 2025.
+          </li>
+          <li>
+            GLiNER2-PII: U. Zaratiana, A. Lewis and G. Hurn-Maloney,
+            <a href="https://arxiv.org/abs/2605.09973"
+              >GLiNER2-PII: A Multilingual Model for Personally Identifiable Information Extraction</a
+            >, 2026.
+          </li>
+          <li>
+            DeBERTa-v3: P. He, J. Gao and W. Chen,
+            <a href="https://arxiv.org/abs/2111.09543"
+              >DeBERTaV3: Improving DeBERTa using ELECTRA-Style Pre-Training with Gradient-Disentangled
+              Embedding Sharing</a
+            >, 2021.
+          </li>
+          <li>
+            Quantization, a survey: A. Gholami, S. Kim, Z. Dong, Z. Yao, M. W. Mahoney and K. Keutzer,
+            <a href="https://arxiv.org/abs/2103.13630"
+              >A Survey of Quantization Methods for Efficient Neural Network Inference</a
+            >, 2021.
+          </li>
+          <li>
+            GPTQ: E. Frantar, S. Ashkboos, T. Hoefler and D. Alistarh,
+            <a href="https://arxiv.org/abs/2210.17323"
+              >GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers</a
+            >, ICLR 2023.
+          </li>
+          <li>
+            LLM.int8(): T. Dettmers, M. Lewis, Y. Belkada and L. Zettlemoyer,
+            <a href="https://arxiv.org/abs/2208.07339"
+              >LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale</a
+            >, NeurIPS 2022.
+          </li>
+          <li>
+            SmoothQuant: G. Xiao, J. Lin, M. Seznec, H. Wu, J. Demouth and S. Han,
+            <a href="https://arxiv.org/abs/2211.10438"
+              >SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models</a
+            >, ICML 2023.
+          </li>
+          <li>
+            QuaRot: S. Ashkboos, A. Mohtashami, M. L. Croci, B. Li, P. Cameron, M. Jaggi, D. Alistarh, T.
+            Hoefler and J. Hensman,
+            <a href="https://arxiv.org/abs/2404.00456">QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs</a
+            >, NeurIPS 2024.
+          </li>
+          <li>
+            TAB: I. Pilán, P. Lison, L. Øvrelid, A. Papadopoulou, D. Sánchez and M. Batet,
+            <a href="https://arxiv.org/abs/2202.00443"
+              >The Text Anonymization Benchmark (TAB): A Dedicated Corpus and Evaluation Framework for Text
+              Anonymization</a
+            >, 2022.
+          </li>
+        </ul>
+        <p>
+          GLiNER2-PII is released under Apache-2.0. The other two public datasets are synthetic: Gretel's
+          financial documents (Apache-2.0) and NVIDIA's Nemotron-PII (CC BY 4.0). TAB is under MIT. No text
+          from any of them appears here.
+        </p>
+        <p class="post-meta">First version, December 2026.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="page-width">
+        <p>
+          <a href="https://github.com/mmarsot">GitHub</a> ·
+          <a href="https://scholar.google.com/citations?user=PIYIsuUAAAAJ">Google Scholar</a> ·
+          <a href="https://www.linkedin.com/in/mathieu-marsot-469069206/">LinkedIn</a>
+        </p>
+        <p>A static site with no tracking and no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>
