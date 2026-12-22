@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 292" width="380" height="292" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+<title>The file step by step</title>
+<desc>File size and share of the test objects named right after each step. Original, 32 bits: 149.6 MB, 90.8 %; Every weight at 4 bits, GPTQ: 18.9 MB, 90.7 %; Stage 4 position convolutions removed: 13.6 MB, 90.5 %; Stage 3 position convolutions at 2 bits: 10.1 MB, 90.7 %; Stage 4 attention at 2 bits: 9.76 MB, 90.6 %.</desc>
+<style>@media (prefers-color-scheme: dark) {[fill="#ffffff"]{fill:#152424}[stroke="#ffffff"]{stroke:#152424}[fill="#1f2a2a"]{fill:#eef3ef}[stroke="#1f2a2a"]{stroke:#eef3ef}[fill="#566262"]{fill:#a9bab6}[stroke="#566262"]{stroke:#a9bab6}[fill="#e2d9ca"]{fill:#2b4040}[stroke="#e2d9ca"]{stroke:#2b4040}[fill="#f3eee5"]{fill:#1c2f2f}[stroke="#f3eee5"]{stroke:#1c2f2f}[fill="#d6cfc3"]{fill:#5f7473}[stroke="#d6cfc3"]{stroke:#5f7473}[fill="#b8ad9c"]{fill:#8a8174}[stroke="#b8ad9c"]{stroke:#8a8174}[fill="#9aa5a3"]{fill:#6f7f7c}[stroke="#9aa5a3"]{stroke:#6f7f7c}[fill="#eef7f5"]{fill:#143b37}[stroke="#eef7f5"]{stroke:#143b37}[fill="#d7efe9"]{fill:#1a4540}[stroke="#d7efe9"]{stroke:#1a4540}[fill="#fbe3d6"]{fill:#3d2216}[stroke="#fbe3d6"]{stroke:#3d2216}[fill="#00897b"]{fill:#2bb3a3}[stroke="#00897b"]{stroke:#2bb3a3}[fill="#d9622b"]{fill:#f0855a}[stroke="#d9622b"]{stroke:#f0855a}[fill="#6a4ce2"]{fill:#a594f2}[stroke="#6a4ce2"]{stroke:#a594f2}[fill="#c0392b"]{fill:#ef6b5e}[stroke="#c0392b"]{stroke:#ef6b5e}}</style>
+<rect width="380" height="292" fill="#ffffff"/>
+<rect x="8" y="10" width="11" height="11" fill="#00897b"/>
+<text x="24" y="20" font-size="13" fill="#1f2a2a">position convolutions</text>
+<rect x="174.4" y="10" width="11" height="11" fill="#d9622b"/>
+<text x="190.4" y="20" font-size="13" fill="#1f2a2a">dense layers</text>
+<rect x="283.2" y="10" width="11" height="11" fill="#6a4ce2"/>
+<text x="299.2" y="20" font-size="13" fill="#1f2a2a">attention</text>
+<text x="372" y="44" font-size="13" fill="#566262" text-anchor="end">right</text>
+<text x="8" y="56" font-size="14" fill="#1f2a2a">Original, 32 bits</text>
+<rect x="8" y="63" width="164.9" height="20" fill="#00897b"/>
+<rect x="172.9" y="63" width="47.1" height="20" fill="#d9622b"/>
+<rect x="220" y="63" width="23.6" height="20" fill="#6a4ce2"/>
+<rect x="243.5" y="63" width="2.4" height="20" fill="#b8ad9c"/>
+<text x="254" y="78" font-size="14" fill="#1f2a2a" font-weight="700">149.6 MB</text>
+<text x="372" y="78" font-size="14" fill="#1f2a2a" text-anchor="end">90.8 %</text>
+<text x="8" y="106" font-size="14" fill="#1f2a2a">Every weight at 4 bits, GPTQ</text>
+<rect x="8" y="113" width="20.6" height="20" fill="#00897b"/>
+<rect x="28.6" y="113" width="5.9" height="20" fill="#d9622b"/>
+<rect x="34.5" y="113" width="2.9" height="20" fill="#6a4ce2"/>
+<rect x="37.4" y="113" width="0.6" height="20" fill="#b8ad9c"/>
+<text x="46" y="128" font-size="14" fill="#1f2a2a" font-weight="700">18.9 MB</text>
+<text x="372" y="128" font-size="14" fill="#1f2a2a" text-anchor="end">90.7 %</text>
+<text x="8" y="156" font-size="14" fill="#1f2a2a">Stage 4 position convolutions removed</text>
+<rect x="8" y="163" width="12.3" height="20" fill="#00897b"/>
+<rect x="20.3" y="163" width="5.9" height="20" fill="#d9622b"/>
+<rect x="26.2" y="163" width="2.9" height="20" fill="#6a4ce2"/>
+<rect x="29.1" y="163" width="0.5" height="20" fill="#b8ad9c"/>
+<text x="37.7" y="178" font-size="14" fill="#1f2a2a" font-weight="700">13.6 MB</text>
+<text x="372" y="178" font-size="14" fill="#1f2a2a" text-anchor="end">90.5 %</text>
+<text x="8" y="206" font-size="14" fill="#1f2a2a">Stage 3 position convolutions at 2 bits</text>
+<rect x="8" y="213" width="6.8" height="20" fill="#00897b"/>
+<rect x="14.8" y="213" width="5.9" height="20" fill="#d9622b"/>
+<rect x="20.6" y="213" width="2.9" height="20" fill="#6a4ce2"/>
+<rect x="23.6" y="213" width="0.5" height="20" fill="#b8ad9c"/>
+<text x="32.1" y="228" font-size="14" fill="#1f2a2a" font-weight="700">10.1 MB</text>
+<text x="372" y="228" font-size="14" fill="#1f2a2a" text-anchor="end">90.7 %</text>
+<text x="8" y="256" font-size="14" fill="#1f2a2a">Stage 4 attention at 2 bits</text>
+<rect x="8" y="263" width="6.8" height="20" fill="#00897b"/>
+<rect x="14.8" y="263" width="5.9" height="20" fill="#d9622b"/>
+<rect x="20.6" y="263" width="2.3" height="20" fill="#6a4ce2"/>
+<rect x="23" y="263" width="0.5" height="20" fill="#b8ad9c"/>
+<text x="31.5" y="278" font-size="14" fill="#1f2a2a" font-weight="700">9.76 MB</text>
+<text x="372" y="278" font-size="14" fill="#1f2a2a" text-anchor="end">90.6 %</text>
+</svg>

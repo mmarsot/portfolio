@@ -54,6 +54,12 @@ describe("blog page", () => {
     for (const link of parts) assert.equal(link.closest("section").id, "interpretability");
   });
 
+  test("the quantization post sits in the interpretability group", () => {
+    // Its cuts come from looking inside the series' classifier, so a reader finds it with the series.
+    const link = page.querySelector(".post-card h3 a[href='model-quantization/']");
+    assert.equal(link?.closest("section").id, "interpretability");
+  });
+
   test("every post ends with a References list, and each paper is also linked where the text cites it", () => {
     // A reader can open every cited paper in one click, both from the sentence that cites it and
     // from the list at the end of the post.

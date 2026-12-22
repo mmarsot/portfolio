@@ -1,7 +1,8 @@
 /**
- * The reading layout of the reworked posts, parts 1 to 3 of the point-cloud series: each opens
- * with its picture, keeps section titles free of template numbering and middle-dot labels, and
- * sets its short notes in the margin on wide screens (`site/assets/css/post-reading.css`).
+ * The reading layout of the reworked posts, parts 1 to 3 of the point-cloud series, and of the
+ * quantization post: each opens with its picture, keeps section titles free of template numbering
+ * and middle-dot labels, and sets its short notes in the margin on wide screens
+ * (`site/assets/css/post-reading.css`).
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -10,13 +11,15 @@ import { describe, test } from "node:test";
 import { readPage, siteRoot } from "./site-files.mjs";
 
 const reworked = [1, 2, 3].map((part) => `blog/point-cloud-classifier-part-${part}/index.html`);
+/** Every post in the reading layout: the series and the quantization post. */
+const inLayout = [...reworked, "blog/model-quantization/index.html"];
 /** The most a margin note may hold: past this, the narrow margin column gets taller than its text. */
 const MARGIN_NOTE_CHARACTERS = 700;
 
 describe("the reworked posts' reading layout", () => {
   test("the reworked posts take the reading layout", () => {
-    // Parts 1 to 3 read with short lines and margin notes.
-    for (const page of reworked) {
+    // These posts read with short lines and margin notes.
+    for (const page of inLayout) {
       const document = readPage(page);
       assert.ok(document.querySelector("main.reading"), page);
       assert.ok(document.querySelector("link[href$='assets/css/post-reading.css']"), page);
@@ -63,7 +66,7 @@ describe("the reworked posts' reading layout", () => {
   test("titles and labels carry no template numbering or middle-dot strings", () => {
     // Section titles say their point without "1 · " in front, the post's label reads as a phrase,
     // and no text sends the reader to a section by a number the titles no longer show.
-    for (const page of reworked) {
+    for (const page of inLayout) {
       const document = readPage(page);
       for (const title of document.querySelectorAll("main h2")) {
         assert.doesNotMatch(title.text, /^\s*\d+\s*·/, `${page}: ${title.text.trim()}`);
@@ -76,7 +79,7 @@ describe("the reworked posts' reading layout", () => {
   test("margin notes are short text that fits the margin column", () => {
     // On wide screens a note or a "More" fold moves beside the text; each holds only a few
     // sentences of text, no figure or table, so the margin column never outgrows the text.
-    const notes = reworked.flatMap((page) =>
+    const notes = inLayout.flatMap((page) =>
       readPage(page)
         .querySelectorAll(".post > .note, .post > details.more")
         .map((note) => [page, note]),
@@ -92,7 +95,7 @@ describe("the reworked posts' reading layout", () => {
   test('opening a "More" fold on a wide screen moves nothing below it', () => {
     // Each fold keeps all its detail in one body, which the wide layout floats as a card over the
     // text (out of the page's flow), so a reader who opens one does not see the section grow.
-    for (const page of reworked) {
+    for (const page of inLayout) {
       for (const fold of readPage(page).querySelectorAll(".post > details.more")) {
         const parts = fold.childNodes.filter((node) => node.nodeType === 1);
         assert.deepEqual(

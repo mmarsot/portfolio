@@ -68,6 +68,30 @@
         <ul class="post-list">
           <li class="post-card" data-group="interpretability">
             <div>
+              <p class="badge">First version</p>
+              <h3>
+                <a href="model-quantization/"
+                  >Model quantization: a 3D classifier from 150 MB to under 10 MB</a
+                >
+              </h3>
+              <p>
+                We round every weight of a point-cloud classifier to 4 bits, then look inside to see which
+                layers can go lower, or go away, with no measurable loss in overall accuracy.
+              </p>
+              <p class="post-meta">First version, December 2026.</p>
+            </div>
+            <figure class="post-figure">
+              <img
+                src="../assets/img/blog/model-quantization/file-to-scale.svg"
+                width="380"
+                height="326"
+                alt="Two squares drawn to scale: the classifier's file before, 149.6 MB, and after, 9.76 MB. Test objects named right: 90.8 % before, 90.6 % after."
+              />
+              <figcaption>The classifier's file before and after, drawn to scale.</figcaption>
+            </figure>
+          </li>
+          <li class="post-card" data-group="interpretability">
+            <div>
               <p class="badge">First version · part 3</p>
               <h3>
                 <a href="point-cloud-classifier-part-3/"

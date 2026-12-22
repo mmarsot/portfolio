@@ -4,7 +4,8 @@
  * the numbers in pointcloud-xai-results.json, with the three training runs'
  * mistakes from part-2-checks.json; for part 2, part-2-edge-cases.json and the
  * published map bundle; for part 3, part-3-inputs-swap.json, the swap player's swap-player.json and a sketch
- * (part-3.mjs). Run `node tools/blog-figures/build.mjs`
+ * (part-3.mjs). It also builds the figures of "Model quantization", from quantization-inputs.json
+ * and a made-up example (gptq-example.mjs). Run `node tools/blog-figures/build.mjs`
  * after changing any of them; the tests fail when a served figure differs from this output.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -15,10 +16,12 @@ import { classChart } from "./class-chart.mjs";
 import { confusionMatrixFigure } from "./confusion-matrix.mjs";
 import { openingMapFigure } from "./opening-map.mjs";
 import { errorOverlapFigure } from "./error-overlap.mjs";
+import { gptqExampleFigure } from "./gptq-example.mjs";
 import { hardPartsFigure } from "./hard-parts.mjs";
 import { modelDiagram } from "./model.mjs";
 import { openingBundle, openingStill } from "./opening-chair.mjs";
 import { buildPart3Figures, FIGURES_3 } from "./part-3.mjs";
+import { fileToScaleFigure, layerGridFigure, recipeStepsFigure } from "./quantization.mjs";
 import { resizeSketch } from "./resize-sketch.mjs";
 import { pairsChart } from "./results-charts.mjs";
 import { rowsChart } from "./rows-chart.mjs";
@@ -39,6 +42,10 @@ export const OPENING_BUNDLE = `${POST}/bundles/opening/chair.pcv`;
 export const POST_2 = "blog/point-cloud-classifier-part-2";
 export const EDGE_BUNDLE = `${POST_2}/bundles/layers/layers-obj_bg.json`;
 export const FIGURES_2 = "assets/img/blog/point-cloud-classifier-part-2";
+
+/** The "Model quantization" post and its figures. */
+export const POST_QUANTIZATION = "blog/model-quantization";
+export const FIGURES_QUANTIZATION = "assets/img/blog/model-quantization";
 
 /** The objects drawn in the rows chart, in series order. */
 const OBJECTS = ["chair", "table", "mug"];
@@ -94,11 +101,23 @@ export function buildPart2Figures() {
   };
 }
 
+/** @returns {Record<string, string>} every figure of the "Model quantization" post. */
+export function buildQuantizationFigures() {
+  const inputs = JSON.parse(readFileSync(path.join(here, "quantization-inputs.json"), "utf8"));
+  return {
+    "file-to-scale.svg": fileToScaleFigure(inputs),
+    "gptq-example.svg": gptqExampleFigure(),
+    "layer-grid.svg": layerGridFigure(inputs),
+    "recipe-steps.svg": recipeStepsFigure(inputs),
+  };
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const [folder, figures] of [
     [FIGURES, buildFigures()],
     [FIGURES_2, buildPart2Figures()],
     [FIGURES_3, buildPart3Figures()],
+    [FIGURES_QUANTIZATION, buildQuantizationFigures()],
   ]) {
     mkdirSync(path.join(siteRoot, folder), { recursive: true });
     for (const [name, svg] of Object.entries(figures)) {

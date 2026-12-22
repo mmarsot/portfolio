@@ -1,7 +1,8 @@
 /**
- * The type and controls of the reworked posts, parts 1 to 3 of the point-cloud series, read
- * from every stylesheet they load: no text smaller than 13px, no labels in capitals, and every
- * kind of control at least 44px, the size of a fingertip (`site/assets/css/post-reading.css`).
+ * The type and controls of the reworked posts, parts 1 to 3 of the point-cloud series and
+ * the quantization post, read from every stylesheet they load: no text smaller than 13px, no
+ * labels in capitals, and every kind of control at least 44px, the size of a fingertip
+ * (`site/assets/css/post-reading.css`).
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -9,7 +10,10 @@ import path from "node:path";
 import { describe, test } from "node:test";
 import { readPage, siteRoot } from "./site-files.mjs";
 
-const reworked = [1, 2, 3].map((part) => `blog/point-cloud-classifier-part-${part}/index.html`);
+const reworked = [
+  ...[1, 2, 3].map((part) => `blog/point-cloud-classifier-part-${part}/index.html`),
+  "blog/model-quantization/index.html",
+];
 /** 13px at the browser's default 16px root size. */
 const SMALLEST_REM = 13 / 16;
 const FINGERTIP_REM = 44 / 16;
