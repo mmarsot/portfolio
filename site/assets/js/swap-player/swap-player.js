@@ -1,36 +1,36 @@
 /**
- * Part 3's swap player: the chair score after each switch in two orders, drawn as an inline SVG
- * (draw.js), where the reader picks a region by clicking a step of either line or with the
- * "Switch" slider; four viewers show the scene before and after that region's switch in each
- * order, and the lines under them give the scores, the jumps and the region's credit
- * (selection.js). Without JavaScript, or if the data file fails to load, the figure keeps its
- * markup: the static chart and the default region's four views, as still pictures or viewers.
+ * Part 3's swap player: one panel per order with the chair score after each switch (draw.js),
+ * whose x-axis is a slider. Moving either thumb, or clicking a step in either plot, picks a region;
+ * both panels draw its switch in the accent colour and the other thumb moves to its step in that
+ * order. Four viewers show the scene before and after the switch in each order, and the lines
+ * under them give the scores, the jumps and the region's credit (selection.js). Without
+ * JavaScript, or if the data file fails to load, the figure keeps its markup: the static chart and
+ * the default region's four views, as still pictures or viewers.
  */
-import { buildChart } from "./draw.js";
-import { nearestStep } from "./layout.js";
-import { creditLine, firstStepOf, rowLine, stepText, viewersFor } from "./selection.js";
+import { buildPanel, buildStrip } from "./draw.js";
+import { nearestStep, panelFrame } from "./layout.js";
+import { ORDERS, creditLine, firstStepOf, placeOf, rowLine, stepText, viewersFor } from "./selection.js";
 
-/** How long the slider must rest before the four viewers fetch their bundles. */
+/** How long a thumb must rest before the four viewers fetch their bundles. */
 const SETTLE_MS = 150;
 
 for (const figure of document.querySelectorAll(".swap-player[data-swap]")) start(figure);
 
-/** Reads the figure's parts and its data, draws the chart and shows the controls. */
+/** Reads the figure's parts and its data, draws the panels and shows them in place of the picture. */
 async function start(figure) {
-  const chartBox = figure.querySelector(".swap-chart");
-  const controls = figure.querySelector(".swap-controls");
-  const slider = figure.querySelector(".swap-step");
-  const previous = figure.querySelector(".swap-previous");
-  const next = figure.querySelector(".swap-next");
+  const still = figure.querySelector(".swap-chart");
+  const chart = figure.querySelector(".swap-panels");
+  const stripBox = figure.querySelector(".swap-strip");
+  const panels = ORDERS.map(({ key }) => ({
+    key,
+    box: figure.querySelector(`.swap-panel[data-order='${key}']`),
+    axis: figure.querySelector(`.swap-axis[data-order='${key}']`),
+    line: figure.querySelector(`.swap-line[data-order='${key}']`),
+  }));
   const cells = [...figure.querySelectorAll(".swap-row > .view-cell")];
-  const lines = {
-    first: figure.querySelector(".swap-line[data-order='first']"),
-    second: figure.querySelector(".swap-line[data-order='second']"),
-  };
   const credit = figure.querySelector(".swap-credit");
-  if (!chartBox || !controls || !slider || !previous || !next || !lines.first || !lines.second || !credit)
-    return;
-  if (cells.length !== 4) return;
+  const parts = panels.flatMap(({ box, axis, line }) => [box, axis, line]);
+  if (!still || !chart || !stripBox || !credit || parts.some((part) => !part) || cells.length !== 4) return;
   let data;
   try {
     const response = await fetch(figure.dataset.swap);
@@ -40,23 +40,27 @@ async function start(figure) {
     return;
   }
   const folder = figure.dataset.swap.replace(/[^/]*$/, "");
-  const chart = buildChart(document, data);
-  chartBox.replaceChildren(chart.svg);
-  const last = data.steps.first.length;
-  // The markup shows the default region's viewers; a browser may have restored another slider value.
-  let viewersAt = Number(slider.getAttribute("value"));
+  for (const panel of panels) {
+    Object.assign(panel, buildPanel(document, data, panel.key));
+    panel.box.prepend(panel.plot);
+    panel.box.append(panel.ticks);
+  }
+  const strip = buildStrip(document, data, stripBox);
+  stripBox.append(strip.svg);
+  // The markup shows the first thumb's default region; a browser may have restored other values.
+  let viewersAt = Number(panels[0].axis.getAttribute("value"));
   let timer = 0;
 
   const choose = (wanted) => {
-    const step = Math.min(last, Math.max(1, Math.round(wanted)));
-    slider.value = String(step);
-    slider.setAttribute("aria-valuetext", stepText(data, step));
-    // aria-disabled, not disabled: a disabled button would drop the keyboard's focus at either end.
-    previous.setAttribute("aria-disabled", String(step === 1));
-    next.setAttribute("aria-disabled", String(step === last));
-    chart.show(step);
-    lines.first.textContent = rowLine(data, step, "first");
-    lines.second.textContent = rowLine(data, step, "second");
+    const step = Math.min(data.steps.first.length, Math.max(1, Math.round(wanted)));
+    const place = placeOf(data, step);
+    for (const panel of panels) {
+      panel.axis.value = String(place[panel.key]);
+      panel.axis.setAttribute("aria-valuetext", stepText(data, step));
+      panel.show(step);
+      panel.line.textContent = rowLine(data, step, panel.key);
+    }
+    strip.show(step);
     credit.textContent = creditLine(data, step);
     clearTimeout(timer);
     timer = setTimeout(() => {
@@ -66,18 +70,22 @@ async function start(figure) {
     }, SETTLE_MS);
   };
 
-  slider.addEventListener("input", () => choose(Number(slider.value)));
-  previous.addEventListener("click", () => choose(Number(slider.value) - 1));
-  next.addEventListener("click", () => choose(Number(slider.value) + 1));
-  chart.svg.addEventListener("click", (event) => {
-    const matrix = chart.svg.getScreenCTM();
-    if (!matrix) return;
-    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-    const hit = nearestStep(data.tracks, chart.at, point.x, point.y);
-    if (hit) choose(firstStepOf(data, hit.order, hit.step));
-  });
-  controls.hidden = false;
-  choose(Number(slider.value));
+  const at = panelFrame();
+  for (const panel of panels) {
+    panel.axis.addEventListener("input", () =>
+      choose(firstStepOf(data, panel.key, Number(panel.axis.value))),
+    );
+    panel.plot.addEventListener("click", (event) => {
+      const matrix = panel.plot.getScreenCTM();
+      if (!matrix) return;
+      const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+      const step = nearestStep(data.tracks[panel.key], at, point.x, point.y);
+      if (step) choose(firstStepOf(data, panel.key, step));
+    });
+  }
+  still.remove();
+  chart.hidden = false;
+  choose(firstStepOf(data, "first", Number(panels[0].axis.value)));
 }
 
 /**

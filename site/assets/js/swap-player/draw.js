@@ -1,134 +1,85 @@
 /**
- * The swap player's chart as an inline SVG: the look of swap-score.svg (same size, type and
- * marks), with its colours from swap-player.css classes so it follows the page's theme. The
- * lines and axes are drawn once; the selected region's two thick steps, the label's leader lines
- * and the strip of its 64 jumps are redrawn on every selection.
+ * The swap player's chart on the page: scene.js's marks as inline SVG, each mark's role its class,
+ * so swap-player.css colours it from the page's theme (the page's policy forbids the inline
+ * <style> a drawn SVG file carries). Panels and tick rows keep a fixed drawing size; the strip is
+ * redrawn at its width on screen, so its text stays at its set size on a phone and on a wide page.
  */
-import {
-  HEIGHT,
-  TEXT_SIZE,
-  VIEWER_STATES,
-  WIDTH,
-  X_TICKS,
-  Y_TICKS,
-  frame,
-  stepSegment,
-  steppedPath,
-  swarm,
-} from "./layout.js";
-import { formatNumber, placeOf } from "./selection.js";
+import { PANEL, STRIP, TICKS } from "./layout.js";
+import { panelScene, stripScene, ticksScene } from "./scene.js";
 
 const SVG = "http://www.w3.org/2000/svg";
-/** Where "same region" sits: low on the right, where both lines have long passed. */
-const LABEL = { step: 26.5, score: 1.2 };
 
-/** One SVG element with attributes, appended to a parent. */
-function add(parent, tag, attributes = {}, words) {
-  const node = parent.ownerDocument.createElementNS(SVG, tag);
-  for (const [name, value] of Object.entries(attributes)) {
-    node.setAttribute(name, typeof value === "number" ? String(Number(value.toFixed(1))) : value);
-  }
-  if (words !== undefined) node.textContent = words;
-  parent.append(node);
-  return node;
-}
-
-/** A text element in the chart's size; class names give its colour. */
-const label = (parent, x, y, words, attributes = {}) =>
-  add(parent, "text", { x, y, "font-size": TEXT_SIZE, ...attributes }, words);
-
-/**
- * Builds the chart and returns a function that shows one selection on it.
- * @param {Document} document
- * @param {object} data - swap-player.json.
- * @returns {{ svg: SVGSVGElement, at: object, show: (step: number) => void }}
- */
-export function buildChart(document, data) {
-  const at = frame(data);
+/** A new SVG element of a given drawing size. */
+function canvas(document, width, height, attributes = {}) {
   const svg = document.createElementNS(SVG, "svg");
   for (const [name, value] of Object.entries({
-    viewBox: `0 0 ${WIDTH} ${HEIGHT}`,
-    width: WIDTH,
-    height: HEIGHT,
-    class: "swap-chart-drawing",
-    role: "img",
-    "aria-labelledby": "swap-chart-title",
+    viewBox: `0 0 ${width} ${height}`,
+    width,
+    height,
+    ...attributes,
   })) {
     svg.setAttribute(name, String(value));
   }
-  add(
-    svg,
-    "title",
-    { id: "swap-chart-title" },
-    "The chair score after each switch, in two orders, and the selected region's 64 jumps",
-  );
-  add(svg, "rect", { width: WIDTH, height: HEIGHT, class: "swap-surface" });
-  label(svg, at.left, 22, "chair score", { class: "swap-muted" });
-  for (const value of Y_TICKS) {
-    add(svg, "line", { x1: at.left, y1: at.y(value), x2: at.right, y2: at.y(value), class: "swap-grid" });
-    label(svg, at.left - 6, at.y(value) + 5, String(value), { class: "swap-muted", "text-anchor": "end" });
-  }
-  for (const value of X_TICKS) {
-    label(svg, at.x(value), at.bottom + 20, String(value), { class: "swap-muted", "text-anchor": "middle" });
-  }
-  label(svg, at.right, at.bottom + 40, "regions switched", { class: "swap-muted", "text-anchor": "end" });
-  const leaders = add(svg, "g", { class: "swap-leaders" });
-  add(svg, "path", { d: steppedPath(data.tracks.second, at), class: "swap-line-second" });
-  add(svg, "path", { d: steppedPath(data.tracks.first, at), class: "swap-line-first" });
-  const thick = add(svg, "g", { class: "swap-thick" });
-  for (const k of VIEWER_STATES) {
-    add(svg, "circle", { cx: at.x(k), cy: at.y(data.tracks.first[k]), r: 5, class: "swap-view-dot" });
-  }
-  label(svg, at.x(LABEL.step), at.y(LABEL.score), "same region", {
-    class: "swap-accent-text",
-    "font-weight": 700,
-    "text-anchor": "middle",
-  });
-  add(svg, "line", { x1: at.left, y1: at.stripAxis, x2: at.right, y2: at.stripAxis, class: "swap-grid" });
-  for (const value of at.jumpTicks) {
-    label(svg, at.jumpX(value), at.stripAxis + 19, formatNumber(value).replace(".00", ""), {
-      class: "swap-muted",
-      "text-anchor": "middle",
-    });
-  }
-  label(svg, at.left, at.stripTop - 10, "64 jumps", { class: "swap-muted" });
-  const strip = add(svg, "g", { class: "swap-strip" });
+  return svg;
+}
 
-  const show = (step) => {
-    const place = placeOf(data, step);
-    thick.replaceChildren();
-    leaders.replaceChildren();
-    strip.replaceChildren();
-    for (const order of ["second", "first"]) {
-      const { x, y1, y2 } = stepSegment(data.tracks[order], place[order], at);
-      add(thick, "line", { x1: x, y1, x2: x, y2, class: "swap-thick-step" });
-      // From the label's nearer end to the middle of the thick step, beside it.
-      const right = x > at.x(LABEL.step);
-      add(leaders, "line", {
-        x1: at.x(LABEL.step) + (right ? 50 : -50),
-        y1: at.y(LABEL.score) - 5,
-        x2: x + (right ? -5 : 5),
-        y2: (y1 + y2) / 2,
-        class: "swap-leader",
-      });
-    }
-    const jumps = data.jumps[place.region];
-    const dots = swarm(jumps, at);
-    // Orders one and two are the two lines above: their jumps are the first two of the 64.
-    const order = [...dots].sort((a, b) => (a.index < 2) - (b.index < 2));
-    for (const { cx, cy, index } of order) {
-      const own = index < 2;
-      add(strip, "circle", { cx, cy, r: own ? 4.5 : 2.8, class: own ? "swap-own-jump" : "swap-jump" });
-    }
-    const credit = data.credit[place.region];
-    const mean = at.jumpX(credit);
-    add(strip, "line", { x1: mean, y1: at.stripTop - 6, x2: mean, y2: at.stripAxis, class: "swap-mean" });
-    const onLeft = mean > at.right - 80;
-    label(strip, mean + (onLeft ? -6 : 6), at.stripTop - 10, "its credit", {
-      class: "swap-halo",
-      "font-weight": 700,
-      "text-anchor": onLeft ? "end" : "start",
-    });
+/** Replaces an SVG's content with marks. */
+function paint(svg, marks) {
+  svg.replaceChildren(
+    ...marks.map(({ tag, role, attributes, text }) => {
+      const node = svg.ownerDocument.createElementNS(SVG, tag);
+      node.setAttribute("class", role);
+      for (const [name, value] of Object.entries(attributes)) {
+        node.setAttribute(name, typeof value === "number" ? String(Number(value.toFixed(1))) : value);
+      }
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }),
+  );
+}
+
+/**
+ * One order's plot and the tick row under its slider.
+ * @param {Document} document
+ * @param {object} data - swap-player.json.
+ * @param {"first" | "second"} order
+ * @returns {{ plot: SVGSVGElement, ticks: SVGSVGElement, show: (step: number) => void }}
+ */
+export function buildPanel(document, data, order) {
+  const plot = canvas(document, PANEL.width, PANEL.height, {
+    class: "swap-plot-drawing",
+    "aria-hidden": "true",
+  });
+  const ticks = canvas(document, PANEL.width, TICKS.height, {
+    class: "swap-ticks-drawing",
+    "aria-hidden": "true",
+  });
+  paint(ticks, ticksScene());
+  return { plot, ticks, show: (step) => paint(plot, panelScene(data, order, step)) };
+}
+
+/**
+ * The strip of the picked region's 64 jumps, drawn at its own width on screen.
+ * @param {Document} document
+ * @param {object} data - swap-player.json.
+ * @param {HTMLElement} box - the element the strip fills.
+ * @returns {{ svg: SVGSVGElement, show: (step: number) => void }}
+ */
+export function buildStrip(document, data, box) {
+  const svg = canvas(document, 320, STRIP.height, { class: "swap-strip-drawing", "aria-hidden": "true" });
+  let shown = 0;
+  const draw = () => {
+    const width = Math.max(240, Math.round(box.clientWidth || 320));
+    svg.setAttribute("viewBox", `0 0 ${width} ${STRIP.height}`);
+    svg.setAttribute("width", String(width));
+    paint(svg, stripScene(data, shown, width));
   };
-  return { svg, at, show };
+  new ResizeObserver(() => shown && draw()).observe(box);
+  return {
+    svg,
+    show: (step) => {
+      shown = step;
+      draw();
+    },
+  };
 }

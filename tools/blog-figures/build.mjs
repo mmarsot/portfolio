@@ -3,7 +3,7 @@
  * from committed inputs only: for part 1, the explorer's synthetic bundles and
  * the numbers in pointcloud-xai-results.json, with the three training runs'
  * mistakes from part-2-checks.json; for part 2, part-2-edge-cases.json and the
- * published map bundle; for part 3, part-3-inputs-swap.json, part-3-swap-score.json and a sketch
+ * published map bundle; for part 3, part-3-inputs-swap.json, the swap player's swap-player.json and a sketch
  * (part-3.mjs). Run `node tools/blog-figures/build.mjs`
  * after changing any of them; the tests fail when a served figure differs from this output.
  */

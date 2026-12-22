@@ -1,8 +1,8 @@
 /**
  * The figures of part 3 ("which points matter, for which class?"). The page puts the first
  * training run in front, so the removal curve draws that run alone and the credit-by-zone chart shows
- * it as the main mark beside the other two; the swap-score chart follows the step viewers' own chair and table
- * (part-3-swap-score.json); the CAA diagram is a sketch of how that heatmap is made, and draws no data. The other two charts
+ * it as the main mark beside the other two; the swap-score chart is the swap player's chart for its
+ * default region, drawn from the player's own data (the page's bundles/objects/swap-player.json); the CAA diagram is a sketch of how that heatmap is made, and draws no data. The other two charts
  * read part-3-inputs-swap.json.
  */
 import { readFileSync } from "node:fs";
@@ -27,6 +27,10 @@ export function buildPart3Figures() {
     "removal-curve.svg": firstRunRemovalFigure(swap),
     "credit-by-zone.svg": leadRunZonesFigure(swap),
     "caa-process.svg": caaProcessFigure(),
-    "swap-score.svg": swapScoreFigure(read("part-3-swap-score.json")),
+    "swap-score.svg": swapScoreFigure(
+      JSON.parse(
+        readFileSync(path.join(here, "../../site", POST_3, "bundles/objects/swap-player.json"), "utf8"),
+      ),
+    ),
   };
 }

@@ -1,36 +1,58 @@
 /**
- * The swap player's chart, the pure part: where everything goes in its 380-wide drawing (the size
- * of swap-score.svg, which the drawing replaces), the stepped score lines, the strip of one
- * region's 64 jumps, and which step a click lands on. No DOM here, so tests can run it.
+ * The swap player's chart, the pure part: one panel per order, identical in style and scale,
+ * each a plot of the chair score after every switch over an axis that is the panel's slider,
+ * and under both a strip of the picked region's 64 jumps. This file says where everything goes
+ * and which step a click lands on; draw.js (the page) and tools/blog-figures/swap-score.mjs (the
+ * static picture) both draw from it, so the two look alike. No DOM here, so tests can run it.
  */
 
-export const WIDTH = 380;
-export const HEIGHT = 431;
-const LEFT = 40;
-const RIGHT = 366;
-const TOP = 34;
-const BOTTOM = 232;
-/** The strip of 64 jumps: a band around its middle line, then its own axis. */
-const STRIP_MIDDLE = 346;
-const STRIP_HALF = 40;
-const STRIP_AXIS = 401;
+/** A panel's plot, in drawing units. Drawn 320 wide and shown 320 px or wider, so 14 is 14 px or more. */
+export const PANEL = { width: 320, height: 176, left: 34, right: 310, top: 34, bottom: 166 };
+/** The row under a plot that holds the slider (the axis line and its thumb), 44 px tall. */
+export const AXIS_ROW = 44;
+/** The tick labels and the axis title under the slider. */
+export const TICKS = { height: 40, values: [0, 8, 16, 24, 32], labelY: 14, titleY: 34 };
+export const TEXT_SIZE = 14;
+export const TITLE_SIZE = 15;
+/** The strip of 64 jumps: a row of labels, a band of dots, an axis and its labels. */
+export const STRIP = { height: 128, labelY: 16, middle: 58, half: 32, axis: 98, tickY: 117, margin: 34 };
 const DOT = 2.8;
-/** Drawn 380 wide and shown down to 348 px on a phone: 15 px text stays above 13 px there. */
-export const TEXT_SIZE = 15;
-/** The four step views above the chart (0, 11, 21 and 32 regions switched), dotted on the first line. */
-export const VIEWER_STATES = [0, 11, 21, 32];
-export const X_TICKS = [0, 11, 21, 32];
-export const Y_TICKS = [0, 5, 10];
+const STEPS = 32;
+const SCORE_RANGE = [-3, 12];
+export const SCORE_TICKS = [0, 5, 10];
 
 /** A linear scale from [d0, d1] to [r0, r1]. */
 const linear = (d0, d1, r0, r1) => (value) => r0 + ((value - d0) / (d1 - d0)) * (r1 - r0);
 
 /**
- * The chart's frame for one data file: scales and fixed positions. The jump scale covers every
- * region's jumps, so the strip keeps one scale whichever region is picked.
- * @param {{ tracks: { first: number[], second: number[] }, jumps: number[][] }} data - swap-player.json.
+ * A panel's scales: x from 0 to 32 switches, y the chair score; the same for both panels.
+ * @returns {{ x: (step: number) => number, y: (score: number) => number } & typeof PANEL}
  */
-export function frame(data) {
+export function panelFrame() {
+  return {
+    ...PANEL,
+    x: linear(0, STEPS, PANEL.left, PANEL.right),
+    y: linear(SCORE_RANGE[0], SCORE_RANGE[1], PANEL.bottom, PANEL.top),
+  };
+}
+
+/**
+ * Where the slider must sit so that its thumb's centre is under step k: the track runs from
+ * step 1 to step 32, given as shares of the panel's width (swap-player.css uses these numbers).
+ * @returns {{ start: number, span: number }} percentages of the panel width.
+ */
+export function sliderPlacement() {
+  const { x } = panelFrame();
+  return { start: (x(1) / PANEL.width) * 100, span: ((x(STEPS) - x(1)) / PANEL.width) * 100 };
+}
+
+/**
+ * The strip's frame at a given drawing width. Its jump scale covers every region's jumps, so the
+ * strip keeps one scale whichever region is picked.
+ * @param {{ jumps: number[][] }} data - swap-player.json.
+ * @param {number} width - the strip's width in drawing units (its width on screen, in px).
+ */
+export function stripFrame(data, width) {
   const all = data.jumps.flat();
   const low = Math.min(0, Math.floor(Math.min(...all) / 2) * 2);
   const high = Math.max(2, Math.ceil(Math.max(...all) / 2) * 2);
@@ -38,23 +60,19 @@ export function frame(data) {
   const ticks = [];
   for (let value = Math.ceil(low / spacing) * spacing; value <= high; value += spacing) ticks.push(value);
   return {
-    left: LEFT,
-    right: RIGHT,
-    top: TOP,
-    bottom: BOTTOM,
-    x: linear(0, data.tracks.first.length - 1, LEFT, RIGHT),
-    y: linear(-3, 12, BOTTOM, TOP),
-    jumpX: linear(low, high, LEFT, RIGHT),
-    jumpTicks: ticks,
-    stripTop: STRIP_MIDDLE - STRIP_HALF,
-    stripAxis: STRIP_AXIS,
+    ...STRIP,
+    width,
+    left: STRIP.margin,
+    right: width - 12,
+    jumpX: linear(low, high, STRIP.margin, width - 12),
+    ticks,
   };
 }
 
 /**
  * A stepped path: flat at each state's score, then straight up or down at the switch.
  * @param {number[]} scores - the score after 0, 1, ... switches.
- * @param {ReturnType<typeof frame>} at - the chart's frame.
+ * @param {ReturnType<typeof panelFrame>} at - the panel's frame.
  * @returns {string} an SVG path.
  */
 export function steppedPath(scores, at) {
@@ -80,7 +98,7 @@ export function stepSegment(scores, step, at) {
  * the middle line where it clears the dots already placed. A crowd taller than the band (many
  * jumps near zero) overlaps at the band's edge instead of growing the drawing.
  * @param {number[]} values - the jumps, in order index.
- * @param {ReturnType<typeof frame>} at - the chart's frame.
+ * @param {ReturnType<typeof stripFrame>} at - the strip's frame.
  * @returns {{ cx: number, cy: number, index: number }[]} the dot centres with each jump's order index.
  */
 export function swarm(values, at) {
@@ -92,36 +110,34 @@ export function swarm(values, at) {
     const cx = at.jumpX(value);
     let offset = 0;
     let best = { offset: 0, room: -1 };
-    while (Math.abs(offset) <= STRIP_HALF - DOT && !clear(cx, STRIP_MIDDLE + offset)) {
-      const room = Math.min(...placed.map((dot) => Math.hypot(dot.cx - cx, dot.cy - STRIP_MIDDLE - offset)));
+    while (Math.abs(offset) <= at.half - DOT && !clear(cx, at.middle + offset)) {
+      const room = Math.min(...placed.map((dot) => Math.hypot(dot.cx - cx, dot.cy - at.middle - offset)));
       if (room > best.room) best = { offset, room };
       offset = offset > 0 ? -offset : -offset + 0.5;
     }
-    const fits = Math.abs(offset) <= STRIP_HALF - DOT;
-    placed.push({ cx, cy: STRIP_MIDDLE + (fits ? offset : best.offset), index });
+    const fits = Math.abs(offset) <= at.half - DOT;
+    placed.push({ cx, cy: at.middle + (fits ? offset : best.offset), index });
   }
   return placed;
 }
 
 /**
- * The step a click or tap means: the nearest switch of the nearer line, measured to each vertical
- * step of both lines. Clicks off the plot (below its axis) mean nothing.
- * @param {{ first: number[], second: number[] }} tracks - the two score lines.
- * @param {ReturnType<typeof frame>} at - the chart's frame.
+ * The step a click or tap in a panel's plot means: its nearest switch, measured to each vertical
+ * step of that panel's line. Clicks beside the plot mean nothing.
+ * @param {number[]} scores - the panel's score line.
+ * @param {ReturnType<typeof panelFrame>} at - the panel's frame.
  * @param {number} px - the click, in drawing units.
  * @param {number} py - the click, in drawing units.
- * @returns {{ order: "first" | "second", step: number } | null}
+ * @returns {number | null} the step, 1 to 32.
  */
-export function nearestStep(tracks, at, px, py) {
-  if (py > at.bottom + 12 || px < at.left - 12 || px > at.right + 12) return null;
+export function nearestStep(scores, at, px, py) {
+  if (px < at.left - 8 || px > at.right + 8 || py > at.height) return null;
   let best = null;
-  for (const order of ["first", "second"]) {
-    for (let step = 1; step < tracks[order].length; step += 1) {
-      const { x, y1, y2 } = stepSegment(tracks[order], step, at);
-      const nearestY = Math.min(Math.max(py, Math.min(y1, y2)), Math.max(y1, y2));
-      const distance = Math.hypot(px - x, py - nearestY);
-      if (!best || distance < best.distance) best = { order, step, distance };
-    }
+  for (let step = 1; step < scores.length; step += 1) {
+    const { x, y1, y2 } = stepSegment(scores, step, at);
+    const nearestY = Math.min(Math.max(py, Math.min(y1, y2)), Math.max(y1, y2));
+    const distance = Math.hypot(px - x, py - nearestY);
+    if (!best || distance < best.distance) best = { step, distance };
   }
-  return best && { order: best.order, step: best.step };
+  return best?.step ?? null;
 }

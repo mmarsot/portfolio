@@ -348,8 +348,8 @@
           the score less than one switched in between. To take that bias out, we average each region's jumps
           over many orders, where it comes at different steps.
         </p>
-        <!-- The swap player (assets/js/swap-player/ and swap-player.css): a region picked on the chart, or with the
-             slider, is shown before and after its switch in each order. It reads bundles/objects/swap-player.json
+        <!-- The swap player (assets/js/swap-player/ and swap-player.css): a region picked on either panel's
+             x-axis, which is a slider, or by a click on a step, is shown before and after its switch in each order. It reads bundles/objects/swap-player.json
              and fetches four of the 66 swap-a-<k> and swap-b-<k> bundles per region. Without JavaScript: the static
              chart and the region it draws thick (switched 9th, then 2nd). -->
         <figure
@@ -360,34 +360,39 @@
           <div class="swap-chart">
             <img
               src="../../assets/img/blog/point-cloud-classifier-part-3/swap-score.svg"
-              width="380"
-              height="431"
-              alt="The chair score of the real chair and table above, against the number of regions switched out of 32, in two orders. The same region lifts the score a little in the first order and much more in the second. Below, its jumps in all 64 orders spread widely, and their mean is its credit."
+              width="320"
+              height="610"
+              alt="Two panels drawn alike, one per order: the chair score of the real chair and table above against the number of regions switched out of 32. The same region, drawn in the accent colour in both, lifts the score a little when it is switched 9th in the first order and much more when it is switched 2nd in the second. Below, its jumps in all 64 orders spread widely, and their mean is its credit."
             />
           </div>
-          <div class="swap-controls" hidden>
-            <label for="swap-step">Switch</label>
-            <button
-              class="swap-previous"
-              type="button"
-              aria-label="Previous switch"
-              aria-controls="swap-step"
-            >
-              ←
-            </button>
-            <input
-              id="swap-step"
-              class="swap-step"
-              type="range"
-              min="1"
-              max="32"
-              step="1"
-              value="9"
-              aria-valuetext="region switched 9th in the first order, 2nd in the second"
-            />
-            <button class="swap-next" type="button" aria-label="Next switch" aria-controls="swap-step">
-              →
-            </button>
+          <div class="swap-panels" hidden>
+            <div class="swap-panel" data-order="first">
+              <input
+                class="swap-axis"
+                data-order="first"
+                type="range"
+                min="1"
+                max="32"
+                step="1"
+                value="9"
+                aria-label="Step in the first order"
+                aria-valuetext="region switched 9th in the first order, 2nd in the second"
+              />
+            </div>
+            <div class="swap-panel" data-order="second">
+              <input
+                class="swap-axis"
+                data-order="second"
+                type="range"
+                min="1"
+                max="32"
+                step="1"
+                value="2"
+                aria-label="Step in the second order"
+                aria-valuetext="region switched 9th in the first order, 2nd in the second"
+              />
+            </div>
+            <div class="swap-strip"></div>
           </div>
           <div class="view-row swap-row">
             <div class="view-cell">
@@ -471,9 +476,9 @@
             This region's credit, its mean jump over the 64 orders: 0.97.
           </p>
           <figcaption>
-            Pick a <span class="key-swatch key-region" aria-hidden="true"></span> region on the curve (first
-            order solid, second dashed): the same switch moves the chair score by a different amount in each
-            order; the region's credit is its mean jump over 64 orders.
+            Pick a <span class="key-swatch key-region" aria-hidden="true"></span> region on either axis: the
+            same switch moves the chair score by a different amount in each order; the region's credit is its
+            mean jump over 64 orders.
           </figcaption>
         </figure>
         <details class="table-view">

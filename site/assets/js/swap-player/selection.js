@@ -117,7 +117,7 @@ export function creditLine(data, step) {
   return `This region's credit, its mean jump over the ${data.orders} orders: ${formatNumber(data.credit[region])}.`;
 }
 
-/** The slider's spoken value. */
+/** The spoken value of both axes' sliders: the picked region's place in each order. */
 export function stepText(data, step) {
   const place = placeOf(data, step);
   return `region switched ${ordinal(place.first)} in the first order, ${ordinal(place.second)} in the second`;

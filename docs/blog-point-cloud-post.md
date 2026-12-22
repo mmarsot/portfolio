@@ -155,8 +155,8 @@ folders have a `NOTICE.md` quoting the dataset's terms, which the README points 
 between the `scans:begin` and `scans:end` comments, and the intro states the terms once.
 
 Its four figures are drawn by `tools/blog-figures/part-3.mjs`: `swap-score.svg` (`swap-score.mjs`,
-from `part-3-swap-score.json`) follows the step viewers' chair and table along their two orders,
-with one region's switch drawn thick and its jumps in all 64 orders; `removal-curve.svg`
+from the swap player's `swap-player.json` and its `scene.js`) is the swap player's chart for its
+default region: one panel per order, the region's switch in the accent, its jumps in all 64 orders; `removal-curve.svg`
 (`first-run-curves.mjs`, first training run) and `credit-by-zone.svg` (`first-run-counts.mjs`, three
 runs) come from `part-3-inputs-swap.json` (aggregates over 20 chairs and 100 chair-table pairs per
 run; its `one_region` block is drawn by no figure); `caa-process.svg` (`caa-process.mjs`) is a
@@ -172,9 +172,10 @@ same-origin under the page's policy (`tests/privacy.test.mjs`); without JavaScri
 chair-and-table markup. `tests/class-pairs.test.mjs` checks it.
 
 The swap player in `#swap` (`site/assets/js/swap-player/`: `swap-player.js` wires it, `draw.js`
-redraws `swap-score.svg` as an inline SVG coloured by `swap-player.css`, `layout.js` and
-`selection.js` are its pure parts) lets a reader pick a region on the chart or with the "Switch"
-slider; four viewers show it before and after its switch in each order (bundle k − 1 at frame 0 of
+redraws `swap-score.svg` as inline SVG coloured by `swap-player.css`, `layout.js`, `scene.js` and
+`selection.js` are its pure parts) draws one panel per order, each over an x-axis that is a range
+input; a reader picks a region on either axis, or by a click on a step, and the other axis follows
+to that region's step in its order; four viewers show it before and after its switch in each order (bundle k − 1 at frame 0 of
 the `switch` channel, bundle k at frame 1), with the scores, jumps and credit from
 `bundles/objects/swap-player.json`. Without JavaScript it keeps the static chart and the default
 region's stills. `tests/swap-player.test.mjs` checks it.

@@ -75,7 +75,7 @@ describe("blog post, part 3", () => {
     }
   });
 
-  test("the swap-score chart draws one region's switch thick on both orders, in an accent that turns light on a dark page", () => {
+  test("the swap-score chart draws its two orders alike and one region's switch thick in both, in an accent that turns light on a dark page", () => {
     // The owner asked how a swap becomes a credit: the chart's point is the same region jumping by
     // two different amounts, so both thick steps must be drawn, in a colour that stays readable in dark mode.
     const chart = buildPart3Figures()["swap-score.svg"];
@@ -87,5 +87,11 @@ describe("blog post, part 3", () => {
       "one per order",
     );
     assert.match(chart, new RegExp(`\\[stroke="${accent}"\\]\\{stroke:#`), "the accent has a dark twin");
+    // The owner's note: a solid and a dashed line made one order look more important. Both orders'
+    // score lines are drawn alike, in their own panels.
+    const lines = [...chart.matchAll(/<path d="M[^"]*"([^>]*)\/>/g)].map((match) => match[1]);
+    assert.equal(lines.length, 2, "one score line per order");
+    assert.equal(lines[0], lines[1], "drawn alike");
+    assert.doesNotMatch(lines[0], /dasharray/);
   });
 });

@@ -1,8 +1,8 @@
 /**
  * Part 3's swap player: for any region a reader picks, the four viewers show that region before
- * and after its switch in each order, the lines under them give the true scores and jump, a click
- * on the chart picks the step it lands on, and without JavaScript the figure shows the default
- * region the static chart draws thick.
+ * and after its switch in each order, the lines under them give the true scores and jump, either
+ * panel's axis or a click in either plot picks a region and moves both axes to it, and without
+ * JavaScript the figure shows the default region the static chart highlights.
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -14,7 +14,7 @@ import { readPage, siteRoot } from "./site-files.mjs";
 
 const load = (file) => import(pathToFileURL(path.join(siteRoot, "assets/js/swap-player", file)).href);
 const { creditLine, firstStepOf, placeOf, rowLine, stepText, viewersFor } = await load("selection.js");
-const { frame, nearestStep, stepSegment } = await load("layout.js");
+const { nearestStep, panelFrame, sliderPlacement, stepSegment } = await load("layout.js");
 const document = readPage(`${POST_3}/index.html`);
 const figure = document.querySelector(".swap-player");
 const dataPath = path.join(siteRoot, POST_3, figure.getAttribute("data-swap"));
@@ -104,45 +104,83 @@ describe("part 3's swap player", () => {
     }
   });
 
-  test("a click on the chart picks the nearest step of the nearer line", () => {
-    // A reader clicks or taps a step of either line; a click on a second-order step picks that
-    // region, which the slider shows at its first-order step; a click off the plot picks nothing.
-    const at = frame(data);
-    let checked = 0;
+  test("either axis picks a region and moves the other axis to that region's step", () => {
+    // Each panel's x-axis is a slider over its own order. Whichever thumb the reader moves, both
+    // panels then show one region: the moved thumb stays where it was put, the other goes to the
+    // step at which its order switches that same region, and moving that one back returns it.
     for (const [order, other] of [
       ["first", "second"],
       ["second", "first"],
     ]) {
-      for (const step of steps) {
-        const { x, y1, y2 } = stepSegment(data.tracks[order], step, at);
-        const middle = (y1 + y2) / 2;
-        // Both lines step at the same x: where the other line's step covers the same height, or the
-        // jump is too small to aim at, either answer is fair.
-        const facing = stepSegment(data.tracks[other], step, at);
-        const covered =
-          middle >= Math.min(facing.y1, facing.y2) - 4 && middle <= Math.max(facing.y1, facing.y2) + 4;
-        if (covered || Math.abs(y1 - y2) < 8) continue;
-        assert.deepEqual(nearestStep(data.tracks, at, x + 1, middle), { order, step });
-        checked += 1;
+      for (const value of steps) {
+        const place = placeOf(data, firstStepOf(data, order, value));
+        assert.equal(place[order], value, `${order} ${value}: the moved thumb stays`);
+        assert.equal(data.steps[order][value - 1], place.region, "the region that order switches there");
+        assert.equal(data.steps[other][place[other] - 1], place.region, "the other thumb on the same region");
+        assert.deepEqual(placeOf(data, firstStepOf(data, other, place[other])), place, "and back");
       }
     }
-    assert.ok(checked >= 10, `${checked} steps checked`);
-    const hit = { order: "second", step: 2 };
-    assert.equal(
-      firstStepOf(data, hit.order, hit.step),
-      data.default_step,
-      "the default region is 2nd in the second order",
-    );
-    assert.equal(nearestStep(data.tracks, at, 200, at.bottom + 120), null);
   });
 
-  test("without JavaScript the figure shows the default region, the one the static chart draws thick", () => {
-    // The markup is what a reader sees before the module starts: the four stills and the three
-    // lines of the slider's default, with the controls hidden until they work.
-    const step = Number(figure.querySelector(".swap-step").getAttribute("value"));
-    assert.equal(step, data.default_step);
-    assert.ok(figure.querySelector(".swap-controls").hasAttribute("hidden"));
-    assert.equal(figure.querySelector(".swap-step").getAttribute("aria-valuetext"), stepText(data, step));
+  test("a click in either panel picks that panel's nearest step", () => {
+    // A reader clicks or taps a step of a panel's line: that order's step is picked, whatever the
+    // other panel draws; a click below the plot, on the axis, picks nothing (the slider owns it).
+    const at = panelFrame();
+    let checked = 0;
+    for (const order of ["first", "second"]) {
+      const scores = data.tracks[order];
+      for (const step of steps) {
+        const { x, y1, y2 } = stepSegment(scores, step, at);
+        assert.equal(nearestStep(scores, at, x + 1, (y1 + y2) / 2), step, `${order} ${step}`);
+        checked += 1;
+      }
+      assert.equal(nearestStep(scores, at, 200, at.height + 20), null);
+      assert.equal(nearestStep(scores, at, 2, 100), null, "beside the plot");
+    }
+    assert.equal(checked, 2 * steps.length);
+  });
+
+  test("each slider's thumb sits under its panel's step, as the stylesheet places the track", () => {
+    // The thumb is the highlight's handle: the stylesheet sizes each slider so that its thumb's
+    // centre is at the plot's x of the picked step, from layout.js's numbers.
+    const css = readFileSync(path.join(siteRoot, "assets/css/swap-player.css"), "utf8");
+    const { start, span } = sliderPlacement();
+    const read = (name) => Number(new RegExp(`--swap-axis-${name}: ([\\d.]+)%`).exec(css)?.[1]);
+    assert.ok(Math.abs(read("start") - start) < 1e-3, `start ${read("start")} against ${start}`);
+    assert.ok(Math.abs(read("span") - span) < 1e-3, `span ${read("span")} against ${span}`);
+    const at = panelFrame();
+    assert.ok(Math.abs((start / 100) * at.width - at.x(1)) < 1e-9);
+  });
+
+  test("without JavaScript the figure shows the default region, the one the static chart highlights", () => {
+    // The markup is what a reader sees before the module starts: the static chart drawn for the
+    // default region, the four stills and the three lines of that region, with both axes' sliders
+    // set to it and hidden until they work.
+    const step = data.default_step;
+    const place = placeOf(data, step);
+    assert.ok(figure.querySelector(".swap-panels").hasAttribute("hidden"));
+    for (const order of ["first", "second"]) {
+      const axis = figure.querySelector(
+        `.swap-panel[data-order='${order}'] > .swap-axis[data-order='${order}']`,
+      );
+      assert.equal(Number(axis.getAttribute("value")), place[order], `${order} axis`);
+      assert.equal(axis.getAttribute("aria-label"), `Step in the ${order} order`);
+      assert.equal(axis.getAttribute("aria-valuetext"), stepText(data, step));
+      assert.deepEqual([axis.getAttribute("min"), axis.getAttribute("max")], ["1", String(data.regions)]);
+    }
+    const chart = readFileSync(
+      path.join(siteRoot, POST_3, figure.querySelector(".swap-chart img").getAttribute("src")),
+      "utf8",
+    );
+    const at = panelFrame();
+    const thumbs = [...chart.matchAll(/<circle cx="([\d.]+)" cy="[\d.]+" r="9"/g)].map((match) =>
+      Number(match[1]),
+    );
+    assert.deepEqual(
+      thumbs,
+      [at.x(place.first), at.x(place.second)].map((x) => Number(x.toFixed(1))),
+      "its thumbs",
+    );
     const viewers = figure.querySelectorAll(".swap-row > .view-cell > pc-view");
     const wanted = viewersFor(data, step, folder);
     assert.equal(viewers.length, wanted.length);
