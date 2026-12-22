@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 324" width="380" height="324" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+<title>What you type, and what the chatbot gets</title>
+<desc>You type: Please refund Camille Martin on account FR76 3000 6000 0112 3456 7890 189 and write to camille.martin@example.com. The chatbot gets: Please refund [NAME] on account [FINANCIAL] and write to [EMAIL].</desc>
+<style>@media (prefers-color-scheme: dark) {[fill="#ffffff"]{fill:#152424}[stroke="#ffffff"]{stroke:#152424}[fill="#1f2a2a"]{fill:#eef3ef}[stroke="#1f2a2a"]{stroke:#eef3ef}[fill="#566262"]{fill:#a9bab6}[stroke="#566262"]{stroke:#a9bab6}[fill="#e2d9ca"]{fill:#2b4040}[stroke="#e2d9ca"]{stroke:#2b4040}[fill="#f3eee5"]{fill:#1c2f2f}[stroke="#f3eee5"]{stroke:#1c2f2f}[fill="#d6cfc3"]{fill:#5f7473}[stroke="#d6cfc3"]{stroke:#5f7473}[fill="#b8ad9c"]{fill:#8a8174}[stroke="#b8ad9c"]{stroke:#8a8174}[fill="#9aa5a3"]{fill:#6f7f7c}[stroke="#9aa5a3"]{stroke:#6f7f7c}[fill="#eef7f5"]{fill:#143b37}[stroke="#eef7f5"]{stroke:#143b37}[fill="#d7efe9"]{fill:#1a4540}[stroke="#d7efe9"]{stroke:#1a4540}[fill="#fbe3d6"]{fill:#3d2216}[stroke="#fbe3d6"]{stroke:#3d2216}[fill="#00897b"]{fill:#2bb3a3}[stroke="#00897b"]{stroke:#2bb3a3}[fill="#d9622b"]{fill:#f0855a}[stroke="#d9622b"]{stroke:#f0855a}[fill="#6a4ce2"]{fill:#a594f2}[stroke="#6a4ce2"]{stroke:#a594f2}[fill="#c0392b"]{fill:#ef6b5e}[stroke="#c0392b"]{stroke:#ef6b5e}}</style>
+<rect width="380" height="324" fill="#ffffff"/>
+<text x="8" y="20" font-size="14" fill="#1f2a2a" font-weight="700">What you type</text>
+<rect x="8" y="30" width="364" height="112" rx="10" fill="#ffffff" stroke="#e2d9ca"/>
+<text x="20" y="58" font-size="14" fill="#1f2a2a">Please refund</text>
+<rect x="122" y="41" width="106.4" height="24" rx="5" fill="#ffffff" stroke="#d9622b" stroke-width="1.5"/>
+<text x="175.2" y="58" font-size="13" fill="#1f2a2a" text-anchor="middle">Camille Martin</text>
+<text x="20" y="92" font-size="14" fill="#1f2a2a">on account</text>
+<rect x="122" y="75" width="231.8" height="24" rx="5" fill="#ffffff" stroke="#00897b" stroke-width="1.5"/>
+<text x="237.9" y="92" font-size="13" fill="#1f2a2a" text-anchor="middle">FR76 3000 6000 0112 3456 7890 189</text>
+<text x="20" y="126" font-size="14" fill="#1f2a2a">and write to</text>
+<rect x="122" y="109" width="201.2" height="24" rx="5" fill="#ffffff" stroke="#00897b" stroke-width="1.5"/>
+<text x="222.6" y="126" font-size="13" fill="#1f2a2a" text-anchor="middle">camille.martin@example.com</text>
+<path d="M30 156 v22 m-5 -6 l5 6 l5 -6" fill="none" stroke="#566262" stroke-width="1.5"/>
+<text x="46" y="172" font-size="13" fill="#566262">checked on your own computer</text>
+<text x="8" y="200" font-size="14" fill="#1f2a2a" font-weight="700">What the chatbot gets</text>
+<rect x="8" y="210" width="364" height="112" rx="10" fill="#ffffff" stroke="#e2d9ca"/>
+<text x="20" y="238" font-size="14" fill="#1f2a2a">Please refund</text>
+<rect x="122" y="221" width="65" height="24" rx="5" fill="#d9622b" stroke="#d9622b" stroke-width="1.5"/>
+<text x="154.5" y="238" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">[NAME]</text>
+<text x="20" y="272" font-size="14" fill="#1f2a2a">on account</text>
+<rect x="122" y="255" width="107.5" height="24" rx="5" fill="#00897b" stroke="#00897b" stroke-width="1.5"/>
+<text x="175.8" y="272" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">[FINANCIAL]</text>
+<text x="20" y="306" font-size="14" fill="#1f2a2a">and write to</text>
+<rect x="122" y="289" width="73.5" height="24" rx="5" fill="#00897b" stroke="#00897b" stroke-width="1.5"/>
+<text x="158.8" y="306" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">[EMAIL]</text>
+</svg>

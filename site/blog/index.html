@@ -182,6 +182,26 @@
           <li class="post-card">
             <div>
               <p class="badge">First version</p>
+              <h3><a href="compressing-gliner/">Compressing GLiNER: from 1,241 MB to 267 MB</a></h3>
+              <p>
+                How quantization works, trick by trick, on a model that finds personal details in a text. In 8
+                bits it loses almost half of the names, until every 32 numbers get their own scale.
+              </p>
+              <p class="post-meta">LLMs in production · December 2026.</p>
+            </div>
+            <figure class="post-figure">
+              <img
+                src="../assets/img/blog/compressing-gliner/collapse.svg"
+                width="380"
+                height="200"
+                alt="Names found. Original, 32 bits everywhere: 86.9 %. 8 bits in the file with 32-bit arithmetic: 85.1 %. 8 bits at inference too, with 8-bit arithmetic: 47.7 %."
+              />
+              <figcaption>The share of names found, before the fix.</figcaption>
+            </figure>
+          </li>
+          <li class="post-card">
+            <div>
+              <p class="badge">First version</p>
               <h3>
                 <a href="threat-model-ai-assistant/">How do you know an AI assistant's guardrails work?</a>
               </h3>

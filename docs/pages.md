@@ -112,6 +112,13 @@ where the table under it gives the same sizes and scores. Numbers from the resul
 as in the series. The page shows no point of a scan. `tests/model-quantization.test.mjs` and
 `tests/rounding-explorer.test.mjs` check it.
 
+"Compressing GLiNER" (`blog/compressing-gliner/`) comes first under "Other posts": how quantization works, on
+the model behind Insusty Privacy Coach, which it links. Its opening figure is drawn in the page, so each part
+gives its bits on hover, focus or tap; the five others come from `tools/blog-figures/compressing-gliner.mjs` and
+`gliner-structure.mjs` through `build.mjs`, which read `compressing-gliner-inputs.json`. Its explorer
+(`site/assets/js/block-scales/`) rounds made-up numbers with one scale or one per block, fetches nothing and stays
+hidden without JavaScript. `tests/compressing-gliner.test.mjs` checks it.
+
 "How do you know an AI assistant's guardrails work?" (`blog/threat-model-ai-assistant/`) is out in its first version,
 under "Other posts". Its tables are generated with their numbers outside this repository; three small
 viewers above three of them (the attack path, the guard switch and the coverage filter, in

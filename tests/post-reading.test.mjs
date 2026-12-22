@@ -1,6 +1,6 @@
 /**
- * The reading layout of the reworked posts, parts 1 to 3 of the point-cloud series, and of the
- * quantization post: each opens with its picture, keeps section titles free of template numbering
+ * The reading layout of the reworked posts, parts 1 to 3 of the point-cloud series, of the
+ * quantization post and of "Compressing GLiNER": each opens with its picture, keeps section titles free of template numbering
  * and middle-dot labels, and sets its short notes in the margin on wide screens
  * (`site/assets/css/post-reading.css`).
  */
@@ -11,8 +11,8 @@ import { describe, test } from "node:test";
 import { readPage, siteRoot } from "./site-files.mjs";
 
 const reworked = [1, 2, 3].map((part) => `blog/point-cloud-classifier-part-${part}/index.html`);
-/** Every post in the reading layout: the series and the quantization post. */
-const inLayout = [...reworked, "blog/model-quantization/index.html"];
+/** Every post in the reading layout: the series, the quantization post and "Compressing GLiNER". */
+const inLayout = [...reworked, "blog/model-quantization/index.html", "blog/compressing-gliner/index.html"];
 /** The most a margin note may hold: past this, the narrow margin column gets taller than its text. */
 const MARGIN_NOTE_CHARACTERS = 700;
 

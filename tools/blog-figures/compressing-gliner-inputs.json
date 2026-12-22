@@ -1,0 +1,17 @@
+{
+  "files": [
+    { "name": "Original, 32 bits", "size": 1241, "table": 768, "layers": 455 },
+    { "name": "First version", "size": 446, "table": 193, "layers": 236 },
+    { "name": "New version", "size": 267, "table": 120, "layers": 130 }
+  ],
+  "collapse": [
+    { "name": "Original", "note": "32 bits everywhere", "found": 86.9 },
+    { "name": "8 bits in the file", "note": "32-bit arithmetic", "found": 85.1 },
+    { "name": "8 bits at inference too", "note": "8-bit arithmetic", "found": 47.7 }
+  ],
+  "fix": [
+    { "name": "One scale per layer input", "note": "8-bit arithmetic", "found": 47.7 },
+    { "name": "One scale per 32 numbers", "note": "8-bit arithmetic", "found": 85.5 }
+  ],
+  "memory": { "first": 2.47, "new": 1.15 }
+}

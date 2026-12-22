@@ -10,8 +10,8 @@ checkout of the private workbench
 ([docs/workflow-player.md](../docs/workflow-player.md)); CI never runs it
 either. `flow-label-fit.js` is pasted into a browser's console on the player
 page to measure that every box label fits as drawn. `blog-figures/` draws the
-SVG figures of the point-cloud classifier and model quantization blog posts from
-committed inputs ([docs/blog-point-cloud-post.md](../docs/blog-point-cloud-post.md),
+SVG figures of the point-cloud classifier, model quantization and Compressing
+GLiNER blog posts, and the Privacy Coach page's opening picture, from committed inputs ([docs/blog-point-cloud-post.md](../docs/blog-point-cloud-post.md),
 [docs/pages.md](../docs/pages.md#references-and-current-posts)); the tests
 check its output matches the served figures. `share-card.html` is the
 source of the link-preview picture
