@@ -131,10 +131,10 @@ describe("threat-model post content", () => {
     for (const href of cited) assert.ok(before.has(href), `${href} is linked in the text`);
   });
 
-  test("the blog lists the post first, with its figure described", () => {
-    // The newest published post leads the blog page and opens this post.
+  test("the blog lists the post outside the groups, with its figure described", () => {
+    // The post belongs to no group: a reader finds its card first under "Other posts", and it opens this post.
     const blog = readPage("blog/index.html");
-    const first = blog.querySelector(".post-list > .post-card");
+    const first = blog.querySelector("#other-posts .post-list > .post-card");
     assert.equal(
       resolveToFile("blog/index.html", first.querySelector("h3 a").getAttribute("href")),
       pagePath,

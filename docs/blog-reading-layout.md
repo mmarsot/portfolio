@@ -18,7 +18,7 @@ one `.more-body`), so the section never grows. Keep those notes short text; `tes
 rules. No text in these posts is under 13px or set in capitals, and every
 control (viewer buttons, sliders, menus, folds, checkbox labels) is at least
 44px tall; `tests/post-reading-style.test.mjs` reads every stylesheet the posts
-load to check it. The other parts keep `post.css` alone until they are reworked.
+load to check it. Part 3 keeps `post.css` alone until it is reworked.
 
 ## Part 1's opening figure
 

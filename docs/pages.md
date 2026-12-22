@@ -66,9 +66,29 @@ A post that is still being written is a card with the `post-in-progress`
 class: no link and no page. When the post is published, give it a page at
 `site/blog/<post-name>/index.html`, with the
 [link-preview tags](architecture.md#link-previews) every page carries, and turn
-its card into a link. The latest published post comes first and spans the full
-width, with its figure beside the text; the other cards sit three to a row with
-a figure on top, in-progress posts after the published ones.
+its card into a link.
+
+### Groups of posts
+
+The blog index shows posts in titled sections. A group is one
+`section.post-group`: its `id` is the group's key, its `h2` the title readers
+see, and its `ul.post-list` holds the cards. Today there is one group,
+`interpretability`, for the posts that explain the point-cloud classifier. A
+post in no group sits in the last section, "Other posts".
+
+- **Add a post to a group:** put its card (`li.post-card`) in that group's list,
+  with the key on it: `data-group="interpretability"`. A card under "Other
+  posts" has no `data-group`.
+- **Create a group:** copy a group's section above "Other posts" with a new
+  `id` and title, and give each of its cards that key.
+
+`tests/blog.test.mjs` fails when a card's key and its section disagree, or when
+a group is empty or has no title. In each section the latest published post
+comes first and spans the full width, with its figure beside the text; the other
+cards sit below it, three to a row (two when there are just two), with a figure
+on top, in-progress posts after the published ones.
+
+### References and current posts
 
 Every post links the papers it relies on: inline where the text first names
 each one, and again in a "References" section that ends the post, one entry
@@ -78,12 +98,12 @@ software licences, go in a paragraph after the list. The tests check that each
 post ends with a References section, that every entry links its paper, and that
 each of those links also appears in the text before it.
 
-The seven parts of "Explaining a 3D point-cloud classifier" are shown latest
-first; the series is complete in its first version, so no in-progress card follows
+The three parts of "Explaining a 3D point-cloud classifier" form the
+`interpretability` group, latest first; the series is complete in its first version, so no in-progress card follows
 ([the point-cloud classifier post](blog-point-cloud-post.md)).
 
-"How do you know an AI assistant's guardrails work?" (`blog/threat-model-ai-assistant/`) is out in its first version and
-comes first. Its tables are generated with their numbers outside this repository; three small
+"How do you know an AI assistant's guardrails work?" (`blog/threat-model-ai-assistant/`) is out in its first version,
+under "Other posts". Its tables are generated with their numbers outside this repository; three small
 viewers above three of them (the attack path, the guard switch and the coverage filter, in
 `site/assets/js/threat-model/`) read those tables in the page, fetch nothing, and leave the page
 whole without JavaScript. Four of its tables fold behind a "Table view" switch; only the table of every threat starts open. It opens on

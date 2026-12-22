@@ -1,7 +1,7 @@
 /*
- * The Blog page: an index of cards. The latest published post comes first and
- * spans the full width with its figure beside the text; the other cards sit
- * three to a row, each with its figure on top, in-progress posts after the
+ * The Blog page: cards in titled sections, one per group of posts. In each section
+ * the latest published post comes first and spans the full width with its
+ * figure beside the text; the other cards sit three to a row, each with its figure on top, in-progress posts after the
  * published ones. A post still being written has a dashed border and no link.
  * Colours come from the variables in site.css.
  */
@@ -17,6 +17,11 @@
 @media (min-width: 48rem) {
   .post-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Two cards under the wide one: two columns, so that the row has no gap. */
+  .post-list:has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .post-list > :first-child {

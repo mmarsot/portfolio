@@ -18,14 +18,14 @@ carries link-preview tags pinned to the published address, every project page is
 listed on the Projects page as one card link, every paper leads with its free
 full text and cites itself correctly, code is credited to INRIA, the thesis and its
 defence slides are served by the site, a post in progress is
-not a link, every post ends with references linked where the text cites them,
+not a link, each blog post sits in the group its card names, every post ends with references linked where the text cites them,
 the point-cloud blog post's figures are exactly what its generator
 draws and its scores match the recorded results, its embedded explorer may load
 only from the site, serves only synthetic objects and matches its provenance
 note and has one note per step, part 2's layer viewer may load only from the site, serves only 2-D maps,
 classes and scores in an order that is not the dataset's, and matches its provenance note, its layer buttons read stage 0 to scores under Encoder and Head unless the viewer draws other buttons, its glossary defines the neighbour vote with training objects like its scores, part 2's edge-case map shows the viewer's last map with the four recorded cases ringed and named, part 2's edge-case figure is what
 its generator draws and each case is an object of its stated class on the maps,
-part 2 shows real scans only as twelve credited objects, each with a still render, case 1's viewer switches to two box-against-bag heatmaps that the text explains by their button names, part 4 shows real scans only as two credited credit maps, every folder of point bundles of real scans carries a notice quoting the dataset's terms that the README points to and every other one says its shapes are made up, part 3's figures are what its generator draws and its marked numbers match their inputs, part 5's, part 6's and part 7's figures are what their generator draws, each with a table view, and their pages show made-up shapes only, the site's own fonts load and carry their
+part 2 shows real scans only as twelve credited objects, each with a still render, case 1's viewer switches to two box-against-bag heatmaps that the text explains by their button names, every folder of point bundles of real scans carries a notice quoting the dataset's terms that the README points to and every other one says its shapes are made up, part 3's figures are what its generator draws and its marked numbers match their inputs, the site's own fonts load and carry their
 licences, the try-it box comes right after the project's introduction, hides
 what its examples contain and fills a result panel that is there from the
 start, outcome first, its Settings tab

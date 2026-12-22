@@ -3,42 +3,26 @@
  * from committed inputs only: for part 1, the explorer's synthetic bundles and
  * the numbers in pointcloud-xai-results.json, with the three training runs'
  * mistakes from part-2-checks.json; for part 2, part-2-edge-cases.json and the
- * published map bundle; for part 3, part-3-inputs.json and part-3-inputs-scenes.json; for part 4, part-4-inputs.json and part-4-inputs-swap.json; for part 5, part-5-inputs.json, part-5-inputs-switch.json and part-5-inputs-rows.json. Run `node tools/blog-figures/build.mjs`
- * after changing any of them; the tests fail when a served figure differs from this output.
+ * published map bundle; for part 3, part-3-inputs.json and part-3-inputs-scenes.json. Run
+ * `node tools/blog-figures/build.mjs` after changing any of them; the tests fail when a served figure differs from this output.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { backHeightFigure } from "./back-height.mjs";
-import { marksFigure } from "./marks.mjs";
-import { perClassFigure } from "./per-class.mjs";
-import { scoresFigure } from "./scores.mjs";
 import { answersChangedFigure } from "./answers-changed.mjs";
 import { archIdeaFigure } from "./arch-idea.mjs";
 import { classChart } from "./class-chart.mjs";
 import { confusionMatrixFigure } from "./confusion-matrix.mjs";
 import { damageFigure } from "./damage.mjs";
 import { directionsWorthFigure } from "./directions-worth.mjs";
-import { emptyInputAnswersFigure } from "./empty-input-answers.mjs";
-import { emptyInputRightFigure } from "./empty-input-right.mjs";
 import { openingMapFigure } from "./opening-map.mjs";
 import { errorOverlapFigure } from "./error-overlap.mjs";
 import { hardPartsFigure } from "./hard-parts.mjs";
-import { creditByZoneFigure } from "./credit-by-zone.mjs";
-import { igPathFigure } from "./ig-path.mjs";
 import { modelDiagram } from "./model.mjs";
 import { openingBundle, openingStill } from "./opening-chair.mjs";
-import { pushFigure } from "./push.mjs";
-import { realEditsFigure } from "./real-edits.mjs";
-import { readoutAlongDepthFigure } from "./readout-along-depth.mjs";
-import { rowsAgreeFigure } from "./rows-agree.mjs";
-import { switchOffsFigure } from "./switch-offs.mjs";
 import { resizeSketch } from "./resize-sketch.mjs";
-import { oneRegionOrdersFigure } from "./one-region-orders.mjs";
-import { removalCurvesFigure } from "./removal-curves.mjs";
 import { pairsChart } from "./results-charts.mjs";
 import { rowsChart } from "./rows-chart.mjs";
-import { scoreLeftFigure } from "./score-left.mjs";
 import { orderingSketch, poolingSketch, voxelSketch } from "./sketches.mjs";
 import { surroundingsFigure } from "./surroundings.mjs";
 import { swapSharesFigure } from "./swap-shares.mjs";
@@ -117,22 +101,6 @@ export function buildPart2Figures() {
   };
 }
 
-/** Part 4 and its figures; they come from part-4-inputs.json alone (and one diagram that draws no data). */
-export const POST_4 = "blog/point-cloud-classifier-part-4";
-export const FIGURES_4 = "assets/img/blog/point-cloud-classifier-part-4";
-
-/** Part 5 and its figures; they come from the three part-5-inputs files alone. */
-export const POST_5 = "blog/point-cloud-classifier-part-5";
-export const FIGURES_5 = "assets/img/blog/point-cloud-classifier-part-5";
-
-/** Part 6 and its figures; they come from the three part-6-inputs files alone. */
-export const POST_6 = "blog/point-cloud-classifier-part-6";
-export const FIGURES_6 = "assets/img/blog/point-cloud-classifier-part-6";
-
-/** Part 7 and its figures; they come from the three part-7-inputs files alone. */
-export const POST_7 = "blog/point-cloud-classifier-part-7";
-export const FIGURES_7 = "assets/img/blog/point-cloud-classifier-part-7";
-
 /** @returns {Record<string, string>} every part-3 figure's file name and SVG text. */
 export function buildPart3Figures() {
   // Two files, so that neither grows past the repo's length limit: edits to the rows, then edits to the scene.
@@ -151,73 +119,11 @@ export function buildPart3Figures() {
   };
 }
 
-/** @returns {Record<string, string>} every part-4 figure's file name and SVG text. */
-export function buildPart4Figures() {
-  // Two files, so that neither grows past the repo's length limit: the empty input, then the region swap.
-  const inputs = Object.assign(
-    {},
-    ...["part-4-inputs.json", "part-4-inputs-swap.json"].map((name) =>
-      JSON.parse(readFileSync(path.join(here, name), "utf8")),
-    ),
-  );
-  return {
-    "ig-path.svg": igPathFigure(),
-    "empty-input-answers.svg": emptyInputAnswersFigure(inputs),
-    "empty-input-right.svg": emptyInputRightFigure(inputs),
-    "score-left.svg": scoreLeftFigure(inputs),
-    "one-region-orders.svg": oneRegionOrdersFigure(inputs),
-    "removal-curves.svg": removalCurvesFigure(inputs),
-    "credit-by-zone.svg": creditByZoneFigure(inputs),
-  };
-}
-
-/** @returns {Record<string, string>} every part-5 figure's file name and SVG text. */
-export function buildPart5Figures() {
-  // Three files, so that none grows past the repo's length limit: the read-outs, the switch-offs, the rows' agreement.
-  const inputs = Object.assign(
-    {},
-    ...["part-5-inputs.json", "part-5-inputs-switch.json", "part-5-inputs-rows.json"].map((name) =>
-      JSON.parse(readFileSync(path.join(here, name), "utf8")),
-    ),
-  );
-  return {
-    "readout-along-depth.svg": readoutAlongDepthFigure(inputs),
-    "switch-offs.svg": switchOffsFigure(inputs),
-    "rows-agree.svg": rowsAgreeFigure(inputs),
-  };
-}
-
-/** @returns {Record<string, string>} every part-6 figure's file name and SVG text. */
-export function buildPart6Figures() {
-  // Three files, so that none grows past the repo's length limit: the back's height, the real edits, the push.
-  const read = (name) => JSON.parse(readFileSync(path.join(here, name), "utf8"));
-  return {
-    "back-height.svg": backHeightFigure(read("part-6-inputs-back.json")),
-    "real-edits.svg": realEditsFigure(read("part-6-inputs-edits.json")),
-    "push.svg": pushFigure(read("part-6-inputs-push.json")),
-  };
-}
-
-/** @returns {Record<string, string>} every part-7 figure's file name and SVG text. */
-export function buildPart7Figures() {
-  // Three files, so that none grows past the repo's length limit: the scores, the marks, the classes.
-  const read = (name) => JSON.parse(readFileSync(path.join(here, name), "utf8"));
-  return {
-    "scores.svg": scoresFigure(read("part-7-inputs-scores.json")),
-    "marks.svg": marksFigure(read("part-7-inputs-marks.json")),
-    "per-class.svg": perClassFigure(read("part-7-inputs-classes.json")),
-  };
-}
-
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const [folder, figures] of [
     [FIGURES, buildFigures()],
     [FIGURES_2, buildPart2Figures()],
     [FIGURES_3, buildPart3Figures()],
-    [FIGURES_4, buildPart4Figures()],
-    [FIGURES_5, buildPart5Figures()],
-    [FIGURES_6, buildPart6Figures()],
-    [FIGURES_7, buildPart7Figures()],
   ]) {
     mkdirSync(path.join(siteRoot, folder), { recursive: true });
     for (const [name, svg] of Object.entries(figures)) {

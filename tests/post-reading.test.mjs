@@ -10,14 +10,14 @@ import { describe, test } from "node:test";
 import { readPage, siteRoot } from "./site-files.mjs";
 
 const reworked = [1, 2].map((part) => `blog/point-cloud-classifier-part-${part}/index.html`);
-const others = [3, 4, 5, 6, 7].map((part) => `blog/point-cloud-classifier-part-${part}/index.html`);
+const others = [3].map((part) => `blog/point-cloud-classifier-part-${part}/index.html`);
 /** The most a margin note may hold: past this, the narrow margin column gets taller than its text. */
 const MARGIN_NOTE_CHARACTERS = 700;
 
 describe("the reworked posts' reading layout", () => {
   test("only the reworked posts take the reading layout", () => {
-    // Parts 1 and 2 read with short lines and margin notes; the other parts keep their look until
-    // they are reworked too.
+    // Parts 1 and 2 read with short lines and margin notes; part 3 keeps its look until
+    // it is reworked too.
     for (const page of reworked) {
       const document = readPage(page);
       assert.ok(document.querySelector("main.reading"), page);

@@ -31,6 +31,29 @@ describe("blog page", () => {
     assert.deepEqual(targets.sort(), [...postPages].sort(), "one card linking to each post page");
   });
 
+  test("every post sits in the group its card names, and every group has a title and posts", () => {
+    // A reader finds related posts together under one title. A card filed under the wrong section,
+    // or a group left empty, would break that.
+    for (const card of page.querySelectorAll(".post-card")) {
+      const group = card.closest("section.post-group");
+      const name = card.querySelector("h3").text.trim();
+      assert.equal(card.getAttribute("data-group"), group?.getAttribute("id"), name);
+    }
+    for (const group of page.querySelectorAll("section.post-group")) {
+      assert.ok(group.querySelector("h2")?.text.trim(), "the group has a title");
+      assert.ok(group.querySelector(".post-card"), `${group.id} holds a post`);
+    }
+  });
+
+  test("the point-cloud series stays together in the interpretability group, as three parts", () => {
+    // A reader of one part finds the others beside it, and no card offers an archived part.
+    const parts = page
+      .querySelectorAll(".post-card h3 a")
+      .filter((link) => link.getAttribute("href").startsWith("point-cloud-classifier-part-"));
+    assert.equal(parts.length, 3);
+    for (const link of parts) assert.equal(link.closest("section").id, "interpretability");
+  });
+
   test("every post ends with a References list, and each paper is also linked where the text cites it", () => {
     // A reader can open every cited paper in one click, both from the sentence that cites it and
     // from the list at the end of the post.

@@ -73,7 +73,8 @@
           <a href="#recap" data-r-skip>From parts 1 and 2</a>
           <a href="#three-things">Three things in a row</a> <a href="#cells">The filled cells</a>
           <a href="#directions">Surface directions</a> <a href="#damage">Where it breaks</a>
-          <a href="#surroundings">The surroundings</a> <a href="#limits">Limits</a> <a href="#next">Next</a>
+          <a href="#surroundings">The surroundings</a> <a href="#limits">Limits</a>
+          <a href="#next">Conclusion</a>
           <a href="#glossary">Glossary</a>
           <a href="#references">References</a>
         </nav>
@@ -1039,7 +1040,6 @@
         <p>
           So the surroundings are a real cue in this dataset, and the network uses it. A cue like this may not
           carry to scans cut differently, for instance an object taken out of a room with nothing around it.
-          The full story comes in a later part.
         </p>
         <p class="note">
           <strong>How this could be wrong.</strong> A swap also makes a scene that no room would produce, and
@@ -1072,16 +1072,12 @@
               >their method</a
             >); I used the same idea, in <span data-r-skip>sections 2 and 4</span>.
           </li>
-          <li>
-            <strong>Which cells matter.</strong> I showed that the layout counts, not which part of it. That
-            is <span data-r-skip>part 4</span>.
-          </li>
+          <li><strong>Which cells matter.</strong> I showed that the layout counts, not which part of it.</li>
           <li>
             <strong>How the network uses the cells.</strong> These tests look at the input and the answer, not
-            inside. That comes in later parts.
+            inside.
           </li>
         </ul>
-        <p>If a later part contradicts a sentence here, the later part wins, and this page will say so.</p>
         <h3 id="carry-over">What carries over to your own model</h3>
         <p>Four habits from this page are worth keeping:</p>
         <ul>
@@ -1097,11 +1093,10 @@
       </section>
 
       <section id="next" class="section page-width post" aria-labelledby="next-title">
-        <h2 id="next-title">Next: which cells?</h2>
+        <h2 id="next-title">Conclusion</h2>
         <p>
-          The network follows the filled cells. Which ones?
-          <a href="../point-cloud-classifier-part-4/"><span data-r-skip>Part 4</span></a> draws maps of
-          credit, and shows the trap in the most common way to draw them.
+          The network follows the filled cells. Which of them matter, and for which class, these tests do not
+          say.
         </p>
       </section>
 
@@ -1175,10 +1170,7 @@
           figures hold counts and rates only, never a point of a scan.
         </p>
         <p class="post-meta" data-r-skip>
-          First version, December 2026. Parts <a href="../point-cloud-classifier-part-4/">4</a>,
-          <a href="../point-cloud-classifier-part-5/">5</a> and
-          <a href="../point-cloud-classifier-part-6/">6</a> and
-          <a href="../point-cloud-classifier-part-7/">7</a> are out.
+          First version, December 2026. This is the last part of the series.
         </p>
       </section>
     </main>
