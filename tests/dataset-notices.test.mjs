@@ -12,7 +12,10 @@ import { listSiteFiles, siteRoot } from "./site-files.mjs";
 const DATASET_PAGE = "https://hkust-vgd.github.io/scanobjectnn/";
 
 /** The only folders allowed to serve points of real scans. */
-const SCAN_FOLDERS = ["blog/point-cloud-classifier-part-2/bundles/objects"];
+const SCAN_FOLDERS = [
+  "blog/point-cloud-classifier-part-2/bundles/objects",
+  "blog/point-cloud-classifier-part-3/bundles/objects",
+];
 
 /** A folder's notice opens with this title when its shapes are drawn by code, from no dataset. */
 const MADE_UP_TITLE = /^# Made-up shapes: not from any dataset\n/;

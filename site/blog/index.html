@@ -71,25 +71,26 @@
               <p class="badge">First version · part 3</p>
               <h3>
                 <a href="point-cloud-classifier-part-3/"
-                  >Explaining a 3D point-cloud classifier, part 3: what the network reads</a
+                  >Explaining a 3D point-cloud classifier, part 3: which points matter, for which class?</a
                 >
               </h3>
               <p>
-                What does the classifier use: which cells are filled, which way the surface faces, or where
-                the points sit? Edit one thing at a time and count the answers that change. The network
-                follows the filled cells; the surface directions and the surroundings of the object count too,
-                to a degree that depends on the training.
+                Part 3 of a series on a 3D point-cloud classifier: which points matter, for which class. How
+                the two heatmaps of part 2 are made, region swap and contrastive activation addition (CAA),
+                and a test of the region-swap map on chairs.
               </p>
               <p class="post-meta">First version, December 2026.</p>
             </div>
             <figure class="post-figure">
               <img
-                src="point-cloud-classifier-part-3/stills/scan.png"
-                width="600"
-                height="450"
-                alt="A made-up chair on a floor patch with a wall behind it, the chair in blue and its surroundings in faint grey."
+                src="../assets/img/blog/point-cloud-classifier-part-3/removal-curve.svg"
+                width="380"
+                height="270"
+                alt="The mean chair score of the first training run, as a share of its starting value, against the number of regions switched back to the table. In the map's order it falls much faster than in random order: it is halfway to the table's after 8 regions, against 18 in random order."
               />
-              <figcaption>A made-up chair, not a scan: the kind of shape the post edits.</figcaption>
+              <figcaption>
+                The chair score as regions are switched back, in the map's order and at random.
+              </figcaption>
             </figure>
           </li>
           <li class="post-card" data-group="interpretability">
@@ -101,9 +102,8 @@
                 >
               </h3>
               <p>
-                Where in the network the classes come apart, and whether the classifier's confidence warns
-                you: a layer viewer, four odd objects you can turn, and two cheap fixes for its
-                overconfidence.
+                Look at the data first: a map of the test objects to explore, and four outliers the classifier
+                gets wrong, each with two heatmaps.
               </p>
               <p class="post-meta">First version, December 2026.</p>
             </div>

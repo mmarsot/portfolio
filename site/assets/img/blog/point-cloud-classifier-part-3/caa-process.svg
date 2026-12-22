@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 188" width="360" height="188" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+<title>How the CAA heatmap is made, in two steps</title>
+<desc>A sketch with made-up dots. Direction: the rows of all training chairs (purple) and of all training tables (orange), at the end of stage 3, as two clouds, each with its average ringed, and an arrow from the chair average to the table average. Project: the rows of one scan, each dropped at right angles onto the line through the two averages and coloured by where it lands: purple at the chair average, orange at the table average, and the same colours past either end.</desc>
+<style>@media (prefers-color-scheme: dark) {[fill="#ffffff"]{fill:#152424}[stroke="#ffffff"]{stroke:#152424}[fill="#1f2a2a"]{fill:#eef3ef}[stroke="#1f2a2a"]{stroke:#eef3ef}[fill="#566262"]{fill:#a9bab6}[stroke="#566262"]{stroke:#a9bab6}[fill="#e2d9ca"]{fill:#2b4040}[stroke="#e2d9ca"]{stroke:#2b4040}[fill="#f3eee5"]{fill:#1c2f2f}[stroke="#f3eee5"]{stroke:#1c2f2f}[fill="#d6cfc3"]{fill:#5f7473}[stroke="#d6cfc3"]{stroke:#5f7473}[fill="#b8ad9c"]{fill:#8a8174}[stroke="#b8ad9c"]{stroke:#8a8174}[fill="#9aa5a3"]{fill:#6f7f7c}[stroke="#9aa5a3"]{stroke:#6f7f7c}[fill="#eef7f5"]{fill:#143b37}[stroke="#eef7f5"]{stroke:#143b37}[fill="#d7efe9"]{fill:#1a4540}[stroke="#d7efe9"]{stroke:#1a4540}[fill="#fbe3d6"]{fill:#3d2216}[stroke="#fbe3d6"]{stroke:#3d2216}[fill="#00897b"]{fill:#2bb3a3}[stroke="#00897b"]{stroke:#2bb3a3}[fill="#d9622b"]{fill:#f0855a}[stroke="#d9622b"]{stroke:#f0855a}[fill="#6a4ce2"]{fill:#a594f2}[stroke="#6a4ce2"]{stroke:#a594f2}[fill="#c0392b"]{fill:#ef6b5e}[stroke="#c0392b"]{stroke:#ef6b5e}}</style>
+<rect width="360" height="188" fill="#ffffff"/>
+<style>@media (prefers-color-scheme: dark) {[fill="#5e3c99"]{fill:#c2a5f0}[stroke="#5e3c99"]{stroke:#c2a5f0}[fill="#a593cf"]{fill:#7d66a8}[stroke="#a593cf"]{stroke:#7d66a8}[fill="#c9c3b8"]{fill:#5d6966}[stroke="#c9c3b8"]{stroke:#5d6966}[fill="#eba16c"]{fill:#ad6a3c}[stroke="#eba16c"]{stroke:#ad6a3c}[fill="#b84e14"]{fill:#ff9a5c}[stroke="#b84e14"]{stroke:#ff9a5c}}</style>
+<rect x="4" y="4" width="174" height="180" rx="10" fill="none" stroke="#e2d9ca"/>
+<text x="91" y="28" font-size="15" fill="#1f2a2a" font-weight="700" text-anchor="middle">Direction</text>
+<circle cx="55.3" cy="109.4" r="3" fill="#5e3c99"/>
+<circle cx="51" cy="118.5" r="3" fill="#5e3c99"/>
+<circle cx="57.1" cy="92.5" r="3" fill="#5e3c99"/>
+<circle cx="48.4" cy="117.1" r="3" fill="#5e3c99"/>
+<circle cx="54.8" cy="141.2" r="3" fill="#5e3c99"/>
+<circle cx="57.9" cy="125.2" r="3" fill="#5e3c99"/>
+<circle cx="53" cy="93.1" r="3" fill="#5e3c99"/>
+<circle cx="60.8" cy="85.3" r="3" fill="#5e3c99"/>
+<circle cx="49" cy="141.3" r="3" fill="#5e3c99"/>
+<circle cx="52.4" cy="143.1" r="3" fill="#5e3c99"/>
+<circle cx="38.9" cy="110.9" r="3" fill="#5e3c99"/>
+<circle cx="54" cy="115.1" r="3" fill="#5e3c99"/>
+<circle cx="63.6" cy="102.8" r="3" fill="#5e3c99"/>
+<circle cx="71.4" cy="104.5" r="3" fill="#5e3c99"/>
+<circle cx="41.9" cy="129.8" r="3" fill="#5e3c99"/>
+<circle cx="62.5" cy="133" r="3" fill="#5e3c99"/>
+<circle cx="55.9" cy="114.7" r="3" fill="#5e3c99"/>
+<circle cx="69.1" cy="117.2" r="3" fill="#5e3c99"/>
+<circle cx="65.6" cy="96" r="3" fill="#5e3c99"/>
+<circle cx="49" cy="88.6" r="3" fill="#5e3c99"/>
+<circle cx="43.5" cy="102.9" r="3" fill="#5e3c99"/>
+<circle cx="66.5" cy="124.9" r="3" fill="#5e3c99"/>
+<circle cx="130.7" cy="116.6" r="3" fill="#b84e14"/>
+<circle cx="141.7" cy="111.9" r="3" fill="#b84e14"/>
+<circle cx="114" cy="113.1" r="3" fill="#b84e14"/>
+<circle cx="116.9" cy="119.5" r="3" fill="#b84e14"/>
+<circle cx="110.7" cy="106.4" r="3" fill="#b84e14"/>
+<circle cx="125.6" cy="129.4" r="3" fill="#b84e14"/>
+<circle cx="127.2" cy="91.6" r="3" fill="#b84e14"/>
+<circle cx="129.8" cy="135.5" r="3" fill="#b84e14"/>
+<circle cx="122.3" cy="140" r="3" fill="#b84e14"/>
+<circle cx="120.6" cy="148.2" r="3" fill="#b84e14"/>
+<circle cx="126.3" cy="147.9" r="3" fill="#b84e14"/>
+<circle cx="128.6" cy="128" r="3" fill="#b84e14"/>
+<circle cx="131.8" cy="131.1" r="3" fill="#b84e14"/>
+<circle cx="110.2" cy="107.2" r="3" fill="#b84e14"/>
+<circle cx="142.2" cy="130.7" r="3" fill="#b84e14"/>
+<circle cx="111.9" cy="107.1" r="3" fill="#b84e14"/>
+<circle cx="118.1" cy="85.8" r="3" fill="#b84e14"/>
+<circle cx="113.1" cy="93" r="3" fill="#b84e14"/>
+<circle cx="127.8" cy="110" r="3" fill="#b84e14"/>
+<circle cx="131.2" cy="134.1" r="3" fill="#b84e14"/>
+<circle cx="123.6" cy="118.2" r="3" fill="#b84e14"/>
+<circle cx="140.2" cy="131.7" r="3" fill="#b84e14"/>
+<path d="M65,116 L117,116 M110.8569220667674,112.64402122977057 L117,116 L110.8569220667674,119.35597877022943" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#ffffff" stroke-width="6"/>
+<path d="M65,116 L117,116 M110.8569220667674,112.64402122977057 L117,116 L110.8569220667674,119.35597877022943" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#1f2a2a" stroke-width="2.5"/>
+<circle cx="56" cy="116" r="6" fill="#ffffff" stroke="#5e3c99" stroke-width="3"/>
+<circle cx="126" cy="116" r="6" fill="#ffffff" stroke="#b84e14" stroke-width="3"/>
+<text x="56" y="176" font-size="14" fill="#5e3c99" text-anchor="middle">chairs</text>
+<text x="126" y="176" font-size="14" fill="#b84e14" text-anchor="middle">tables</text>
+<rect x="182" y="4" width="174" height="180" rx="10" fill="none" stroke="#e2d9ca"/>
+<text x="269" y="28" font-size="15" fill="#1f2a2a" font-weight="700" text-anchor="middle">Project</text>
+<line x1="192" y1="138" x2="346" y2="138" stroke="#566262"/>
+<rect x="216.5" y="135" width="21" height="6" fill="#5e3c99"/>
+<rect x="237.5" y="135" width="21" height="6" fill="#a593cf"/>
+<rect x="258.5" y="135" width="21" height="6" fill="#c9c3b8"/>
+<rect x="279.5" y="135" width="21" height="6" fill="#eba16c"/>
+<rect x="300.5" y="135" width="21" height="6" fill="#b84e14"/>
+<line x1="200" y1="62" x2="200" y2="134" stroke="#566262" stroke-dasharray="2 2"/>
+<line x1="222" y1="96" x2="222" y2="134" stroke="#566262" stroke-dasharray="2 2"/>
+<line x1="244" y1="76" x2="244" y2="134" stroke="#566262" stroke-dasharray="2 2"/>
+<line x1="260" y1="54" x2="260" y2="134" stroke="#566262" stroke-dasharray="2 2"/>
+<line x1="278" y1="88" x2="278" y2="134" stroke="#566262" stroke-dasharray="2 2"/>
+<line x1="294" y1="66" x2="294" y2="134" stroke="#566262" stroke-dasharray="2 2"/>
+<line x1="316" y1="100" x2="316" y2="134" stroke="#566262" stroke-dasharray="2 2"/>
+<line x1="338" y1="58" x2="338" y2="134" stroke="#566262" stroke-dasharray="2 2"/>
+<circle cx="200" cy="58" r="4" fill="#5e3c99"/>
+<circle cx="222" cy="92" r="4" fill="#5e3c99"/>
+<circle cx="244" cy="72" r="4" fill="#a593cf"/>
+<circle cx="260" cy="50" r="4" fill="#c9c3b8"/>
+<circle cx="278" cy="84" r="4" fill="#c9c3b8"/>
+<circle cx="294" cy="62" r="4" fill="#eba16c"/>
+<circle cx="316" cy="96" r="4" fill="#b84e14"/>
+<circle cx="338" cy="54" r="4" fill="#b84e14"/>
+<circle cx="200" cy="138" r="1.5" fill="#1f2a2a"/>
+<circle cx="222" cy="138" r="1.5" fill="#1f2a2a"/>
+<circle cx="244" cy="138" r="1.5" fill="#1f2a2a"/>
+<circle cx="260" cy="138" r="1.5" fill="#1f2a2a"/>
+<circle cx="278" cy="138" r="1.5" fill="#1f2a2a"/>
+<circle cx="294" cy="138" r="1.5" fill="#1f2a2a"/>
+<circle cx="316" cy="138" r="1.5" fill="#1f2a2a"/>
+<circle cx="338" cy="138" r="1.5" fill="#1f2a2a"/>
+<circle cx="234" cy="138" r="6" fill="#ffffff" stroke="#5e3c99" stroke-width="3"/>
+<circle cx="304" cy="138" r="6" fill="#ffffff" stroke="#b84e14" stroke-width="3"/>
+<text x="234" y="176" font-size="14" fill="#5e3c99" text-anchor="middle">chair</text>
+<text x="304" y="176" font-size="14" fill="#b84e14" text-anchor="middle">table</text>
+</svg>

@@ -1,0 +1,81 @@
+/*
+ * Part 3's class-pair figure (assets/js/class-pairs/): two small menus set to the side above a
+ * grid of three rows of two viewers. Every viewer reads the same line, purple at the "From"
+ * class average and orange at the "To" one, so the right column, whose bundles hold the line
+ * from their own class, draws its ramp the other way round (.pair-flip).
+ */
+.pair-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem 1rem;
+  max-width: 40rem;
+  margin: 0 auto 0.6rem;
+}
+
+.pair-controls[hidden] {
+  display: none;
+}
+
+.pair-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.pair-controls select {
+  padding: 0.2rem 0.5rem;
+  background: var(--surface-muted);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.pair-controls select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.pair-grid {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+.pair-figure,
+.pair-figure pc-view {
+  --pcv-diverging-1: #5e3c99;
+  --pcv-diverging-2: #a593cf;
+  --pcv-diverging-3: #c9c3b8;
+  --pcv-diverging-4: #eba16c;
+  --pcv-diverging-5: #b84e14;
+}
+
+.pair-figure .pair-flip pc-view {
+  --pcv-diverging-1: #b84e14;
+  --pcv-diverging-2: #eba16c;
+  --pcv-diverging-3: #c9c3b8;
+  --pcv-diverging-4: #a593cf;
+  --pcv-diverging-5: #5e3c99;
+}
+
+@media (prefers-color-scheme: dark) {
+  .pair-figure,
+  .pair-figure pc-view {
+    --pcv-diverging-1: #c2a5f0;
+    --pcv-diverging-2: #7d66a8;
+    --pcv-diverging-3: #5d6966;
+    --pcv-diverging-4: #ad6a3c;
+    --pcv-diverging-5: #ff9a5c;
+  }
+
+  .pair-figure .pair-flip pc-view {
+    --pcv-diverging-1: #ff9a5c;
+    --pcv-diverging-2: #ad6a3c;
+    --pcv-diverging-3: #5d6966;
+    --pcv-diverging-4: #7d66a8;
+    --pcv-diverging-5: #c2a5f0;
+  }
+}

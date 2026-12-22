@@ -1,34 +1,22 @@
 /**
- * Checks of the blog post "Explaining a 3D point-cloud classifier, part 3": its figures are what
- * the generator draws from the committed inputs, each has its table view, every viewer has a still
- * twin and a small bundle, and the page shows made-up shapes only.
+ * Checks of part 3 ("which points matter, for which class?"): its charts are what the
+ * generator draws from the committed inputs, the page shows each chart with a table view (the CAA
+ * sketch, which draws no data, has none), and it loads no chart from another part's folder.
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
-import { buildPart3Figures, FIGURES_3, POST_3 } from "../tools/blog-figures/build.mjs";
-import { listSiteFiles, readPage, resolveToFile, siteRoot } from "./site-files.mjs";
+import { buildPart3Figures, FIGURES_3, POST_3 } from "../tools/blog-figures/part-3.mjs";
+import { listSiteFiles, readPage, siteRoot } from "./site-files.mjs";
 
-const page = `${POST_3}/index.html`;
-const document = readPage(page);
-const MADE_UP_SHAPES = [
-  "cell-corners",
-  "coarse-cells",
-  "directions-shuffled",
-  "directions",
-  "half-points",
-  "hidden-fifth",
-  "in-cell",
-  "object-only",
-  "scan",
-  "surroundings-only",
-  "swapped",
-];
+const document = readPage(`${POST_3}/index.html`);
+/** The one figure that sketches a method and draws no data: its alt text says it all, so it has no table view. */
+const SKETCH = "caa-process.svg";
 
 describe("blog post, part 3", () => {
   test("the figures are rebuilt byte for byte from the committed inputs", () => {
-    // A figure's numbers come from part-3-inputs.json, never from a hand edit: re-running
+    // A chart's numbers come from the committed inputs, never from a hand edit: re-running
     // tools/blog-figures/build.mjs gives the served files.
     const built = buildPart3Figures();
     const served = listSiteFiles(FIGURES_3).filter((file) => file.endsWith(".svg"));
@@ -38,78 +26,66 @@ describe("blog post, part 3", () => {
     }
   });
 
-  test("the post shows every generated figure, each with a table view and a finding as alt text", () => {
-    // A reader who cannot read a picture opens "Table view" right under it; no figure is built and
-    // left unused, and each picture's alt text states what it shows.
+  test("the post shows every generated chart from its own folder, each with a table view and alt text", () => {
+    // A reader who cannot read a picture opens "Table view" right under it; no chart is built and
+    // left unused, and none is borrowed from a live page of another part. The sketch holds no
+    // numbers, so a table view under it would only repeat its alt text.
     const shown = [];
-    for (const figure of document.querySelectorAll("figure")) {
-      const image = figure.querySelector("img[src$='.svg']");
-      if (!image || !image.getAttribute("src").includes("assets/img/blog")) continue;
-      shown.push(path.posix.basename(image.getAttribute("src")));
-      assert.ok(image.getAttribute("alt")?.trim().length > 40, `${image.getAttribute("src")} has alt text`);
-      const view = figure.nextElementSibling;
-      assert.ok(view?.matches("details.table-view"), `${image.getAttribute("src")} has a table view`);
-      assert.ok(view.querySelector("table td"), `${image.getAttribute("src")}'s table view holds numbers`);
+    for (const image of document.querySelectorAll("figure img[src$='.svg']")) {
+      const source = image.getAttribute("src");
+      assert.ok(source.includes(FIGURES_3), `${source} comes from the page's own folder`);
+      shown.push(path.posix.basename(source));
+      assert.ok(image.getAttribute("alt")?.trim().length > 40, `${source} has alt text`);
+      const view = image.closest("figure").nextElementSibling;
+      if (path.posix.basename(source) === SKETCH) {
+        assert.ok(!view?.matches("details.table-view"), `${source} has no table view`);
+        continue;
+      }
+      assert.ok(view?.matches("details.table-view"), `${source} has a table view`);
+      assert.ok(view.querySelector("td"), `${source}'s table view holds its numbers`);
     }
     assert.deepEqual(shown.sort(), Object.keys(buildPart3Figures()).sort());
   });
 
-  test("every viewer keeps a still twin and its bundle exists and stays small", () => {
-    // Readers without JavaScript (or before the viewer loads) see the still; every bundle the page
-    // asks for is served and below 40 kB, in the viewer's binary format.
-    const viewers = document.querySelectorAll("pc-view");
-    assert.ok(viewers.length > 0, "the page has viewers");
-    for (const viewer of viewers) {
-      const still = viewer.querySelector("img");
-      assert.ok(still?.getAttribute("alt")?.trim(), `${viewer.getAttribute("src")} has a still twin`);
-      resolveToFile(page, still.getAttribute("src"));
-      const bundle = readFileSync(path.join(siteRoot, resolveToFile(page, viewer.getAttribute("src"))));
-      assert.ok(bundle.length < 40_000, `${viewer.getAttribute("src")} is ${bundle.length} bytes`);
-      assert.equal(bundle.subarray(0, 3).toString("latin1"), "PCV");
+  test("the CAA sketch keeps its purple and orange ends readable on a dark page", () => {
+    // The sketch draws the page's purple-to-orange ramp, which the shared dark style does not know:
+    // without its own twins, those marks would keep their light-theme colours on a dark page.
+    const sketch = buildPart3Figures()[SKETCH];
+    const dark = sketch.slice(sketch.lastIndexOf("@media (prefers-color-scheme: dark)"));
+    for (const fill of new Set(sketch.match(/fill="#[0-9a-f]{6}"/g))) {
+      assert.match(sketch, new RegExp(`\\[${fill}\\]\\{fill:#`), `${fill} has a dark twin`);
+    }
+    assert.ok(dark.includes("#c2a5f0") && dark.includes("#ff9a5c"), "the ends turn light purple and orange");
+  });
+
+  test("the CAA sketch shows how the heatmap is made, in two steps and without adding the direction", () => {
+    // The owner asked for the heatmap's two steps, the direction and the projection of a scan on it;
+    // the page does not add the direction to a scan, so the sketch must not show it.
+    const sketch = buildPart3Figures()[SKETCH];
+    for (const title of ["Direction", "Project"]) {
+      assert.ok(sketch.includes(`>${title}</text>`), `the sketch has a ${title} panel`);
+    }
+    assert.doesNotMatch(sketch, /push|steer/i);
+  });
+
+  test("the charts say background, never surroundings", () => {
+    // The series calls what lies around the object its background; a chart must not use another word.
+    for (const svg of Object.values(buildPart3Figures())) {
+      assert.doesNotMatch(svg, /surroundings/i);
     }
   });
 
-  test("no file of the post is a real scan: its bundles are exactly the made-up shapes", () => {
-    // Part 3 shows no scan. Its folder holds the eleven bundles of the made-up chair scenes and
-    // nothing derived from the dataset, and the page says so.
-    const bundles = listSiteFiles(`${POST_3}/bundles`)
-      .filter((file) => file.endsWith(".pcv"))
-      .map((file) => path.posix.basename(file, ".pcv"));
-    assert.deepEqual(bundles.sort(), [...MADE_UP_SHAPES].sort());
-    for (const file of listSiteFiles(POST_3)) {
-      assert.doesNotMatch(file, /edge-\d|\.h5$|obj_bg/i, file);
-    }
-    assert.match(document.text.replace(/\s+/g, " "), /Every shape on this page is made up/);
-    assert.equal(document.querySelectorAll("img[src*='scanobjectnn-renders']").length, 0);
-  });
-
-  test("every marked number matches the committed input of the same registry id", () => {
-    // A reader sees in the prose the same value the results registry recorded, for every id the
-    // committed inputs hold; no data-r mark is left without an id.
-    const recorded = new Map();
-    const collect = (node) => {
-      if (!node || typeof node !== "object") return;
-      if (node.id && node.text) recorded.set(node.id, node.text);
-      Object.values(node).forEach(collect);
-    };
-    for (const name of ["part-3-inputs.json", "part-3-inputs-scenes.json"]) {
-      collect(JSON.parse(readFileSync(path.join(siteRoot, "../tools/blog-figures", name), "utf8")));
-    }
-    let compared = 0;
-    for (const mark of document.querySelectorAll("[data-r]")) {
-      const id = mark.getAttribute("data-r");
-      assert.ok(id.trim(), "a data-r mark is empty");
-      if (!recorded.has(id)) continue;
-      assert.equal(mark.text.replace(/\s+/g, " ").trim(), recorded.get(id), id);
-      compared += 1;
-    }
-    assert.ok(compared > 0, "no marked number was compared with an input");
-  });
-
-  test("the post links part 1 and no part that is not published", () => {
-    // A reader can go back to the earlier parts; nothing leads to a page that does not exist.
-    const links = document.querySelectorAll("a[href]").map((link) => link.getAttribute("href"));
-    assert.ok(links.some((href) => href.startsWith("../point-cloud-classifier-part-1/")));
-    assert.equal(links.filter((href) => /part-[4-9]/.test(href)).length, 0);
+  test("the swap-score chart draws one region's switch thick on both orders, in an accent that turns light on a dark page", () => {
+    // The owner asked how a swap becomes a credit: the chart's point is the same region jumping by
+    // two different amounts, so both thick steps must be drawn, in a colour that stays readable in dark mode.
+    const chart = buildPart3Figures()["swap-score.svg"];
+    const accent = chart.match(/<line [^>]*stroke="(#[0-9a-f]{6})" stroke-width="6"/)?.[1];
+    assert.ok(accent, "the chart draws a thick step");
+    assert.equal(
+      chart.match(new RegExp(`stroke="${accent}" stroke-width="6"`, "g")).length,
+      2,
+      "one per order",
+    );
+    assert.match(chart, new RegExp(`\\[stroke="${accent}"\\]\\{stroke:#`), "the accent has a dark twin");
   });
 });

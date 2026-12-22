@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 270" width="380" height="270" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+<title>Switching regions back in the map's order lowers the chair score faster than random order</title>
+<desc>Mean chair score of the first training run, as a share of its starting value, against the number of regions switched back to the table, out of 32. In the map's order the score falls much faster than in random order: it is halfway to the table's after 8 regions, against 18 in random order.</desc>
+<style>@media (prefers-color-scheme: dark) {[fill="#ffffff"]{fill:#152424}[stroke="#ffffff"]{stroke:#152424}[fill="#1f2a2a"]{fill:#eef3ef}[stroke="#1f2a2a"]{stroke:#eef3ef}[fill="#566262"]{fill:#a9bab6}[stroke="#566262"]{stroke:#a9bab6}[fill="#e2d9ca"]{fill:#2b4040}[stroke="#e2d9ca"]{stroke:#2b4040}[fill="#f3eee5"]{fill:#1c2f2f}[stroke="#f3eee5"]{stroke:#1c2f2f}[fill="#d6cfc3"]{fill:#5f7473}[stroke="#d6cfc3"]{stroke:#5f7473}[fill="#b8ad9c"]{fill:#8a8174}[stroke="#b8ad9c"]{stroke:#8a8174}[fill="#9aa5a3"]{fill:#6f7f7c}[stroke="#9aa5a3"]{stroke:#6f7f7c}[fill="#eef7f5"]{fill:#143b37}[stroke="#eef7f5"]{stroke:#143b37}[fill="#d7efe9"]{fill:#1a4540}[stroke="#d7efe9"]{stroke:#1a4540}[fill="#fbe3d6"]{fill:#3d2216}[stroke="#fbe3d6"]{stroke:#3d2216}[fill="#00897b"]{fill:#2bb3a3}[stroke="#00897b"]{stroke:#2bb3a3}[fill="#d9622b"]{fill:#f0855a}[stroke="#d9622b"]{stroke:#f0855a}[fill="#6a4ce2"]{fill:#a594f2}[stroke="#6a4ce2"]{stroke:#a594f2}[fill="#c0392b"]{fill:#ef6b5e}[stroke="#c0392b"]{stroke:#ef6b5e}}</style>
+<rect width="380" height="270" fill="#ffffff"/>
+<text x="48" y="24" font-size="13" fill="#566262">chair score, % of its value on the whole chair</text>
+<line x1="48" y1="40" x2="48" y2="220" stroke="#e2d9ca"/>
+<text x="48" y="237" font-size="13" fill="#566262" text-anchor="middle">0</text>
+<line x1="126.5" y1="40" x2="126.5" y2="220" stroke="#e2d9ca"/>
+<text x="126.5" y="237" font-size="13" fill="#566262" text-anchor="middle">8</text>
+<line x1="205" y1="40" x2="205" y2="220" stroke="#e2d9ca"/>
+<text x="205" y="237" font-size="13" fill="#566262" text-anchor="middle">16</text>
+<line x1="283.5" y1="40" x2="283.5" y2="220" stroke="#e2d9ca"/>
+<text x="283.5" y="237" font-size="13" fill="#566262" text-anchor="middle">24</text>
+<line x1="362" y1="40" x2="362" y2="220" stroke="#e2d9ca"/>
+<text x="362" y="237" font-size="13" fill="#566262" text-anchor="middle">32</text>
+<text x="42" y="183" font-size="13" fill="#566262" text-anchor="end">0</text>
+<text x="42" y="113.7" font-size="13" fill="#566262" text-anchor="end">50</text>
+<text x="42" y="44.5" font-size="13" fill="#566262" text-anchor="end">100</text>
+<line x1="48" y1="178.5" x2="362" y2="178.5" stroke="#566262" stroke-width="1"/>
+<path d="M48.0 40.0 L57.8 40.7 L67.6 41.9 L77.4 42.4 L87.3 43.0 L97.1 43.7 L106.9 45.0 L116.7 46.5 L126.5 49.0 L136.3 52.3 L146.1 54.5 L155.9 57.3 L165.8 62.6 L175.6 69.9 L185.4 76.4 L195.2 87.4 L205.0 99.7 L214.8 113.0 L224.6 128.1 L234.4 140.2 L244.3 152.6 L254.1 165.4 L263.9 174.3 L273.7 181.1 L283.5 188.6 L293.3 194.1 L303.1 198.1 L312.9 201.7 L322.8 203.5 L332.6 206.0 L342.4 208.6 L352.2 209.9 L362.0 211.0" fill="none" stroke="#566262" stroke-width="2.5" stroke-dasharray="6 4"/>
+<path d="M48.0 40.0 L57.8 46.2 L67.6 54.5 L77.4 63.1 L87.3 78.4 L97.1 91.8 L106.9 104.9 L116.7 122.8 L126.5 136.5 L136.3 149.2 L146.1 158.2 L155.9 170.2 L165.8 177.8 L175.6 184.3 L185.4 190.6 L195.2 194.4 L205.0 198.7 L214.8 201.9 L224.6 204.4 L234.4 205.2 L244.3 206.3 L254.1 206.3 L263.9 207.1 L273.7 207.4 L283.5 206.7 L293.3 207.4 L303.1 207.8 L312.9 208.4 L322.8 208.6 L332.6 208.9 L342.4 209.8 L352.2 210.2 L362.0 211.0" fill="none" stroke="#00897b" stroke-width="3"/>
+<circle cx="126.5" cy="136.5" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
+<text x="136.5" y="128.5" font-size="13" fill="#1f2a2a" font-weight="700" stroke="#ffffff" stroke-width="4" paint-order="stroke">8</text>
+<circle cx="224.6" cy="128.1" r="5.5" fill="#ffffff" stroke="#566262" stroke-width="2"/>
+<text x="234.6" y="120.1" font-size="13" fill="#1f2a2a" font-weight="700" stroke="#ffffff" stroke-width="4" paint-order="stroke">18</text>
+<text x="362" y="258" font-size="13" fill="#566262" text-anchor="end">regions switched back, out of 32</text>
+</svg>
