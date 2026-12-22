@@ -167,7 +167,8 @@
         </p>
         <p>
           <strong>A lighter version is coming to the extension:</strong> it takes 1.15 GB of memory instead of
-          2.47 GB, for a download of 267 MB instead of 446 MB, and it finds nearly as much. We explain how in
+          2.47 GB, for a download of 267 MB instead of 446 MB, and it finds nearly as much. The try-it box
+          above already runs it. We explain how in
           <a href="../../blog/compressing-gliner/">Compressing GLiNER</a>. To use it yourself,
           <a href="https://huggingface.co/Insusty/on-device-models/tree/main/gliner2-pii-multi-v1-q8"
             >the model is on Hugging Face</a
@@ -190,7 +191,7 @@
         <div class="table-scroll">
           <table class="data-table wrap-labels">
             <caption>
-              Rules and files, run of 14 December 2026.
+              Rules and files, run of 22 December 2026.
             </caption>
             <thead>
               <tr>
@@ -215,17 +216,17 @@
                 <td>662 of 662</td>
                 <td>reads text only</td>
               </tr>
-              <tr>
-                <th scope="row">Items found in Gretel finance documents</th>
-                <td>49.3%</td>
-                <td>61.8%</td>
-              </tr>
             </tbody>
           </table>
         </div>
         <p>
-          It does not win everywhere: in the Gretel documents, Presidio finds more, mainly street addresses
-          and national IDs. The
+          <strong>The private AI has a harder job:</strong> on 242 prompts it was never tuned on, it finds
+          41.9% of what people describe in their own words, against 42.6% for the first model. It also flags
+          something in 45% of the prompts that have nothing to hide.
+        </p>
+        <p>
+          The rules do not win everywhere: in the Gretel finance documents, Presidio finds more, 61.8% against
+          49.3%, mainly street addresses and national IDs. The
           <a href="https://github.com/mmarsot/InsustyPrivacyCoachEvaluation#results">benchmark's results</a>
           give every number and the commands to reproduce it.
         </p>

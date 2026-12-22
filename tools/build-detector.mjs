@@ -38,7 +38,7 @@ const { DEFAULT_MODEL_HOST } = await checkoutModule("scripts/bundle-options.mjs"
 const sha256Of = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 /** Bundles one entry, minified with no source map, and writes its licence notices. */
-async function bundle({ folder, file, entry, banner, define }) {
+async function bundle({ folder, file, entry, banner, define, alias }) {
   const outputFolder = path.join(scripts, folder);
   await rm(outputFolder, { recursive: true, force: true });
   await mkdir(outputFolder, { recursive: true });
@@ -58,6 +58,7 @@ async function bundle({ folder, file, entry, banner, define }) {
     banner: { js: `/*! ${banner}, built output. Licences: THIRD_PARTY_NOTICES.txt */` },
     charset: "utf8",
     define,
+    alias,
     metafile: true,
     logLevel: "warning",
   });
@@ -119,13 +120,16 @@ ${rules.provenance}`,
 
 // onnxruntime-web's own compiled WebAssembly and the loader it imports at run
 // time, the two files the extension ships beside its model worker.
-const runtimeFiles = ["ort-wasm-simd-threaded.jsep.mjs", "ort-wasm-simd-threaded.jsep.wasm"];
+const runtimeFiles = ["ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"];
 const privateAi = await bundle({
   folder: "private-ai",
   file: "private-ai.min.js",
   entry: privateAiEntry(commit, DEFAULT_MODEL_HOST),
   banner: "Insusty Privacy Coach rule-based detector and on-device model runtime",
   define: { __INSUSTY_MODEL_HOST__: JSON.stringify(DEFAULT_MODEL_HOST) },
+  // The box runs the model on the processor only, so it ships onnxruntime-web's processor build,
+  // about half the size of the one that also carries the graphics card's code.
+  alias: { "onnxruntime-web": "onnxruntime-web/wasm" },
 });
 const runtimeLines = [];
 for (const file of runtimeFiles) {
@@ -150,7 +154,7 @@ these files only after a visitor chooses to download the model.
   The model weights are not here: \`loadModel\` downloads them from
   \`modelHost\` (${DEFAULT_MODEL_HOST}),
   the extension's pinned Hugging Face folder, and checks each file against the
-  hash the extension pins. The model is GLiNER2 PII, licensed Apache-2.0.
+  hash the extension pins. The model is GLiNER2 PII, low memory, licensed Apache-2.0.
 - onnxruntime-web's compiled WebAssembly and its loader, as published (MIT,
   listed in the notices):
 ${runtimeLines.join("\n")}
