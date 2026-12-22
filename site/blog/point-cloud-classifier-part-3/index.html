@@ -340,8 +340,10 @@
           </figcaption>
         </figure>
         <p>
-          Each switch moves the chair score by a jump. Why many orders? A region switched first meets a
-          mostly-table scene, one switched last a mostly-chair scene; their jumps differ.
+          Each switch moves the chair score by a jump, and when it happens matters. A region switched early,
+          into a scene that is still mostly table, or late, into one that is already a chair, tends to move
+          the score less than one switched in between. To take that bias out, we average each region's jumps
+          over many orders, where it comes at different steps.
         </p>
         <figure class="post-figure figure-narrow">
           <img
