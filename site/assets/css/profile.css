@@ -63,31 +63,21 @@
   list-style: none;
 }
 
-/* Holds the place of the portrait until a photo is added; decorative, so hidden from screen readers. */
+/* The photo, cut to a circle: small above the introduction on phones, beside it on wide screens. */
 .portrait {
-  display: grid;
   order: -1;
-  place-items: center;
   width: 8rem;
   height: auto;
   aspect-ratio: 1;
   object-fit: cover;
-  background:
-    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--coral) 55%, transparent), transparent 60%),
-    linear-gradient(135deg, var(--accent), var(--accent-strong));
   border-radius: 50%;
   box-shadow: var(--shadow);
-  color: var(--page-background);
-  font-family: var(--font-display);
-  font-size: 2rem;
-  font-weight: 800;
 }
 
 @media (min-width: 56rem) {
   .portrait {
     order: 0;
     width: 100%;
-    font-size: 3.5rem;
   }
 }
 

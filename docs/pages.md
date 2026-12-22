@@ -102,8 +102,7 @@ above the card-wide link so each stays clickable.
 
 ## The portrait
 
-Until a photo is added, the home page shows a decorative circle with initials
-(`.portrait`, hidden from screen readers). To add the photo, replace that
-element with an `<img class="portrait">` stored in `site/assets/img/`, with a
-short `alt` text, and keep it square. The placeholder, and the photo after it,
-sits small above the introduction on narrow screens and beside it from 56rem up.
+The home page shows a photo, `site/assets/img/portrait.jpg`, cut to a circle by
+`.portrait`. To change it, replace that file with another square photo and keep
+the short `alt` text. The photo sits small above the introduction on narrow
+screens and beside it from 56rem up.
