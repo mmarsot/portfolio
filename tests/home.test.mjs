@@ -1,5 +1,6 @@
 /**
- * Home page checks for "What I work on": the research themes read as a
+ * Home page checks. The introduction shows a photo of the person the site is
+ * about. For "What I work on": the research themes read as a
  * trajectory from the PhD foundation to what I work on now, each theme opens
  * with its own intro then lists its projects, every project says what kind of
  * work it is and what was done, every figure names its source, work still
@@ -27,6 +28,15 @@ const privateRepositories = [
 function projects(theme) {
   return theme.querySelectorAll(".work-card:not(.work-to-come)");
 }
+
+describe("introduction on the home page", () => {
+  test("the introduction shows a photo that names the person in it", () => {
+    // A visitor sees who the site is about, and a screen reader says whose photo it is.
+    const portrait = home.querySelector(".hero img");
+    assert.ok(portrait, "the introduction shows a photo");
+    assert.match(portrait.getAttribute("alt"), /Mathieu Marsot/);
+  });
+});
 
 describe("research themes on the home page", () => {
   test("the themes run from the PhD foundation to what I work on now", () => {
