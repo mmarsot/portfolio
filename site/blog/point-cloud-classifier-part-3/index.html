@@ -5,17 +5,20 @@
     <!-- The object viewers may load nothing from another origin; the browser enforces it. -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Point-cloud classifier, part 3: what it reads · Mathieu Marsot</title>
+    <title>Point-cloud classifier, part 3: which points matter? · Mathieu Marsot</title>
     <meta
       name="description"
-      content="Part 3 of a series on a 3D point-cloud classifier: edit one thing in the input at a time and count the answers that change. The network follows which cells are filled; the surface directions and the surroundings count too, to a degree that depends on the training."
+      content="Part 3 of a series on a 3D point-cloud classifier: which points matter, for which class. How the two heatmaps of part 2 are made, region swap and contrastive activation addition (CAA), and a test of the region-swap map on chairs."
     />
     <!-- Link previews need absolute URLs, the one exception to relative paths (AGENTS.md). -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Point-cloud classifier, part 3: what it reads · Mathieu Marsot" />
+    <meta
+      property="og:title"
+      content="Point-cloud classifier, part 3: which points matter? · Mathieu Marsot"
+    />
     <meta
       property="og:description"
-      content="Part 3 of a series on a 3D point-cloud classifier: edit one thing in the input at a time and count the answers that change. The network follows which cells are filled; the surface directions and the surroundings count too, to a degree that depends on the training."
+      content="Part 3 of a series on a 3D point-cloud classifier: which points matter, for which class. How the two heatmaps of part 2 are made, region swap and contrastive activation addition (CAA), and a test of the region-swap map on chairs."
     />
     <meta
       property="og:url"
@@ -34,9 +37,18 @@
     <link rel="stylesheet" href="../../assets/css/post-part-3.css" />
     <link rel="stylesheet" href="../../assets/css/pc-view.css" />
     <link rel="stylesheet" href="../../assets/css/pc-view-palette.css" />
+    <link rel="stylesheet" href="../../assets/css/attribution-views.css" />
+    <link rel="stylesheet" href="../../assets/css/class-pairs.css" />
+    <link rel="stylesheet" href="../../assets/css/swap-player.css" />
+    <link rel="stylesheet" href="../../assets/css/swap-player-boxes.css" />
+    <link rel="stylesheet" href="../../assets/css/post-reading.css" />
     <link rel="stylesheet" href="../../assets/css/identity.css" />
-    <!-- The orbitable viewers of made-up shapes; see assets/js/pc-view/README.md. -->
+    <!-- The orbitable object viewers; see assets/js/pc-view/README.md. -->
     <script type="module" src="../../assets/js/pc-view/pc-view.js"></script>
+    <!-- The class-pair figure's menus; see assets/js/class-pairs/. -->
+    <script type="module" src="../../assets/js/class-pairs/class-pairs.js"></script>
+    <!-- The region-swap chart that picks a region for four viewers; see assets/js/swap-player/. -->
+    <script type="module" src="../../assets/js/swap-player/swap-player.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -54,707 +66,659 @@
       </div>
     </header>
 
-    <main id="main">
+    <main id="main" class="reading">
       <section class="hero page-width" aria-labelledby="page-title">
-        <p class="badge" data-r-skip>First version · part 3 of a series</p>
         <h1 id="page-title" data-r-skip>
-          Explaining a 3D point-cloud classifier, part 3: what the network reads
+          Explaining a 3D point-cloud classifier<span class="title-sep">, </span
+          ><span class="title-part">Part 3: which points matter, for which class?</span>
         </h1>
+        <!-- scans:begin. This page's real ScanObjectNN scans, as orbitable viewers with still twins; bundles
+             in bundles/objects/ and stills in stills/objects/, each folder under the dataset's terms (see its
+             NOTICE.md). The opening figure shows a chair, a table and a cabinet. The region-swap viewers in
+             #swap show the same chair and a second table. The class-pair figure in #push shows three test
+             objects of each of the 15 classes, six at a time (45 bundles; stills for the six of chair and
+             table); the opening figure's table and cabinet are two of them. 47 scans in all. The intro right
+             under the figure states those terms. -->
+        <figure class="post-figure view-figure credit-opening pcv-palette" data-r-skip>
+          <div class="view-row view-row-3">
+            <div class="view-cell">
+              <pc-view
+                yaw="36.5"
+                tilt="24.4"
+                src="bundles/objects/map-chair.pcv"
+                group="maps"
+                channel="credit"
+                label="Real chair: true label chair, prediction chair; each region coloured by region-swap credit for the chair score, averaged over starts from one scan of each of the 14 other classes"
+                ><img
+                  src="stills/objects/map-chair.webp"
+                  width="600"
+                  height="450"
+                  alt="A scanned chair as points, each region coloured by its credit for the chair score, averaged over starts from scans of the 14 other classes."
+              /></pc-view>
+            </div>
+            <div class="view-cell">
+              <pc-view
+                yaw="36.5"
+                tilt="24.4"
+                src="bundles/objects/map-table.pcv"
+                group="maps"
+                channel="credit"
+                label="Real table: true label table, prediction table; each region coloured by region-swap credit for the table score, averaged over starts from one scan of each of the 14 other classes"
+                ><img
+                  src="stills/objects/map-table.webp"
+                  width="600"
+                  height="450"
+                  alt="A scanned table as points, each region coloured by its credit for the table score, averaged over starts from scans of the 14 other classes."
+              /></pc-view>
+            </div>
+            <div class="view-cell">
+              <pc-view
+                yaw="36.5"
+                tilt="24.4"
+                src="bundles/objects/map-cabinet.pcv"
+                group="maps"
+                channel="credit"
+                label="Real cabinet: true label cabinet, prediction cabinet; each region coloured by region-swap credit for the cabinet score, averaged over starts from one scan of each of the 14 other classes"
+                ><img
+                  src="stills/objects/map-cabinet.webp"
+                  width="600"
+                  height="450"
+                  alt="A scanned cabinet as points, each region coloured by its credit for the cabinet score, averaged over starts from scans of the 14 other classes."
+              /></pc-view>
+            </div>
+          </div>
+          <figcaption>
+            <span class="key-ramp" aria-hidden="true"></span> A chair, a table and a cabinet
+            <span class="term"
+              >the network names right<button
+                class="term-mark"
+                type="button"
+                aria-describedby="term-opening-scans"
+                aria-label="Which scans are these?"
+              >
+                ?</button
+              ><span id="term-opening-scans" class="term-def" role="tooltip"
+                ><strong>which scans</strong>: the chair is the most stable of the
+                <span data-r-skip>20</span> chairs studied below, picked for that; the table and the cabinet
+                were drawn by rule. These three maps average <span data-r-skip>14</span> starting scans, one
+                of each other class; the checks below are on chairs started from tables, not on these. Each
+                scan has its own colour scale.</span
+              ></span
+            >, each point coloured by how much its region adds to (orange) or takes from (purple) the score of
+            the object's own class.
+          </figcaption>
+        </figure>
+        <!-- scans:end -->
         <p class="lead">
-          The classifier of
-          <a href="../point-cloud-classifier-part-1/"><span data-r-skip>part 1</span></a> reads rows, one for
-          each filled <span data-r-skip>1 cm</span> cell of a grid. A row says where the cell is, which way
-          the surface faces there and where exactly the point sits inside the cell. Which of the three does
-          the network use? I edit one at a time and count the answers that change. The answers stay with the
-          filled cells. Where a point sits inside its cell counts for almost nothing. The surface directions
-          and the surroundings of the object count for something.
+          In this post, we show how the two heatmaps of
+          <a href="../point-cloud-classifier-part-2/"><span data-r-skip>part 2</span></a> are made, region
+          swap and <a href="https://arxiv.org/abs/2312.06681">contrastive activation addition</a> (CAA), and
+          test what the region-swap map claims about chairs. The real scans shown here are renders of
+          <a href="https://arxiv.org/abs/1908.04616">ScanObjectNN</a> objects, under the
+          <a href="https://hkust-vgd.github.io/scanobjectnn/">dataset's terms of use</a> (non-commercial
+          research and education), not under the portfolio's licence.
         </p>
         <nav class="page-nav" aria-label="This post">
-          <a href="#recap" data-r-skip>From parts 1 and 2</a>
-          <a href="#three-things">Three things in a row</a> <a href="#cells">The filled cells</a>
-          <a href="#directions">Surface directions</a> <a href="#damage">Where it breaks</a>
-          <a href="#surroundings">The surroundings</a> <a href="#limits">Limits</a>
-          <a href="#next">Conclusion</a>
+          <a href="#swap">Region swap</a> <a href="#trust">Can it be trusted?</a>
+          <a href="#result">What the map says</a> <a href="#push">CAA</a> <a href="#conclusion">Conclusion</a>
           <a href="#glossary">Glossary</a>
           <a href="#references">References</a>
         </nav>
       </section>
 
-      <section id="recap" class="section page-width post" aria-labelledby="recap-title">
-        <h2 id="recap-title" data-r-skip>What you need from parts 1 and 2</h2>
-        <ul>
-          <li>
-            <strong>A scan becomes rows.</strong> A grid of <span data-r-skip>1 cm</span> cells, as in
-            <a href="https://arxiv.org/abs/2312.10035">Point Transformer <span data-r-skip>V3</span></a
-            >, is laid over the scan. Every scan is first resized to the same size, and
-            <span data-r-skip>1 cm</span> is the cell size on an object <span data-r-skip>2 m</span> across.
-            Each filled cell gives one row of numbers: where the cell is, which way the surface faces there,
-            and where the point sits inside the cell (<a href="../point-cloud-classifier-part-1/#processing"
-              >from scan to network input</a
-            >).
-          </li>
-          <li>
-            <strong>The network and the test.</strong> A pretrained encoder with a small classifier on top
-            names one of <span data-r-skip>15</span> classes of furniture and household objects. The score
-            comes from <span data-r="n-test-objects-obj-bg">581</span> test objects (<a
-              href="../point-cloud-classifier-part-1/#three-trainings"
-              ><span data-r-skip>part 1</span></a
-            >).
-          </li>
-          <li>
-            <strong>Three training runs.</strong> I trained the same recipe three times. Each run gets
-            <span data-r="acc-test-with-background">90.9 %</span> of the test objects right, but not the same
-            ones, so I repeat every test on all three and say when they disagree.
-          </li>
-          <li>
-            <strong>Surroundings.</strong> The scans keep what the scanner caught around the object (the
-            with-background variant of the dataset). Every test here uses that variant of the
-            <a href="https://arxiv.org/abs/1908.04616">ScanObjectNN</a> dataset.
-          </li>
-        </ul>
-        <p class="note">
-          <strong data-r-skip>The caveat of part 1 holds.</strong> The pretrained
-          <a href="https://arxiv.org/abs/2603.03283">Utonia</a> encoder saw the test shapes, without their
-          labels, so the scores cannot be compared with those of models pretrained without this dataset. The
-          caveat reaches the edits too: an encoder that has seen these shapes may resist edits of them better
-          than it would on new shapes.
+      <section id="swap" class="section page-width post" aria-labelledby="swap-title">
+        <h2 id="swap-title">Region swap: how the map is made</h2>
+        <p>
+          A region's credit is how much the object's class
+          <span class="term"
+            >score<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-class-score"
+              aria-label="What is class score?"
+            >
+              ?</button
+            ><span id="term-class-score" class="term-def" role="tooltip"
+              ><strong>class score</strong>: the network's number for one class, before it is turned into a
+              share; the largest names the answer (the usual name is logit).</span
+            ></span
+          >
+          jumps when that region is switched from a scan of another class to the object, averaged over many
+          orders. Nothing is removed: the network always sees a complete scan.
         </p>
+        <p>
+          We explain a chair, starting from a training table, and cut the chair into
+          <span data-r="attr-region-swap-regions">32</span>
+          <span class="term"
+            >regions<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-region"
+              aria-label="What is region?"
+            >
+              ?</button
+            ><span id="term-region" class="term-def" role="tooltip"
+              ><strong>region</strong>: one of <span data-r-skip>32</span> pieces of a scan, object or
+              background, grouped around <span data-r-skip>32</span> well-spread centres.</span
+            ></span
+          >. Switching the regions one at a time, in a random order, takes the score from the table's to the
+          chair's, one jump per region; we average each region's jumps over
+          <span data-r="attr-region-swap-orders">64</span>
+          <span class="term"
+            >orders<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-order"
+              aria-label="What is order?"
+            >
+              ?</button
+            ><span id="term-order" class="term-def" role="tooltip"
+              ><strong>order</strong>: a random sequence in which the <span data-r-skip>32</span> regions are
+              switched, one at a time. We use <span data-r-skip>64</span> of them:
+              <span data-r-skip>32</span> random ones, and each of these reversed.</span
+            ></span
+          >. The maps at the top start from <span data-r-skip>14</span> scans, one of each other class; from
+          here on, every map is a chair started from tables: <span data-r-skip>20</span> chairs, each from
+          <span data-r-skip>5</span>
+          tables, in each of three
+          <span class="term"
+            >training runs<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-training-run"
+              aria-label="What is training run?"
+            >
+              ?</button
+            ><span id="term-training-run" class="term-def" role="tooltip"
+              ><strong>training run</strong>: one training of the same recipe from its own random seed.</span
+            ></span
+          >; the numbers are the first run's.
+        </p>
+        <p>
+          This is the
+          <span class="term"
+            >Shapley value<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-shapley"
+              aria-label="What is Shapley value?"
+            >
+              ?</button
+            ><span id="term-shapley" class="term-def" role="tooltip"
+              ><strong>Shapley value</strong>: a way to share a total among players: average what each player
+              adds over many random orders of arrival.</span
+            ></span
+          >
+          from game theory, brought to model explanations by
+          <a href="https://arxiv.org/abs/1705.07874">Lundberg and Lee</a>, with regions as the players. Ours
+          is sampled, and each table gives its own map, so a chair's map averages its tables'. The region-swap
+          heatmaps of <span data-r-skip>part 2</span> start from scans of a third class and follow the
+          answer's score minus the true class's.
+        </p>
+        <details class="more">
+          <summary>More: how the table and the chair are paired</summary>
+          <div class="more-body">
+            <p data-r-skip>
+              The table is turned by the closest-fitting of 8 turns of 45° that the network still names table,
+              and resampled to the chair's counts of object and background points. Each chair point gets its
+              own table point of the same kind, chosen so that the pairs are as close as possible overall.
+              Switching a region moves its points from the table's places to the chair's, and the scan is
+              prepared again as a fresh input.
+            </p>
+            <p>
+              A random pairing gave nearly the same map (rank correlation
+              <span data-r="attr-region-swap-pairing-agreement">0.93</span>, where
+              <span data-r-skip>1</span> is the same order of regions).
+            </p>
+          </div>
+        </details>
+        <details class="more">
+          <summary>More: which chairs and tables</summary>
+          <div class="more-body">
+            <p data-r-skip>
+              The 20 chairs are drawn with a fixed seed from the test chairs that the first run names right
+              and that it takes for a table when it sees only which cells the chair fills. The 5 tables are
+              training tables drawn the same way and kept when the first run names them table. The other two
+              runs reuse the same chairs and tables.
+            </p>
+          </div>
+        </details>
+        <figure class="post-figure view-figure swap-figure pcv-palette" data-r-skip>
+          <div class="view-row view-row-4">
+            <div class="view-cell">
+              <pc-view
+                yaw="36.5"
+                tilt="24.4"
+                src="bundles/objects/swap-a-0.pcv"
+                group="swap"
+                channel="part"
+                label="All table"
+                ><img
+                  src="stills/objects/swap-a-0.webp"
+                  width="600"
+                  height="450"
+                  alt="A scanned table with its background, cut into regions."
+              /></pc-view>
+              <p class="view-label">All table</p>
+            </div>
+            <div class="view-cell">
+              <pc-view
+                yaw="36.5"
+                tilt="24.4"
+                src="bundles/objects/swap-a-11.pcv"
+                group="swap"
+                channel="part"
+                label="A third switched"
+                ><img
+                  src="stills/objects/swap-a-11.webp"
+                  width="600"
+                  height="450"
+                  alt="The scanned table with about a third of its regions replaced by points of a scanned chair."
+              /></pc-view>
+              <p class="view-label">A third switched</p>
+            </div>
+            <div class="view-cell">
+              <pc-view
+                yaw="36.5"
+                tilt="24.4"
+                src="bundles/objects/swap-a-21.pcv"
+                group="swap"
+                channel="part"
+                label="Two thirds switched"
+                ><img
+                  src="stills/objects/swap-a-21.webp"
+                  width="600"
+                  height="450"
+                  alt="The scanned table with about two thirds of its regions replaced by points of a scanned chair."
+              /></pc-view>
+              <p class="view-label">Two thirds</p>
+            </div>
+            <div class="view-cell">
+              <pc-view
+                yaw="36.5"
+                tilt="24.4"
+                src="bundles/objects/swap-a-32.pcv"
+                group="swap"
+                channel="part"
+                label="All chair"
+                ><img
+                  src="stills/objects/swap-a-32.webp"
+                  width="600"
+                  height="450"
+                  alt="The scanned chair with its background: every region switched."
+              /></pc-view>
+              <p class="view-label">All chair</p>
+            </div>
+          </div>
+          <figcaption>
+            One order, on a real chair and a real table:
+            <span class="key-swatch key-table" aria-hidden="true"></span> table points,
+            <span class="key-swatch key-chair" aria-hidden="true"></span> switched to the chair,
+            <span class="key-swatch key-background" aria-hidden="true"></span> background.
+          </figcaption>
+        </figure>
+        <p>
+          Each switch moves the chair score by a jump, and when it happens matters. A region switched early,
+          into a scene that is still mostly table, or late, into one that is already a chair, tends to move
+          the score less than one switched in between. To take that bias out, we average each region's jumps
+          over many orders, where it comes at different steps.
+        </p>
+        <!-- The swap player (assets/js/swap-player/ and swap-player.css): a region picked on either panel's
+             x-axis, which is a slider, or by a click on a step, is shown before and after its switch in each order. It reads bundles/objects/swap-player.json
+             and fetches four of the 66 swap-a-<k> and swap-b-<k> bundles per region. Without JavaScript: the static
+             chart and the region it draws thick (switched 9th, then 2nd). -->
+        <figure
+          class="post-figure view-figure swap-figure swap-player pcv-palette"
+          data-swap="bundles/objects/swap-player.json"
+          data-r-skip
+        >
+          <div class="swap-chart">
+            <img
+              src="../../assets/img/blog/point-cloud-classifier-part-3/swap-score.svg"
+              width="320"
+              height="482"
+              alt="Two panels drawn alike, one per order: the chair score of the real chair and table above against the number of regions switched out of 32. The same region, drawn in the accent colour in both, lifts the score a little when it is switched 9th in the first order and much more when it is switched 2nd in the second."
+            />
+          </div>
+          <div class="swap-panels" hidden>
+            <div class="swap-panel" data-order="first">
+              <input
+                class="swap-axis"
+                data-order="first"
+                type="range"
+                min="1"
+                max="32"
+                step="1"
+                value="9"
+                aria-label="Step in the first order"
+                aria-valuetext="region switched 9th in the first order, 2nd in the second"
+              />
+            </div>
+            <div class="swap-panel" data-order="second">
+              <input
+                class="swap-axis"
+                data-order="second"
+                type="range"
+                min="1"
+                max="32"
+                step="1"
+                value="2"
+                aria-label="Step in the second order"
+                aria-valuetext="region switched 9th in the first order, 2nd in the second"
+              />
+            </div>
+          </div>
+          <p class="swap-line" data-order="first" data-r-skip>
+            <strong>First order</strong><span class="swap-line-rest">, switched 9th: score −1.8 → −1.6</span>
+          </p>
+          <div class="view-row swap-row">
+            <div class="view-cell">
+              <pc-view
+                yaw="36.5"
+                tilt="24.4"
+                src="bundles/objects/swap-a-8.pcv"
+                group="swap-player"
+                channel="switch"
+                frame="0"
+                label="First order, before this region's switch: 8 of 32 regions switched"
+                ><img
+                  src="stills/objects/swap-a-8-next.webp"
+                  width="600"
+                  height="450"
+                  alt="The scanned table with 8 of its regions replaced by points of a scanned chair; the region switched next is marked, still at the table's places."
+              /></pc-view>
+              <p class="view-label">Before</p>
+            </div>
+            <div class="view-cell">
+              <pc-view
+                yaw="36.5"
+                tilt="24.4"
+                src="bundles/objects/swap-a-9.pcv"
+                group="swap-player"
+                channel="switch"
+                frame="1"
+                label="First order, after this region's switch: 9 of 32 regions switched"
+                ><img
+                  src="stills/objects/swap-a-9-last.webp"
+                  width="600"
+                  height="450"
+                  alt="The same scene with 9 regions replaced: the marked region now sits at the chair's places."
+              /></pc-view>
+              <p class="view-label">After</p>
+            </div>
+            <p class="swap-box" data-box="first" data-level="1" data-r-skip>
+              <span class="swap-box-label">jump</span>
+              <span class="swap-box-value">+0.25</span>
+            </p>
+          </div>
+          <p class="swap-line" data-order="second" data-r-skip>
+            <strong>Second order</strong><span class="swap-line-rest">, switched 2nd: score −1.5 → 0.2</span>
+          </p>
+          <div class="view-row swap-row">
+            <div class="view-cell">
+              <pc-view
+                yaw="36.5"
+                tilt="24.4"
+                src="bundles/objects/swap-b-1.pcv"
+                group="swap-player"
+                channel="switch"
+                frame="0"
+                label="Second order, before this region's switch: 1 of 32 regions switched"
+                ><img
+                  src="stills/objects/swap-b-1-next.webp"
+                  width="600"
+                  height="450"
+                  alt="The scanned table with 1 of its regions replaced by points of a scanned chair, in another order; the same region is marked, still at the table's places."
+              /></pc-view>
+              <p class="view-label">Before</p>
+            </div>
+            <div class="view-cell">
+              <pc-view
+                yaw="36.5"
+                tilt="24.4"
+                src="bundles/objects/swap-b-2.pcv"
+                group="swap-player"
+                channel="switch"
+                frame="1"
+                label="Second order, after this region's switch: 2 of 32 regions switched"
+                ><img
+                  src="stills/objects/swap-b-2-last.webp"
+                  width="600"
+                  height="450"
+                  alt="The same scene with 2 regions replaced: the marked region now sits at the chair's places."
+              /></pc-view>
+              <p class="view-label">After</p>
+            </div>
+            <p class="swap-box" data-box="second" data-level="3" data-r-skip>
+              <span class="swap-box-label">jump</span>
+              <span class="swap-box-value">+1.70</span>
+            </p>
+          </div>
+          <div class="swap-credit-row">
+            <p class="swap-credit">
+              This region's credit is its mean jump over the 64
+              <span class="term"
+                >orders<button
+                  class="term-mark"
+                  type="button"
+                  aria-describedby="term-order-credit"
+                  aria-label="What is order?"
+                >
+                  ?</button
+                ><span id="term-order-credit" class="term-def" role="tooltip"
+                  ><strong>order</strong>: a random sequence in which the <span data-r-skip>32</span> regions
+                  are switched, one at a time. We use <span data-r-skip>64</span> of them:
+                  <span data-r-skip>32</span> random ones, and each of these reversed.</span
+                ></span
+              >.
+            </p>
+            <div class="swap-strip">
+              <img
+                src="../../assets/img/blog/point-cloud-classifier-part-3/swap-jumps.svg"
+                width="280"
+                height="128"
+                alt="This region's jumps in all 64 orders as dots along one axis: most are small, a few large; the two orders above, in the accent colour, at +0.25 and +1.70; a dashed line at their mean, 0.97, its credit."
+              />
+            </div>
+            <p class="swap-box" data-box="credit" data-level="2" data-r-skip>
+              <span class="swap-box-label">credit</span>
+              <span class="swap-box-value">0.97</span>
+            </p>
+          </div>
+          <p class="swap-announce" aria-live="polite" data-r-skip></p>
+          <figcaption>
+            Points: <span class="key-swatch key-table" aria-hidden="true"></span> table,
+            <span class="key-swatch key-chair" aria-hidden="true"></span> switched to the chair,
+            <span class="key-swatch key-region" aria-hidden="true"></span> picked region,
+            <span class="key-swatch key-background" aria-hidden="true"></span> background. Pick a region on
+            either axis: the same switch moves the chair score by a different amount in each order; the
+            region's credit is its mean jump over 64 orders.
+          </figcaption>
+        </figure>
       </section>
 
-      <section id="three-things" class="section page-width post" aria-labelledby="three-things-title">
-        <h2 id="three-things-title">1 · Three things in one row</h2>
+      <section id="trust" class="section page-width post" aria-labelledby="trust-title">
+        <h2 id="trust-title">Can the map be trusted?</h2>
         <p>
-          Each row the network reads carries three things. First, <strong>which cells are filled</strong>: the
+          A chair's map, started from tables, is moderately stable across tables; switching regions back in
+          its order lowers the chair score faster than random order for every pair, partly through region
+          size. The other two runs agree: the question mark beside a number gives their values. We check
+          because a map can look right and mean nothing:
+          <a href="https://arxiv.org/abs/1810.03292">Adebayo and colleagues</a> showed that some maps hardly
+          change when the network's weights are scrambled; we do not run that test here.
+        </p>
+        <p>
+          <strong>Stable?</strong> Five maps of one chair, from five tables, agree moderately: the mean
           <span class="term"
-            >layout<button
+            >rank correlation<button
               class="term-mark"
               type="button"
-              aria-describedby="term-layout"
-              aria-label="What is layout?"
+              aria-describedby="term-rank-correlation"
+              aria-label="What is rank correlation?"
             >
               ?</button
-            ><span id="term-layout" class="term-def" role="tooltip"
-              ><strong>layout</strong>: the set of grid cells that hold at least one point of the scan.</span
+            ><span id="term-rank-correlation" class="term-def" role="tooltip"
+              ><strong>rank correlation</strong>: how alike two orderings of the same regions are, from
+              <span data-r-skip>−1</span> to <span data-r-skip>1</span>: <span data-r-skip>1</span> is the
+              same order, <span data-r-skip>0</span> unrelated.</span
             ></span
           >
-          of the object. Second, <strong>the way the surface faces</strong> at the point: its
+          between any two has a median over <span data-r-skip>20</span> chairs of
           <span class="term"
-            >surface direction<button
+            ><span data-r="attr-region-swap-stability">0.56</span
+            ><button
               class="term-mark"
               type="button"
-              aria-describedby="term-surface-direction"
-              aria-label="What is surface direction?"
+              aria-describedby="runs-stability"
+              aria-label="The other two training runs"
             >
               ?</button
-            ><span id="term-surface-direction" class="term-def" role="tooltip"
-              ><strong>surface direction</strong>: the direction the surface points at, away from the middle
-              of the scan. Often called the normal.</span
-            ></span
-          >
-          (normal), estimated from the neighbouring points. Third, <strong>where the point sits</strong>
-          inside its cell: the
-          <span class="term"
-            >in-cell detail<button
-              class="term-mark"
-              type="button"
-              aria-describedby="term-in-cell-detail"
-              aria-label="What is in-cell detail?"
-            >
-              ?</button
-            ><span id="term-in-cell-detail" class="term-def" role="tooltip"
-              ><strong>in-cell detail</strong>: the exact place of a point inside its cell, a fraction of a
-              centimetre.</span
+            ><span id="runs-stability" class="term-def" role="tooltip"
+              >second and third run: <span data-r="attr-region-swap-stability-copy-1">0.52</span> and
+              <span data-r="attr-region-swap-stability-copy-2">0.60</span></span
             ></span
           >.
         </p>
+        <details class="more">
+          <summary>More: is the disagreement noise?</summary>
+          <div class="more-body">
+            <p>
+              No. For one chair and one table, the maps from two halves of the
+              <span data-r-skip>64</span> orders agree at
+              <span class="term"
+                ><span data-r="attr-region-swap-order-split-half">0.88</span
+                ><button
+                  class="term-mark"
+                  type="button"
+                  aria-describedby="runs-split-half"
+                  aria-label="The other two training runs"
+                >
+                  ?</button
+                ><span id="runs-split-half" class="term-def" role="tooltip"
+                  >second and third run:
+                  <span data-r="attr-region-swap-order-split-half-copy-1">0.91</span> and
+                  <span data-r="attr-region-swap-order-split-half-copy-2">0.89</span></span
+                ></span
+              >
+              (median over the <span data-r-skip>100</span> chair-table pairs), so the maps differ because the
+              tables differ.
+            </p>
+          </div>
+        </details>
         <p>
-          The rule of the game is simple. An edit changes one of the three and keeps the other two. Then I
-          count how many of the <span data-r="n-test-objects-obj-bg">581</span> answers differ from the
-          network's answers on the unedited scan. No training happens and I do not look inside the network. I
-          only change the input and watch the output.
-        </p>
-        <p>
-          The first two edits below are there to show that the test works. Both keep every filled cell where
-          it is. One redraws every point at a random place inside its cell and touches nothing else. The other
-          moves every point to a corner of its cell. The surface directions are estimated from the points, so
-          for this edit they are estimated again from the moved ones. Neither edit should matter to a network
-          that reads the layout.
-        </p>
-        <!-- zoom row: made-up shapes only -->
-        <div class="sketch-grid scan-grid">
-          <figure class="post-figure">
-            <img
-              src="stills/zoom-scan.svg"
-              width="240"
-              height="190"
-              alt="A slice of 6 by 4 one-centimetre cells with the scan's points at their true places and an arrow on each for the way the surface faces."
-            />
-            <figcaption data-r-skip>
-              The scan: points where the scanner put them, with an arrow for the way the surface faces.
-            </figcaption>
-          </figure>
-          <figure class="post-figure">
-            <img
-              src="stills/zoom-corners.svg"
-              width="240"
-              height="190"
-              alt="The same cells, with one point per filled cell moved to the cell's corner."
-            />
-            <figcaption data-r-skip>One point per filled cell, moved to the cell's corner.</figcaption>
-          </figure>
-          <figure class="post-figure">
-            <img
-              src="stills/zoom-in-cell.svg"
-              width="240"
-              height="190"
-              alt="The same cells, with points redrawn at random inside their own cells."
-            />
-            <figcaption data-r-skip>Points redrawn at random inside their cells.</figcaption>
-          </figure>
-        </div>
-        <p>The shaded cells are the filled ones. They are the same in all three.</p>
-        <p>
-          Seen at the size of a chair, you cannot tell the three apart. Drag any chair to turn all three. The
-          chair is made up, with a floor and a wall behind it, not a scan.
-        </p>
-        <!-- Row A: three edits that keep the filled cells -->
-        <div class="sketch-grid scan-grid">
-          <figure class="post-figure">
-            <pc-view
-              src="bundles/shapes/scan.pcv"
-              group="edits"
-              channel="part"
-              hint
-              label="The made-up chair as it is"
-              ><img
-                src="stills/scan.png"
-                width="600"
-                height="450"
-                alt="A chair on a floor patch with a wall behind it, the chair in blue and its surroundings in faint grey."
-            /></pc-view>
-            <figcaption data-r-skip>
-              The starting point: a made-up chair, not a scan, with its floor and wall.
-            </figcaption>
-          </figure>
-          <figure class="post-figure">
-            <pc-view
-              src="bundles/shapes/cell-corners.pcv"
-              group="edits"
-              channel="part"
-              label="The made-up chair with one point per cell at its corner"
-              ><img
-                src="stills/cell-corners.png"
-                width="600"
-                height="450"
-                alt="The same chair with one point per filled cell, at the cell's corner; it looks almost the same."
-            /></pc-view>
-            <figcaption data-r-skip>One point per filled cell, moved to its corner.</figcaption>
-          </figure>
-          <figure class="post-figure">
-            <pc-view
-              src="bundles/shapes/in-cell.pcv"
-              group="edits"
-              channel="part"
-              label="The made-up chair with points redrawn inside their cells"
-              ><img
-                src="stills/in-cell.png"
-                width="600"
-                height="450"
-                alt="The same chair with every point redrawn inside its own cell; it looks almost the same."
-            /></pc-view>
-            <figcaption data-r-skip>Every point redrawn at random inside its own cell.</figcaption>
-          </figure>
-        </div>
-        <p>
-          What looks the same to you may not look the same to the network, so the test has to be run. But
-          these two edits give me something I need later: a
+          <strong>Does its order matter?</strong> We build a chair's map from four of its tables, then switch
+          its regions back to the fifth table's points, highest credit first, and follow the chair score: the
+          usual
           <span class="term"
-            >control<button
+            >removal curve<button
               class="term-mark"
               type="button"
-              aria-describedby="term-control"
-              aria-label="What is control?"
+              aria-describedby="term-removal-curve"
+              aria-label="What is removal curve?"
             >
               ?</button
-            ><span id="term-control" class="term-def" role="tooltip"
-              ><strong>control</strong>: an edit that should change nothing. If it changes the answers, the
-              test itself is disturbing the network.</span
+            ><span id="term-removal-curve" class="term-def" role="tooltip"
+              ><strong>removal curve</strong>: the class score plotted against the number of regions taken
+              away, one at a time; here they are switched back to the table.</span
             ></span
-          >. If a harmless edit changed many answers, I could not trust the harsher ones. A test is only as
-          good as its control.
-        </p>
-        <p class="note">
-          <strong>How this could be wrong.</strong> I split a row into three things because the network's
-          input has three kinds of numbers. The network may not split it that way. It may mix the three inside
-          its first layer, and an edit of one could then act on all of them.
-        </p>
-      </section>
-
-      <section id="cells" class="section page-width post" aria-labelledby="cells-title">
-        <h2 id="cells-title">2 · The answers stay with the filled cells</h2>
-        <p>
-          Three tests, each on all three training runs. The first two are the controls of
-          <span data-r-skip>section 1</span>, now counted.
-        </p>
-        <ul>
-          <li>
-            <strong>One point per filled cell, at the corner.</strong> It changes
-            <span data-r="input-layout-only-answers-changed-three-runs">1–4 of 581</span> answers, depending
-            on the training run. Accuracy moves by
-            <span data-r="input-layout-only-accuracy-change-three-runs">−0.3 to +0.2 points</span>.
-          </li>
-          <li>
-            <strong>Points redrawn inside their cells.</strong> It changes
-            <span data-r="input-incell-answers-changed-three-runs">1–2 of 581</span> answers.
-          </li>
-          <li>
-            <strong>A swap.</strong> I keep the filled cells of object A. Each cell gets the surface direction
-            and the in-cell place of the nearest point of object B, an object of another class laid over A. I
-            score <span data-r="input-cue-conflict-pairs">2,905</span> such pairs per training run (each test
-            object with five others). Does the network name the class of A, the class of B, or neither?
-          </li>
-        </ul>
-        <figure class="post-figure figure-narrow">
-          <img
-            src="../../assets/img/blog/point-cloud-classifier-part-3/answers-changed.svg"
-            width="380"
-            height="579"
-            alt="For five edits to the input, the number of the 581 test answers that change in each of three training runs. One point per filled cell changes 1, 3 and 4; points redrawn inside cells change 2, 1 and 1; directions zeroed change 19, 22 and 25; directions shuffled 23.6, 29.2 and 31; directions random 23.6, 29 and 31.8."
-          />
-          <figcaption>
-            Answers that change out of <span data-r="n-test-objects-obj-bg">581</span>, one marker per
-            training run. The first two edits keep every filled cell: next to nothing changes. Redrawn,
-            shuffled and random edits are averages over five random draws.
-          </figcaption>
-        </figure>
-        <details class="table-view">
-          <summary>Table view</summary>
-          <div class="table-scroll">
-            <table class="data-table">
-              <caption>
-                Answers that change after each edit
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Edit</th>
-                  <th scope="col">First run</th>
-                  <th scope="col">Second run</th>
-                  <th scope="col">Third run</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">One point per filled cell</th>
-                  <td><span data-r="input-layout-only-answers-changed">1 of 581</span></td>
-                  <td><span data-r="input-layout-only-answers-changed-copy-1">3 of 581</span></td>
-                  <td><span data-r="input-layout-only-answers-changed-copy-2">4 of 581</span></td>
-                </tr>
-                <tr>
-                  <th scope="row">Points redrawn inside cells</th>
-                  <td><span data-r="input-incell-answers-changed">2 of 581</span></td>
-                  <td><span data-r="input-incell-answers-changed-copy-1">1 of 581</span></td>
-                  <td><span data-r="input-incell-answers-changed-copy-2">1 of 581</span></td>
-                </tr>
-                <tr>
-                  <th scope="row">Directions zeroed</th>
-                  <td><span data-r="input-normals-zeroed-answers-changed">19 of 581</span></td>
-                  <td><span data-r="input-normals-zeroed-answers-changed-copy-1">22 of 581</span></td>
-                  <td><span data-r="input-normals-zeroed-answers-changed-copy-2">25 of 581</span></td>
-                </tr>
-                <tr>
-                  <th scope="row">Directions shuffled</th>
-                  <td><span data-r="input-normals-shuffled-answers-changed">23.6 of 581</span></td>
-                  <td><span data-r="input-normals-shuffled-answers-changed-copy-1">29.2 of 581</span></td>
-                  <td><span data-r="input-normals-shuffled-answers-changed-copy-2">31 of 581</span></td>
-                </tr>
-                <tr>
-                  <th scope="row">Directions random</th>
-                  <td><span data-r="input-normals-random-answers-changed">23.6 of 581</span></td>
-                  <td><span data-r="input-normals-random-answers-changed-copy-1">29 of 581</span></td>
-                  <td><span data-r="input-normals-random-answers-changed-copy-2">31.8 of 581</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </details>
-        <p>
-          That is the first result, and it holds on all three training runs: moving the points inside their
-          cells changes at most four answers out of <span data-r="n-test-objects-obj-bg">581</span>. The
-          in-cell detail carries almost nothing the network uses.
-        </p>
-        <p>
-          That is plausible. A cell is small next to a chair, as the three chairs above show: moving a point
-          inside its cell barely changes the shape, and a network that reads the shape has no use for it.
-        </p>
-        <p>
-          The swap sets the cells against the rest. The network gives the same answer as on the unedited scan
-          in <span data-r="input-cue-conflict-same-as-unedited-three-runs">94.5–96.2 %</span> of the pairs. It
-          names the class of B in <span data-r="input-cue-conflict-follow-other-object">0.8 %</span>,
-          <span data-r="input-cue-conflict-follow-other-object-copy-1">1.0 %</span> and
-          <span data-r="input-cue-conflict-follow-other-object-copy-2">0.9 %</span> of them, one figure for
-          each training run.
-        </p>
-        <p>
-          That looks like a clear win for the cells. A control shows how little the second number means. When
-          I only shuffle A's own directions, with no B involved, the answer still lands on the class of B in
-          <span data-r="input-cue-conflict-shuffle-answer-equals-donor-class">0.9 %</span>,
-          <span data-r="input-cue-conflict-shuffle-answer-equals-donor-class-copy-1">1.0 %</span> and
-          <span data-r="input-cue-conflict-shuffle-answer-equals-donor-class-copy-2">0.9 %</span> of the same
-          pairs, by accident. So the directions and detail of B pull the answer towards B no more often than
-          shuffled directions do. For the network, the swap is one more way to scramble the directions.
-        </p>
-        <p>
-          This is a weak relative of a test that Geirhos and colleagues ran on image networks. They gave a
-          picture the shape of one category and the texture of another, and looked at which of the two the
-          network named: a <a href="https://arxiv.org/abs/1811.12231">cue-conflict test</a>. In their test
-          each cue could be recognised alone. Mine is weaker. The directions of B, pasted onto the cells of A,
-          do not form a B that anyone could recognise. So the swap does not show that directions would lose a
-          fair fight against the cells.
-        </p>
-        <figure class="post-figure figure-narrow">
-          <img
-            src="../../assets/img/blog/point-cloud-classifier-part-3/swap-shares.svg"
-            width="380"
-            height="378"
-            alt="Three bars, one per training run, for the swap test. The answer follows the cells' object in 90.5, 88.4 and 88.6 per cent of the pairs, the other object's directions and detail in 0.8, 1.0 and 0.9 per cent, and neither in 8.7, 10.6 and 10.5 per cent."
-          />
-          <figcaption>
-            When the cells of A carry the directions and detail of B, the network names the class of A, the
-            class of B, or neither. "Neither" is mostly its ordinary mistakes: unedited scans score
-            <span data-r="acc-test-with-background">90.9 %</span>. The bars are measured against the true
-            class; against the network's own unedited answer the first share is
-            <span data-r="input-cue-conflict-same-as-unedited-three-runs">94.5–96.2 %</span>.
-            <span data-r="input-cue-conflict-pairs">2,905</span> pairs for each training run.
-          </figcaption>
-        </figure>
-        <details class="table-view">
-          <summary>Table view</summary>
-          <div class="table-scroll">
-            <table class="data-table">
-              <caption>
-                Share of the swapped pairs by what the answer follows
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Training run</th>
-                  <th scope="col">Follows the cells' object</th>
-                  <th scope="col">Follows the other object</th>
-                  <th scope="col">Neither</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">First</th>
-                  <td><span data-r="input-cue-conflict-follow-cells">90.5 %</span></td>
-                  <td><span data-r="input-cue-conflict-follow-other-object">0.8 %</span></td>
-                  <td><span data-r="input-cue-conflict-follow-neither">8.7 %</span></td>
-                </tr>
-                <tr>
-                  <th scope="row">Second</th>
-                  <td><span data-r="input-cue-conflict-follow-cells-copy-1">88.4 %</span></td>
-                  <td><span data-r="input-cue-conflict-follow-other-object-copy-1">1.0 %</span></td>
-                  <td><span data-r="input-cue-conflict-follow-neither-copy-1">10.6 %</span></td>
-                </tr>
-                <tr>
-                  <th scope="row">Third</th>
-                  <td><span data-r="input-cue-conflict-follow-cells-copy-2">88.6 %</span></td>
-                  <td><span data-r="input-cue-conflict-follow-other-object-copy-2">0.9 %</span></td>
-                  <td><span data-r="input-cue-conflict-follow-neither-copy-2">10.5 %</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </details>
-        <p>
-          So the answers stay with the filled cells. Remember what the cells hold: the object, its
-          surroundings and the size of the scan all sit in the layout. "Layout" here means all of that, not
-          the outline of the object alone.
-        </p>
-        <p class="note">
-          <strong>How this could be wrong.</strong> An edited scan is a scan the network never saw. I asked
-          how far each edit pushes the input from the training inputs: I took the vector the network builds
-          for the whole scan just before it answers, measured its distance to the tenth-nearest training scan,
-          and flagged it
+          >, as in <a href="https://arxiv.org/abs/1806.07421">Petsiuk and colleagues</a>. It falls faster than
+          in random order for <span data-r="attr-deletion-beats-random">100 %</span> of the
+          <span data-r-skip>100</span> pairs. For the typical pair it is halfway to the table's after
           <span class="term"
-            >unusual<button
+            ><span data-r="attr-deletion-halve-map-order-every-step">8</span
+            ><button
               class="term-mark"
               type="button"
-              aria-describedby="term-unusual"
-              aria-label="What is unusual input?"
+              aria-describedby="runs-halfway"
+              aria-label="The other two training runs"
             >
               ?</button
-            ><span id="term-unusual" class="term-def" role="tooltip"
-              ><strong>unusual input</strong>: an input unlike the ones the network was trained on. Its
-              answers may mean little.</span
+            ><span id="runs-halfway" class="term-def" role="tooltip"
+              >second and third run:
+              <span data-r="attr-deletion-halve-map-order-every-step-copy-1">8</span> and
+              <span data-r="attr-deletion-halve-map-order-every-step-copy-2">7</span> regions, against
+              <span data-r="attr-deletion-halve-random-order-every-step-copy-1">18</span> and
+              <span data-r="attr-deletion-halve-random-order-every-step-copy-2">18</span> in random
+              order</span
             ></span
           >
-          beyond the distance that <span data-r-skip>95 %</span> of unedited test objects stay under. So an
-          unedited object is flagged <span data-r-skip>5 %</span> of the time by construction. After the
-          corner edit the share is still <span data-r="input-unusual-share-layout-only">5 %</span>, and after
-          redrawing inside cells it is <span data-r="input-unusual-share-incell">5 %</span> too. So the
-          measure does not flag them. But it is a coarse measure. It is taken in the network's own vector,
-          which an edit that leaves the answers alone will mostly leave alone too. And zeroed directions,
-          which never occur in training, also give
-          <span data-r="input-unusual-share-normals-zeroed">5 %</span>. It does not confirm the near-zero
-          counts on its own. It comes from the first training run only, and I did not apply it to the swap.
-        </p>
-      </section>
-
-      <section id="directions" class="section page-width post" aria-labelledby="directions-title">
-        <h2 id="directions-title">3 · Surface directions: how much they count depends on the training</h2>
-        <p>
-          This is the section that the three training runs changed. I removed the surface directions in three
-          ways: set to zero, shuffled between the points of the object, or replaced by random directions. Each
-          changes <span data-r="input-normals-answers-changed-three-runs">19–32 of 581</span> answers,
-          depending on the training run and the edit. That is far more than the control edits changed.
-        </p>
-        <p>
-          But changed answers are not lost answers. An edit can break an answer that was right, and it can fix
-          one that was wrong. In the first training run the two about balance: zeroing the directions gives
-          <span data-r="input-normals-zeroed-fixed-broken">10 fixed, 8 broken</span>, and accuracy moves by
-          <span data-r="input-normals-net-effect">−0.4 to +0.3 points</span> depending on which of the three
-          edits is used. In the second and third runs the changes mostly break answers (<span
-            data-r="input-normals-zeroed-fixed-broken-copy-1"
-            >3 fixed, 16 broken</span
-          >
-          and <span data-r="input-normals-zeroed-fixed-broken-copy-2">7 fixed, 16 broken</span> for zeroing).
-          There accuracy moves by
-          <span data-r="input-normals-net-effect-copy-1">−2.8 to −2.2 points</span> and
-          <span data-r="input-normals-net-effect-copy-2">−2.7 to −1.5 points</span>.
-        </p>
-        <p>
-          Read only the first training run and you would say that the network does not need surface
-          directions. That was true of one training, not of the recipe. It is the lesson of
-          <a href="../point-cloud-classifier-part-1/#three-trainings"><span data-r-skip>part 1</span></a> at
-          work: one training run is an example, not a property.
-        </p>
-        <p>
-          Here is a better measure than a count of changed answers. It is the worth of the directions:
-          accuracy with the real directions minus accuracy with shuffled ones, with a paired
-          <span data-r-skip>95 %</span> interval. On untouched scans the worth is
-          <span data-r="input-normals-worth-clean">+0.4 points [−1.1, 1.9]</span> in the first run,
-          <span data-r="input-normals-worth-clean-copy-1">+2.8 points [1.3, 4.4]</span> in the second and
-          <span data-r="input-normals-worth-clean-copy-2">+2.7 points [1.0, 4.3]</span> in the third. Only the
-          first interval includes zero.
-        </p>
-        <p>
-          What all three runs agree on is the damaged case. With half the points removed the directions are
-          worth <span data-r="input-normals-worth-half-points">+3.1 points [1.7, 4.5]</span>,
-          <span data-r="input-normals-worth-half-points-copy-1">+6.3 points [4.6, 7.9]</span> and
-          <span data-r="input-normals-worth-half-points-copy-2">+7.2 points [5.5, 9.1]</span>. No interval
-          includes zero, and in each run the estimate is larger than on untouched scans. I also tested the
-          difference itself, the worth at half density minus the worth on untouched scans:
-          <span data-r="input-normals-worth-extra-under-damage">+2.7 points [0.8, 4.5]</span>,
-          <span data-r="input-normals-worth-extra-under-damage-copy-1">+3.5 points [1.5, 5.4]</span> and
-          <span data-r="input-normals-worth-extra-under-damage-copy-2">+4.5 points [2.3, 6.8]</span>. Again no
-          interval includes zero. At half density the directions are estimated again from the points that are
-          left, as they would be for a sparse scan.
-        </p>
-        <figure class="post-figure figure-narrow">
-          <img
-            src="../../assets/img/blog/point-cloud-classifier-part-3/directions-worth.svg"
-            width="380"
-            height="434"
-            alt="Accuracy points gained by real surface directions against shuffled ones, with 95 per cent intervals. On untouched scans: +0.4, +2.8 and +2.7 for the three training runs, the first interval crossing zero. With half the points removed: +3.1, +6.3 and +7.2, all clear of zero."
-          />
-          <figcaption>
-            What real surface directions are worth, in accuracy points, with a paired
-            <span data-r-skip>95 %</span> interval. With half the points removed the estimate is larger in
-            every training run; on untouched scans it varies from run to run.
-          </figcaption>
-        </figure>
-        <details class="table-view">
-          <summary>Table view</summary>
-          <div class="table-scroll">
-            <table class="data-table">
-              <caption>
-                Worth of surface directions, with the
-                <span data-r-skip>95 %</span>
-                interval in brackets
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Training run</th>
-                  <th scope="col">Untouched scans</th>
-                  <th scope="col">Half the points removed</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">First</th>
-                  <td><span data-r="input-normals-worth-clean">+0.4 points [−1.1, 1.9]</span></td>
-                  <td><span data-r="input-normals-worth-half-points">+3.1 points [1.7, 4.5]</span></td>
-                </tr>
-                <tr>
-                  <th scope="row">Second</th>
-                  <td><span data-r="input-normals-worth-clean-copy-1">+2.8 points [1.3, 4.4]</span></td>
-                  <td><span data-r="input-normals-worth-half-points-copy-1">+6.3 points [4.6, 7.9]</span></td>
-                </tr>
-                <tr>
-                  <th scope="row">Third</th>
-                  <td><span data-r="input-normals-worth-clean-copy-2">+2.7 points [1.0, 4.3]</span></td>
-                  <td><span data-r="input-normals-worth-half-points-copy-2">+7.2 points [5.5, 9.1]</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </details>
-        <p>
-          Why would a network lean on directions in one training and not in another? I think they are
+          regions, against <span data-r="attr-deletion-halve-random-order-every-step">18</span> in random
+          order. Credit follows region size (rank correlation
           <span class="term"
-            >partly redundant<button
+            ><span data-r="attr-region-credit-vs-size">0.63</span
+            ><button
               class="term-mark"
               type="button"
-              aria-describedby="term-redundant"
-              aria-label="What is redundant?"
+              aria-describedby="runs-size"
+              aria-label="The other two training runs"
             >
               ?</button
-            ><span id="term-redundant" class="term-def" role="tooltip"
-              ><strong>redundant</strong>: the same information is available twice, so one source can be lost
-              without losing it all.</span
+            ><span id="runs-size" class="term-def" role="tooltip"
+              >second and third run: <span data-r="attr-region-credit-vs-size-copy-1">0.58</span> and
+              <span data-r="attr-region-credit-vs-size-copy-2">0.59</span></span
             ></span
-          >. At this density the direction at a point can largely be worked out from the filled cells around
-          it, so a network may or may not rely on the stored value. When half the points are gone, that
-          workaround gets harder and the stored directions are worth more. This is my explanation. One result
-          fits it: the corner edit of <span data-r-skip>section 2</span> estimates every direction again from
-          moved points and changes at most four answers. But I did not test the explanation itself, nor why
-          the runs differ.
+          >), and a random order does not put the big regions first.
         </p>
+        <figure class="post-figure figure-narrow">
+          <img
+            src="../../assets/img/blog/point-cloud-classifier-part-3/removal-curve.svg"
+            width="380"
+            height="270"
+            alt="The mean chair score of the first training run, as a share of its starting value, against the number of regions switched back to the table. In the map's order it falls much faster than in random order: it is halfway to the table's after 8 regions, against 18 in random order."
+          />
+          <figcaption data-r-skip>
+            Chair score, as a share of its start, as regions are switched back, first training run, mean of
+            100 pairs: solid in the map's order, dashed in random order; dots mark halfway to the table's.
+          </figcaption>
+        </figure>
         <p>
-          One class looked special. Boxes lose
-          <span data-r="input-box-loss-without-normals">14–21 points</span> with the directions zeroed or
-          shuffled in the first run,
-          <span data-r="input-box-loss-without-normals-copy-1">11–16 points</span> in the second and
-          <span data-r="input-box-loss-without-normals-copy-2">11–18 points</span> in the third. But there are
-          only <span data-r="input-box-test-objects">28</span> boxes in the test, so one box is worth
-          <span data-r-skip>3.6 points</span>, and I picked the class after looking at all fifteen. I report
-          it as a lead to follow, not as a result.
-        </p>
-        <p>You can see what shuffling does. The two chairs below are made up. Drag either to turn both.</p>
-        <!-- Directions pair: the chair coloured by surface direction, then shuffled -->
-        <div class="sketch-grid scan-grid">
-          <figure class="post-figure">
-            <pc-view
-              src="bundles/shapes/directions.pcv"
-              group="directions"
-              channel="direction"
-              label="The made-up chair coloured by surface direction"
-              ><img
-                src="stills/directions.png"
-                width="600"
-                height="450"
-                alt="A chair alone, the seat top in one colour, the back and legs in another."
-            /></pc-view>
-            <figcaption data-r-skip>
-              A made-up chair, not a scan, coloured by the way each surface faces: purple up, orange sideways
-              (in the dark theme, pale yellow up, orange sideways).
-            </figcaption>
-          </figure>
-          <figure class="post-figure">
-            <pc-view
-              src="bundles/shapes/directions-shuffled.pcv"
-              group="directions"
-              channel="direction"
-              label="The same chair with the directions shuffled between points"
-              ><img
-                src="stills/directions-shuffled.png"
-                width="600"
-                height="450"
-                alt="The same chair shape with its direction colours scrambled like noise."
-            /></pc-view>
-            <figcaption data-r-skip>The same points, with the directions shuffled between them.</figcaption>
-          </figure>
-        </div>
-        <p>
-          The lesson for your own model is about two verbs. "The network reads X" means that changing X
-          changes some answers. "The network needs X" means that accuracy falls without X. The first is weaker
-          than the second, and both can differ from one training run to the next.
-        </p>
-        <p class="note">
-          <strong>How this could be wrong.</strong> Three training runs show that the result varies, not how
-          much. They share the data and the pretrained encoder. I cannot say where a fourth run would land.
-          And the worth under damage is measured with one damage only, half the points removed.
+          One caution: this check uses the edit that built the map, which may reward the map for knowing the
+          edit rather than the network.
         </p>
       </section>
 
-      <section id="damage" class="section page-width post" aria-labelledby="damage-title">
-        <h2 id="damage-title">4 · Where the reading breaks</h2>
+      <section id="result" class="section page-width post" aria-labelledby="result-title">
+        <h2 id="result-title">What the map says</h2>
         <p>
-          If the layout is what counts, damage to the layout should hurt. It does. I tried three kinds, all
-          described on the whole scan. A coarser grid: the same scan read with
-          <span data-r-skip>2 cm</span> cells, so eight small cells merge into one. Half the points: half of
-          the scan's points removed at random before the grid is laid. A hidden side: everything in the outer
-          fifth of the scan's width is cut away, from a random side, as if something stood in front of it.
-          That removes <span data-r="input-occlusion-points-removed-median">15.0 %</span> of the points of a
-          typical scan, far fewer than the half of the second damage. The three drops are
-          <span data-r="input-coarse-cells-drop-three-runs">6.2–7.4 points</span>,
-          <span data-r="input-half-points-drop-three-runs">4.0–5.4 points</span> and
-          <span data-r="input-occlusion-drop-three-runs">2.4–3.3 points</span> across the three training runs.
+          The upper third of a chair, where the back sits, gets more than its share of credit; the background
+          gets less; and no single region decides. The other two training runs agree, except under the seat.
         </p>
         <p>
-          The order of the three estimates is the same in every run (in the first run their intervals
-          overlap): coarse cells hurt most, then half the points, then the hidden side. The three are not
-          equal amounts of damage, so the order says little about the network. What the section shows is
-          simpler: each damage to the layout costs several points, in every run.
+          We cut each chair into zones: the lowest, middle and upper third of its height, each split into an
+          inner and an outer part, plus the background. A zone's share of the credit divided by its share of
+          the points is above <span data-r-skip>1</span> when its points get more credit than the average
+          point; zones with too few points are skipped. The upper outer zone gets
+          <span data-r="attr-chair-upper-outer-enrichment">1.65×</span> its share, more for
+          <span data-r="attr-chair-upper-outer-chairs">17 of 20</span> chairs; the upper inner zone
+          <span class="term"
+            ><span data-r="attr-chair-zone-upper-centre-enrichment">1.81×</span
+            ><button
+              class="term-mark"
+              type="button"
+              aria-describedby="runs-upper-inner"
+              aria-label="The other two training runs"
+            >
+              ?</button
+            ><span id="runs-upper-inner" class="term-def" role="tooltip"
+              >second and third run:
+              <span data-r="attr-chair-zone-upper-centre-enrichment-copy-1">1.15×</span> and
+              <span data-r="attr-chair-zone-upper-centre-enrichment-copy-2">1.45×</span></span
+            ></span
+          >, more for <span data-r="attr-chair-zone-upper-centre-chairs">10 of 11</span> chairs. The
+          background gets <span data-r="attr-chair-surroundings-enrichment">0.55×</span>, and more than its
+          share for <span data-r="attr-chair-surroundings-chairs-above-one">0 of 19</span> chairs. That says
+          how much a chair's background differs from a table's, not how much the network leans on it.
         </p>
-        <!-- Row B: damage to the layout -->
-        <div class="sketch-grid scan-grid">
-          <figure class="post-figure">
-            <pc-view
-              src="bundles/shapes/half-points.pcv"
-              group="damage"
-              channel="part"
-              label="The made-up chair with half of its points removed"
-              ><img
-                src="stills/half-points.png"
-                width="600"
-                height="450"
-                alt="The chair with half of its points gone, so it looks thin."
-            /></pc-view>
-            <figcaption data-r-skip>
-              Half the points removed at random: a made-up chair, not a scan.
-            </figcaption>
-          </figure>
-          <figure class="post-figure">
-            <pc-view
-              src="bundles/shapes/coarse-cells.pcv"
-              group="damage"
-              channel="part"
-              label="The made-up chair on a coarser 2 centimetre grid"
-              ><img
-                src="stills/coarse-cells.png"
-                width="600"
-                height="450"
-                alt="The chair with one point per 2 centimetre cell, at the cell centre; the scene looks almost unchanged, keeping 1,808 of its 2,048 points."
-            /></pc-view>
-            <figcaption data-r-skip>One point per 2 cm cell, at its centre.</figcaption>
-          </figure>
-          <figure class="post-figure">
-            <pc-view
-              src="bundles/shapes/hidden-fifth.pcv"
-              group="damage"
-              channel="part"
-              label="The made-up chair with one chunk missing"
-              ><img
-                src="stills/hidden-fifth.png"
-                width="600"
-                height="450"
-                alt="The chair with one side cut away, on the side facing you."
-            /></pc-view>
-            <figcaption data-r-skip>One side of the chair hidden.</figcaption>
-          </figure>
-        </div>
         <figure class="post-figure figure-narrow">
           <img
-            src="../../assets/img/blog/point-cloud-classifier-part-3/damage.svg"
+            src="../../assets/img/blog/point-cloud-classifier-part-3/credit-by-zone.svg"
             width="380"
-            height="492"
-            alt="Accuracy of the three training runs on untouched scans (90.9 per cent each), with 2 centimetre cells (84.7, 83.5, 84.2), with half the points removed (86.9, 85.9, 85.5) and with one side hidden (87.6, 88.4, 88.5)."
+            height="357"
+            alt="For each zone of a chair, its credit share divided by its point share, against 1, the average credit per point: a dot for the first training run, a tick for each of the other two. Upper inner, upper outer and middle inner are above 1 in every run; lowest outer and the background are below 1 in every run. Lowest inner, under the seat, is far above 1 in the first run and below 1 in the other two; middle outer sits close to 1."
           />
-          <figcaption>
-            Accuracy after each damage, for the three training runs. The dashed line is the accuracy on
-            untouched scans. The drop in points sits in brackets. The axis starts at
-            <span data-r-skip>80 %</span>.
+          <figcaption data-r-skip>
+            Credit share over point share, by zone, median over chairs: dot, the first training run; ticks,
+            the other two; 1 is the average credit per point.
           </figcaption>
         </figure>
         <details class="table-view">
@@ -762,11 +726,13 @@
           <div class="table-scroll">
             <table class="data-table">
               <caption>
-                Accuracy on the test objects, with the drop against untouched scans in brackets
+                Credit share divided by point share / chairs where it is above
+                <span data-r-skip>1</span
+                >, by zone of the chair
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">Input</th>
+                  <th scope="col">Zone</th>
                   <th scope="col">First run</th>
                   <th scope="col">Second run</th>
                   <th scope="col">Third run</th>
@@ -774,72 +740,108 @@
               </thead>
               <tbody>
                 <tr>
-                  <th scope="row">Untouched</th>
-                  <td><span data-r="acc-test-with-background">90.9 %</span></td>
-                  <td><span data-r="acc-test-with-background-copy-1">90.9 %</span></td>
-                  <td><span data-r="acc-test-with-background-copy-2">90.9 %</span></td>
-                </tr>
-                <tr>
-                  <th scope="row"><span data-r-skip>2 cm</span> cells</th>
+                  <th scope="row">upper outer</th>
                   <td>
-                    <span data-r="input-coarse-cells-accuracy">84.7 %</span> (−<span
-                      data-r="input-coarse-cells-drop"
-                      >6.2 points</span
-                    >)
+                    <span data-r="attr-chair-upper-outer-enrichment">1.65×</span> /
+                    <span data-r="attr-chair-upper-outer-chairs">17 of 20</span>
                   </td>
                   <td>
-                    <span data-r="input-coarse-cells-accuracy-copy-1">83.5 %</span> (−<span
-                      data-r="input-coarse-cells-drop-copy-1"
-                      >7.4 points</span
-                    >)
+                    <span data-r="attr-chair-upper-outer-enrichment-copy-1">1.71×</span> /
+                    <span data-r="attr-chair-upper-outer-chairs-copy-1">18 of 20</span>
                   </td>
                   <td>
-                    <span data-r="input-coarse-cells-accuracy-copy-2">84.2 %</span> (−<span
-                      data-r="input-coarse-cells-drop-copy-2"
-                      >6.7 points</span
-                    >)
+                    <span data-r="attr-chair-upper-outer-enrichment-copy-2">1.83×</span> /
+                    <span data-r="attr-chair-upper-outer-chairs-copy-2">19 of 20</span>
                   </td>
                 </tr>
                 <tr>
-                  <th scope="row">Half the points</th>
+                  <th scope="row">upper inner</th>
                   <td>
-                    <span data-r="input-half-points-accuracy">86.9 %</span> (−<span
-                      data-r="input-half-points-drop"
-                      >4.0 points</span
-                    >)
+                    <span data-r="attr-chair-zone-upper-centre-enrichment">1.81×</span> /
+                    <span data-r="attr-chair-zone-upper-centre-chairs">10 of 11</span>
                   </td>
                   <td>
-                    <span data-r="input-half-points-accuracy-copy-1">85.9 %</span> (−<span
-                      data-r="input-half-points-drop-copy-1"
-                      >5.0 points</span
-                    >)
+                    <span data-r="attr-chair-zone-upper-centre-enrichment-copy-1">1.15×</span> /
+                    <span data-r="attr-chair-zone-upper-centre-chairs-copy-1">7 of 11</span>
                   </td>
                   <td>
-                    <span data-r="input-half-points-accuracy-copy-2">85.5 %</span> (−<span
-                      data-r="input-half-points-drop-copy-2"
-                      >5.4 points</span
-                    >)
+                    <span data-r="attr-chair-zone-upper-centre-enrichment-copy-2">1.45×</span> /
+                    <span data-r="attr-chair-zone-upper-centre-chairs-copy-2">8 of 11</span>
                   </td>
                 </tr>
                 <tr>
-                  <th scope="row">One side hidden</th>
+                  <th scope="row">middle inner</th>
                   <td>
-                    <span data-r="input-occlusion-accuracy">87.6 %</span> (−<span
-                      data-r="input-occlusion-drop"
-                      >3.3 points</span
-                    >)
+                    <span data-r="attr-chair-zone-middle-centre-enrichment">1.22×</span> /
+                    <span data-r="attr-chair-zone-middle-centre-chairs">12 of 18</span>
                   </td>
                   <td>
-                    <span data-r="input-occlusion-accuracy-copy-1">88.4 %</span> (−<span
-                      data-r="input-occlusion-drop-copy-1"
-                      >2.5 points</span
-                    >)
+                    <span data-r="attr-chair-zone-middle-centre-enrichment-copy-1">1.47×</span> /
+                    <span data-r="attr-chair-zone-middle-centre-chairs-copy-1">15 of 18</span>
                   </td>
                   <td>
-                    <span data-r="input-occlusion-accuracy-copy-2">88.5 %</span> (−<span
-                      data-r="input-occlusion-drop-copy-2"
-                      >2.4 points</span
-                    >)
+                    <span data-r="attr-chair-zone-middle-centre-enrichment-copy-2">1.31×</span> /
+                    <span data-r="attr-chair-zone-middle-centre-chairs-copy-2">14 of 18</span>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">middle outer</th>
+                  <td>
+                    <span data-r="attr-chair-zone-middle-outer-enrichment">0.96×</span> /
+                    <span data-r="attr-chair-zone-middle-outer-chairs">7 of 20</span>
+                  </td>
+                  <td>
+                    <span data-r="attr-chair-zone-middle-outer-enrichment-copy-1">1.02×</span> /
+                    <span data-r="attr-chair-zone-middle-outer-chairs-copy-1">11 of 20</span>
+                  </td>
+                  <td>
+                    <span data-r="attr-chair-zone-middle-outer-enrichment-copy-2">1.03×</span> /
+                    <span data-r="attr-chair-zone-middle-outer-chairs-copy-2">11 of 20</span>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">lowest inner</th>
+                  <td>
+                    <span data-r="attr-chair-zone-base-centre-enrichment">1.57×</span> /
+                    <span data-r="attr-chair-zone-base-centre-chairs">9 of 10</span>
+                  </td>
+                  <td>
+                    <span data-r="attr-chair-zone-base-centre-enrichment-copy-1">0.70×</span> /
+                    <span data-r="attr-chair-zone-base-centre-chairs-copy-1">4 of 10</span>
+                  </td>
+                  <td>
+                    <span data-r="attr-chair-zone-base-centre-enrichment-copy-2">0.90×</span> /
+                    <span data-r="attr-chair-zone-base-centre-chairs-copy-2">4 of 10</span>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">lowest outer</th>
+                  <td>
+                    <span data-r="attr-chair-zone-base-outer-enrichment">0.89×</span> /
+                    <span data-r="attr-chair-zone-base-outer-chairs">7 of 20</span>
+                  </td>
+                  <td>
+                    <span data-r="attr-chair-zone-base-outer-enrichment-copy-1">0.51×</span> /
+                    <span data-r="attr-chair-zone-base-outer-chairs-copy-1">4 of 20</span>
+                  </td>
+                  <td>
+                    <span data-r="attr-chair-zone-base-outer-enrichment-copy-2">0.68×</span> /
+                    <span data-r="attr-chair-zone-base-outer-chairs-copy-2">3 of 20</span>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">background</th>
+                  <td>
+                    <span data-r="attr-chair-surroundings-enrichment">0.55×</span> /
+                    <span data-r="attr-chair-surroundings-chairs-above-one">0 of 19</span>
+                  </td>
+                  <td>
+                    <span data-r="attr-chair-surroundings-enrichment-copy-1">0.61×</span> /
+                    <span data-r="attr-chair-surroundings-chairs-above-one-copy-1">0 of 19</span>
+                  </td>
+                  <td>
+                    <span data-r="attr-chair-surroundings-enrichment-copy-2">0.40×</span> /
+                    <span data-r="attr-chair-surroundings-chairs-above-one-copy-2">0 of 19</span>
                   </td>
                 </tr>
               </tbody>
@@ -847,279 +849,330 @@
           </div>
         </details>
         <p>
-          <span data-r-skip>Section 3</span> used the second of these damages: with half the points gone, the
-          surface directions were worth three to seven points in all three runs, where on untouched scans they
-          looked like a small matter in one of them.
+          Switching only the top region lowers the chair score by
+          <span class="term"
+            ><span data-r="attr-top-region-morph-drop">0.06</span
+            ><button
+              class="term-mark"
+              type="button"
+              aria-describedby="runs-top-region"
+              aria-label="The other two training runs"
+            >
+              ?</button
+            ><span id="runs-top-region" class="term-def" role="tooltip"
+              >second and third run: <span data-r="attr-top-region-morph-drop-copy-1">0.32</span> and
+              <span data-r="attr-top-region-morph-drop-copy-2">0.24</span>, where its credit says
+              <span data-r="attr-top-region-credit-copy-1">1.43</span> and
+              <span data-r="attr-top-region-credit-copy-2">1.50</span></span
+            ></span
+          >
+          in the typical chair, where its credit says <span data-r="attr-top-region-credit">1.79</span>: on a
+          finished chair the other regions still say chair.
         </p>
-        <p class="note">
-          <strong>How this could be wrong.</strong> The damages are my choices: a random half, a fifth of the
-          width hidden from one side, a grid of exactly <span data-r-skip>2 cm</span>. Real scans are damaged
-          in other ways. And these edited inputs are further from the training inputs than the controls of
-          <span data-r-skip>section 2</span>: <span data-r="input-unusual-share-coarse-cells">11 %</span>,
-          <span data-r="input-unusual-share-half-points">8 %</span> and
-          <span data-r="input-unusual-share-occlusion">7 %</span> are flagged as unusual, against
-          <span data-r-skip>5 %</span> for unedited objects (first training run). The network is being asked a
-          question it was not trained for.
+        <p>
+          One training run alone would have misled us: in the first, the lowest inner zone, under the seat,
+          got
+          <span data-r="attr-chair-zone-base-centre-enrichment">1.57×</span> its share, on the chairs that
+          have points there; the other two give
+          <span data-r="attr-chair-zone-base-centre-enrichment-copy-1">0.70×</span> and
+          <span data-r="attr-chair-zone-base-centre-enrichment-copy-2">0.90×</span>.
         </p>
       </section>
 
-      <section id="surroundings" class="section page-width post" aria-labelledby="surroundings-title">
-        <h2 id="surroundings-title">5 · The surroundings count too</h2>
+      <section id="push" class="section page-width post" aria-labelledby="push-title">
+        <h2 id="push-title">Contrastive activation addition (CAA): one direction inside the network</h2>
         <p>
-          The scans keep what the scanner caught around the object: a floor, a wall, the next piece of
-          furniture. The dataset calls it the background. I treated the surroundings as a thing to edit, with
-          the object's own points left alone. Taking the surroundings away costs
-          <span data-r="surround-removal-cost-three-runs">6.2–7.2 points</span> across the three training
-          runs.
+          The second heatmap needs no extra training: it compares each part of a scan with two class averages
+          inside the network.
         </p>
         <p>
-          Removal is a blunt edit: it also produces a scene the network never saw. A swap is finer. I replace
-          the surroundings of a scan by those of another scan, stretched to fit this scan's box, with the
-          points too close to the object dropped. The other scan is of the same class, or of another class. If
-          surroundings mattered only as "something is there", the two swaps would cost the same.
+          In <a href="https://arxiv.org/abs/2312.06681">CAA</a>, at the end of
+          <span class="term"
+            >stage <span data-r-skip>3</span
+            ><button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-stage"
+              aria-label="What is stage?"
+            >
+              ?</button
+            ><span id="term-stage" class="term-def" role="tooltip"
+              ><strong>stage</strong>: one of the encoder's five steps, numbered
+              <span data-r-skip>0 to 4</span>; each one pools the rows into bigger cells.</span
+            ></span
+          >, the average
+          <span class="term"
+            >row<button class="term-mark" type="button" aria-describedby="term-row" aria-label="What is row?">
+              ?</button
+            ><span id="term-row" class="term-def" role="tooltip"
+              ><strong>row</strong>: the list of numbers the network keeps for one filled cell of the scan
+              (the usual name is token).</span
+            ></span
+          >
+          of all training tables minus that of all training chairs is the
+          <span class="term"
+            >direction<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-direction"
+              aria-label="What is direction?"
+            >
+              ?</button
+            ><span id="term-direction" class="term-def" role="tooltip"
+              ><strong>direction</strong>: the average of all rows of one class's training scans, minus the
+              same for another class, taken at one depth.</span
+            ></span
+          >. Each row of a scan is projected on the line through the two averages; where it lands colours its
+          points.
         </p>
-        <p>
-          They do not. Swapped for another class's surroundings, accuracy is lower than with the same class's,
-          by
-          <span data-r="surround-swap-gap">5.3 points [3.4, 7.2]</span> in the first run,
-          <span data-r="surround-swap-gap-copy-1">5.3 points [3.4, 7.3]</span> in the second and
-          <span data-r="surround-swap-gap-copy-2">5.6 points [3.8, 7.6]</span> in the third. This gap is about
-          the same in all three runs, where the cost of a swap alone varies from run to run. I drew the other
-          scans three times and used the same draws for all three runs. One draw alone gives a gap in the
-          range <span data-r="surround-swap-gap-single-draw-range">3.3–8.3 points</span>, so single draws
-          spread more than the averages of the three runs, which share their draws. Read the gap as most
-          likely an upper bound on what class-specific surroundings are worth. A scan of the same class also
-          leaves a hole of the right shape where its own object stood, so its surroundings fit the object
-          better, whatever they are.
-        </p>
-        <!-- Row C: the surroundings -->
-        <div class="sketch-grid scan-grid">
-          <figure class="post-figure">
-            <pc-view
-              src="bundles/shapes/object-only.pcv"
-              group="surroundings"
-              channel="part"
-              label="The made-up chair alone"
-              ><img
-                src="stills/object-only.png"
-                width="600"
-                height="450"
-                alt="Only the chair, without floor or wall."
-            /></pc-view>
-            <figcaption data-r-skip>
-              The chair alone: a made-up chair, not a scan, with its surroundings removed.
-            </figcaption>
-          </figure>
-          <figure class="post-figure">
-            <pc-view
-              src="bundles/shapes/surroundings-only.pcv"
-              group="surroundings"
-              channel="part"
-              label="Only the floor and wall of the made-up scene"
-              ><img
-                src="stills/surroundings-only.png"
-                width="600"
-                height="450"
-                alt="Only the floor patch and the wall; the chair is gone."
-            /></pc-view>
-            <figcaption data-r-skip>The surroundings alone, with the chair removed.</figcaption>
-          </figure>
-          <figure class="post-figure">
-            <pc-view
-              src="bundles/shapes/swapped.pcv"
-              group="surroundings"
-              channel="part"
-              label="The made-up chair with different surroundings"
-              ><img
-                src="stills/swapped.png"
-                width="600"
-                height="450"
-                alt="The same chair on a floor with a low shelf beside it and no wall."
-            /></pc-view>
-            <figcaption data-r-skip>
-              The same chair with other surroundings: a low shelf and no wall.
-            </figcaption>
-          </figure>
-        </div>
         <figure class="post-figure figure-narrow">
           <img
-            src="../../assets/img/blog/point-cloud-classifier-part-3/surroundings.svg"
-            width="380"
-            height="689"
-            alt="Accuracy of the three training runs: untouched 90.9 per cent each; surroundings removed 84.7, 83.6 and 83.8; swapped for the same class 86.1, 81.6 and 83.8; swapped for another class 80.8, 76.4 and 78.1, a gap of 5.3, 5.3 and 5.6 points; surroundings alone 28.9, 24.4 and 23.4."
+            src="../../assets/img/blog/point-cloud-classifier-part-3/caa-process.svg"
+            width="360"
+            height="188"
+            alt="A sketch with made-up dots, in two panels. Direction: the rows of training chairs and of training tables as two clouds, each with its average ringed, and an arrow from the chair average to the table average. Project: the rows of one scan, each dropped at right angles onto the line through the two averages and coloured by where it lands, purple at the chair average, orange at the table average, and the same colours past either end."
           />
           <figcaption>
-            Accuracy with the surroundings edited. For the two swaps, the hollow marker is the same class and
-            the filled marker another class; the gap between them is what the surroundings of a same-class
-            scan are worth over those of another class. The last panel has its own scale.
+            The two steps, with made-up dots: purple at the chair average, orange at the table average.
           </figcaption>
         </figure>
-        <details class="table-view">
-          <summary>Table view</summary>
-          <div class="table-scroll">
-            <table class="data-table">
-              <caption>
-                Accuracy on the test objects after each surroundings edit
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Input</th>
-                  <th scope="col">First run</th>
-                  <th scope="col">Second run</th>
-                  <th scope="col">Third run</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Untouched</th>
-                  <td><span data-r="acc-test-with-background">90.9 %</span></td>
-                  <td><span data-r="acc-test-with-background-copy-1">90.9 %</span></td>
-                  <td><span data-r="acc-test-with-background-copy-2">90.9 %</span></td>
-                </tr>
-                <tr>
-                  <th scope="row">Surroundings removed</th>
-                  <td><span data-r="surround-removed-accuracy">84.7 %</span></td>
-                  <td><span data-r="surround-removed-accuracy-copy-1">83.6 %</span></td>
-                  <td><span data-r="surround-removed-accuracy-copy-2">83.8 %</span></td>
-                </tr>
-                <tr>
-                  <th scope="row">Swapped, same class</th>
-                  <td><span data-r="surround-swap-same-class-accuracy">86.1 %</span></td>
-                  <td><span data-r="surround-swap-same-class-accuracy-copy-1">81.6 %</span></td>
-                  <td><span data-r="surround-swap-same-class-accuracy-copy-2">83.8 %</span></td>
-                </tr>
-                <tr>
-                  <th scope="row">Swapped, other class</th>
-                  <td><span data-r="surround-swap-other-class-accuracy">80.8 %</span></td>
-                  <td><span data-r="surround-swap-other-class-accuracy-copy-1">76.4 %</span></td>
-                  <td><span data-r="surround-swap-other-class-accuracy-copy-2">78.1 %</span></td>
-                </tr>
-                <tr>
-                  <th scope="row">Gap between the two swaps</th>
-                  <td><span data-r="surround-swap-gap">5.3 points [3.4, 7.2]</span></td>
-                  <td><span data-r="surround-swap-gap-copy-1">5.3 points [3.4, 7.3]</span></td>
-                  <td><span data-r="surround-swap-gap-copy-2">5.6 points [3.8, 7.6]</span></td>
-                </tr>
-                <tr>
-                  <th scope="row">Surroundings only</th>
-                  <td><span data-r="surround-only-accuracy">28.9 %</span></td>
-                  <td><span data-r="surround-only-accuracy-copy-1">24.4 %</span></td>
-                  <td><span data-r="surround-only-accuracy-copy-2">23.4 %</span></td>
-                </tr>
-              </tbody>
-            </table>
+        <!-- pairs:begin. Class pairs: three real test objects of every class (pair-<class>-<n>.pcv in bundles/objects/,
+             listed in class-pairs.json), six at a time; the markup shows chair and table, with stills. Needs
+             class-pairs.css and assets/js/class-pairs/. -->
+        <figure
+          class="post-figure view-figure pair-figure pcv-palette"
+          data-r-skip
+          data-pairs="bundles/objects/class-pairs.json"
+        >
+          <div class="pair-controls" hidden>
+            <label
+              >From
+              <select class="pair-from-menu" name="pair-from" autocomplete="off">
+                <option value="bag">bag</option>
+                <option value="bed">bed</option>
+                <option value="bin">bin</option>
+                <option value="box">box</option>
+                <option value="cabinet">cabinet</option>
+                <option value="chair" selected>chair</option>
+                <option value="desk">desk</option>
+                <option value="display">display</option>
+                <option value="door">door</option>
+                <option value="pillow">pillow</option>
+                <option value="shelf">shelf</option>
+                <option value="sink">sink</option>
+                <option value="sofa">sofa</option>
+                <option value="table">table</option>
+                <option value="toilet">toilet</option>
+              </select></label
+            >
+            <label
+              >To
+              <select class="pair-to-menu" name="pair-to" autocomplete="off">
+                <option value="bag">bag</option>
+                <option value="bed">bed</option>
+                <option value="bin">bin</option>
+                <option value="box">box</option>
+                <option value="cabinet">cabinet</option>
+                <option value="chair">chair</option>
+                <option value="desk">desk</option>
+                <option value="display">display</option>
+                <option value="door">door</option>
+                <option value="pillow">pillow</option>
+                <option value="shelf">shelf</option>
+                <option value="sink">sink</option>
+                <option value="sofa">sofa</option>
+                <option value="table" selected>table</option>
+                <option value="toilet">toilet</option>
+              </select></label
+            >
           </div>
-        </details>
+          <div class="view-row pair-grid">
+            <div class="view-cell">
+              <pc-view
+                yaw="36.5"
+                tilt="24.4"
+                src="bundles/objects/pair-chair-1.pcv"
+                group="pairs"
+                channel="to-table"
+                label="Real chair 1: true label chair, prediction chair; points coloured from like the average chair to like the average table"
+                ><img
+                  src="stills/objects/pair-chair-1.webp"
+                  width="600"
+                  height="450"
+                  alt="A scanned chair as points, each point coloured from purple (like the average chair) to orange (like the average table)."
+              /></pc-view>
+            </div>
+            <div class="view-cell pair-flip">
+              <pc-view
+                yaw="36.5"
+                tilt="24.4"
+                src="bundles/objects/pair-table-1.pcv"
+                group="pairs"
+                channel="to-chair"
+                label="Real table 1: true label table, prediction table; points coloured from like the average chair to like the average table"
+                ><img
+                  src="stills/objects/pair-table-1.webp"
+                  width="600"
+                  height="450"
+                  alt="A scanned table as points, each point coloured from purple (like the average chair) to orange (like the average table)."
+              /></pc-view>
+            </div>
+            <div class="view-cell">
+              <pc-view
+                yaw="36.5"
+                tilt="24.4"
+                src="bundles/objects/pair-chair-2.pcv"
+                group="pairs"
+                channel="to-table"
+                label="Real chair 2: true label chair, prediction chair; points coloured from like the average chair to like the average table"
+                ><img
+                  src="stills/objects/pair-chair-2.webp"
+                  width="600"
+                  height="450"
+                  alt="A scanned chair as points, each point coloured from purple (like the average chair) to orange (like the average table)."
+              /></pc-view>
+            </div>
+            <div class="view-cell pair-flip">
+              <pc-view
+                yaw="36.5"
+                tilt="24.4"
+                src="bundles/objects/pair-table-2.pcv"
+                group="pairs"
+                channel="to-chair"
+                label="Real table 2: true label table, prediction table; points coloured from like the average chair to like the average table"
+                ><img
+                  src="stills/objects/pair-table-2.webp"
+                  width="600"
+                  height="450"
+                  alt="A scanned table as points, each point coloured from purple (like the average chair) to orange (like the average table)."
+              /></pc-view>
+            </div>
+            <div class="view-cell">
+              <pc-view
+                yaw="36.5"
+                tilt="24.4"
+                src="bundles/objects/pair-chair-3.pcv"
+                group="pairs"
+                channel="to-table"
+                label="Real chair 3: true label chair, prediction chair; points coloured from like the average chair to like the average table"
+                ><img
+                  src="stills/objects/pair-chair-3.webp"
+                  width="600"
+                  height="450"
+                  alt="A scanned chair as points, each point coloured from purple (like the average chair) to orange (like the average table)."
+              /></pc-view>
+            </div>
+            <div class="view-cell pair-flip">
+              <pc-view
+                yaw="36.5"
+                tilt="24.4"
+                src="bundles/objects/pair-table-3.pcv"
+                group="pairs"
+                channel="to-chair"
+                label="Real table 3: true label table, prediction table; points coloured from like the average chair to like the average table"
+                ><img
+                  src="stills/objects/pair-table-3.webp"
+                  width="600"
+                  height="450"
+                  alt="A scanned table as points, each point coloured from purple (like the average chair) to orange (like the average table)."
+              /></pc-view>
+            </div>
+          </div>
+          <figcaption>
+            <span class="key-ramp" aria-hidden="true"></span>
+            <span class="pair-legend" aria-live="polite"
+              >Each point is coloured by where its row sits between the average chair (purple) and the average
+              table (orange), at the end of stage 3.</span
+            >
+            <span class="term"
+              ><button
+                class="term-mark"
+                type="button"
+                aria-describedby="term-pair-objects"
+                aria-label="Which objects are these?"
+              >
+                ?</button
+              ><span id="term-pair-objects" class="term-def" role="tooltip"
+                ><strong>which objects</strong>: three test objects per class that the network names right,
+                drawn at random. Full colour is reached a little past each average.</span
+              ></span
+            >
+          </figcaption>
+        </figure>
+        <!-- pairs:end -->
         <p>
-          Why would surroundings carry the class? Because of how the dataset was cut. Each scan is trimmed to
-          the object's box, so what is left around a table is not what is left around a door. The typical
-          table or desk scan has <span data-r="surround-share-table-or-desk">55 %</span> of its points in the
-          surroundings (a median over objects; <span data-r-skip>54 %</span> for desks). For doors, a wall is
-          the largest flat surface among the surroundings in
-          <span data-r="surround-wall-plane-door">92 %</span> of the training scans, and for tables in
-          <span data-r="surround-wall-plane-table">11 %</span>.
-        </p>
-        <p>
-          Simple models can use this. Gradient-boosted trees given <span data-r-skip>13</span> hand-made
-          numbers that describe the surroundings and never look at the object, and then up to
-          <span data-r-skip>23</span> numbers that also say how the surroundings sit around the object's box,
-          name the class <span data-r="surround-simple-classifiers-range">39–55 %</span> of the time. A second
-          run of the same scripts gave
-          <span data-r="use-descriptors-context-13-gbm-accuracy">38.6 %</span> and
-          <span data-r="use-descriptors-context-23-gbm-accuracy">53.7 %</span> for the two ends, so read the
-          range to within a point or two. The low end is the honest one: the extra numbers let some of the
-          object's shape in. For comparison, always answering "chair", the commonest class, gets
-          <span data-r="surround-chance-majority">13.4 %</span>, and the same models trained on shuffled
-          labels get about <span data-r="surround-chance-shuffled-labels">10 %</span>. The trained network,
-          shown the surroundings alone, gets
-          <span data-r="surround-only-accuracy-three-runs">23.4–28.9 %</span>. That is above chance and below
-          the simple models. The comparison is unfair to the network: the simple models were trained to do
-          exactly this, and the network never saw a scene with its object cut out. What the simple models show
-          is that the class can be read from the surroundings by a model that looks for it.
-        </p>
-        <p>
-          So the surroundings are a real cue in this dataset, and the network uses it. A cue like this may not
-          carry to scans cut differently, for instance an object taken out of a room with nothing around it.
-        </p>
-        <p class="note">
-          <strong>How this could be wrong.</strong> A swap also makes a scene that no room would produce, and
-          the scenes of the two swaps are not equally odd. Some of the
-          <span data-r="surround-removal-cost-three-runs">6.2–7.2 points</span> lost on removal is the shock
-          of an empty scene and of a change of scale (every scan is resized to the same size, so an object
-          without surroundings fills more of it), not the loss of class information. The same holds for the
-          surroundings shown alone (and a scan with almost no surroundings keeps
-          <span data-r-skip>16</span> points there, a few of them from the object). The gap between the swaps
-          reduces this problem. It does not remove it.
+          Objects the network names right sit almost entirely at their own class's end; the points worth a
+          look lean the other way. A row is a pooled cell, so neighbours share a colour, and the averages
+          include background rows: the colour is a place on one line, not proof the network uses those points.
         </p>
       </section>
 
-      <section id="limits" class="section page-width post" aria-labelledby="limits-title">
-        <h2 id="limits-title">6 · What this part does not show</h2>
-        <ul>
-          <li>
-            <strong>Test-time edits only.</strong> I never retrained on an edited input. "Needs" here means
-            that this trained network does worse without it, not that no network could do without it. Hooker
-            and colleagues showed that removing inputs without retraining can mislead (<a
-              href="https://arxiv.org/abs/1806.10758"
-              >their paper</a
-            >).
-          </li>
-          <li><strong>One dataset.</strong> Everything comes from ScanObjectNN.</li>
-          <li>
-            <strong>Unusual inputs.</strong> Every edit makes an input the network never saw. Sun and
-            colleagues use the distance to the nearest training examples to flag such inputs (<a
-              href="https://arxiv.org/abs/2204.06507"
-              >their method</a
-            >); I used the same idea, in <span data-r-skip>sections 2 and 4</span>.
-          </li>
-          <li><strong>Which cells matter.</strong> I showed that the layout counts, not which part of it.</li>
-          <li>
-            <strong>How the network uses the cells.</strong> These tests look at the input and the answer, not
-            inside.
-          </li>
-        </ul>
-        <h3 id="carry-over">What carries over to your own model</h3>
-        <p>Four habits from this page are worth keeping:</p>
-        <ul>
-          <li>Edit one thing at a time, and keep the rest of the input as it was.</li>
-          <li>
-            Count changed answers and net accuracy. They are different numbers and tell different stories.
-          </li>
-          <li>Always run a control: an edit that should change nothing.</li>
-          <li>
-            Test under damage, not only on clean data. A cue can look useless until the rest gets worse.
-          </li>
-        </ul>
-      </section>
-
-      <section id="next" class="section page-width post" aria-labelledby="next-title">
-        <h2 id="next-title">Conclusion</h2>
+      <section id="conclusion" class="section page-width post" aria-labelledby="conclusion-title">
+        <h2 id="conclusion-title">Conclusion</h2>
         <p>
-          The network follows the filled cells. Which of them matter, and for which class, these tests do not
-          say.
+          In <a href="../point-cloud-classifier-part-1/"><span data-r-skip>part 1</span></a
+          >, we built a classifier for scanned objects. In
+          <a href="../point-cloud-classifier-part-2/"><span data-r-skip>part 2</span></a
+          >, we looked at its data and its mistakes. Here we asked what in a scan drives its decision, with
+          two interpretability methods adapted to <span data-r-skip>3D</span> point clouds.
+        </p>
+        <p>
+          Region swap, started from tables, gives the upper third of a chair, where the back sits, more than
+          its share of credit in all three runs; switching regions back in the map's order lowers the chair
+          score faster than random order. CAA colours each point by where its row sits between two class
+          averages, and objects named right sit at their own class's end. A region cannot be blanked, so we
+          switch it with another scan's; averaging over starting scans of other classes steadied the three
+          maps at the top. This is one network, one dataset and three training runs; both methods show where
+          the evidence is, not how the network computes with it.
         </p>
       </section>
 
       <section id="glossary" class="section page-width post" aria-labelledby="glossary-title">
         <h2 id="glossary-title">Glossary</h2>
         <dl data-r-skip>
-          <dt>layout</dt>
-          <dd>The set of grid cells that hold at least one point of the scan.</dd>
-          <dt>surface direction</dt>
+          <dt>class score</dt>
           <dd>
-            The direction the surface points at, away from the middle of the scan. Often called the normal.
+            The network's number for one class, before it is turned into a share; the largest names the answer
+            (the usual name is logit).
           </dd>
-          <dt>in-cell detail</dt>
-          <dd>The exact place of a point inside its cell, a fraction of a centimetre.</dd>
-          <dt>control</dt>
+          <dt>contrastive activation addition (CAA)</dt>
           <dd>
-            An edit that should change nothing. If it changes the answers, the test itself is disturbing the
-            network.
+            A method named after adding, inside the network, the average row of one class minus that of
+            another; here points are only coloured by where their rows fall along that direction.
           </dd>
-          <dt>redundant</dt>
-          <dd>The same information is available twice, so one source can be lost without losing it all.</dd>
-          <dt>unusual input</dt>
-          <dd>An input unlike the ones the network was trained on. Its answers may mean little.</dd>
+          <dt>credit</dt>
+          <dd>The part of a class score that a method gives to one piece of the input, such as a region.</dd>
+          <dt>direction</dt>
+          <dd>
+            The average of all rows of one class's training scans, minus the same for another class, taken at
+            one depth.
+          </dd>
+          <dt>order</dt>
+          <dd>
+            A random sequence in which the 32 regions are switched, one at a time. We use 64 of them: 32
+            random ones, and each of these reversed.
+          </dd>
+          <dt>rank correlation</dt>
+          <dd>How alike two orderings are, from −1 to 1: 1 is the same order, 0 unrelated.</dd>
+          <dt>region</dt>
+          <dd>One of 32 pieces of a scan, object or background, grouped around 32 well-spread centres.</dd>
+          <dt>removal curve</dt>
+          <dd>The class score against the number of regions switched back to the starting scan.</dd>
+          <dt>row</dt>
+          <dd>
+            The list of numbers the network keeps for one filled cell of the scan (the usual name is token).
+          </dd>
+          <dt>Shapley value</dt>
+          <dd>
+            A way to share a total among players: average what each player adds over many random orders of
+            arrival.
+          </dd>
+          <dt>stage</dt>
+          <dd>
+            One of the encoder's five steps, numbered 0 to 4; each one pools the rows into bigger cells.
+          </dd>
+          <dt>training run</dt>
+          <dd>One training of the same recipe from its own random seed.</dd>
         </dl>
       </section>
 
@@ -1131,46 +1184,40 @@
             <a href="https://arxiv.org/abs/1908.04616"
               >Revisiting Point Cloud Classification: A New Benchmark Dataset and Classification Model on
               Real-World Data</a
-            >, ICCV 2019. Used under the non-commercial terms of its official form; no scan is shown on this
-            page.
+            >, ICCV 2019. Used under the non-commercial terms of its official form. Forty-seven of its scans
+            are shown here as orbitable views (a chair, two tables, a cabinet and three test objects of each
+            class, which include one of the tables and the cabinet), under the dataset's terms of use rather
+            than any licence of the portfolio; none of its data files is published.
           </li>
           <li>
-            Utonia: Y. Zhang et al.,
-            <a href="https://arxiv.org/abs/2603.03283">Utonia: Toward One Encoder for All Point Clouds</a>,
-            ICML 2026.
+            Shapley values for model explanations: S. M. Lundberg and S.-I. Lee,
+            <a href="https://arxiv.org/abs/1705.07874">A Unified Approach to Interpreting Model Predictions</a
+            >, NeurIPS 2017.
           </li>
           <li>
-            Point Transformer V3, the source of the grid: X. Wu, L. Jiang, P.-S. Wang, Z. Liu, X. Liu, Y.
-            Qiao, W. Ouyang, T. He and H. Zhao,
-            <a href="https://arxiv.org/abs/2312.10035">Point Transformer V3: Simpler, Faster, Stronger</a>,
-            CVPR 2024.
+            Sanity checks for maps: J. Adebayo, J. Gilmer, M. Muelly, I. Goodfellow, M. Hardt and B. Kim,
+            <a href="https://arxiv.org/abs/1810.03292">Sanity Checks for Saliency Maps</a>, NeurIPS 2018.
           </li>
           <li>
-            Cue conflict: R. Geirhos, P. Rubisch, C. Michaelis, M. Bethge, F. A. Wichmann and W. Brendel,
-            <a href="https://arxiv.org/abs/1811.12231"
-              >ImageNet-trained CNNs are biased towards texture; increasing shape bias improves accuracy and
-              robustness</a
-            >, ICLR 2019.
+            Removal and insertion curves: V. Petsiuk, A. Das and K. Saenko,
+            <a href="https://arxiv.org/abs/1806.07421"
+              >RISE: Randomized Input Sampling for Explanation of Black-box Models</a
+            >, BMVC 2018.
           </li>
           <li>
-            Removing inputs without retraining: S. Hooker, D. Erhan, P.-J. Kindermans and B. Kim,
-            <a href="https://arxiv.org/abs/1806.10758"
-              >A Benchmark for Interpretability Methods in Deep Neural Networks</a
-            >, NeurIPS 2019.
-          </li>
-          <li>
-            Unusual inputs: Y. Sun, Y. Ming, X. Zhu and Y. Li,
-            <a href="https://arxiv.org/abs/2204.06507"
-              >Out-of-Distribution Detection with Deep Nearest Neighbors</a
-            >, ICML 2022.
+            Directions from averaged features: N. Panickssery, N. Gabrieli, J. Schulz, M. Tong, E. Hubinger
+            and A. M. Turner,
+            <a href="https://arxiv.org/abs/2312.06681">Steering Llama 2 via Contrastive Activation Addition</a
+            >, 2023.
           </li>
         </ul>
         <p>
-          Every shape on this page is made up: the chairs, the floor and the walls were drawn by code. The
-          figures hold counts and rates only, never a point of a scan.
+          Every object in a viewer is a scan; other real scans enter only as counts. The charts hold
+          aggregates only, never a point of a scan; the CAA diagram is a sketch.
         </p>
         <p class="post-meta" data-r-skip>
-          First version, December 2026. This is the last part of the series.
+          First version, December 2026. Parts <a href="../point-cloud-classifier-part-1/">1</a> and
+          <a href="../point-cloud-classifier-part-2/">2</a> are out; the series is complete.
         </p>
       </section>
     </main>

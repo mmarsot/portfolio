@@ -1,11 +1,11 @@
 # The reading layout of the reworked posts
 
-Parts 1 and 2 of the point-cloud series ([blog-point-cloud-post.md](blog-point-cloud-post.md))
+Parts 1 to 3 of the point-cloud series ([blog-point-cloud-post.md](blog-point-cloud-post.md))
 are the reworked posts. This page says what they share and how part 1 opens.
 
 ## Layout, type and controls
 
-Parts 1 and 2 use the reading layout (`<main class="reading">` and
+Parts 1 to 3 use the reading layout (`<main class="reading">` and
 `site/assets/css/post-reading.css`): lines of about 70 characters, the post's
 picture first, no numbers or middle dots in titles and labels. The title is the
 series' name, on one line on wide screens, with the part's own name on the line
@@ -18,7 +18,7 @@ one `.more-body`), so the section never grows. Keep those notes short text; `tes
 rules. No text in these posts is under 13px or set in capitals, and every
 control (viewer buttons, sliders, menus, folds, checkbox labels) is at least
 44px tall; `tests/post-reading-style.test.mjs` reads every stylesheet the posts
-load to check it. Part 3 keeps `post.css` alone until it is reworked.
+load to check it.
 
 ## Part 1's opening figure
 

@@ -3,29 +3,26 @@
  * from committed inputs only: for part 1, the explorer's synthetic bundles and
  * the numbers in pointcloud-xai-results.json, with the three training runs'
  * mistakes from part-2-checks.json; for part 2, part-2-edge-cases.json and the
- * published map bundle; for part 3, part-3-inputs.json and part-3-inputs-scenes.json. Run
- * `node tools/blog-figures/build.mjs` after changing any of them; the tests fail when a served figure differs from this output.
+ * published map bundle; for part 3, part-3-inputs-swap.json, the swap player's swap-player.json and a sketch
+ * (part-3.mjs). Run `node tools/blog-figures/build.mjs`
+ * after changing any of them; the tests fail when a served figure differs from this output.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { answersChangedFigure } from "./answers-changed.mjs";
 import { archIdeaFigure } from "./arch-idea.mjs";
 import { classChart } from "./class-chart.mjs";
 import { confusionMatrixFigure } from "./confusion-matrix.mjs";
-import { damageFigure } from "./damage.mjs";
-import { directionsWorthFigure } from "./directions-worth.mjs";
 import { openingMapFigure } from "./opening-map.mjs";
 import { errorOverlapFigure } from "./error-overlap.mjs";
 import { hardPartsFigure } from "./hard-parts.mjs";
 import { modelDiagram } from "./model.mjs";
 import { openingBundle, openingStill } from "./opening-chair.mjs";
+import { buildPart3Figures, FIGURES_3 } from "./part-3.mjs";
 import { resizeSketch } from "./resize-sketch.mjs";
 import { pairsChart } from "./results-charts.mjs";
 import { rowsChart } from "./rows-chart.mjs";
 import { orderingSketch, poolingSketch, voxelSketch } from "./sketches.mjs";
-import { surroundingsFigure } from "./surroundings.mjs";
-import { swapSharesFigure } from "./swap-shares.mjs";
 import { variantsFigure } from "./variants.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -42,10 +39,6 @@ export const OPENING_BUNDLE = `${POST}/bundles/opening/chair.pcv`;
 export const POST_2 = "blog/point-cloud-classifier-part-2";
 export const EDGE_BUNDLE = `${POST_2}/bundles/layers/layers-obj_bg.json`;
 export const FIGURES_2 = "assets/img/blog/point-cloud-classifier-part-2";
-
-/** Part 3 and its figures; they come from part-3-inputs.json and part-3-inputs-scenes.json alone. */
-export const POST_3 = "blog/point-cloud-classifier-part-3";
-export const FIGURES_3 = "assets/img/blog/point-cloud-classifier-part-3";
 
 /** The objects drawn in the rows chart, in series order. */
 const OBJECTS = ["chair", "table", "mug"];
@@ -98,24 +91,6 @@ export function buildPart2Figures() {
   const map = JSON.parse(readFileSync(path.join(siteRoot, EDGE_BUNDLE), "utf8"));
   return {
     "opening-map.svg": openingMapFigure(map, input),
-  };
-}
-
-/** @returns {Record<string, string>} every part-3 figure's file name and SVG text. */
-export function buildPart3Figures() {
-  // Two files, so that neither grows past the repo's length limit: edits to the rows, then edits to the scene.
-  const inputs = Object.assign(
-    {},
-    ...["part-3-inputs.json", "part-3-inputs-scenes.json"].map((name) =>
-      JSON.parse(readFileSync(path.join(here, name), "utf8")),
-    ),
-  );
-  return {
-    "answers-changed.svg": answersChangedFigure(inputs),
-    "swap-shares.svg": swapSharesFigure(inputs),
-    "directions-worth.svg": directionsWorthFigure(inputs),
-    "damage.svg": damageFigure(inputs),
-    "surroundings.svg": surroundingsFigure(inputs),
   };
 }
 

@@ -1,5 +1,5 @@
 /**
- * The reading layout of the reworked posts, parts 1 and 2 of the point-cloud series: each opens
+ * The reading layout of the reworked posts, parts 1 to 3 of the point-cloud series: each opens
  * with its picture, keeps section titles free of template numbering and middle-dot labels, and
  * sets its short notes in the margin on wide screens (`site/assets/css/post-reading.css`).
  */
@@ -9,22 +9,17 @@ import path from "node:path";
 import { describe, test } from "node:test";
 import { readPage, siteRoot } from "./site-files.mjs";
 
-const reworked = [1, 2].map((part) => `blog/point-cloud-classifier-part-${part}/index.html`);
-const others = [3].map((part) => `blog/point-cloud-classifier-part-${part}/index.html`);
+const reworked = [1, 2, 3].map((part) => `blog/point-cloud-classifier-part-${part}/index.html`);
 /** The most a margin note may hold: past this, the narrow margin column gets taller than its text. */
 const MARGIN_NOTE_CHARACTERS = 700;
 
 describe("the reworked posts' reading layout", () => {
-  test("only the reworked posts take the reading layout", () => {
-    // Parts 1 and 2 read with short lines and margin notes; part 3 keeps its look until
-    // it is reworked too.
+  test("the reworked posts take the reading layout", () => {
+    // Parts 1 to 3 read with short lines and margin notes.
     for (const page of reworked) {
       const document = readPage(page);
       assert.ok(document.querySelector("main.reading"), page);
       assert.ok(document.querySelector("link[href$='assets/css/post-reading.css']"), page);
-    }
-    for (const page of others) {
-      assert.equal(readPage(page).querySelector("link[href$='assets/css/post-reading.css']"), null, page);
     }
   });
 

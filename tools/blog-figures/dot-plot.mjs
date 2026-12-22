@@ -1,5 +1,5 @@
 /**
- * Shared pieces of the part-3 dot plots: three marker shapes (one per training run, so no figure
+ * Shared pieces of the dot plots: three marker shapes (one per training run, so no figure
  * relies on colour alone), the left-hand run labels, the vertical grid with its tick labels, and
  * a number scale. Every figure is 380 px wide so that, shown at 350 px on a phone, 13 px text
  * stays above 12 px.
