@@ -154,9 +154,10 @@ in the markup. Both
 folders have a `NOTICE.md` quoting the dataset's terms, which the README points to; the viewers sit
 between the `scans:begin` and `scans:end` comments, and the intro states the terms once.
 
-Its four figures are drawn by `tools/blog-figures/part-3.mjs`: `swap-score.svg` (`swap-score.mjs`,
-from the swap player's `swap-player.json` and its `scene.js`) is the swap player's chart for its
-default region: one panel per order, the region's switch in the accent, its jumps in all 64 orders; `removal-curve.svg`
+Its five figures are drawn by `tools/blog-figures/part-3.mjs`: `swap-score.svg` and `swap-jumps.svg`
+(`swap-score.mjs`, from the swap player's `swap-player.json` and its `scene.js`) are the swap
+player's drawings for its default region: one panel per order with the region's switch in the
+accent, and the strip of its jumps in all 64 orders; `removal-curve.svg`
 (`first-run-curves.mjs`, first training run) and `credit-by-zone.svg` (`first-run-counts.mjs`, three
 runs) come from `part-3-inputs-swap.json` (aggregates over 20 chairs and 100 chair-table pairs per
 run; its `one_region` block is drawn by no figure); `caa-process.svg` (`caa-process.mjs`) is a
@@ -172,14 +173,15 @@ same-origin under the page's policy (`tests/privacy.test.mjs`); without JavaScri
 chair-and-table markup. `tests/class-pairs.test.mjs` checks it.
 
 The swap player in `#swap` (`site/assets/js/swap-player/`: `swap-player.js` wires it, `draw.js`
-redraws `swap-score.svg` as inline SVG coloured by `swap-player.css`, `layout.js`, `scene.js` and
+redraws `swap-score.svg` and `swap-jumps.svg` as inline SVG coloured by `swap-player.css`, `layout.js`, `scene.js` and
 `selection.js` are its pure parts) draws one panel per order, each over an x-axis that is a range
 input; a reader picks a region on either axis, or by a click on a step, and the other axis follows
 to that region's step in its order; four viewers show it before and after its switch in each order (bundle k − 1 at frame 0 of
 the `switch` channel, bundle k at frame 1), with the scores from `bundles/objects/swap-player.json`
 under each row and, beside it, the jump in a box coloured on the credit ramp (`boxes.js`,
-`swap-player-boxes.css`; one scale for the pair, up to its largest jump); a last box gives the
-credit. Without JavaScript it keeps the static chart and the default region's stills and boxes.
+`swap-player-boxes.css`; one scale for the pair, up to its largest jump); the last row is the strip
+of the region's 64 jumps ending at the credit's box. Without JavaScript it keeps the static
+pictures and the default region's stills and boxes.
 `tests/swap-player.test.mjs` and `tests/swap-player-boxes.test.mjs` check it.
 
 ## Refreshing the explorer

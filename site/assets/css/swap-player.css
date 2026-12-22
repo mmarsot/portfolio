@@ -1,9 +1,9 @@
 /*
  * Part 3's swap player (assets/js/swap-player/): one chair-score panel per order, side by side when
- * there is room and stacked on a phone, each over an x-axis that is a slider; the strip of the
- * picked region's 64 jumps under both; then two rows of two viewers (before and after the picked
- * region's switch, first order then second), each row with its jump in a box on the right and its
- * line of scores under it; last, the credit's line and box. The chart's colours come from the page's
+ * there is room and stacked on a phone, each over an x-axis that is a slider; then two rows of two
+ * viewers (before and after the picked region's switch, first order then second), each row with its
+ * jump in a box on the right and its line of scores under it; last, the credit's row: its line, the
+ * strip of the region's 64 jumps and the credit's box. The chart's colours come from the page's
  * theme variables here, since the page's policy forbids the inline <style> a drawn SVG file
  * carries; the boxes are in swap-player-boxes.css.
  */
@@ -96,9 +96,22 @@
   touch-action: pan-y;
 }
 
+/* In the credit's row: the strip under its line, across the two viewer columns, ending at the box. */
 .swap-strip {
-  grid-column: 1 / -1;
-  margin-top: 0.6rem;
+  grid-row: 2;
+  grid-column: 1 / 3;
+  min-width: 0;
+}
+
+.swap-strip img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+.swap-credit-row > .swap-box {
+  grid-row: 2;
 }
 
 /* The slider is the axis: a thin line, with the accent-coloured thumb under the picked step. */
@@ -249,8 +262,9 @@
 }
 
 .swap-credit {
+  grid-row: 1;
   grid-column: 1 / 3;
-  margin: 0;
+  margin: 0 0 0.3rem;
   font-weight: 700;
 }
 

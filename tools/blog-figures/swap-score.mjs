@@ -1,10 +1,10 @@
 /**
- * The swap-score chart of part 3, as the still picture the swap player starts from: one panel per
- * order with the chair score of the step viewers' real chair and table as regions are switched one
- * by one, the default region's switch in the accent colour in both, and under them that region's
- * jumps in all 64 orders with their mean (its credit). First training run. The marks come from the
+ * The swap player's still pictures, part 3: swap-score.svg, one panel per order with the chair
+ * score of the step viewers' real chair and table as regions are switched one by one, the default
+ * region's switch in the accent colour in both; and swap-jumps.svg, that region's jumps in all 64
+ * orders with their mean (its credit), for the credit's row. First training run. The marks come from the
  * player's own scene.js, fed the player's own data (swap-player.json), and the panels are stacked
- * as on a phone, so the picture is the page's chart for its default region, at every width.
+ * as on a phone, so the pictures are the page's drawings for its default region.
  */
 import { PANEL, STRIP, TICKS, panelFrame } from "../../site/assets/js/swap-player/layout.js";
 import { panelScene, stripScene, ticksScene } from "../../site/assets/js/swap-player/scene.js";
@@ -20,6 +20,8 @@ const AXIS_Y = PANEL.height + 8;
 const TICKS_Y = PANEL.height + 15;
 const PANEL_BLOCK = TICKS_Y + TICKS.height;
 const GAP = 20;
+/** The strip's drawing width: about the two viewers' width beside the credit box on a phone. */
+const JUMPS_WIDTH = 280;
 const THUMB = 10;
 
 /** How each role of scene.js is painted in a picture that has no stylesheet. */
@@ -77,6 +79,7 @@ function panel(data, order, step, top) {
 }
 
 /**
+ * The two panels for the default region, stacked.
  * @param {{ regions: number, orders: number, default_step: number, tracks: { first: number[],
  *   second: number[] }, steps: { first: number[], second: number[] }, credit: number[],
  *   jumps: number[][] }} data - the swap player's swap-player.json.
@@ -84,21 +87,33 @@ function panel(data, order, step, top) {
  */
 export function swapScoreFigure(data) {
   const step = data.default_step;
-  const stripTop = 2 * PANEL_BLOCK + GAP;
-  const body = [
-    darkAccent,
-    ...panel(data, "first", step, 0),
-    ...panel(data, "second", step, PANEL_BLOCK + GAP / 2),
-    paint(stripScene(data, step, PANEL.width), stripTop),
-  ];
+  const second = PANEL_BLOCK + GAP;
   return svgDocument(
     {
       width: PANEL.width,
-      height: stripTop + STRIP.height,
-      title: "One region moves the chair score by a different amount in each order; its credit is the mean",
+      height: second + PANEL_BLOCK,
+      title: "One region moves the chair score by a different amount in each order",
       description:
-        "Two panels drawn alike, one per order: the chair score of one real chair and one real table, first training run, against the number of regions switched from the table to the chair, out of 32. The same region's switch is drawn in the accent colour in both: a small jump when it is switched 9th in the first order, a much larger one when it is switched 2nd in the second. Below: that region's jump in each of the 64 orders, the two panels' orders in the accent colour, with their mean marked: its credit against this table.",
+        "Two panels drawn alike, one per order: the chair score of one real chair and one real table, first training run, against the number of regions switched from the table to the chair, out of 32. The same region's switch is drawn in the accent colour in both: a small jump when it is switched 9th in the first order, a much larger one when it is switched 2nd in the second.",
     },
-    body,
+    [darkAccent, ...panel(data, "first", step, 0), ...panel(data, "second", step, second)],
+  );
+}
+
+/**
+ * The default region's 64 jumps as a strip, drawn at a phone's width for the credit's row.
+ * @param {Parameters<typeof swapScoreFigure>[0]} data - the swap player's swap-player.json.
+ * @returns {string} the SVG.
+ */
+export function swapJumpsFigure(data) {
+  return svgDocument(
+    {
+      width: JUMPS_WIDTH,
+      height: STRIP.height,
+      title: "One region's jumps in all 64 orders, and their mean: its credit",
+      description:
+        "The jump in the chair score when one region is switched, in each of the 64 orders, as dots along one axis: most are small, a few large. The two orders shown above are in the accent colour, at +0.25 and +1.70. A dashed line marks their mean, 0.97: the region's credit against this table.",
+    },
+    [darkAccent, paint(stripScene(data, data.default_step, JUMPS_WIDTH), 0)],
   );
 }

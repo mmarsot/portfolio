@@ -1,6 +1,7 @@
 /**
  * Part 3's swap player, its boxes: beside each row of viewers the region's jump in that order, and
- * beside the last line its credit, each a number on a colour of the page's credit ramp. The scale
+ * at the end of the strip of its 64 jumps its credit, each a number on a colour of the page's
+ * credit ramp. The scale
  * is fixed for the pair, so colours compare across rows and regions; every colour keeps its number
  * readable; and without JavaScript the boxes show the default region.
  */
@@ -16,6 +17,8 @@ const load = (file) => import(pathToFileURL(path.join(siteRoot, "assets/js", fil
 const { LEVELS, announcement, boxesFor, jumpLimit, levelOf } = await load("swap-player/boxes.js");
 const { creditLine, placeOf, rowLine } = await load("swap-player/selection.js");
 const { parseColour, rampColour } = await load("pc-view/colour.js");
+const { stripFrame } = await load("swap-player/layout.js");
+const { stripScene } = await load("swap-player/scene.js");
 const document = readPage(`${POST_3}/index.html`);
 const figure = document.querySelector(".swap-player");
 const data = JSON.parse(readFileSync(path.join(siteRoot, POST_3, figure.getAttribute("data-swap")), "utf8"));
@@ -44,6 +47,29 @@ function contrast(a, b) {
 }
 
 describe("part 3's swap player boxes", () => {
+  test("the credit's strip draws the region's 64 jumps, the two shown orders in the accent, and their mean", () => {
+    // The strip sits in front of the credit's box: its dots are the jumps whose mean the box gives,
+    // the two accent dots are the two rows' jumps above it, and the dashed line is at the mean.
+    for (const width of [272, 524]) {
+      const at = stripFrame(data, width);
+      for (const step of steps) {
+        const { region } = placeOf(data, step);
+        const marks = stripScene(data, step, width);
+        const dots = marks.filter(({ role }) => role === "swap-jump" || role === "swap-own-jump");
+        assert.equal(dots.length, data.orders);
+        const own = dots
+          .filter(({ role }) => role === "swap-own-jump")
+          .map(({ attributes }) => attributes.cx);
+        assert.deepEqual(own.sort(), [0, 1].map((index) => at.jumpX(data.jumps[region][index])).sort());
+        const [mean] = marks.filter(({ role }) => role === "swap-mean");
+        assert.ok(Math.abs(mean.attributes.x1 - at.jumpX(data.credit[region])) < 1e-9);
+        for (const { attributes } of dots) {
+          assert.ok(Math.abs(attributes.cy - at.middle) <= at.half, "inside the band the box is centred on");
+        }
+      }
+    }
+  });
+
   test("the scale is symmetric about zero, never decreasing, and fixed by the pair's largest jump", () => {
     // One colour means one amount everywhere: the limit is the largest jump or credit of any region
     // in any order, rounded up; a larger value is a darker level, and minus mirrors plus.
@@ -130,7 +156,18 @@ describe("part 3's swap player boxes", () => {
       const line = figure.querySelector(`.swap-line[data-order='${order}']`);
       assert.equal(squash(line.text), rowLine(data, step, order));
     }
-    assert.equal(squash(figure.querySelector(".swap-credit").text), creditLine(data));
+    // The credit's line, read without its term note (the "?" mark and the definition).
+    const credit = figure.querySelector(".swap-credit");
+    const note = [".term-mark", ".term-def"].map((selector) => credit.querySelector(selector).text);
+    const read = note.reduce((text, part) => text.replace(part, ""), credit.text);
+    assert.equal(squash(read).replace(" .", "."), creditLine(data));
+    const strip = figure.querySelector(".swap-credit-row > .swap-strip > img");
+    assert.equal(
+      path.posix.basename(strip.getAttribute("src")),
+      "swap-jumps.svg",
+      "the default region's strip",
+    );
+    assert.ok(figure.querySelector(".swap-credit .term #term-order-credit"), "orders, defined on hover");
     const live = figure.querySelectorAll("[aria-live]");
     assert.equal(live.length, 1);
     assert.ok(live[0].classList.contains("swap-announce"));

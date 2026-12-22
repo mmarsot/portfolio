@@ -1,7 +1,7 @@
 /**
  * The swap player's chart, the pure part: one panel per order, identical in style and scale,
  * each a plot of the chair score after every switch over an axis that is the panel's slider,
- * and under both a strip of the picked region's 64 jumps. This file says where everything goes
+ * and the strip of the picked region's 64 jumps that sits beside its credit's box. This file says where everything goes
  * and which step a click lands on; draw.js (the page) and tools/blog-figures/swap-score.mjs (the
  * static picture) both draw from it, so the two look alike. No DOM here, so tests can run it.
  */
@@ -14,8 +14,11 @@ export const AXIS_ROW = 44;
 export const TICKS = { height: 40, values: [0, 8, 16, 24, 32], labelY: 14, titleY: 34 };
 export const TEXT_SIZE = 14;
 export const TITLE_SIZE = 15;
-/** The strip of 64 jumps: a row of labels, a band of dots, an axis and its labels. */
-export const STRIP = { height: 128, labelY: 16, middle: 58, half: 32, axis: 98, tickY: 117, margin: 34 };
+/**
+ * The strip of 64 jumps: a label row, a band of dots, an axis and its labels. The band's middle is
+ * the drawing's middle, so the credit's box, centred beside the strip, is centred on the dots.
+ */
+export const STRIP = { height: 128, labelY: 20, middle: 64, half: 30, axis: 102, tickY: 121, margin: 14 };
 const DOT = 2.8;
 const STEPS = 32;
 const SCORE_RANGE = [-3, 12];
@@ -63,8 +66,8 @@ export function stripFrame(data, width) {
     ...STRIP,
     width,
     left: STRIP.margin,
-    right: width - 12,
-    jumpX: linear(low, high, STRIP.margin, width - 12),
+    right: width - STRIP.margin,
+    jumpX: linear(low, high, STRIP.margin, width - STRIP.margin),
     ticks,
   };
 }

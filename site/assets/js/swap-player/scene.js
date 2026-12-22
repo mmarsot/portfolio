@@ -1,8 +1,9 @@
 /**
- * What the swap player's chart draws, as plain lists of SVG elements: a panel per order, the tick
- * labels under its slider, and the strip of the picked region's 64 jumps. Each element names its
- * role (a class of swap-player.css on the page; a colour of svg.mjs in the static picture that
- * tools/blog-figures/swap-score.mjs builds from the same lists), so both draw the same chart.
+ * What the swap player draws, as plain lists of SVG elements: a panel per order, the tick labels
+ * under its slider, and, in the credit's row, the strip of the picked region's 64 jumps. Each
+ * element names its role (a class of swap-player.css on the page; a colour of svg.mjs in the
+ * static pictures that tools/blog-figures/swap-score.mjs builds from the same lists), so the page
+ * and the pictures draw alike.
  */
 import {
   SCORE_TICKS,
@@ -85,7 +86,6 @@ export function stripScene(data, step, width) {
   const at = stripFrame(data, width);
   const { region } = placeOf(data, step);
   const marks = [
-    text(at.left, at.labelY, `${data.orders} jumps`, "swap-muted"),
     { tag: "line", role: "swap-grid", attributes: { x1: at.left, y1: at.axis, x2: at.right, y2: at.axis } },
     ...at.ticks.map((value) =>
       text(at.jumpX(value), at.tickY, formatNumber(value).replace(".00", ""), "swap-muted", {

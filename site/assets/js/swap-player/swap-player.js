@@ -3,11 +3,11 @@
  * whose x-axis is a slider. Moving either thumb, or clicking a step in either plot, picks a region;
  * both panels draw its switch in the accent colour and the other thumb moves to its step in that
  * order. Four viewers show the scene before and after the switch in each order, the lines under
- * them give the scores (selection.js), and a box beside each row gives the jump, beside the last
- * line the credit, on a colour scale fixed for the pair (boxes.js). One hidden line reads it all
- * out once per selection. Without
- * JavaScript, or if the data file fails to load, the figure keeps its markup: the static chart and
- * the default region's four views, as still pictures or viewers.
+ * them give the scores (selection.js), and a box beside each row gives the jump; in the last row,
+ * the strip of the region's 64 jumps (draw.js) ends at the box of their mean, its credit. The boxes
+ * share one colour scale fixed for the pair (boxes.js). One hidden line reads it all out once per
+ * selection. Without JavaScript, or if the data file fails to load, the figure keeps its markup:
+ * the static panels and strip, and the default region's views and boxes.
  */
 import { buildPanel, buildStrip } from "./draw.js";
 import { nearestStep, panelFrame } from "./layout.js";
@@ -53,7 +53,8 @@ async function start(figure) {
     panel.box.append(panel.ticks);
   }
   const strip = buildStrip(document, data, stripBox);
-  stripBox.append(strip.svg);
+  // The strip replaces its still picture; the credit line above it, with its term note, is static.
+  stripBox.replaceChildren(strip.svg);
   // The markup shows the first thumb's default region; a browser may have restored other values.
   let viewersAt = Number(panels[0].axis.getAttribute("value"));
   let timer = 0;
