@@ -1,0 +1,192 @@
+/*
+ * Part 3's swap player (assets/js/swap-player/): the chair-score chart, which the module redraws
+ * as an inline SVG in swap-score.svg's size and look, a "Switch" slider under it, and two rows of
+ * two viewers (before and after the picked region's switch, first order then second), each row
+ * with its line of numbers. The chart's colours come from the page's theme variables here, since
+ * the page's policy forbids the inline <style> a drawn SVG file carries.
+ */
+.swap-player {
+  --swap-floor: #b8ad9c;
+}
+
+/* The picked region: the site's accent, as on the chart's thick steps. It is the fourth value of
+   the bundles' "switch" channel, which pc-view colours with its third category colour. */
+.swap-player,
+.swap-player pc-view {
+  --pcv-category-3: #0b6e66;
+}
+
+@media (prefers-color-scheme: dark) {
+  .swap-player {
+    --swap-floor: #8a8174;
+  }
+
+  .swap-player,
+  .swap-player pc-view {
+    --pcv-category-3: #5fd6c8;
+  }
+}
+
+.swap-chart {
+  max-width: 27rem;
+  margin: 0 auto;
+}
+
+/* On a phone the chart takes the figure's padding too, so its 15 px text stays above 13 px. */
+@media (max-width: 30rem) {
+  .swap-chart {
+    margin-inline: -0.75rem;
+  }
+}
+
+.swap-chart img,
+.swap-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.swap-chart svg {
+  cursor: pointer;
+  /* A tap picks a step; the page still scrolls under a vertical swipe. */
+  touch-action: pan-y;
+}
+
+.swap-surface {
+  fill: var(--surface);
+}
+
+.swap-muted {
+  fill: var(--text-muted);
+}
+
+.swap-grid {
+  stroke: var(--border);
+}
+
+.swap-line-first {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2.5;
+}
+
+.swap-line-second {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.swap-view-dot {
+  fill: var(--text);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.swap-thick-step {
+  stroke: var(--accent);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.swap-leader {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.swap-accent-text,
+.swap-halo {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.swap-accent-text {
+  fill: var(--accent);
+}
+
+.swap-halo {
+  fill: var(--text);
+}
+
+.swap-jump {
+  fill: var(--swap-floor);
+}
+
+.swap-own-jump {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+.swap-mean {
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.swap-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  max-width: 27rem;
+  margin: 0.4rem auto 0.8rem;
+}
+
+.swap-controls[hidden] {
+  display: none;
+}
+
+.swap-controls label {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.swap-controls input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+.swap-controls button {
+  padding: 0 0.6rem;
+  background: var(--surface-muted);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.swap-controls button[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.swap-controls :is(button, input):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.swap-row {
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.swap-line,
+.swap-credit {
+  margin: 0.35rem auto 0.9rem;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.swap-credit {
+  font-weight: 700;
+}
+
+.key-region {
+  background: var(--pcv-category-3);
+}

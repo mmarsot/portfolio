@@ -64,6 +64,8 @@ describe("no third-party loading", () => {
       "assets/js/object-map/object-map.js",
       "assets/js/pc-view/pc-view.js",
       "assets/js/class-pairs/class-pairs.js",
+      // Part 3's swap player reads its scores and jumps (swap-player.json) beside its bundles.
+      "assets/js/swap-player/swap-player.js",
     ];
     const modelBundle = (file) => file.startsWith("assets/js/private-ai/");
     const networkApi = /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)\b/g;

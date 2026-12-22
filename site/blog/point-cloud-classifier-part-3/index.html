@@ -39,12 +39,15 @@
     <link rel="stylesheet" href="../../assets/css/pc-view-palette.css" />
     <link rel="stylesheet" href="../../assets/css/attribution-views.css" />
     <link rel="stylesheet" href="../../assets/css/class-pairs.css" />
+    <link rel="stylesheet" href="../../assets/css/swap-player.css" />
     <link rel="stylesheet" href="../../assets/css/post-reading.css" />
     <link rel="stylesheet" href="../../assets/css/identity.css" />
     <!-- The orbitable object viewers; see assets/js/pc-view/README.md. -->
     <script type="module" src="../../assets/js/pc-view/pc-view.js"></script>
     <!-- The class-pair figure's menus; see assets/js/class-pairs/. -->
     <script type="module" src="../../assets/js/class-pairs/class-pairs.js"></script>
+    <!-- The region-swap chart that picks a region for four viewers; see assets/js/swap-player/. -->
+    <script type="module" src="../../assets/js/swap-player/swap-player.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -271,12 +274,12 @@
               <pc-view
                 yaw="36.5"
                 tilt="24.4"
-                src="bundles/objects/swap-real-0.pcv"
+                src="bundles/objects/swap-a-0.pcv"
                 group="swap"
                 channel="part"
                 label="All table"
                 ><img
-                  src="stills/objects/swap-real-0.webp"
+                  src="stills/objects/swap-a-0.webp"
                   width="600"
                   height="450"
                   alt="A scanned table with its background, cut into regions."
@@ -287,12 +290,12 @@
               <pc-view
                 yaw="36.5"
                 tilt="24.4"
-                src="bundles/objects/swap-real-1.pcv"
+                src="bundles/objects/swap-a-11.pcv"
                 group="swap"
                 channel="part"
                 label="A third switched"
                 ><img
-                  src="stills/objects/swap-real-1.webp"
+                  src="stills/objects/swap-a-11.webp"
                   width="600"
                   height="450"
                   alt="The scanned table with about a third of its regions replaced by points of a scanned chair."
@@ -303,12 +306,12 @@
               <pc-view
                 yaw="36.5"
                 tilt="24.4"
-                src="bundles/objects/swap-real-2.pcv"
+                src="bundles/objects/swap-a-21.pcv"
                 group="swap"
                 channel="part"
                 label="Two thirds switched"
                 ><img
-                  src="stills/objects/swap-real-2.webp"
+                  src="stills/objects/swap-a-21.webp"
                   width="600"
                   height="450"
                   alt="The scanned table with about two thirds of its regions replaced by points of a scanned chair."
@@ -319,12 +322,12 @@
               <pc-view
                 yaw="36.5"
                 tilt="24.4"
-                src="bundles/objects/swap-real-3.pcv"
+                src="bundles/objects/swap-a-32.pcv"
                 group="swap"
                 channel="part"
                 label="All chair"
                 ><img
-                  src="stills/objects/swap-real-3.webp"
+                  src="stills/objects/swap-a-32.webp"
                   width="600"
                   height="450"
                   alt="The scanned chair with its background: every region switched."
@@ -345,17 +348,132 @@
           the score less than one switched in between. To take that bias out, we average each region's jumps
           over many orders, where it comes at different steps.
         </p>
-        <figure class="post-figure figure-narrow">
-          <img
-            src="../../assets/img/blog/point-cloud-classifier-part-3/swap-score.svg"
-            width="380"
-            height="431"
-            alt="The chair score of the real chair and table above, against the number of regions switched out of 32, in two orders. The same region lifts the score a little in the first order and much more in the second. Below, its jumps in all 64 orders spread widely, and their mean is its credit."
-          />
-          <figcaption data-r-skip>
-            The chair score as regions are switched, in two orders (solid, dots at the four views above;
-            dashed): the same region (thick) jumps by a different amount each time; its credit is its mean
-            jump over 64 orders (below).
+        <!-- The swap player (assets/js/swap-player/ and swap-player.css): a region picked on the chart, or with the
+             slider, is shown before and after its switch in each order. It reads bundles/objects/swap-player.json
+             and fetches four of the 66 swap-a-<k> and swap-b-<k> bundles per region. Without JavaScript: the static
+             chart and the region it draws thick (switched 9th, then 2nd). -->
+        <figure
+          class="post-figure view-figure swap-figure swap-player pcv-palette"
+          data-swap="bundles/objects/swap-player.json"
+          data-r-skip
+        >
+          <div class="swap-chart">
+            <img
+              src="../../assets/img/blog/point-cloud-classifier-part-3/swap-score.svg"
+              width="380"
+              height="431"
+              alt="The chair score of the real chair and table above, against the number of regions switched out of 32, in two orders. The same region lifts the score a little in the first order and much more in the second. Below, its jumps in all 64 orders spread widely, and their mean is its credit."
+            />
+          </div>
+          <div class="swap-controls" hidden>
+            <label for="swap-step">Switch</label>
+            <button
+              class="swap-previous"
+              type="button"
+              aria-label="Previous switch"
+              aria-controls="swap-step"
+            >
+              ←
+            </button>
+            <input
+              id="swap-step"
+              class="swap-step"
+              type="range"
+              min="1"
+              max="32"
+              step="1"
+              value="9"
+              aria-valuetext="region switched 9th in the first order, 2nd in the second"
+            />
+            <button class="swap-next" type="button" aria-label="Next switch" aria-controls="swap-step">
+              →
+            </button>
+          </div>
+          <div class="view-row swap-row">
+            <div class="view-cell">
+              <pc-view
+                yaw="36.5"
+                tilt="24.4"
+                src="bundles/objects/swap-a-8.pcv"
+                group="swap-player"
+                channel="switch"
+                frame="0"
+                label="First order, before this region's switch: 8 of 32 regions switched"
+                ><img
+                  src="stills/objects/swap-a-8-next.webp"
+                  width="600"
+                  height="450"
+                  alt="The scanned table with 8 of its regions replaced by points of a scanned chair; the region switched next is marked, still at the table's places."
+              /></pc-view>
+              <p class="view-label">Before</p>
+            </div>
+            <div class="view-cell">
+              <pc-view
+                yaw="36.5"
+                tilt="24.4"
+                src="bundles/objects/swap-a-9.pcv"
+                group="swap-player"
+                channel="switch"
+                frame="1"
+                label="First order, after this region's switch: 9 of 32 regions switched"
+                ><img
+                  src="stills/objects/swap-a-9-last.webp"
+                  width="600"
+                  height="450"
+                  alt="The same scene with 9 regions replaced: the marked region now sits at the chair's places."
+              /></pc-view>
+              <p class="view-label">After</p>
+            </div>
+          </div>
+          <p class="swap-line" data-order="first" aria-live="polite" data-r-skip>
+            First order, switched 9th: score −1.8 → −1.6, jump +0.25
+          </p>
+          <div class="view-row swap-row">
+            <div class="view-cell">
+              <pc-view
+                yaw="36.5"
+                tilt="24.4"
+                src="bundles/objects/swap-b-1.pcv"
+                group="swap-player"
+                channel="switch"
+                frame="0"
+                label="Second order, before this region's switch: 1 of 32 regions switched"
+                ><img
+                  src="stills/objects/swap-b-1-next.webp"
+                  width="600"
+                  height="450"
+                  alt="The scanned table with 1 of its regions replaced by points of a scanned chair, in another order; the same region is marked, still at the table's places."
+              /></pc-view>
+              <p class="view-label">Before</p>
+            </div>
+            <div class="view-cell">
+              <pc-view
+                yaw="36.5"
+                tilt="24.4"
+                src="bundles/objects/swap-b-2.pcv"
+                group="swap-player"
+                channel="switch"
+                frame="1"
+                label="Second order, after this region's switch: 2 of 32 regions switched"
+                ><img
+                  src="stills/objects/swap-b-2-last.webp"
+                  width="600"
+                  height="450"
+                  alt="The same scene with 2 regions replaced: the marked region now sits at the chair's places."
+              /></pc-view>
+              <p class="view-label">After</p>
+            </div>
+          </div>
+          <p class="swap-line" data-order="second" aria-live="polite" data-r-skip>
+            Second order, switched 2nd: score −1.5 → 0.2, jump +1.70
+          </p>
+          <p class="swap-credit" aria-live="polite" data-r-skip>
+            This region's credit, its mean jump over the 64 orders: 0.97.
+          </p>
+          <figcaption>
+            Pick a <span class="key-swatch key-region" aria-hidden="true"></span> region on the curve (first
+            order solid, second dashed): the same switch moves the chair score by a different amount in each
+            order; the region's credit is its mean jump over 64 orders.
           </figcaption>
         </figure>
         <details class="table-view">
@@ -412,43 +530,6 @@
             </table>
           </div>
         </details>
-        <figure class="post-figure view-figure swap-figure pcv-palette" data-r-skip>
-          <div class="view-row">
-            <div class="view-cell">
-              <pc-view
-                yaw="36.5"
-                tilt="24.4"
-                src="bundles/objects/order-real-a.pcv"
-                group="order"
-                channel="part"
-                label="First order"
-                ><img
-                  src="stills/objects/order-real-a.webp"
-                  width="600"
-                  height="450"
-                  alt="Half of the scanned table's regions replaced by points of a scanned chair, in one order."
-              /></pc-view>
-              <p class="view-label">First order</p>
-            </div>
-            <div class="view-cell">
-              <pc-view
-                yaw="36.5"
-                tilt="24.4"
-                src="bundles/objects/order-real-b.pcv"
-                group="order"
-                channel="part"
-                label="Second order"
-                ><img
-                  src="stills/objects/order-real-b.webp"
-                  width="600"
-                  height="450"
-                  alt="Half of the scanned table's regions replaced by points of a scanned chair, in another order."
-              /></pc-view>
-              <p class="view-label">Second order</p>
-            </div>
-          </div>
-          <figcaption>Half the regions switched, in two random orders: two different scenes.</figcaption>
-        </figure>
       </section>
 
       <section id="trust" class="section page-width post" aria-labelledby="trust-title">
