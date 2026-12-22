@@ -14,14 +14,14 @@ const reword = (label) =>
   label.replace(/^surroundings$/, "background").replace("with surroundings", "background kept");
 
 const GROUPS = [
-  { title: "Above its fair share in every run", test: (values) => values.every((value) => value > 1) },
-  { title: "Below its fair share in every run", test: (values) => values.every((value) => value < 1) },
+  { title: "Above average in every run", test: (values) => values.every((value) => value > 1) },
+  { title: "Below average in every run", test: (values) => values.every((value) => value < 1) },
   { title: "Changes side between runs", test: () => true },
 ];
 
 /**
  * For each zone of a chair, its credit share over its point share (median over chairs) against 1,
- * its fair share. Zones sit in groups that a stated rule decides: above 1 in every run, below 1 in
+ * the average credit per point. Zones sit in groups that a stated rule decides: above 1 in every run, below 1 in
  * every run, or changing side.
  * @param {{ zones: { label: string, values: number[], texts: string[] }[] }} inputs - the whole part-3-inputs-swap.json.
  * @returns {string} the SVG.
@@ -39,7 +39,7 @@ export function leadRunZonesFigure({ zones }) {
   for (const group of groups) group.members.sort((a, b) => b.values[FIRST_RUN] - a.values[FIRST_RUN]);
   const bottom = top0 + groups.length * (header + gap) + zones.length * row - gap;
   const body = [
-    text(scale(1), 18, "1: its fair share", { "font-size": 13, "font-weight": 700, "text-anchor": "middle" }),
+    text(scale(1), 18, "1: the average", { "font-size": 13, "font-weight": 700, "text-anchor": "middle" }),
     ...grid(scale, [0, 0.5, 1, 1.5, 2], top0 - 4, bottom, String),
     element("line", {
       x1: scale(1),
@@ -92,7 +92,7 @@ export function leadRunZonesFigure({ zones }) {
       width: WIDTH,
       height: bottom + 48,
       title: "Which parts of a chair get more credit than their share of the points",
-      description: `Per zone of a chair, the median credit share divided by the point share, against 1, its fair share: a dot for the first training run, a tick for each of the other two. ${groups.map((group) => `${group.title}: ${group.members.map((member) => reword(member.label)).join(", ")}`).join(". ")}. Values: ${lines.join("; ")}.`,
+      description: `Per zone of a chair, the median credit share divided by the point share, against 1, the average credit per point: a dot for the first training run, a tick for each of the other two. ${groups.map((group) => `${group.title}: ${group.members.map((member) => reword(member.label)).join(", ")}`).join(". ")}. Values: ${lines.join("; ")}.`,
     },
     body,
   );

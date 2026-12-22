@@ -1197,8 +1197,8 @@
         <p>
           We cut each chair into zones: the lowest, middle and upper third of its height, each split into an
           inner and an outer part, plus the background. A zone's share of the credit divided by its share of
-          the points is above <span data-r-skip>1</span> when it gets more than its fair share; zones with too
-          few points are skipped. The upper outer zone gets
+          the points is above <span data-r-skip>1</span> when its points get more credit than the average
+          point; zones with too few points are skipped. The upper outer zone gets
           <span data-r="attr-chair-upper-outer-enrichment">1.65×</span> its share, more for
           <span data-r="attr-chair-upper-outer-chairs">17 of 20</span> chairs; the upper inner zone
           <span class="term"
@@ -1225,11 +1225,11 @@
             src="../../assets/img/blog/point-cloud-classifier-part-3/credit-by-zone.svg"
             width="380"
             height="357"
-            alt="For each zone of a chair, its credit share divided by its point share, against 1, its fair share: a dot for the first training run, a tick for each of the other two. Upper inner, upper outer and middle inner are above 1 in every run; lowest outer and the background are below 1 in every run. Lowest inner, under the seat, is far above 1 in the first run and below 1 in the other two; middle outer sits close to 1."
+            alt="For each zone of a chair, its credit share divided by its point share, against 1, the average credit per point: a dot for the first training run, a tick for each of the other two. Upper inner, upper outer and middle inner are above 1 in every run; lowest outer and the background are below 1 in every run. Lowest inner, under the seat, is far above 1 in the first run and below 1 in the other two; middle outer sits close to 1."
           />
           <figcaption data-r-skip>
             Credit share over point share, by zone, median over chairs: dot, the first training run; ticks,
-            the other two; 1 is a fair share.
+            the other two; 1 is the average credit per point.
           </figcaption>
         </figure>
         <details class="table-view">

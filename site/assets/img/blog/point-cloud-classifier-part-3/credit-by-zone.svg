@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 357" width="380" height="357" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
 <title>Which parts of a chair get more credit than their share of the points</title>
-<desc>Per zone of a chair, the median credit share divided by the point share, against 1, its fair share: a dot for the first training run, a tick for each of the other two. Above its fair share in every run: upper inner, upper outer, middle inner. Below its fair share in every run: lowest outer, background. Changes side between runs: lowest inner, middle outer. Values: upper inner 1.81× (other runs 1.15× and 1.45×); upper outer 1.65× (other runs 1.71× and 1.83×); middle inner 1.22× (other runs 1.47× and 1.31×); lowest outer 0.89× (other runs 0.51× and 0.68×); background 0.55× (other runs 0.61× and 0.40×); lowest inner 1.57× (other runs 0.70× and 0.90×); middle outer 0.96× (other runs 1.02× and 1.03×).</desc>
+<desc>Per zone of a chair, the median credit share divided by the point share, against 1, the average credit per point: a dot for the first training run, a tick for each of the other two. Above average in every run: upper inner, upper outer, middle inner. Below average in every run: lowest outer, background. Changes side between runs: lowest inner, middle outer. Values: upper inner 1.81× (other runs 1.15× and 1.45×); upper outer 1.65× (other runs 1.71× and 1.83×); middle inner 1.22× (other runs 1.47× and 1.31×); lowest outer 0.89× (other runs 0.51× and 0.68×); background 0.55× (other runs 0.61× and 0.40×); lowest inner 1.57× (other runs 0.70× and 0.90×); middle outer 0.96× (other runs 1.02× and 1.03×).</desc>
 <style>@media (prefers-color-scheme: dark) {[fill="#ffffff"]{fill:#152424}[stroke="#ffffff"]{stroke:#152424}[fill="#1f2a2a"]{fill:#eef3ef}[stroke="#1f2a2a"]{stroke:#eef3ef}[fill="#566262"]{fill:#a9bab6}[stroke="#566262"]{stroke:#a9bab6}[fill="#e2d9ca"]{fill:#2b4040}[stroke="#e2d9ca"]{stroke:#2b4040}[fill="#f3eee5"]{fill:#1c2f2f}[stroke="#f3eee5"]{stroke:#1c2f2f}[fill="#d6cfc3"]{fill:#5f7473}[stroke="#d6cfc3"]{stroke:#5f7473}[fill="#b8ad9c"]{fill:#8a8174}[stroke="#b8ad9c"]{stroke:#8a8174}[fill="#9aa5a3"]{fill:#6f7f7c}[stroke="#9aa5a3"]{stroke:#6f7f7c}[fill="#eef7f5"]{fill:#143b37}[stroke="#eef7f5"]{stroke:#143b37}[fill="#d7efe9"]{fill:#1a4540}[stroke="#d7efe9"]{stroke:#1a4540}[fill="#fbe3d6"]{fill:#3d2216}[stroke="#fbe3d6"]{stroke:#3d2216}[fill="#00897b"]{fill:#2bb3a3}[stroke="#00897b"]{stroke:#2bb3a3}[fill="#d9622b"]{fill:#f0855a}[stroke="#d9622b"]{stroke:#f0855a}[fill="#6a4ce2"]{fill:#a594f2}[stroke="#6a4ce2"]{stroke:#a594f2}[fill="#c0392b"]{fill:#ef6b5e}[stroke="#c0392b"]{stroke:#ef6b5e}}</style>
 <rect width="380" height="357" fill="#ffffff"/>
-<text x="233" y="18" font-size="13" fill="#1f2a2a" font-weight="700" text-anchor="middle">1: its fair share</text>
+<text x="233" y="18" font-size="13" fill="#1f2a2a" font-weight="700" text-anchor="middle">1: the average</text>
 <line x1="104" y1="36" x2="104" y2="309" stroke="#e2d9ca"/>
 <text x="104" y="326" font-size="13" fill="#566262" text-anchor="middle">0</text>
 <line x1="168.5" y1="36" x2="168.5" y2="309" stroke="#e2d9ca"/>
@@ -17,7 +17,7 @@
 <line x1="233" y1="24" x2="233" y2="309" stroke="#1f2a2a" stroke-width="1.5"/>
 <text x="362" y="347" font-size="13" fill="#566262" text-anchor="end">times its share of the points</text>
 <rect x="0" y="42" width="380" height="21" fill="#f3eee5"/>
-<text x="16" y="57" font-size="13" fill="#1f2a2a" font-weight="700">Above its fair share in every run</text>
+<text x="16" y="57" font-size="13" fill="#1f2a2a" font-weight="700">Above average in every run</text>
 <text x="16" y="83" font-size="13" fill="#1f2a2a" stroke="#ffffff" stroke-width="4" paint-order="stroke">upper inner</text>
 <line x1="252.7" y1="71.5" x2="252.7" y2="85.5" stroke="#566262" stroke-width="2"/>
 <line x1="290.6" y1="71.5" x2="290.6" y2="85.5" stroke="#566262" stroke-width="2"/>
@@ -31,7 +31,7 @@
 <line x1="272.4" y1="121.5" x2="272.4" y2="135.5" stroke="#566262" stroke-width="2"/>
 <circle cx="261" cy="128.5" r="5.5" fill="#00897b" stroke="#00897b" stroke-width="2"/>
 <rect x="0" y="151" width="380" height="21" fill="#f3eee5"/>
-<text x="16" y="166" font-size="13" fill="#1f2a2a" font-weight="700">Below its fair share in every run</text>
+<text x="16" y="166" font-size="13" fill="#1f2a2a" font-weight="700">Below average in every run</text>
 <text x="16" y="192" font-size="13" fill="#1f2a2a" stroke="#ffffff" stroke-width="4" paint-order="stroke">lowest outer</text>
 <line x1="170.3" y1="180.5" x2="170.3" y2="194.5" stroke="#566262" stroke-width="2"/>
 <line x1="191.1" y1="180.5" x2="191.1" y2="194.5" stroke="#566262" stroke-width="2"/>
