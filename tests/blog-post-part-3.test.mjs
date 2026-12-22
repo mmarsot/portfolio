@@ -13,6 +13,16 @@ import { listSiteFiles, readPage, siteRoot } from "./site-files.mjs";
 const document = readPage(`${POST_3}/index.html`);
 /** The one figure that sketches a method and draws no data: its alt text says it all, so it has no table view. */
 const SKETCH = "caa-process.svg";
+/**
+ * Charts shown without a table view by the owner's choice, each with the numbers its alt text must
+ * give: the removal curve's regions to halfway in the map's order and in random order (the
+ * prose's 8 and 18), the swap player's switch places, jumps and credit for its default region.
+ */
+const WITHOUT_TABLE = {
+  "removal-curve.svg": ["8", "18"],
+  "swap-score.svg": ["32", "9th", "2nd"],
+  "swap-jumps.svg": ["64", "+0.25", "+1.70", "0.97"],
+};
 
 describe("blog post, part 3", () => {
   test("the figures are rebuilt byte for byte from the committed inputs", () => {
@@ -26,19 +36,30 @@ describe("blog post, part 3", () => {
     }
   });
 
-  test("the post shows every generated chart from its own folder, each with a table view and alt text", () => {
+  test("the post shows every generated chart from its own folder, each with a table view or a reading alt", () => {
     // A reader who cannot read a picture opens "Table view" right under it; no chart is built and
     // left unused, and none is borrowed from a live page of another part. The sketch holds no
-    // numbers, so a table view under it would only repeat its alt text.
+    // numbers, so a table view under it would only repeat its alt text. The owner removed the table
+    // views of the swap player (its numbers are live text beside its viewers) and of the removal
+    // curve; for those the alt text must state the chart's reading with its key numbers instead.
     const shown = [];
     for (const image of document.querySelectorAll("figure img[src$='.svg']")) {
       const source = image.getAttribute("src");
+      const name = path.posix.basename(source);
       assert.ok(source.includes(FIGURES_3), `${source} comes from the page's own folder`);
-      shown.push(path.posix.basename(source));
-      assert.ok(image.getAttribute("alt")?.trim().length > 40, `${source} has alt text`);
+      shown.push(name);
+      const alt = image.getAttribute("alt")?.trim() ?? "";
+      assert.ok(alt.length > 40, `${source} has alt text`);
       const view = image.closest("figure").nextElementSibling;
-      if (path.posix.basename(source) === SKETCH) {
+      if (name === SKETCH || name in WITHOUT_TABLE) {
         assert.ok(!view?.matches("details.table-view"), `${source} has no table view`);
+        for (const number of WITHOUT_TABLE[name] ?? []) {
+          assert.match(
+            alt,
+            new RegExp(`(^|[^\\d.])${number.replace(/[.+]/g, "\\$&")}(?!\\d|\\.\\d)`),
+            `${name}'s alt gives ${number}`,
+          );
+        }
         continue;
       }
       assert.ok(view?.matches("details.table-view"), `${source} has a table view`);

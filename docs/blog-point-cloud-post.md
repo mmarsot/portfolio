@@ -162,8 +162,10 @@ accent, and the strip of its jumps in all 64 orders; `removal-curve.svg`
 runs) come from `part-3-inputs-swap.json` (aggregates over 20 chairs and 100 chair-table pairs per
 run; its `one_region` block is drawn by no figure); `caa-process.svg` (`caa-process.mjs`) is a
 sketch of made-up dots with no table view. They share `dot-plot.mjs`, `class-dots.mjs` and
-`layer-rows.mjs`. `tests/blog-post-part-3.test.mjs` checks the figures against the generator and
-each chart's table view.
+`layer-rows.mjs`. Only `credit-by-zone.svg` has a table view: the owner removed those of the swap
+player and the removal curve, whose `alt` texts give their reading and key numbers instead.
+`tests/blog-post-part-3.test.mjs` checks the figures against the generator, the table view and
+those `alt` texts.
 
 The class-pair figure in `#push` (`site/assets/js/class-pairs/`: `class-pairs.js` runs the "From"
 and "To" menus, `pairs.js` is its pure part) lets a reader pick two classes and shows three test

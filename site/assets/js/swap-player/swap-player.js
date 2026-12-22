@@ -2,7 +2,7 @@
  * Part 3's swap player: one panel per order with the chair score after each switch (draw.js),
  * whose x-axis is a slider. Moving either thumb, or clicking a step in either plot, picks a region;
  * both panels draw its switch in the accent colour and the other thumb moves to its step in that
- * order. Four viewers show the scene before and after the switch in each order, the lines under
+ * order. Four viewers show the scene before and after the switch in each order, the titles above
  * them give the scores (selection.js), and a box beside each row gives the jump; in the last row,
  * the strip of the region's 64 jumps (draw.js) ends at the box of their mean, its credit. The boxes
  * share one colour scale fixed for the pair (boxes.js). One hidden line reads it all out once per
@@ -12,7 +12,7 @@
 import { buildPanel, buildStrip } from "./draw.js";
 import { nearestStep, panelFrame } from "./layout.js";
 import { announcement, boxesFor } from "./boxes.js";
-import { ORDERS, firstStepOf, placeOf, rowLine, stepText, viewersFor } from "./selection.js";
+import { ORDERS, firstStepOf, placeOf, rowTitle, stepText, viewersFor } from "./selection.js";
 
 /** How long a thumb must rest before the four viewers fetch their bundles. */
 const SETTLE_MS = 150;
@@ -28,7 +28,7 @@ async function start(figure) {
     key,
     box: figure.querySelector(`.swap-panel[data-order='${key}']`),
     axis: figure.querySelector(`.swap-axis[data-order='${key}']`),
-    line: figure.querySelector(`.swap-line[data-order='${key}']`),
+    line: figure.querySelector(`.swap-line[data-order='${key}'] > .swap-line-rest`),
   }));
   const cells = [...figure.querySelectorAll(".swap-row > .view-cell")];
   const boxes = ["first", "second", "credit"].map((key) =>
@@ -67,7 +67,7 @@ async function start(figure) {
       panel.axis.value = String(place[panel.key]);
       panel.axis.setAttribute("aria-valuetext", stepText(data, step));
       panel.show(step);
-      panel.line.textContent = rowLine(data, step, panel.key);
+      panel.line.textContent = rowTitle(data, step, panel.key).rest;
     }
     strip.show(step);
     boxesFor(data, step).forEach(({ text, level }, index) => {

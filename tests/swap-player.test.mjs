@@ -13,7 +13,7 @@ import { POST_3 } from "../tools/blog-figures/part-3.mjs";
 import { readPage, siteRoot } from "./site-files.mjs";
 
 const load = (file) => import(pathToFileURL(path.join(siteRoot, "assets/js/swap-player", file)).href);
-const { firstStepOf, placeOf, rowLine, stepText, viewersFor } = await load("selection.js");
+const { firstStepOf, placeOf, rowLine, rowTitle, stepText, viewersFor } = await load("selection.js");
 const { nearestStep, panelFrame, sliderPlacement, stepSegment } = await load("layout.js");
 const document = readPage(`${POST_3}/index.html`);
 const figure = document.querySelector(".swap-player");
@@ -184,8 +184,17 @@ describe("part 3's swap player", () => {
       );
     });
     for (const order of ["first", "second"]) {
+      // The row's title sits right above its row: the order's name in bold, then the part the
+      // module rewrites for each region.
       const line = figure.querySelector(`.swap-line[data-order='${order}']`);
       assert.equal(squash(line.text), rowLine(data, step, order));
+      const { name, rest } = rowTitle(data, step, order);
+      assert.equal(line.querySelector("strong").text, name);
+      assert.equal(line.querySelector(".swap-line-rest").text, rest);
+      assert.ok(
+        line.nextElementSibling.classList.contains("swap-row"),
+        `${order}: the title is above its row`,
+      );
     }
   });
 

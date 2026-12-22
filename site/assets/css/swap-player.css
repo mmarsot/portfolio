@@ -2,7 +2,7 @@
  * Part 3's swap player (assets/js/swap-player/): one chair-score panel per order, side by side when
  * there is room and stacked on a phone, each over an x-axis that is a slider; then two rows of two
  * viewers (before and after the picked region's switch, first order then second), each row with its
- * jump in a box on the right and its line of scores under it; last, the credit's row: its line, the
+ * jump in a box on the right and its title of scores above it; last, the credit's row: its line, the
  * strip of the region's 64 jumps and the credit's box. The chart's colours come from the page's
  * theme variables here, since the page's policy forbids the inline <style> a drawn SVG file
  * carries; the boxes are in swap-player-boxes.css.
@@ -253,12 +253,24 @@
   }
 }
 
+/* Each row's title sits above it, left-aligned with its "Before" viewer, as does the credit's line. */
 .swap-line,
 .swap-credit {
-  margin: 0.35rem auto 0.9rem;
   font-size: 0.95rem;
   font-variant-numeric: tabular-nums;
-  text-align: center;
+  text-align: left;
+}
+
+.swap-line {
+  max-width: 40rem;
+  /* Clear of the viewer's buttons, which stand 0.375rem above its top edge. */
+  margin: 0.9rem auto 0.75rem;
+}
+
+@media (max-width: 30rem) {
+  .swap-line {
+    margin-inline: -0.75rem;
+  }
 }
 
 .swap-credit {
@@ -269,7 +281,7 @@
 }
 
 .swap-credit-row {
-  margin-bottom: 0.9rem;
+  margin-block: 0.9rem;
 }
 
 .key-region {

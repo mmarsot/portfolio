@@ -86,23 +86,36 @@ export function viewersFor(data, step, folder) {
 }
 
 /**
- * The line under a row of viewers.
+ * The title above a row of viewers, in two parts: the order's name, drawn bold, and the rest.
  * @param {object} data - swap-player.json.
  * @param {number} step - the first order's step of the selected region.
  * @param {"first" | "second"} order
- * @returns {string} e.g. "First order, switched 9th: score −1.8 → −1.6"; the jump is in its box.
+ * @returns {{ name: string, rest: string }} e.g. "First order" and ", switched 9th: score −1.8 →
+ *   −1.6"; the jump is in its box.
  */
-export function rowLine(data, step, order) {
-  const place = placeOf(data, step);
-  const at = place[order];
+export function rowTitle(data, step, order) {
+  const at = placeOf(data, step)[order];
   const scores = data.tracks[order];
-  const name = ORDERS.find((entry) => entry.key === order).name;
   // Scores to one decimal and the jump (in its box) to two: each is its own value rounded, and a
   // reader does not expect numbers of different precision to add up to the last digit.
-  return (
-    `${name}, switched ${ordinal(at)}: score ${formatNumber(scores[at - 1], false, 1)} \u2192 ` +
-    `${formatNumber(scores[at], false, 1)}`
-  );
+  return {
+    name: ORDERS.find((entry) => entry.key === order).name,
+    rest:
+      `, switched ${ordinal(at)}: score ${formatNumber(scores[at - 1], false, 1)} \u2192 ` +
+      `${formatNumber(scores[at], false, 1)}`,
+  };
+}
+
+/**
+ * The row's title as one line of text.
+ * @param {object} data - swap-player.json.
+ * @param {number} step - the first order's step of the selected region.
+ * @param {"first" | "second"} order
+ * @returns {string} e.g. "First order, switched 9th: score −1.8 → −1.6".
+ */
+export function rowLine(data, step, order) {
+  const { name, rest } = rowTitle(data, step, order);
+  return name + rest;
 }
 
 /**
