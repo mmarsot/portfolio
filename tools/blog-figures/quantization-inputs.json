@@ -1,0 +1,157 @@
+{
+  "steps": [
+    {
+      "name": "Original, 32 bits",
+      "size": 149.6,
+      "right": 90.8,
+      "parts": {
+        "conv": 103.639,
+        "attn": 14.806,
+        "mlp": 29.611,
+        "rest": 1.525
+      }
+    },
+    {
+      "name": "Every weight at 4 bits, GPTQ",
+      "size": 18.9,
+      "right": 90.7,
+      "parts": {
+        "conv": 12.955,
+        "attn": 1.851,
+        "mlp": 3.701,
+        "rest": 0.347
+      }
+    },
+    {
+      "name": "Stage 4 position convolutions removed",
+      "size": 13.6,
+      "right": 90.5,
+      "parts": {
+        "conv": 7.729,
+        "attn": 1.851,
+        "mlp": 3.701,
+        "rest": 0.336
+      }
+    },
+    {
+      "name": "Stage 3 position convolutions at 2 bits",
+      "size": 10.1,
+      "right": 90.7,
+      "parts": {
+        "conv": 4.246,
+        "attn": 1.851,
+        "mlp": 3.701,
+        "rest": 0.336
+      }
+    },
+    {
+      "name": "Stage 4 attention at 2 bits",
+      "size": 9.76,
+      "right": 90.6,
+      "parts": {
+        "conv": 4.246,
+        "attn": 1.477,
+        "mlp": 3.701,
+        "rest": 0.336
+      }
+    }
+  ],
+  "layers": {
+    "conv": [
+      {
+        "size": 0.04,
+        "removed": -0.3,
+        "twoBits": -0.4,
+        "kept": null
+      },
+      {
+        "size": 0.15,
+        "removed": -1.5,
+        "twoBits": 0.0,
+        "kept": null
+      },
+      {
+        "size": 0.58,
+        "removed": -12.8,
+        "twoBits": -0.3,
+        "kept": null
+      },
+      {
+        "size": 6.99,
+        "removed": -69.0,
+        "twoBits": -0.3,
+        "kept": 2
+      },
+      {
+        "size": 5.24,
+        "removed": -0.3,
+        "twoBits": 0.0,
+        "kept": 0
+      }
+    ],
+    "attn": [
+      {
+        "size": 0.01,
+        "removed": -0.4,
+        "twoBits": 0.0,
+        "kept": null
+      },
+      {
+        "size": 0.02,
+        "removed": -0.3,
+        "twoBits": 0.0,
+        "kept": null
+      },
+      {
+        "size": 0.09,
+        "removed": -1.6,
+        "twoBits": -0.1,
+        "kept": null
+      },
+      {
+        "size": 1.03,
+        "removed": -74.9,
+        "twoBits": -2.4,
+        "kept": null
+      },
+      {
+        "size": 0.76,
+        "removed": -39.2,
+        "twoBits": 0.1,
+        "kept": 2
+      }
+    ],
+    "mlp": [
+      {
+        "size": 0.01,
+        "removed": -2.0,
+        "twoBits": -0.4,
+        "kept": null
+      },
+      {
+        "size": 0.04,
+        "removed": -0.2,
+        "twoBits": -0.3,
+        "kept": null
+      },
+      {
+        "size": 0.17,
+        "removed": -1.6,
+        "twoBits": -0.6,
+        "kept": null
+      },
+      {
+        "size": 2.03,
+        "removed": -41.2,
+        "twoBits": -1.6,
+        "kept": null
+      },
+      {
+        "size": 1.51,
+        "removed": -1.7,
+        "twoBits": 0.0,
+        "kept": null
+      }
+    ]
+  }
+}

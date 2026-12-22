@@ -1,0 +1,137 @@
+/*
+ * The "Model quantization" post: its drawn figures' size and the rounding explorer (a slider, two
+ * drawings side by side, a line that reads them). One colour per kind of layer, the same as in the
+ * drawn figures (tools/blog-figures/quantization.mjs), lighter in the dark theme.
+ */
+.rounding-explorer {
+  --kind-conv: #00897b;
+}
+
+@media (prefers-color-scheme: dark) {
+  .rounding-explorer {
+    --kind-conv: #2bb3a3;
+  }
+}
+
+/* Drawn 380px wide for phones; past about 30rem their text would outgrow the page's. */
+.quantization-figure img {
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 0.75rem;
+}
+
+/* The opening figure keeps that size too, on the page's own background. */
+.reading .hero > .quantization-figure img {
+  max-width: 34rem;
+}
+
+.rounding-explorer {
+  max-width: 58rem;
+  margin: 1.25rem 0 1.5rem;
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.rounding-slider {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.rounding-slider input {
+  flex: 0 1 18rem;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+.rounding-width {
+  min-width: 4rem;
+  font-weight: 700;
+}
+
+.rounding-drawings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 0.5rem 1.5rem;
+}
+
+.rounding-drawings svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.rounding-drawings text {
+  fill: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+}
+
+.rounding-drawings .muted {
+  fill: var(--text-muted);
+}
+
+.rounding-drawings .strong {
+  font-weight: 700;
+}
+
+.rounding-drawings .middle {
+  text-anchor: middle;
+}
+
+.rounding-drawings .end {
+  text-anchor: end;
+}
+
+.rounding-drawings .halo {
+  stroke: var(--surface);
+  stroke-width: 4;
+  paint-order: stroke;
+}
+
+.rounding-drawings .weights-behind {
+  fill: var(--border);
+}
+
+/* The weights drawn are a position convolution's, so they take that kind's colour. */
+.rounding-drawings .value-left {
+  fill: var(--kind-conv);
+}
+
+.rounding-drawings :is(.axis, .grid) {
+  stroke: var(--border);
+}
+
+.rounding-drawings .line {
+  fill: none;
+  stroke-width: 3;
+}
+
+.rounding-drawings .line-plain {
+  stroke: var(--text-muted);
+}
+
+.rounding-drawings .line-gptq {
+  stroke: var(--text);
+}
+
+.rounding-drawings .mark {
+  stroke-width: 2.5;
+}
+
+.rounding-drawings .mark-plain {
+  fill: var(--surface);
+  stroke: var(--text-muted);
+}
+
+.rounding-drawings .mark-gptq {
+  fill: var(--text);
+  stroke: var(--surface);
+}
+
+.rounding-readout {
+  margin: 0.5rem 0 0;
+  font-weight: 700;
+}

@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- The rounding explorer may load nothing from another origin; the browser enforces it. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Model quantization: a 3D classifier under 10 MB · Mathieu Marsot</title>
+    <meta
+      name="description"
+      content="A 3D classifier stored in 9.76 MB instead of 149.6 MB, with no measurable loss in overall accuracy: every weight rounded to 4 bits, then a look inside to see which layers can go lower, or go away."
+    />
+    <!-- Link previews need absolute URLs, the one exception to relative paths (AGENTS.md). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Model quantization: a 3D classifier under 10 MB · Mathieu Marsot" />
+    <meta
+      property="og:description"
+      content="A 3D classifier stored in 9.76 MB instead of 149.6 MB, with no measurable loss in overall accuracy: every weight rounded to 4 bits, then a look inside to see which layers can go lower, or go away."
+    />
+    <meta property="og:url" content="https://mmarsot.github.io/portfolio/blog/model-quantization/" />
+    <meta property="og:image" content="https://mmarsot.github.io/portfolio/assets/img/share-card.png" />
+    <meta property="og:image:alt" content="Mathieu Marsot, his three research themes and a chair drawing" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1a1a" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../assets/css/site.css" />
+    <link rel="stylesheet" href="../../assets/css/type.css" />
+    <link rel="stylesheet" href="../../assets/css/components.css" />
+    <link rel="stylesheet" href="../../assets/css/post.css" />
+    <link rel="stylesheet" href="../../assets/css/post-reading.css" />
+    <link rel="stylesheet" href="../../assets/css/identity.css" />
+    <link rel="stylesheet" href="../../assets/css/quantization.css" />
+    <!-- The rounding explorer: real weights rounded to fewer bits, and what the network still gets right. -->
+    <script type="module" src="../../assets/js/rounding-explorer/rounding-explorer.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="page-width">
+        <a class="site-name" href="../../">Mathieu Marsot</a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="../../research/">Research</a></li>
+            <li><a href="../">Blog</a></li>
+            <li><a href="../../projects/">Projects</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="reading">
+      <section class="hero page-width" aria-labelledby="page-title">
+        <h1 id="page-title" data-r-skip>
+          Model quantization<span class="title-sep">, </span
+          ><span class="title-part">A 3D classifier from 150 MB to under 10 MB</span>
+        </h1>
+        <!-- The file before and after at one scale (tools/blog-figures/quantization.mjs). -->
+        <figure class="post-figure quantization-figure">
+          <img
+            src="../../assets/img/blog/model-quantization/file-to-scale.svg"
+            width="380"
+            height="326"
+            alt="Two squares drawn to scale. Before: 149.6 MB, more than two thirds of it position convolutions, then dense layers and attention. After: 9.76 MB, about a fifteenth of the area. Test objects named right: 90.8 % before, 90.6 % after."
+          />
+          <figcaption>The classifier's file, drawn to scale: the area is the number of megabytes.</figcaption>
+        </figure>
+        <p class="lead">
+          In this post, we shrink the classifier of our series
+          <a href="../point-cloud-classifier-part-1/" data-r-skip>Explaining a 3D point-cloud classifier</a>
+          by storing its weights in fewer bits, without retraining it: first blindly, then by looking inside
+          the network for the layers it does not need, or does not need precisely.
+        </p>
+        <p class="lead">
+          The file goes from <span data-r="quant-uniform-32-size">149.6 MB</span> to
+          <span data-r="quant-final-size">9.76 MB</span> with no measurable loss in overall accuracy.
+        </p>
+        <nav class="page-nav" aria-label="This post">
+          <a href="#blind">Quantizing blindly</a> <a href="#inside">Looking inside</a>
+          <a href="#final">The final model</a> <a href="#conclusion">Conclusion</a>
+          <a href="#glossary">Glossary</a> <a href="#references">References</a>
+        </nav>
+        <details id="recap" class="more">
+          <summary>More: the classifier in short</summary>
+          <ul>
+            <li>
+              <strong>The task.</strong> Name the class of a scanned object, out of
+              <span data-r-skip>15</span>, from its points. The scans come from
+              <a href="https://arxiv.org/abs/1908.04616">ScanObjectNN</a>; scores are on its
+              <span data-r="n-test-objects-obj-bg">581</span> test objects.
+            </li>
+            <li>
+              <strong>The network.</strong> A pretrained encoder,
+              <a href="https://arxiv.org/abs/2603.03283">Utonia</a>, and a small head. The encoder has five
+              stages, numbered <span data-r-skip>0 to 4</span>. Each stage is a stack of blocks, and each
+              block holds a position convolution, an attention layer and dense layers (<a
+                href="../point-cloud-classifier-part-1/#model"
+                >the model</a
+              >).
+            </li>
+            <li>
+              <strong>Three training runs.</strong> The same recipe was trained three times; every score here
+              is the mean of the three, fine-tuned, unless we say otherwise.
+            </li>
+          </ul>
+        </details>
+      </section>
+
+      <section id="blind" class="section page-width post" aria-labelledby="blind-title">
+        <h2 id="blind-title">Quantizing blindly</h2>
+        <p>
+          Give every weight <span data-r-skip>4 bits</span> instead of <span data-r-skip>32</span>, whatever
+          its layer does: the file is <span data-r="quant-uniform-4-size">18.9 MB</span> and the classifier
+          answers as well as before.
+        </p>
+        <p>
+          The network is a list of <span data-r="quant-n-weights">37.4 million</span> numbers, its weights,
+          each stored in <span data-r-skip>32 bits</span>.
+          <span class="term"
+            >Quantization<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-quantization"
+              aria-label="What is Quantization?"
+            >
+              ?</button
+            ><span id="term-quantization" class="term-def" role="tooltip"
+              ><strong>quantization</strong>: storing a network's numbers with fewer bits, by rounding each
+              one to a short list of allowed values.</span
+            ></span
+          >
+          (<a href="https://arxiv.org/abs/2103.13630">a survey</a>) keeps a short list of allowed values for
+          each
+          <span class="term"
+            >output<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-output"
+              aria-label="What is output?"
+            >
+              ?</button
+            ><span id="term-output" class="term-def" role="tooltip"
+              ><strong>output</strong>: one of the numbers a layer computes. Each output has its own row of
+              weights, and here its own list of allowed values.</span
+            ></span
+          >
+          of a layer and rounds every weight to one of them. With <span data-r-skip>4 bits</span> the list has
+          <span data-r-skip>15</span> values; with <span data-r-skip>2 bits</span> it has
+          <span data-r-skip>4</span>.
+        </p>
+        <p>
+          Below <span data-r-skip>4 bits</span>, how we round matters. Plain rounding sends each weight to the
+          nearest value, and at <span data-r-skip>3 bits</span> the score falls to
+          <span data-r="quant-uniform-3-acc">82.8 %</span>.
+          <a href="https://arxiv.org/abs/2210.17323">GPTQ</a> rounds the weights one after the other, and
+          those still to come make up for the error already made: it protects what the layer computes, not
+          each weight. At <span data-r-skip>3 bits</span> it keeps
+          <span data-r="quant-aware-3-acc">90.5 %</span>.
+        </p>
+        <figure class="post-figure quantization-figure">
+          <img
+            src="../../assets/img/blog/model-quantization/gptq-example.svg"
+            width="380"
+            height="326"
+            alt="Two weights of 1.4 rounded to whole numbers; the exact output is 2.8. Plain rounding turns both into 1: the output is 2, 0.8 off. GPTQ rounds the first to 1, passes the missing 0.4 on to the second, which becomes 1.8 and rounds to 2: the output is 3, 0.2 off."
+          />
+          <figcaption>
+            A made-up output with two weights, whose inputs are both <span data-r-skip>1</span>; only whole
+            numbers are allowed. Filled box: a weight already rounded.
+          </figcaption>
+        </figure>
+        <p>
+          The second weight can stand in for the first only when their inputs move together. To know which
+          ones do, GPTQ looks at what enters each layer on a few real objects, here
+          <span data-r-skip>256</span> training objects, without their labels.
+        </p>
+        <!-- Filled by assets/js/rounding-explorer/; hidden without a script, where the table below stands in. -->
+        <div class="rounding-explorer" data-r-skip hidden>
+          <div class="rounding-slider">
+            <input type="range" min="0" max="6" step="1" value="5" aria-label="Bits per weight" />
+            <span class="rounding-width"></span>
+          </div>
+          <div class="rounding-drawings">
+            <svg
+              role="img"
+              aria-label="The weights of one output of a layer, and the values left after rounding"
+            ></svg>
+            <svg
+              role="img"
+              aria-label="Test objects named right against bits per weight, with plain rounding and with GPTQ"
+            ></svg>
+          </div>
+          <p class="rounding-readout" aria-live="polite"></p>
+        </div>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-scroll">
+            <table class="data-table">
+              <caption>
+                Test objects named right with every weight at the same number of bits. The weights drawn above
+                are those of one output of a stage
+                <span data-r-skip>3</span>
+                position convolution, in the first training run, with plain rounding.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Bits</th>
+                  <th scope="col">File</th>
+                  <th scope="col">Plain</th>
+                  <th scope="col">GPTQ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" data-r-skip>32</th>
+                  <td><span data-r="quant-uniform-32-size">149.6 MB</span></td>
+                  <td><span data-r="quant-uniform-32-acc">90.8 %</span></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>8</th>
+                  <td><span data-r="quant-uniform-8-size">37.5 MB</span></td>
+                  <td><span data-r="quant-uniform-8-acc">90.8 %</span></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>6</th>
+                  <td><span data-r="quant-uniform-6-size">28.2 MB</span></td>
+                  <td><span data-r="quant-uniform-6-acc">90.6 %</span></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>5</th>
+                  <td><span data-r="quant-uniform-5-size">23.5 MB</span></td>
+                  <td><span data-r="quant-uniform-5-acc">91.3 %</span></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>4</th>
+                  <td><span data-r="quant-uniform-4-size">18.9 MB</span></td>
+                  <td><span data-r="quant-uniform-4-acc">90.8 %</span></td>
+                  <td><span data-r="quant-aware-4-acc">90.7 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>3</th>
+                  <td><span data-r="quant-uniform-3-size">14.2 MB</span></td>
+                  <td><span data-r="quant-uniform-3-acc">82.8 %</span></td>
+                  <td><span data-r="quant-aware-3-acc">90.5 %</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-r-skip>2</th>
+                  <td><span data-r="quant-uniform-2-size">9.52 MB</span></td>
+                  <td><span data-r="quant-uniform-2-acc">23.3 %</span></td>
+                  <td><span data-r="quant-aware-2-acc">83.1 %</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <section id="inside" class="section page-width post" aria-labelledby="inside-title">
+        <h2 id="inside-title" data-r-skip>Looking inside the 4-bit model</h2>
+        <p>
+          We start from the <span data-r-skip>4-bit</span> GPTQ model. At <span data-r-skip>3 bits</span> it
+          already loses <span data-r="quant-aware-3-validation-loss">1.2 points</span> on the
+          <span data-r="n-validation-objects-obj-bg">348</span> validation objects, the ones we use to make
+          choices. To go lower, we need to know which layers can stand it.
+        </p>
+        <p>
+          So we test them one by one: the
+          <span class="term"
+            >position convolutions<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-position-convolution"
+              aria-label="What is position convolutions?"
+            >
+              ?</button
+            ><span id="term-position-convolution" class="term-def" role="tooltip"
+              ><strong>position convolution</strong>: a small filter that lets each cell of the scan read its
+              close neighbours, and so tells it where it sits.</span
+            ></span
+          >,
+          <span class="term"
+            >attention<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-attention"
+              aria-label="What is attention?"
+            >
+              ?</button
+            ><span id="term-attention" class="term-def" role="tooltip"
+              ><strong>attention</strong>: the layer that lets each cell of the scan read many others and
+              choose which ones matter.</span
+            ></span
+          >
+          and the
+          <span class="term"
+            >dense layers<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-dense-layer"
+              aria-label="What is dense layers?"
+            >
+              ?</button
+            ><span id="term-dense-layer" class="term-def" role="tooltip"
+              ><strong>dense layer</strong>: a layer that mixes the numbers of one cell, without looking at
+              the others.</span
+            ></span
+          >
+          of each stage. We remove them, to see if the network needs them at all. Then we put them at
+          <span data-r-skip>2 bits</span> instead, to see if it needs them precisely.
+        </p>
+        <figure class="post-figure quantization-figure">
+          <img
+            src="../../assets/img/blog/model-quantization/layer-grid.svg"
+            width="380"
+            height="466"
+            alt="Size in the 4-bit file, MB, position convolutions, stages 0 to 4: 0.04, 0.15, 0.58, 6.99, 5.24. Size in the 4-bit file, MB, attention, stages 0 to 4: 0.01, 0.02, 0.09, 1.03, 0.76. Size in the 4-bit file, MB, dense layers, stages 0 to 4: 0.01, 0.04, 0.17, 2.03, 1.51. Removed: change in points, position convolutions, stages 0 to 4: −0.3, −1.5, −12.8, −69.0, −0.3. Removed: change in points, attention, stages 0 to 4: −0.4, −0.3, −1.6, −74.9, −39.2. Removed: change in points, dense layers, stages 0 to 4: −2.0, −0.2, −1.6, −41.2, −1.7. At 2 bits: change in points, position convolutions, stages 0 to 4: −0.4, 0.0, −0.3, −0.3, 0.0. At 2 bits: change in points, attention, stages 0 to 4: 0.0, 0.0, −0.1, −2.4, +0.1. At 2 bits: change in points, dense layers, stages 0 to 4: −0.4, −0.3, −0.6, −1.6, 0.0."
+          />
+          <figcaption>
+            One group of layers changed at a time, the rest at <span data-r-skip>4 bits</span>: change in
+            validation accuracy, in points. Stronger grey: a larger file or a larger loss. Framed: what we
+            keep for the final model.
+          </figcaption>
+        </figure>
+        <p>
+          <strong>Useless: the position convolutions of stage <span data-r-skip>4</span>.</strong> They take
+          <span data-r="quant-layer-conv-stage-4-size">5.24 MB</span>, more than a quarter of the file, and
+          removing them changes the score by only
+          <span data-r="quant-layer-conv-stage-4-removed-validation-change">−0.3</span> points. This holds
+          only after fine-tuning: with the
+          <span class="term"
+            >frozen encoder<button
+              class="term-mark"
+              type="button"
+              aria-describedby="term-frozen"
+              aria-label="What is frozen encoder?"
+            >
+              ?</button
+            ><span id="term-frozen" class="term-def" role="tooltip"
+              ><strong>frozen encoder</strong>: the pretrained encoder is kept as it is and only the small
+              head is trained. We have one such model.</span
+            ></span
+          >, the same cut takes the test score from <span data-r="quant-frozen-aware-4-acc">84.2 %</span> to
+          <span data-r="quant-frozen-cut-conv-stage-4-acc">53.7 %</span>.
+        </p>
+        <p>
+          <strong
+            >Needed, but not precisely: the position convolutions of stage <span data-r-skip>3</span>.</strong
+          >
+          They are the largest part of the file, <span data-r="quant-layer-conv-stage-3-size">6.99 MB</span>.
+          Without them the network collapses (<span
+            data-r="quant-layer-conv-stage-3-removed-validation-change"
+            >−69.0</span
+          >
+          points); at <span data-r-skip>2 bits</span> it barely notices (<span
+            data-r="quant-layer-conv-stage-3-2-bits-validation-change"
+            >−0.3</span
+          >). Our guess: they mostly tell each cell where its neighbours are, and a rough filter is enough for
+          that.
+        </p>
+        <p>
+          <strong>Needed precisely: attention and dense layers of stage <span data-r-skip>3</span>.</strong>
+          At <span data-r-skip>2 bits</span> they change the score by
+          <span data-r="quant-layer-attn-stage-3-2-bits-validation-change">−2.4</span> and
+          <span data-r="quant-layer-mlp-stage-3-2-bits-validation-change">−1.6</span> points, so they stay at
+          <span data-r-skip>4</span>.
+        </p>
+      </section>
+
+      <section id="final" class="section page-width post" aria-labelledby="final-title">
+        <h2 id="final-title">The final model</h2>
+        <p>
+          We apply what the study allows, largest saving first, and stop at
+          <span data-r="quant-final-size">9.76 MB</span>: the position convolutions of
+          <span data-r-skip>stage 4</span> removed, those of <span data-r-skip>stage 3</span> and the
+          attention of <span data-r-skip>stage 4</span> at <span data-r-skip>2 bits</span>, everything else at
+          <span data-r-skip>4 bits</span> with GPTQ.
+        </p>
+        <figure class="post-figure quantization-figure">
+          <img
+            src="../../assets/img/blog/model-quantization/recipe-steps.svg"
+            width="380"
+            height="292"
+            alt="The file after each step, split by kind of layer, with the share of test objects named right. Original, 32 bits: 149.6 MB, 90.8 %. Every weight at 4 bits, GPTQ: 18.9 MB, 90.7 %. Stage 4 position convolutions removed: 13.6 MB, 90.5 %. Stage 3 position convolutions at 2 bits: 10.1 MB, 90.7 %. Stage 4 attention at 2 bits: 9.76 MB, 90.6 %."
+          />
+          <figcaption>Each step adds to the one above. Scores are on the test objects.</figcaption>
+        </figure>
+        <details class="more">
+          <summary>More: how we chose the steps</summary>
+          <div class="more-body">
+            <p>
+              A change is allowed if the validation score drops by at most <span data-r-skip>1 point</span> on
+              average and the low end of its <span data-r-skip>95 %</span> interval stays above
+              <span data-r-skip>−2 points</span>. We tried the changes that save at least
+              <span data-r-skip>1 %</span> of the <span data-r-skip>4-bit</span> file, and checked the whole
+              model against the original after each one. Two failed there although they pass alone, the dense
+              layers of <span data-r-skip>stage 4</span> and the position convolutions of
+              <span data-r-skip>stage 2</span> at <span data-r-skip>2 bits</span>: small losses add up.
+            </p>
+          </div>
+        </details>
+        <p>
+          <strong>Desks and tables pay.</strong> The overall score barely moves (<span
+            data-r="quant-final-change"
+            >−0.2</span
+          >
+          points, interval <span data-r="quant-final-interval">−1.0 to +0.6</span>), but it hides a loss:
+          desks and tables, two classes the network already confuses, go from
+          <span data-r="quant-uniform-32-desk-table-acc">85.7 %</span> to
+          <span data-r="quant-final-desk-table-acc">83.7 %</span>.
+        </p>
+        <p>
+          <strong>Smaller, not faster.</strong> We simulated the rounding: the weights take only the allowed
+          values, but the layers still compute in <span data-r-skip>16 bits</span>. The gain is the size of
+          the file. Going faster takes an engine written for so few bits, as
+          <a href="https://arxiv.org/abs/2508.06753">some now do for language models</a>.
+        </p>
+        <p>
+          <strong>The test objects were not fresh.</strong> The rule for choosing the steps was written before
+          this study and reads only the validation objects. But we had already seen the test scores of similar
+          models, so <span data-r="quant-final-acc">90.6 %</span> may be slightly flattering.
+        </p>
+        <details class="more">
+          <summary>More: is the file real?</summary>
+          <div class="more-body">
+            <p>
+              Yes. We packed the final model to disk for each of the three training runs, loaded it into an
+              empty network and compared: <span data-r="quant-final-packed-same">1,742</span> answers out of
+              <span data-r="quant-final-packed-answers">1,743</span> are the simulation's. The file takes
+              <span data-r="quant-final-packed-size">9.78 MB</span>, with the names of the layers. The sizes
+              on this page are counted without them: each weight at its number of bits, one
+              <span data-r-skip>16-bit</span> step per output, and the few remaining numbers in
+              <span data-r-skip>16 bits</span>.
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section id="conclusion" class="section page-width post" aria-labelledby="conclusion-title">
+        <h2 id="conclusion-title">Conclusion</h2>
+        <p>
+          The classifier now fits in a file fifteen times smaller, without retraining and with almost the same
+          overall score.
+        </p>
+        <p>
+          <strong
+            >The takeaway is the method: lower the bits step by step, and check the score at every
+            step.</strong
+          >
+          Start coarse, with the same number of bits everywhere, and round with GPTQ, which holds at fewer
+          bits than plain rounding. When the score starts to drop, go finer: test each kind of layer on its
+          own, stage by stage, and shrink or remove only what the network can spare. Then repeat on smaller
+          and smaller parts, for as long as the score holds.
+        </p>
+        <p>
+          Our numbers come from one network and one dataset, and the layers that can shrink will differ
+          elsewhere. The method should carry over better than the numbers.
+        </p>
+        <p>
+          To see how this classifier goes from a scan to a class name, start with
+          <a href="../point-cloud-classifier-part-1/">part <span data-r-skip>1</span> of the series</a>.
+        </p>
+      </section>
+
+      <section id="glossary" class="section page-width post" aria-labelledby="glossary-title">
+        <h2 id="glossary-title">Glossary</h2>
+        <dl data-r-skip>
+          <dt>quantization</dt>
+          <dd>
+            Storing a network's numbers with fewer bits, by rounding each one to a short list of allowed
+            values.
+          </dd>
+          <dt>GPTQ</dt>
+          <dd>
+            A way to round a layer's weights one after the other, in which those still to come make up for the
+            error already made.
+          </dd>
+          <dt>position convolution</dt>
+          <dd>
+            A small filter that lets each cell of the scan read its close neighbours, and so tells it where it
+            sits.
+          </dd>
+          <dt>attention</dt>
+          <dd>The layer that lets each cell of the scan read many others and choose which ones matter.</dd>
+          <dt>dense layer</dt>
+          <dd>A layer that mixes the numbers of one cell, without looking at the others.</dd>
+          <dt>frozen, fine-tuned</dt>
+          <dd>
+            Frozen: the pretrained encoder is kept as it is and only the small head is trained. Fine-tuned:
+            both are trained together.
+          </dd>
+        </dl>
+      </section>
+
+      <section id="references" class="section page-width post" aria-labelledby="references-title">
+        <h2 id="references-title">References</h2>
+        <ul class="references" data-r-skip>
+          <li>
+            Quantization, a survey: A. Gholami, S. Kim, Z. Dong, Z. Yao, M. W. Mahoney and K. Keutzer,
+            <a href="https://arxiv.org/abs/2103.13630"
+              >A Survey of Quantization Methods for Efficient Neural Network Inference</a
+            >, 2021.
+          </li>
+          <li>
+            GPTQ: E. Frantar, S. Ashkboos, T. Hoefler and D. Alistarh,
+            <a href="https://arxiv.org/abs/2210.17323"
+              >GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers</a
+            >, ICLR 2023.
+          </li>
+          <li>
+            An engine for 2-bit weights: E. Georganas, D. Kalamkar, A. Heinecke and P. Dubey,
+            <a href="https://arxiv.org/abs/2508.06753"
+              >Pushing the Envelope of LLM Inference with Ultra-Low-Bit Quantized Models</a
+            >, 2025.
+          </li>
+          <li>
+            Utonia: Y. Zhang et al.,
+            <a href="https://arxiv.org/abs/2603.03283">Utonia: Toward One Encoder for All Point Clouds</a>,
+            ICML 2026.
+          </li>
+          <li>
+            ScanObjectNN: M. A. Uy, Q.-H. Pham, B.-S. Hua, D. T. Nguyen and S.-K. Yeung,
+            <a href="https://arxiv.org/abs/1908.04616"
+              >Revisiting Point Cloud Classification: A New Benchmark Dataset and Classification Model on
+              Real-World Data</a
+            >, ICCV 2019. Used under the non-commercial terms of its official form.
+          </li>
+        </ul>
+        <p>This page shows weights, sizes and scores only, never a point of a scan.</p>
+        <p class="post-meta" data-r-skip>First version, December 2026.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="page-width">
+        <p>
+          <a href="https://github.com/mmarsot">GitHub</a> ·
+          <a href="https://scholar.google.com/citations?user=PIYIsuUAAAAJ">Google Scholar</a> ·
+          <a href="https://www.linkedin.com/in/mathieu-marsot-469069206/">LinkedIn</a>
+        </p>
+        <p>A static site with no tracking and no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

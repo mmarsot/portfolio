@@ -1,13 +1,14 @@
 # The reading layout of the reworked posts
 
 Parts 1 to 3 of the point-cloud series ([blog-point-cloud-post.md](blog-point-cloud-post.md))
-are the reworked posts. This page says what they share and how part 1 opens.
+are the reworked posts, and "Model quantization" ([pages.md](pages.md#references-and-current-posts))
+uses the same layout. This page says what they share and how each opens.
 
 ## Layout, type and controls
 
-Parts 1 to 3 use the reading layout (`<main class="reading">` and
+Parts 1 to 3 and "Model quantization" use the reading layout (`<main class="reading">` and
 `site/assets/css/post-reading.css`): lines of about 70 characters, the post's
-picture first, no numbers or middle dots in titles and labels. The title is the
+picture first, no numbers or middle dots in titles and labels. In the series, the title is the
 series' name, on one line on wide screens, with the part's own name on the line
 below it (`.title-part`; a hidden comma keeps the whole title one phrase for
 screen readers). On wide screens
@@ -50,3 +51,10 @@ the figure from the published map bundle and the edge-case file, one path per
 class so the file stays short; its table view gives each map's neighbour vote
 and silhouette. `tests/opening-map.test.mjs` checks the layers, the table, that
 the ring and the scan are the same object, and that the scan sits on its frame.
+
+## The quantization post's opening figure
+
+"Model quantization" opens, under its title, on `file-to-scale.svg`: the classifier's file before and
+after, as two squares whose areas are their megabytes. Its title follows the series' pattern, with the
+subtitle in `.title-part`. `site/assets/css/quantization.css` caps the width of its figures, drawn 380px
+wide for phones, and styles the rounding explorer.

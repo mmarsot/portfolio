@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 326" width="380" height="326" role="img" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+<title>The classifier's file before and after, drawn to scale</title>
+<desc>Two squares whose areas are file sizes. Before: 149.6 MB, more than two thirds of it position convolutions, then dense layers and attention. After: 9.76 MB, about a fifteenth of the area. Test objects named right: 90.8 % before, 90.6 % after.</desc>
+<style>@media (prefers-color-scheme: dark) {[fill="#ffffff"]{fill:#152424}[stroke="#ffffff"]{stroke:#152424}[fill="#1f2a2a"]{fill:#eef3ef}[stroke="#1f2a2a"]{stroke:#eef3ef}[fill="#566262"]{fill:#a9bab6}[stroke="#566262"]{stroke:#a9bab6}[fill="#e2d9ca"]{fill:#2b4040}[stroke="#e2d9ca"]{stroke:#2b4040}[fill="#f3eee5"]{fill:#1c2f2f}[stroke="#f3eee5"]{stroke:#1c2f2f}[fill="#d6cfc3"]{fill:#5f7473}[stroke="#d6cfc3"]{stroke:#5f7473}[fill="#b8ad9c"]{fill:#8a8174}[stroke="#b8ad9c"]{stroke:#8a8174}[fill="#9aa5a3"]{fill:#6f7f7c}[stroke="#9aa5a3"]{stroke:#6f7f7c}[fill="#eef7f5"]{fill:#143b37}[stroke="#eef7f5"]{stroke:#143b37}[fill="#d7efe9"]{fill:#1a4540}[stroke="#d7efe9"]{stroke:#1a4540}[fill="#fbe3d6"]{fill:#3d2216}[stroke="#fbe3d6"]{stroke:#3d2216}[fill="#00897b"]{fill:#2bb3a3}[stroke="#00897b"]{stroke:#2bb3a3}[fill="#d9622b"]{fill:#f0855a}[stroke="#d9622b"]{stroke:#f0855a}[fill="#6a4ce2"]{fill:#a594f2}[stroke="#6a4ce2"]{stroke:#a594f2}[fill="#c0392b"]{fill:#ef6b5e}[stroke="#c0392b"]{stroke:#ef6b5e}}</style>
+<text x="8" y="20" font-size="13" fill="#566262">Before</text>
+<text x="8" y="40" font-size="17" fill="#1f2a2a" font-weight="700">149.6 MB</text>
+<rect x="8" y="52" width="166.3" height="240" fill="#00897b" stroke="#ffffff" stroke-width="1"/>
+<rect x="174.3" y="52" width="73.7" height="154.6" fill="#d9622b" stroke="#ffffff" stroke-width="1"/>
+<rect x="174.3" y="206.6" width="73.7" height="77.3" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+<rect x="174.3" y="283.9" width="73.7" height="8" fill="#b8ad9c" stroke="#ffffff" stroke-width="1"/>
+<text x="15" y="73" font-size="13" fill="#ffffff" font-weight="700">Position</text>
+<text x="15" y="90" font-size="13" fill="#ffffff" font-weight="700">convolutions</text>
+<text x="181.3" y="73" font-size="13" fill="#ffffff" font-weight="700">Dense</text>
+<text x="181.3" y="90" font-size="13" fill="#ffffff" font-weight="700">layers</text>
+<text x="181.3" y="227.6" font-size="13" fill="#ffffff" font-weight="700">Attention</text>
+<text x="288" y="198.7" font-size="13" fill="#566262">After</text>
+<text x="288" y="218.7" font-size="17" fill="#1f2a2a" font-weight="700">9.76 MB</text>
+<rect x="288" y="230.7" width="26.7" height="61.3" fill="#00897b" stroke="#ffffff" stroke-width="1"/>
+<rect x="314.7" y="230.7" width="34.6" height="41.1" fill="#d9622b" stroke="#ffffff" stroke-width="1"/>
+<rect x="314.7" y="271.8" width="34.6" height="16.4" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+<rect x="314.7" y="288.3" width="34.6" height="3.7" fill="#b8ad9c" stroke="#ffffff" stroke-width="1"/>
+<text x="8" y="314" font-size="14" fill="#1f2a2a">90.8 % right</text>
+<text x="288" y="314" font-size="14" fill="#1f2a2a">90.6 % right</text>
+</svg>

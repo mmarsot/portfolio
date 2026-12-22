@@ -73,7 +73,7 @@ its card into a link.
 The blog index shows posts in titled sections. A group is one
 `section.post-group`: its `id` is the group's key, its `h2` the title readers
 see, and its `ul.post-list` holds the cards. Today there is one group,
-`interpretability`, for the posts that explain the point-cloud classifier. A
+`interpretability`, for the posts that look inside the point-cloud classifier. A
 post in no group sits in the last section, "Other posts".
 
 - **Add a post to a group:** put its card (`li.post-card`) in that group's list,
@@ -98,9 +98,19 @@ software licences, go in a paragraph after the list. The tests check that each
 post ends with a References section, that every entry links its paper, and that
 each of those links also appears in the text before it.
 
-The three parts of "Explaining a 3D point-cloud classifier" form the
+The three parts of "Explaining a 3D point-cloud classifier" sit in the
 `interpretability` group, latest first; the series is complete in its first version, so no in-progress card follows
 ([the point-cloud classifier post](blog-point-cloud-post.md)).
+
+"Model quantization" (`blog/model-quantization/`) comes first in the same group: it shrinks the series'
+classifier from 149.6 MB to 9.76 MB by looking for the layers that can be stored in fewer bits or removed.
+Its four figures are drawn by `tools/blog-figures/quantization.mjs` and `gptq-example.mjs` through
+`build.mjs`; the first reads `quantization-inputs.json`, the second works out a made-up example. Its
+rounding explorer (`site/assets/js/rounding-explorer/`) is a slider for the bits per weight: `data.js` holds
+the study's numbers, `draw.js` the two drawings. It fetches nothing and stays hidden without JavaScript,
+where the table under it gives the same sizes and scores. Numbers from the results registry carry `data-r`,
+as in the series. The page shows no point of a scan. `tests/model-quantization.test.mjs` and
+`tests/rounding-explorer.test.mjs` check it.
 
 "How do you know an AI assistant's guardrails work?" (`blog/threat-model-ai-assistant/`) is out in its first version,
 under "Other posts". Its tables are generated with their numbers outside this repository; three small
