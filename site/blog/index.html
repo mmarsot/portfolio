@@ -54,140 +54,19 @@
       </section>
 
       <!--
-        One card per post: the latest published post spans the full width with its figure, the others
-        sit three to a row. A post still being written is a card with no link and no page of its own.
+        One card per post, in titled groups. A group is a section whose id is its key; each card in it
+        carries that key as data-group, and a post in no group goes under "Other posts" without one.
+        In each section the latest published post spans the full width with its figure. A post still
+        being written is a card with no link and no page of its own.
       -->
-      <section id="posts" class="section page-width" aria-labelledby="posts-title">
-        <h2 id="posts-title">Posts</h2>
+      <section
+        id="interpretability"
+        class="section page-width post-group"
+        aria-labelledby="interpretability-title"
+      >
+        <h2 id="interpretability-title">Interpretability of a 3D point-cloud classifier</h2>
         <ul class="post-list">
-          <li class="post-card">
-            <div>
-              <p class="badge">First version</p>
-              <h3>
-                <a href="threat-model-ai-assistant/">How do you know an AI assistant's guardrails work?</a>
-              </h3>
-              <p>
-                One mail to a support desk, two models, two scores of 0 leaks, and one reply that carried the
-                attacker's request. A threat model for an AI assistant, with the tests behind it.
-              </p>
-              <p class="post-meta">LLMs in production · December 2026.</p>
-            </div>
-            <figure class="post-figure">
-              <img
-                src="../assets/img/blog/threat-model-ai-assistant/f6-coverage.svg"
-                width="420"
-                height="602"
-                alt="For each public list, how many threats have a guard and a test today, are planned, or are accepted risks. OWASP LLM: 7 with a guard and a test today, 2 planned, 1 accepted risk, of 10; OWASP Agentic: 7 with a guard and a test today, 2 planned, 1 accepted risk, of 10; MITRE ATLAS: 9 with a guard and a test today, 5 planned, 2 accepted risk, of 16; NIST: 3 with a guard and a test today, 2 planned, 7 accepted risk, of 12. Together, 26 of 48 have a guard and a test today, 11 are planned and 11 are accepted risks."
-              />
-              <figcaption>The 48 threats by state, per list.</figcaption>
-            </figure>
-          </li>
-          <li class="post-card">
-            <div>
-              <p class="badge">First version · part 7, the last</p>
-              <h3>
-                <a href="point-cloud-classifier-part-7/"
-                  >Explaining a 3D point-cloud classifier, part 7: using the findings</a
-                >
-              </h3>
-              <p>
-                Three changes of the training, each run three times against marks written beforehand: none
-                reached its marks, and the mean differences are inside the noise between runs. The
-                surroundings of an object are a clue the test set rewards.
-              </p>
-              <p class="post-meta">First version, December 2026.</p>
-            </div>
-            <figure class="post-figure">
-              <img
-                src="../assets/img/blog/point-cloud-classifier-part-7/scores.svg"
-                width="380"
-                height="249"
-                alt="Test accuracy of each of three training runs for the unchanged recipe and for three changes of the training; the changes move the score a little either way, inside the noise."
-              />
-              <figcaption>Test accuracy of three training runs per recipe.</figcaption>
-            </figure>
-          </li>
-          <li class="post-card">
-            <div>
-              <p class="badge">First version · part 6</p>
-              <h3>
-                <a href="point-cloud-classifier-part-6/"
-                  >Explaining a 3D point-cloud classifier, part 6: what makes a chair a chair</a
-                >
-              </h3>
-              <p>
-                No single rule makes a chair. A made-up chair that stands the right way up is named chair once
-                its back rises high enough, but an upside-down chair needs all its parts, and "table" is the
-                answer to what the network does not recognise. Tested on made-up shapes, on real scans by
-                counts, and by edits inside the network, on three training runs.
-              </p>
-              <p class="post-meta">First version, December 2026.</p>
-            </div>
-            <figure class="post-figure">
-              <img
-                src="../assets/img/blog/point-cloud-classifier-part-6/back-height.svg"
-                width="380"
-                height="288"
-                alt="How many of 10 draws of a made-up chair each of three training runs calls chair as its back is raised from 0 to 60 centimetres: none up to 10 centimetres, all from 20 to 30 centimetres."
-              />
-              <figcaption>
-                A made-up chair becomes a chair when its back is tall enough, in three training runs.
-              </figcaption>
-            </figure>
-          </li>
-          <li class="post-card">
-            <div>
-              <p class="badge">First version · part 5</p>
-              <h3>
-                <a href="point-cloud-classifier-part-5/"
-                  >Explaining a 3D point-cloud classifier, part 5: what each layer does</a
-                >
-              </h3>
-              <p>
-                Where does a scan become a class? The first stages can do without attention, the class is
-                worked out in stage 3, where rows must read rows far away, and stage 4 makes the rows agree.
-                Tested by switching parts off, on three training runs.
-              </p>
-              <p class="post-meta">First version, December 2026.</p>
-            </div>
-            <figure class="post-figure">
-              <img
-                src="../assets/img/blog/point-cloud-classifier-part-5/readout-along-depth.svg"
-                width="380"
-                height="484"
-                alt="The share of an object's rows that a plain read-out names right at 13 places in the network: about a quarter at stage 0, rising to about 91 per cent at the output of stage 4."
-              />
-              <figcaption>
-                How early the class can be read, place by place, in three training runs.
-              </figcaption>
-            </figure>
-          </li>
-          <li class="post-card">
-            <div>
-              <p class="badge">First version · part 4</p>
-              <h3>
-                <a href="point-cloud-classifier-part-4/"
-                  >Explaining a 3D point-cloud classifier, part 4: the heatmap trap</a
-                >
-              </h3>
-              <p>
-                Which cells matter, for which class? A widely used heatmap method goes wrong on this network,
-                because its empty input is not empty. A map made by swapping regions between two objects,
-                three checks it has to pass, and where even a checked map stops.
-              </p>
-              <p class="post-meta">First version, December 2026.</p>
-            </div>
-            <figure class="post-figure">
-              <img
-                src="point-cloud-classifier-part-4/stills/swap-1.png"
-                width="600"
-                height="450"
-                alt="A made-up table in blue with about a third of its regions replaced by chair points in orange."
-              />
-              <figcaption>A made-up table turning into a chair, region by region: not a scan.</figcaption>
-            </figure>
-          </li>
-          <li class="post-card">
+          <li class="post-card" data-group="interpretability">
             <div>
               <p class="badge">First version · part 3</p>
               <h3>
@@ -213,7 +92,7 @@
               <figcaption>A made-up chair, not a scan: the kind of shape the post edits.</figcaption>
             </figure>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-group="interpretability">
             <div>
               <p class="badge">First version · part 2</p>
               <h3>
@@ -238,7 +117,7 @@
               <figcaption>The post's layer viewer, on the OBJ_BG test objects.</figcaption>
             </figure>
           </li>
-          <li class="post-card">
+          <li class="post-card" data-group="interpretability">
             <div>
               <p class="badge">First version · part 1</p>
               <h3>
@@ -268,6 +147,34 @@
                 alt="The post's embedded explorer at step 5, surface direction: an upright synthetic chair as coloured points with short normal lines, the nine steps in one row above, and the object menu and point count beside the view."
               />
               <figcaption>The post's interactive explorer, on a synthetic chair.</figcaption>
+            </figure>
+          </li>
+        </ul>
+      </section>
+
+      <section id="other-posts" class="section page-width" aria-labelledby="other-posts-title">
+        <h2 id="other-posts-title">Other posts</h2>
+        <ul class="post-list">
+          <li class="post-card">
+            <div>
+              <p class="badge">First version</p>
+              <h3>
+                <a href="threat-model-ai-assistant/">How do you know an AI assistant's guardrails work?</a>
+              </h3>
+              <p>
+                One mail to a support desk, two models, two scores of 0 leaks, and one reply that carried the
+                attacker's request. A threat model for an AI assistant, with the tests behind it.
+              </p>
+              <p class="post-meta">LLMs in production · December 2026.</p>
+            </div>
+            <figure class="post-figure">
+              <img
+                src="../assets/img/blog/threat-model-ai-assistant/f6-coverage.svg"
+                width="420"
+                height="602"
+                alt="For each public list, how many threats have a guard and a test today, are planned, or are accepted risks. OWASP LLM: 7 with a guard and a test today, 2 planned, 1 accepted risk, of 10; OWASP Agentic: 7 with a guard and a test today, 2 planned, 1 accepted risk, of 10; MITRE ATLAS: 9 with a guard and a test today, 5 planned, 2 accepted risk, of 16; NIST: 3 with a guard and a test today, 2 planned, 7 accepted risk, of 12. Together, 26 of 48 have a guard and a test today, 11 are planned and 11 are accepted risks."
+              />
+              <figcaption>The 48 threats by state, per list.</figcaption>
             </figure>
           </li>
         </ul>

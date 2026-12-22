@@ -139,11 +139,11 @@ describe("blog post, part 1", () => {
     for (const cls of next) assert.match(prose, new RegExp(`${cls.name} \\(${cls.accuracy} %\\)`, "i"));
   });
 
-  test("the intro outlines all seven parts, each by its own title, linked in order", () => {
+  test("the intro outlines all three parts, each by its own title, linked in order", () => {
     // A reader sees the whole series up front and can jump to any part; the outline uses each
     // part's own title, so it cannot drift from the parts.
     const items = document.querySelectorAll(".series-outline li");
-    assert.equal(items.length, 7);
+    assert.equal(items.length, 3);
     items.forEach((item, at) => {
       const part = at + 1;
       const pagePath = `blog/point-cloud-classifier-part-${part}/index.html`;
