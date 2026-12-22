@@ -14,7 +14,7 @@ import { pathToFileURL } from "node:url";
 import { listSiteFiles, siteRoot } from "./site-files.mjs";
 
 const RULES_INTERFACE = ["addressCountries", "categories", "configure", "defaultSettings", "redact"];
-const RUNTIME_FILES = ["ort-wasm-simd-threaded.jsep.mjs", "ort-wasm-simd-threaded.jsep.wasm"];
+const RUNTIME_FILES = ["ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"];
 const bundles = [
   { folder: "assets/js/detector", file: "detector.min.js", exports: RULES_INTERFACE, runtime: [] },
   {

@@ -11,8 +11,8 @@ Built output, not source: do not edit these files by hand.
 
 ## Provenance
 
-- Source: the private repository `InsustyPromptCoach`, commit `183f230`.
-- Built with: `node tools/build-detector.mjs <checkout> 183f230` (esbuild
+- Source: the private repository `InsustyPromptCoach`, commit `7170212`.
+- Built with: `node tools/build-detector.mjs <checkout> 7170212` (esbuild
   0.28.1, minified, no source map).
-- Size: 373409 bytes; SHA-256 `4536ba491c51c2370c0bee52a8fe633cdb8c5d26ff9ff2ffc24ed95e42d2c5dc`.
+- Size: 374653 bytes; SHA-256 `b72321e8f54a8745ed58dfe56a127b817741609aea493f49c8b8b902cb88985b`.
 - Bundled packages: `addressit`, `cog`, `ibantools`, `libphonenumber-js`, `stdnum`, `validator`.

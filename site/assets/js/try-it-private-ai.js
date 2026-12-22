@@ -9,7 +9,7 @@
 import { escape, help, switchCard } from "./try-it-settings-markup.js";
 
 /** The model and custom label the extension starts with; the tests check them against the bundle. */
-export const MODEL = { name: "GLiNER2 PII (307M)", megabytes: 446 };
+export const MODEL = { name: "GLiNER2 PII, low memory (307M)", megabytes: 267 };
 export const DEFAULT_LABEL = {
   name: "Name",
   label: "NAME",

@@ -2,7 +2,7 @@
  * Private AI checks: the try-it box can run the extension's on-device model,
  * but only on a device that can, only after the visitor chooses to download
  * it, and without the visitor's text ever leaving the browser. The model
- * itself (446 MB) is never downloaded here: the worker's fetch is recorded and
+ * itself (267 MB) is never downloaded here: the worker's fetch is recorded and
  * answered locally, so a load fails at the extension's pinned hash check.
  */
 import assert from "node:assert/strict";
@@ -13,7 +13,7 @@ import { startSiteWorker } from "./detector-worker.mjs";
 import { siteRoot } from "./site-files.mjs";
 
 const siteModule = (file) => import(pathToFileURL(path.join(siteRoot, file)).href);
-const { createPrivateAi, privateAiSupport } = await siteModule("assets/js/private-ai-client.js");
+const { CACHE_NAME, createPrivateAi, privateAiSupport } = await siteModule("assets/js/private-ai-client.js");
 const { DEFAULT_LABEL, MODEL } = await siteModule("assets/js/try-it-private-ai.js");
 const bundle = await siteModule("assets/js/private-ai/private-ai.min.js");
 
@@ -100,6 +100,22 @@ describe("private AI", () => {
     const afterLoad = requests.length;
     await assert.rejects(ai.check(SECRET_TEXT, {}), /not loaded/);
     assert.equal(requests.length, afterLoad, "a check sends nothing");
+  });
+
+  test("a model saved by an earlier version of the page is not offered, and its space is freed", async () => {
+    // A returning visitor holds the first model: the page must say a download is needed, not
+    // "Load the saved model", and must not leave hundreds of unused megabytes behind.
+    const stored = new Map([["insusty-try-it-model-v1", { match: async () => new Response("446053793") }]]);
+    const caches = {
+      has: async (name) => stored.has(name),
+      open: async (name) => stored.get(name),
+      delete: async (name) => stored.delete(name),
+    };
+    const ai = createPrivateAi({ startWorker: () => assert.fail("nothing starts"), caches });
+    assert.equal(await ai.saved(), false);
+    assert.equal(stored.size, 0);
+    stored.set(CACHE_NAME, { match: async () => new Response("266821329") });
+    assert.equal(await ai.saved(), true, "the current model is still found and kept");
   });
 
   test("the model's worker refuses every request but a model file download", async () => {

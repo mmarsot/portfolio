@@ -68,7 +68,7 @@ describe("try-it settings panel", () => {
     // size; the AI switch stays disabled, saying why, until the model has loaded.
     assert.equal(livePanel.querySelector(".try-it-extension-only"), null);
     const download = livePanel.querySelector("[data-ai-load]");
-    assert.equal(download.text.trim(), "Download the model (about 446 MB)");
+    assert.equal(download.text.trim(), "Download the model (about 267 MB)");
     const aiSwitch = livePanel.querySelector("#try-it-ai-enabled");
     assert.ok(aiSwitch.hasAttribute("disabled"));
     assert.match(livePanel.querySelector('label[for="try-it-ai-enabled"]').text, /Download the model first/);

@@ -7,8 +7,10 @@
  */
 
 /** The Cache Storage name of the saved model files; a new name would start a new download. */
-export const CACHE_NAME = "insusty-try-it-model-v1";
-/** Longest text the model checks: about 10 seconds of review on a laptop. */
+export const CACHE_NAME = "insusty-try-it-model-v2";
+/** Where earlier versions of this page saved a model it no longer uses (446 MB). */
+const OLD_CACHE_NAMES = ["insusty-try-it-model-v1"];
+/** Longest text the model checks: about 15 seconds of review on a laptop. */
 export const AI_TEXT_LIMIT = 5000;
 /** The worker writes this key once the saved model is complete. */
 const SAVED_MARKER = new URL("./private-ai/model-cache/complete", import.meta.url).href;
@@ -119,9 +121,14 @@ export function createPrivateAi({ startWorker, caches = globalThis.caches, check
       return ready;
     },
 
-    /** @returns {Promise<boolean>} whether this browser holds a complete saved copy of the model. */
+    /**
+     * Also frees the space of a model this page no longer uses, saved on an earlier visit.
+     * @returns {Promise<boolean>} whether this browser holds a complete saved copy of the model.
+     */
     async saved() {
-      if (!caches || !(await caches.has(CACHE_NAME))) return false;
+      if (!caches) return false;
+      for (const name of OLD_CACHE_NAMES) await caches.delete(name);
+      if (!(await caches.has(CACHE_NAME))) return false;
       return Boolean(await (await caches.open(CACHE_NAME)).match(SAVED_MARKER));
     },
 
