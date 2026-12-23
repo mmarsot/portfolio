@@ -48,17 +48,30 @@ describe("research themes on the home page", () => {
     for (const stage of stages.slice(1)) assert.match(stage, /now/i);
   });
 
-  test("the LLMs in production theme lists the Privacy Coach and the evaluation workbench", () => {
-    // The newest theme groups the Privacy Coach and the evaluation workbench under one heading.
+  test("the LLMs in production theme lists the Privacy Coach, the GLiNER post and the workbench", () => {
+    // The newest theme shows its three pieces of work in order: the Privacy Coach, the post on
+    // compressing its GLiNER model, then the evaluation workbench.
     const theme = themes.find((card) => /LLMs in production/i.test(card.querySelector("h3")?.text));
     assert.ok(theme, "the theme is shown");
     const titles = projects(theme).map((card) => card.querySelector("h4")?.text ?? "");
-    for (const name of [/Privacy Coach/, /evaluation workbench/i]) {
-      assert.ok(
-        titles.some((title) => name.test(title)),
-        `the theme lists ${name}`,
-      );
-    }
+    assert.equal(titles.length, 3);
+    [/Privacy Coach/, /Compressing GLiNER/, /evaluation workbench/i].forEach((name, index) =>
+      assert.match(titles[index], name),
+    );
+  });
+
+  test("the point-cloud series card opens part 1 and links every part", () => {
+    // A visitor goes straight to the series from the home page, or picks a part, without a stop
+    // at the blog listing.
+    const card = themes
+      .flatMap(projects)
+      .find((item) => /point-cloud classifier/.test(item.querySelector("h4")?.text));
+    assert.equal(card.querySelector("h4 a").getAttribute("href"), "blog/point-cloud-classifier-part-1/");
+    const parts = card.querySelectorAll(".work-parts a");
+    assert.deepEqual(
+      parts.map((link) => [link.text.trim(), link.getAttribute("href")]),
+      [1, 2, 3].map((n) => [`Part ${n}`, `blog/point-cloud-classifier-part-${n}/`]),
+    );
   });
 
   test("every theme opens with its intro, then lists projects that say what kind and what was done", () => {
