@@ -28,7 +28,7 @@ GitHub Pages, so a link that would break once deployed breaks locally too.
 
 ```sh
 tools/check.sh          # lint, then tests; must pass before a pull request
-tools/check.sh lint     # formatting, HTML and accessibility rules, file lengths
+tools/check.sh lint     # formatting, HTML and accessibility rules
 tools/check.sh test     # the site tests (tests/README.md)
 ```
 

@@ -132,3 +132,13 @@
   font-style: italic;
   text-align: center;
 }
+
+/* A series card links each of its parts, so a visitor opens the one they want in one click. */
+.work-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  margin: 0 0 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}

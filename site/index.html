@@ -168,16 +168,21 @@
               Can we understand what a model has really learned, beyond how well it scores? I study
               explainability as a research domain: diagnosing a model's failure modes, and understanding how
               it reasons and how it abstracts the data it was trained on, with tools that range from
-              attribution methods to mechanistic interpretability. As AI systems grow more capable,
-              understanding what we put in production becomes vital, all the more because external performance
-              evaluations can be gamed by the models themselves.
+              attribution methods to mechanistic interpretability.
             </p>
             <ul class="work-grid" aria-label="Selected work: Explainable AI">
               <li class="work-card">
                 <img src="assets/img/attribution-sketch.svg" width="420" height="210" alt="" />
                 <p class="figure-source">Illustration drawn for this page, not a result.</p>
                 <p class="work-meta"><span class="work-kind">Blog series</span> Three parts, first version</p>
-                <h4><a href="blog/">Explaining a 3D point-cloud classifier</a></h4>
+                <h4>
+                  <a href="blog/point-cloud-classifier-part-1/">Explaining a 3D point-cloud classifier</a>
+                </h4>
+                <p class="work-parts">
+                  <a href="blog/point-cloud-classifier-part-1/">Part 1</a>
+                  <a href="blog/point-cloud-classifier-part-2/">Part 2</a>
+                  <a href="blog/point-cloud-classifier-part-3/">Part 3</a>
+                </p>
                 <p>
                   Fine-tunes a pretrained point-cloud encoder on real scanned objects, then studies its latent
                   space and its attributions.
@@ -209,6 +214,14 @@
                 <p>
                   A Chrome extension that finds secrets and personal details in what you send to AI chats, and
                   redacts them on your own computer.
+                </p>
+              </li>
+              <li class="work-card">
+                <p class="work-meta"><span class="work-kind">Blog post</span></p>
+                <h4><a href="blog/compressing-gliner/">Compressing GLiNER: from 1,241 MB to 267 MB</a></h4>
+                <p>
+                  How quantization works, trick by trick, on a model that finds personal details in a text. In
+                  8 bits it loses almost half of the names, until every 32 numbers get their own scale.
                 </p>
               </li>
               <li class="work-card">
