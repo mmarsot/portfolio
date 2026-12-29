@@ -1,0 +1,86 @@
+/*
+ * Figures that open full size (../js/figure-viewer.js): the button beside each
+ * caption and the full-window viewer. Colours come from the variables in
+ * site.css.
+ */
+
+.figure-enlargeable {
+  cursor: zoom-in;
+}
+
+/* Big enough for a fingertip. */
+.figure-enlarge,
+.figure-viewer-close {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--accent-strong);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* On its own row under a picture without a caption. */
+.figure-enlarge {
+  display: block;
+  align-self: flex-end;
+  margin: 0.35rem 0.35rem 0.35rem auto;
+}
+
+/* A paper's picture is a cropped banner, so the button sits in its corner instead. */
+.paper-card > .figure-enlarge {
+  margin: -4.1rem -0.9rem 0.85rem auto;
+}
+
+/* At the end of a caption's first line, the text wrapping around it. */
+figcaption > .figure-enlarge {
+  float: right;
+  margin: -0.25rem -0.4rem -0.25rem 0.5rem;
+}
+
+.figure-viewer {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: var(--page-background);
+  border: 0;
+}
+
+.figure-viewer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.figure-viewer-close {
+  flex: none;
+  align-self: flex-end;
+  margin: 0.5rem 0.75rem 0;
+}
+
+.figure-viewer-scroll {
+  display: flex;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem;
+  cursor: zoom-out;
+}
+
+/* Centred when it fits; when it does not, every edge can still be reached. */
+.figure-viewer-scroll img {
+  flex: none;
+  max-width: none;
+  height: auto;
+  margin: auto;
+}
+
+/* The page stays where it was while a figure is open. */
+html:has(.figure-viewer[open]) {
+  overflow: hidden;
+}
