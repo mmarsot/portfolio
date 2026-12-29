@@ -1,8 +1,8 @@
 /*
  * The Blog page: cards in titled sections, one per group of posts. In each section
  * the latest published post comes first and spans the full width with its
- * figure beside the text; the other cards sit three to a row, each with its figure on top, in-progress posts after the
- * published ones. A post still being written has a dashed border and no link.
+ * figure beside the text; the other cards sit three to a row, each with its figure on top and the
+ * figures and titles lined up, in-progress posts after the published ones. A post still being written has a dashed border and no link.
  * Colours come from the variables in site.css.
  */
 
@@ -39,9 +39,14 @@
   box-shadow: var(--shadow);
 }
 
+/* Wide enough for the latest post's figure to sit beside its text. */
 @media (min-width: 56rem) {
   .post-list > :first-child {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+
+  .post-list > :first-child > .post-figure {
+    order: 0;
   }
 }
 
@@ -74,6 +79,23 @@
 .post-figure {
   align-self: start;
   margin: 0;
+}
+
+/* The picture comes first on a card. The title still comes first in the page, for screen readers. */
+.post-card > .post-figure {
+  order: -1;
+}
+
+/* Cards of one row share their two rows (picture, then text), so pictures, frames and titles
+   line up whatever each picture's shape or caption length is. */
+.post-list > :not(:first-child) {
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+}
+
+.post-list > :not(:first-child) .post-figure img {
+  aspect-ratio: 16 / 11;
+  object-fit: contain;
 }
 
 .post-figure figcaption {

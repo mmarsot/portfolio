@@ -1,7 +1,9 @@
 /*
- * The Projects page's cards. Each card is one link to its project, with a
- * preview across the top; the home page reuses .card-link for its section
- * cards. Colours come from the variables in site.css.
+ * Cards that lead somewhere. A card is one link: its title's link (.card-link)
+ * covers the whole card, on Projects, on the home page and on the Blog page.
+ * All of them answer a pointer or the keyboard the same way; a card without a
+ * link stays flat. The Projects page's cards are styled here too. Colours come
+ * from the variables in site.css.
  */
 
 .project-list {
@@ -31,14 +33,28 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
+}
+
+/* The box a home or Blog card's link covers. */
+.work-card,
+.post-card {
+  position: relative;
+}
+
+.project-card,
+.door-card,
+.work-card:has(.card-link),
+.post-card:has(.card-link) {
   transition:
     border-color 0.2s,
     transform 0.2s,
     box-shadow 0.2s;
 }
 
-.project-card:hover,
-.project-card:focus-within {
+.project-card:is(:hover, :focus-within),
+.door-card:is(:hover, :focus-within),
+.work-card:has(.card-link):is(:hover, :focus-within),
+.post-card:has(.card-link):is(:hover, :focus-within) {
   border-color: var(--accent);
   box-shadow: 0 6px 24px -12px var(--accent);
 }
@@ -72,12 +88,19 @@
   transition: transform 0.2s;
 }
 
-.project-card:hover .card-link::before {
-  transform: translateX(4px);
+/* Pointing anywhere on a card points at its link, so the arrow leans towards the page it opens. */
+@media (prefers-reduced-motion: no-preference) {
+  .card-link:hover::before,
+  .card-link:focus-visible::before {
+    transform: translateX(4px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .project-card,
+  .door-card,
+  .work-card:has(.card-link),
+  .post-card:has(.card-link),
   .card-link::before {
     transition: none;
   }

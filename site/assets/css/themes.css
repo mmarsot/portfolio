@@ -48,6 +48,13 @@
   list-style: none;
 }
 
+/* Wide: three to a row, on the same columns as the section cards and skill groups further down. */
+@media (min-width: 60rem) {
+  .work-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 .work-card {
   display: flex;
   flex-direction: column;
@@ -141,4 +148,12 @@
   margin: 0 0 0.4rem;
   font-size: 0.85rem;
   font-weight: 600;
+}
+
+/* Each part's link sits above the card-wide link, with room for a fingertip around it. */
+.work-parts a {
+  position: relative;
+  z-index: 1;
+  margin: -0.4rem -0.35rem;
+  padding: 0.4rem 0.35rem;
 }

@@ -10,3 +10,5 @@ site/assets/js/pointcloud-explorer/
 site/blog/point-cloud-classifier-part-1/bundles/
 site/assets/js/pointcloud-layers/
 site/blog/point-cloud-classifier-part-2/bundles/
+# Notes an agent keeps beside its work, never committed.
+.claude/*.local.md

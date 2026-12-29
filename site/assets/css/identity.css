@@ -166,9 +166,31 @@ main {
     animation-delay: 0.3s;
   }
 
-  .project-card:hover,
-  .project-card:focus-within {
+  .project-card:is(:hover, :focus-within),
+  .door-card:is(:hover, :focus-within),
+  .work-card:has(.card-link):is(:hover, :focus-within),
+  .post-card:has(.card-link):is(:hover, :focus-within) {
     transform: translateY(-3px);
+  }
+}
+
+/* ---------- Press: what can be pressed gives a little under a finger or a click ---------- */
+/* A phone has no hover, so this is its sign that the tap landed. "scale" leaves transforms alone. */
+@media (prefers-reduced-motion: no-preference) {
+  button:active:not(:disabled),
+  .button:active,
+  .site-nav a:active,
+  .role-list a:active,
+  .work-parts a:active {
+    scale: 0.97;
+  }
+
+  /* A card gives only when its own link is pressed, not when a part link inside it is. */
+  .project-card:has(.card-link:active),
+  .door-card:has(.card-link:active),
+  .work-card:has(.card-link:active),
+  .post-card:has(.card-link:active) {
+    scale: 0.98;
   }
 }
 

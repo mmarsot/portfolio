@@ -47,6 +47,14 @@
   text-decoration: none;
 }
 
+/* The arrow tells these pills apart from labels: a tap goes down the page. */
+.role-list a::after {
+  content: "↓";
+  content: "↓" / ""; /* Not read aloud, where the browser can tell. */
+  display: inline-block;
+  margin-left: 0.3em;
+}
+
 .role-list a:hover,
 .role-list a:focus-visible {
   text-decoration: underline;
@@ -145,11 +153,6 @@
   padding: 0 1.25rem 1rem;
 }
 
-.door-card:hover,
-.door-card:focus-within {
-  border-color: var(--accent);
-}
-
 .door-thumb {
   display: block;
   width: calc(100% + 2.5rem);
@@ -158,6 +161,11 @@
   object-fit: cover;
   background: #fff;
   border-bottom: 1px solid var(--border);
+}
+
+/* A tall comparison figure is cut from the bottom, so the card shows its own method, on top. */
+.door-thumb-top {
+  object-position: top;
 }
 
 /* The blog's card shows the post's line drawing whole, not cropped. */
