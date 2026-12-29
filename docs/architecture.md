@@ -7,9 +7,10 @@ company workflow player ([workflow-player.md](workflow-player.md)), the
 draft Threat Lab that reuses it ([threat-lab.md](threat-lab.md)), the
 blog's point-cloud explorer, layer viewer and hand-written `<pc-view>` object
 viewer ([blog-point-cloud-post.md](blog-point-cloud-post.md)) and the
-threat-model post's table viewers ([pages.md](pages.md#blog)); the detector, the
-player's recorded runs, the explorer and the layer viewer are committed already
-built, so deploying still builds nothing.
+threat-model post's table viewers ([pages.md](pages.md#blog)) and the script
+that opens figures full size (`site/assets/js/figure-viewer.js`); the detector,
+the player's recorded runs, the explorer and the layer viewer are committed
+already built, so deploying still builds nothing.
 
 ## From commit to visitor
 
@@ -60,6 +61,21 @@ project pages), a small generator can be introduced in its own pull request.
   one entrance motion, which runs only without `prefers-reduced-motion`.
 - **Accessible by default.** `html-validate` runs its recommended and
   accessibility rules; every page has a skip link, landmarks and visible focus.
+
+## Design rules
+
+- **Cards in a row line up.** Home and Blog cards share columns, and on the Blog
+  page a row's pictures and titles start at the same height.
+- **What can be pressed looks it.** A card that leads somewhere opens from
+  anywhere on it, lifts under a pointer and shows an arrow; a card with no link
+  stays flat. A press on a button, menu link or linked card shows.
+- **A figure can be read on a phone.** Still figures of the posts, the thesis
+  and the papers open full size, from a button beside them or a tap on the
+  picture. The script adds both, so without JavaScript the pages are unchanged.
+- **Movement is short and optional.** It never hides text or delays reading,
+  and it is off where the device asks for reduced motion.
+- **Not wanted:** text decode (letters scrambling into words), confetti bursts,
+  and effects like them.
 
 ## The company checkpoint diagram
 
