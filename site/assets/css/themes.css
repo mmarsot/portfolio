@@ -149,3 +149,11 @@
   font-size: 0.85rem;
   font-weight: 600;
 }
+
+/* Each part's link sits above the card-wide link, with room for a fingertip around it. */
+.work-parts a {
+  position: relative;
+  z-index: 1;
+  margin: -0.4rem -0.35rem;
+  padding: 0.4rem 0.35rem;
+}

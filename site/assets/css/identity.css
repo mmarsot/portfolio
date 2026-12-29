@@ -166,8 +166,10 @@ main {
     animation-delay: 0.3s;
   }
 
-  .project-card:hover,
-  .project-card:focus-within {
+  .project-card:is(:hover, :focus-within),
+  .door-card:is(:hover, :focus-within),
+  .work-card:has(.card-link):is(:hover, :focus-within),
+  .post-card:has(.card-link):is(:hover, :focus-within) {
     transform: translateY(-3px);
   }
 }

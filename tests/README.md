@@ -15,7 +15,7 @@ figure credits are in words, the made-up chair drawing is labelled as not a
 result wherever it appears, the Privacy Coach card's diagram titles are large
 enough to read, no page narrates its own sections, every page
 carries link-preview tags pinned to the published address, every project page is
-listed on the Projects page as one card link, every paper leads with its free
+listed on the Projects page as one card link, a tap anywhere on a home or Blog card opens what its title names, every paper leads with its free
 full text and cites itself correctly, code is credited to INRIA, the thesis and its
 defence slides are served by the site, a post in progress is
 not a link, each blog post sits in the group its card names, every post ends with references linked where the text cites them,

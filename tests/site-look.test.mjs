@@ -2,7 +2,8 @@
  * Look and layout checks: the site's fonts are files of the site (no font
  * service) and come with their licences, each project card and each card on
  * the home page leading to a section opens its page through one card-wide link
- * with a decorative preview, and the try-it box comes right after the
+ * with a decorative preview, home and Blog cards with a link open the same way
+ * and cards without one offer nothing to tap, and the try-it box comes right after the
  * project page's introduction, where a visitor finds it without scrolling far.
  */
 import assert from "node:assert/strict";
@@ -13,6 +14,14 @@ import { listSiteFiles, readPage, resolveToFile, siteRoot } from "./site-files.m
 
 const stylesheets = listSiteFiles().filter((file) => file.endsWith(".css"));
 const fonts = listSiteFiles("assets/fonts").filter((file) => file.endsWith(".woff2"));
+
+/** The text of every stylesheet a page loads. */
+function pageCss(page) {
+  return readPage(page)
+    .querySelectorAll("link[rel='stylesheet']")
+    .map((link) => readFileSync(path.join(siteRoot, path.dirname(page), link.getAttribute("href")), "utf8"))
+    .join("\n");
+}
 
 describe("site look", () => {
   test("every file a stylesheet loads is a file of the site", () => {
@@ -64,6 +73,34 @@ describe("site look", () => {
     for (const card of sectionCards) {
       const preview = card.querySelector("img.door-thumb");
       assert.ok(preview, `${card.querySelector("h3").text.trim()} shows a picture`);
+    }
+  });
+
+  test("a tap anywhere on a home or Blog card opens what its title names", () => {
+    // Tapping a card's picture or text works like tapping its title. A part link
+    // inside a card still opens its own part, and a card with nothing to open
+    // (private code, a post still to come) offers nothing to tap.
+    const lists = [
+      ["index.html", ".work-card"],
+      ["blog/index.html", ".post-card"],
+    ];
+    for (const [page, selector] of lists) {
+      const cards = readPage(page).querySelectorAll(selector);
+      assert.ok(cards.length > 0, `${page} has cards`);
+      for (const card of cards) {
+        const title = card.querySelector("h3 a, h4 a");
+        if (!title) {
+          assert.equal(card.querySelectorAll("a").length, 0, `${page}: a card without a title link`);
+          continue;
+        }
+        assert.ok(title.classList.contains("card-link"), `${page}: ${title.text.trim()}`);
+        assert.equal(card.querySelectorAll("a.card-link").length, 1, "one card-wide link per card");
+        const otherLinks = card.querySelectorAll("a:not(.card-link)");
+        assert.ok(otherLinks.every((link) => link.closest(".work-parts")));
+      }
+      const css = pageCss(page);
+      assert.match(css, /\.card-link::after\s*{[^}]*inset:\s*0/, `${page} stretches the link over the card`);
+      if (page === "index.html") assert.match(css, /\.work-parts a\s*{[^}]*z-index:\s*1/);
     }
   });
 
