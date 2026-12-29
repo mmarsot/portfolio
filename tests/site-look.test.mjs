@@ -3,14 +3,15 @@
  * service) and come with their licences, each project card and each card on
  * the home page leading to a section opens its page through one card-wide link
  * with a decorative preview, home and Blog cards with a link open the same way
- * and cards without one offer nothing to tap, and the try-it box comes right after the
+ * and cards without one offer nothing to tap, a press shows on every page unless
+ * reduced motion is asked for, and the try-it box comes right after the
  * project page's introduction, where a visitor finds it without scrolling far.
  */
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
-import { listSiteFiles, readPage, resolveToFile, siteRoot } from "./site-files.mjs";
+import { listPages, listSiteFiles, readPage, resolveToFile, siteRoot } from "./site-files.mjs";
 
 const stylesheets = listSiteFiles().filter((file) => file.endsWith(".css"));
 const fonts = listSiteFiles("assets/fonts").filter((file) => file.endsWith(".woff2"));
@@ -101,6 +102,21 @@ describe("site look", () => {
       const css = pageCss(page);
       assert.match(css, /\.card-link::after\s*{[^}]*inset:\s*0/, `${page} stretches the link over the card`);
       if (page === "index.html") assert.match(css, /\.work-parts a\s*{[^}]*z-index:\s*1/);
+    }
+  });
+
+  test("a press shows on every page, unless the visitor asked for less motion", () => {
+    // On a phone there is no hover: buttons, menu links and cards give a little
+    // under the finger. Where the device asks for reduced motion nothing moves.
+    // Prettier closes a top-level block with a brace at the start of a line.
+    const motionBlock = /@media \(prefers-reduced-motion: no-preference\) \{\n[\s\S]*?\n\}/g;
+    for (const page of listPages()) {
+      const css = pageCss(page);
+      const inMotionBlocks = css.match(motionBlock)?.join("\n") ?? "";
+      for (const pressed of ["button:active", ".site-nav a:active", ".card-link:active"]) {
+        assert.ok(inMotionBlocks.includes(pressed), `${page}: ${pressed} gives under a press`);
+      }
+      assert.doesNotMatch(css.replace(motionBlock, ""), /^\s*scale:/m, `${page}: movement outside the query`);
     }
   });
 
