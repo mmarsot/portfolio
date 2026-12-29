@@ -33,7 +33,8 @@ site gathers..." or "a page for each..."); the tests check it.
 domain: the foundation first (the PhD on 3D humans in motion), then what I work
 on now (explainable AI, then LLMs in production). Each theme opens with a stage
 label, a title and a short intro on the domain's question, on its own and
-without a figure. A grid of the theme's projects follows. Each project card has
+without a figure. A grid of the theme's projects follows, three to a row on a
+wide screen, on the same columns as the cards further down. Each project card has
 its kind (paper, post, project...), a title, a sentence on what was done and,
 when there is a public figure, that figure with its source, named in words. A
 paper's card also states the author's role, worded as on its Research card.

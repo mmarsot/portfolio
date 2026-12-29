@@ -48,6 +48,13 @@
   list-style: none;
 }
 
+/* Wide: three to a row, on the same columns as the section cards and skill groups further down. */
+@media (min-width: 60rem) {
+  .work-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 .work-card {
   display: flex;
   flex-direction: column;

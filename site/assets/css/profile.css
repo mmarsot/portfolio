@@ -160,6 +160,11 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* A tall comparison figure is cut from the bottom, so the card shows its own method, on top. */
+.door-thumb-top {
+  object-position: top;
+}
+
 /* The blog's card shows the post's line drawing whole, not cropped. */
 .door-card-sketch .door-thumb {
   object-fit: contain;
