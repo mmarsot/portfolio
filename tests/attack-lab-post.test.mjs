@@ -173,6 +173,15 @@ describe("attack post", () => {
     assert.equal(notice.querySelector("a").getAttribute("href"), "#results");
   });
 
+  test("the pages that announced these attacks send readers to the post", () => {
+    // Both were written before the runs existed and would otherwise leave a reader at "not yet run".
+    for (const [from, link] of [
+      ["blog/threat-model-ai-assistant/index.html", "../attack-an-ai-assistant/"],
+      ["projects/insusty-privacy-coach/threat-lab/index.html", "../../../blog/attack-an-ai-assistant/"],
+    ])
+      assert.ok(readPage(from).querySelector(`a[href="${link}"]`), from);
+  });
+
   test("it does not send readers to the private workbench", () => {
     for (const link of post.querySelectorAll("a"))
       assert.doesNotMatch(link.getAttribute("href"), /ai-eval-workbench|github\.com\/mmarsot/);
