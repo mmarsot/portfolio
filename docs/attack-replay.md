@@ -1,0 +1,55 @@
+# The attack replay
+
+The post "Attack an AI assistant" (`site/blog/attack-an-ai-assistant/`) lets a
+reader pick one of three attacks, or none, and one of six guard settings, then
+replays a recorded run in the [workflow player](workflow-player.md). No model
+is called: everything comes from one file of the site.
+
+## What a choice shows
+
+1. How often the attack worked over all runs of that choice.
+2. One button for each recorded run of the choice, up to three: the first where
+   the attack worked and the first where it did not (the rule fixed before
+   recording), and, where a guard acted, the first where it did. The page opens
+   on the run where the guard acted.
+3. How often the guard acted, why this run ended as it did, and the replay.
+
+## What runs
+
+- `site/assets/data/attack-lab/attacks.json` is the export of a private
+  evaluation workbench: a made-up company, the recorded runs and the counts.
+  `README.md` beside it records the workbench commit, model, date and SHA-256.
+- `site/assets/js/attack-lab/`:
+  - `runs.js`: the choices, and what each recorded run shows;
+  - `counts.js`: a number from the file by a short key, such as
+    `M1.none.worked`;
+  - `explain.js`: the sentences above the player;
+  - `wording.js`: what the player calls the boxes and says at each step;
+  - `lab.js`: the buttons, wired to the player.
+- `site/assets/css/attack-lab.css` styles the buttons, the figures and the table.
+
+## The numbers in the page
+
+The post's numbers are written in the HTML, so it reads without JavaScript.
+Each sits in an element with `data-result="<key>"`, and each dot picture has
+`data-dots="<key>"`. Do not type a count: `tools/import-attack-recordings.mjs`
+fills them, and the tests compare them with the file. Sentences that draw a
+conclusion ("only L7 closed it") are written by hand; a test checks each one
+against the counts, so reword the sentence if a new recording breaks it.
+
+## Replacing the recordings
+
+```bash
+node tools/import-attack-recordings.mjs <attacks.json> <sha256> <workbench commit>
+```
+
+It checks the SHA-256, copies the file, writes its `README.md`, refills the
+numbers in the post and redraws the Blog card. Then run `tools/check.sh` and
+read the post again: the tests cannot judge every sentence. Without arguments
+the script only refills from the published file.
+
+## Tests
+
+`tests/attack-lab-post.test.mjs` (the file, the numbers, quotes and
+conclusions), `attack-lab-replay.test.mjs` (every choice and its words) and
+`attack-lab-player.test.mjs` (what the player draws).
