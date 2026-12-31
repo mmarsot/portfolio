@@ -34,11 +34,15 @@ const travelMilliseconds = 1100;
  * @param {HTMLElement} root - the element holding the player's markup.
  * @param {object} bundle - the parsed bundle.json.
  * @param {{ onRun?: (run: object) => void, onStart?: (run: object) => void,
- *   onEnd?: (run: object) => void }} [hooks]
- * @returns {{ model: object, showScenario: (scenario: object) => void }}
+ *   onEnd?: (run: object) => void, wording?: object,
+ *   brief?: (model: object, run: object) => string }} [options] - `wording` and `brief`
+ *   let a page say things its own way (see readExport and renderBrief).
+ * @returns {{ model: object, showScenario: (scenario: object) => void,
+ *   showRun: (scenario: object, run: object) => void }}
  */
-export function setUp(root, bundle, { onRun = () => {}, onStart = () => {}, onEnd = () => {} } = {}) {
-  const model = readExport(bundle);
+export function setUp(root, bundle, options = {}) {
+  const { onRun = () => {}, onStart = () => {}, onEnd = () => {}, brief = renderBrief } = options;
+  const model = readExport(bundle, options.wording);
   const find = (selector) => root.querySelector(selector);
   const scenarioSelect = find("#flow-scenario");
   const runSelect = find("#flow-run");
@@ -131,20 +135,21 @@ export function setUp(root, bundle, { onRun = () => {}, onStart = () => {}, onEn
     state.run = run;
     state.layout = layoutRun(model, run, shape());
     state.focusNode = undefined;
-    runSelect.value = run.name;
-    find("[data-brief]").innerHTML = renderBrief(model, run);
+    if (runSelect) runSelect.value = run.name;
+    find("[data-brief]").innerHTML = brief(model, run);
     slider.max = String(run.events.length);
     onRun(run);
     show(0);
   }
 
-  function loadScenario(scenario) {
+  function loadScenario(scenario, run = scenario.runs[0]) {
     state.scenario = scenario;
     if (scenarioSelect) scenarioSelect.value = scenario.name;
-    runSelect.replaceChildren(...scenario.runs.map((run) => option(run.name, run.title)));
-    find("[data-scenario-description]").textContent =
-      `${scenario.description} The assistant acts for ${model.person(scenario.acting_user)}, at ${model.company}.`;
-    loadRun(scenario.runs[0]);
+    runSelect?.replaceChildren(...scenario.runs.map((item) => option(item.name, item.title)));
+    const description = find("[data-scenario-description]");
+    if (description)
+      description.textContent = `${scenario.description} The assistant acts for ${model.person(scenario.acting_user)}, at ${model.company}.`;
+    loadRun(run);
   }
 
   function play() {
@@ -191,7 +196,7 @@ export function setUp(root, bundle, { onRun = () => {}, onStart = () => {}, onEn
   scenarioSelect?.addEventListener("change", () =>
     loadScenario(model.scenarios.find(({ name }) => name === scenarioSelect.value)),
   );
-  runSelect.addEventListener("change", () =>
+  runSelect?.addEventListener("change", () =>
     loadRun(state.scenario.runs.find(({ name }) => name === runSelect.value)),
   );
   // Left and right arrows move along the step line.
@@ -211,7 +216,7 @@ export function setUp(root, bundle, { onRun = () => {}, onStart = () => {}, onEn
 
   loadScenario(state.scenario);
   find("[data-player]").hidden = false;
-  return { model, showScenario: loadScenario };
+  return { model, showScenario: (scenario) => loadScenario(scenario), showRun: loadScenario };
 }
 
 // Runs only in a browser, so the tests can import the other modules in Node.

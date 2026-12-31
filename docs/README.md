@@ -28,5 +28,7 @@ Pages about how this site works, for anyone changing it.
   its three table viewers.
 - [The workflow player](workflow-player.md): how the player page replays
   recorded company runs, and how to refresh them.
+- [The attack replay](attack-replay.md): how the post "Attack an AI
+  assistant" shows recorded attack runs, and how to replace them.
 - [The Threat Lab teaser](threat-lab.md): the draft level ladder on the
   player's recorded runs, and its history kept in the browser.

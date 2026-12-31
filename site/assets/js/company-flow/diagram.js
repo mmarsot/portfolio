@@ -39,7 +39,7 @@ export function layoutRun(model, run, shape = "wide") {
     edges.get(key).steps.push(event.step);
   }
   const assistant = [...kinds].find(([, kind]) => kind === "assistant")?.[0];
-  if (assistant) kinds.set(memoryId, "memory");
+  if (assistant && model.wording.memory !== false) kinds.set(memoryId, "memory");
   const used = new Map();
   const nodes = [...kinds].map(([id, kind]) => {
     const spot = spotOf(kind);
@@ -53,7 +53,7 @@ export function layoutRun(model, run, shape = "wide") {
     const via = run.events.find((event) => event.step === edge.steps[0]).via;
     if (via && kinds.has(via) && via !== edge.from && via !== edge.to) edge.via = via;
   }
-  const links = assistant ? [{ from: assistant, to: memoryId }] : [];
+  const links = kinds.has(memoryId) ? [{ from: assistant, to: memoryId }] : [];
   return { shape, nodes, edges: [...edges.values()], links };
 }
 

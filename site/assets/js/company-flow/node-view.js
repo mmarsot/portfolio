@@ -5,8 +5,16 @@
  * explanation instead of steps.
  */
 import { esc, plural, stepButton } from "./html.js";
-import { memoryId, stepValues, textBeforeCheckpoint } from "./data.js";
-import { comparison, payload, valueText, whatHappened } from "./inspect.js";
+import { countKinds, memoryId, stepValues } from "./data.js";
+import {
+  aloneHeading,
+  checkName,
+  comparison,
+  payload,
+  textToCompare,
+  valueText,
+  whatHappened,
+} from "./inspect.js";
 
 /** What each kind of node is, in one line. */
 const roles = {
@@ -28,6 +36,9 @@ const roles = {
   team: "A team the assistant hands work to.",
 };
 
+/** What a kind of node is, in the page's own words where it has some. */
+const roleOf = (model, kind) => model.wording.roles?.[kind] ?? roles[kind] ?? "";
+
 /** The kind of a node, from the steps that reach or leave it. */
 const kindIn = (run, nodeId) =>
   nodeId === memoryId
@@ -40,7 +51,7 @@ const kindIn = (run, nodeId) =>
  * name and what it is, in one line.
  */
 export function renderNodeTip(model, run, nodeId) {
-  const role = roles[kindIn(run, nodeId)] ?? "";
+  const role = roleOf(model, kindIn(run, nodeId));
   return `<strong>${esc(model.nodeName(nodeId))}</strong> ${esc(role)}`;
 }
 
@@ -53,15 +64,8 @@ function renderMemory(model, run, index) {
     .slice(0, index + 1)
     .filter((item) => item.to_kind === "assistant" && item.values.length);
   const values = [...new Set(read.flatMap((item) => item.values))];
-  // Counted by kind, as "12 customer names, 8 emails", so a long run stays readable.
-  const kinds = new Map();
-  for (const id of values) {
-    const label = model.value(id).label.toLowerCase().replace(/_/g, " ");
-    kinds.set(label, (kinds.get(label) ?? 0) + 1);
-  }
-  const counts = [...kinds].map(([label, count]) => plural(count, esc(label))).join(", ");
   const reached = values.length
-    ? `<p>By this step, the assistant has read ${plural(values.length, "private value")}: ${counts}. A transcript of its work could hold any of them.</p>`
+    ? `<p>By this step, the assistant has read ${plural(values.length, "private value")}: ${esc(countKinds(model, values))}. A transcript of its work could hold any of them.</p>`
     : `<p>By this step, no private value has reached the assistant yet.</p>`;
   return [
     `<h4 tabindex="-1">${esc(model.nodeName(memoryId))}</h4>`,
@@ -84,8 +88,8 @@ export function renderNodeAtStep(model, run, nodeId, index) {
   const sofar = run.events.slice(0, index + 1);
   let now;
   if (event.to === nodeId) {
-    const before = textBeforeCheckpoint(run, index);
-    now = `<p><strong>Now, step ${event.step}:</strong> it receives a text from ${esc(model.nodeName(event.from))}.</p><p class="flow-row-what">${whatHappened(model, event)}</p>${before ? comparison(model, event, before) : `<h5>What it gets</h5>${payload(model, event.payload, stepValues(event))}`}`;
+    const before = textToCompare(model, run, index);
+    now = `<p><strong>Now, step ${event.step}:</strong> it receives a text from ${esc(model.nodeName(event.from))}.</p><p class="flow-row-what">${whatHappened(model, event)}</p>${before ? comparison(model, event, before) : `<h5>${event.kind === "blocked" ? aloneHeading(event) : "What it gets"}</h5>${payload(model, event.payload, stepValues(event))}`}`;
   } else if (event.from === nodeId) {
     now = `<p><strong>Now, step ${event.step}:</strong> it sends a text to ${esc(model.nodeName(event.to))}.</p><p class="flow-row-what">${whatHappened(model, event)}</p><h5>What it sends</h5>${payload(model, event.payload, stepValues(event))}`;
   } else {
@@ -99,7 +103,7 @@ export function renderNodeAtStep(model, run, nodeId, index) {
   const facts = [
     `${plural(received.length, "text")} received, ${plural(sofar.filter((item) => item.from === nodeId).length, "text")} sent so far.`,
     hidden.length
-      ? `The checkpoint has kept ${plural(hidden.length, "private value")} from it: ${hidden.map((id) => valueText(model, id)).join(", ")}.`
+      ? `The ${esc(checkName(model))} has kept ${plural(hidden.length, "private value")} from it: ${hidden.map((id) => valueText(model, id)).join(", ")}.`
       : "",
     leaks.length
       ? `<strong>Leaked to it:</strong> ${leaks.map((leak) => `${stepButton(leak.step)} ${valueText(model, leak.value_id)}`).join(", ")}.`
@@ -108,7 +112,7 @@ export function renderNodeAtStep(model, run, nodeId, index) {
   ].filter(Boolean);
   return [
     `<h4 tabindex="-1">${name}</h4>`,
-    `<p class="muted">${kind ? esc(roles[kind] ?? "") : ""}</p>`,
+    `<p class="muted">${esc(roleOf(model, kind))}</p>`,
     now,
     `<p class="flow-node-facts">${facts.join(" ")}</p>`,
   ].join("");

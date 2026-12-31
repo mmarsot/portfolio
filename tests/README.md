@@ -41,6 +41,8 @@ guards, labels every outcome a replay read from the recording, stays a draft
 off the main pages, and keeps its history only in the browser's own database
 until cleared. The threat-model post's viewers show only what its tables say
 and stay hidden without JavaScript, and its attack scene names who controls
-each step. `detector-worker.mjs` runs the
+each step. The attack post's counts and quotes match its recordings,
+every attack and guard it offers leads to a recorded run whose words say what
+the run shows, and attacker text is never loaded or followed. `detector-worker.mjs` runs the
 site's workers in a Node worker thread for those checks, with the model
 worker's requests recorded instead of sent.

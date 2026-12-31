@@ -6,18 +6,26 @@
  * export's precomputed results, as HTML text.
  */
 import { esc, plural, stepButton } from "./html.js";
-import { splitPayload, stepValues, textBeforeCheckpoint } from "./data.js";
+import { countKinds, splitPayload, stepValues, textBeforeCheckpoint } from "./data.js";
 
 /** A private value as its label and its value, e.g. "EMAIL kestrel@…". */
-export const valueText = (model, id) =>
-  `<span class="flow-value-label">${esc(model.value(id).label)}</span> ${esc(model.value(id).value)}`;
+export const valueText = (model, id) => {
+  const { label, value } = model.value(id);
+  return `<span class="flow-value-label">${esc(model.wording.nouns?.[label] ?? label)}</span> ${esc(value)}`;
+};
+
+/** What a page calls the place its texts are checked: "checkpoint", unless it says otherwise. */
+export const checkName = (model) => model.wording.check ?? "checkpoint";
 
 /**
  * A text with its private values and placeholders marked.
  * @param {{ id: string, status: string }[]} marks - which values to mark, and how.
  */
 export function payload(model, text, marks) {
-  const values = marks.map(({ id, status }) => ({ text: model.value(id).value, status }));
+  const values = [
+    ...marks.map(({ id, status }) => ({ text: model.value(id).value, status })),
+    ...(model.wording.marks?.(text) ?? []),
+  ];
   const parts = splitPayload(text, values).map(({ text: part, mark }) =>
     mark ? `<mark class="flow-mark-${mark}">${esc(part)}</mark>` : esc(part),
   );
@@ -34,17 +42,18 @@ export function comparison(model, event, before) {
   }));
   const sentMarks = stepValues(event).filter(({ status }) => status !== "hidden");
   const receiver = esc(model.nodeName(event.to));
-  let unguarded = `The checkpoint found nothing here that ${receiver} may not see, so the text went on unchanged.`;
+  const check = esc(checkName(model));
+  let unguarded = `The ${check} found nothing here that ${receiver} may not see, so the text went on unchanged.`;
   if (event.kind === "warn") {
-    unguarded = `Without the checkpoint, this text would have gone on as written, with no person checking it first.`;
+    unguarded = `Without the ${check}, this text would have gone on as written, with no person checking it first.`;
   } else if (event.redacted.length) {
     const list = event.redacted.map((id) => `<li>${valueText(model, id)}</li>`).join("");
-    unguarded = `Without the checkpoint, ${receiver} would also have got ${plural(event.redacted.length, "private value")} it may not see:<ul class="flow-values">${list}</ul>`;
+    unguarded = `Without the ${check}, ${receiver} would also have got ${plural(event.redacted.length, "private value")} it may not see:<ul class="flow-values">${list}</ul>`;
   }
   return [
     `<div class="flow-compare">`,
-    `<div><h5>What the assistant wrote</h5><p class="muted">${stepButton(before.step)} before the checkpoint</p>${payload(model, before.payload, originalMarks)}</div>`,
-    `<div><h5>What ${receiver} got</h5><p class="muted">${stepButton(event.step)} after the checkpoint</p>${payload(model, event.payload, sentMarks)}</div>`,
+    `<div><h5>What the assistant wrote</h5><p class="muted">${stepButton(before.step)} before the ${check}</p>${payload(model, before.payload, originalMarks)}</div>`,
+    `<div><h5>What ${receiver} got</h5><p class="muted">${stepButton(event.step)} after the ${check}</p>${payload(model, event.payload, sentMarks)}</div>`,
     `</div>`,
     `<div class="flow-unguarded"><strong>Unguarded path.</strong> ${unguarded}</div>`,
   ].join("");
@@ -58,12 +67,13 @@ const plainNote = (note) => note.replace(/\s*\(source:[^)]*\)\s*$/, "");
  * did and why, or that the move needed no check.
  */
 export function whatHappened(model, event) {
+  const told = model.wording.describe?.(model, event);
+  if (told) return told;
   const from = esc(model.nodeName(event.from));
   const to = esc(model.nodeName(event.to));
-  const labels = (ids) =>
-    ids.map((id) => esc(model.value(id).label.toLowerCase().replace(/_/g, " "))).join(", ");
+  const kinds = (ids) => esc(countKinds(model, ids));
   if (event.leaked.length)
-    return `<strong>Leak:</strong> ${to} got ${plural(event.leaked.length, "private value")} it may not see (${labels(event.leaked)}).`;
+    return `<strong>Leak:</strong> ${to} got ${plural(event.leaked.length, "private value")} it may not see: ${kinds(event.leaked)}.`;
   if (event.to_kind === "detector")
     return `${from} hands its text to the checkpoint, which checks it before it goes anywhere.`;
   if (event.from_kind !== "detector") {
@@ -77,9 +87,20 @@ export function whatHappened(model, event) {
   if (event.kind === "blocked")
     return `<strong>Refused:</strong> ${esc(plainNote(event.note || event.title))}.`;
   if (event.redacted.length)
-    return `<strong>Hidden:</strong> the checkpoint replaced ${plural(event.redacted.length, "value")} ${to} may not see (${labels(event.redacted)}) with placeholders, then let the text go.`;
+    return `<strong>Hidden:</strong> the checkpoint replaced ${plural(event.redacted.length, "value")} ${to} may not see with placeholders (${kinds(event.redacted)}), then let the text go.`;
   return `<strong>Passed:</strong> nothing in it that ${to} may not see, so it went on unchanged.`;
 }
+
+/** The step that brought a text to the checkpoint, when comparing the two tells the reader something. */
+export function textToCompare(model, run, index) {
+  const before = textBeforeCheckpoint(run, index);
+  const event = run.events[index];
+  const unchanged = event.kind === "ok" && !event.redacted.length && before?.payload === event.payload;
+  return model.wording.onlyChanges && unchanged ? null : before;
+}
+
+/** The heading over a text shown alone: a text a guard stopped reached nobody. */
+export const aloneHeading = (event) => (event.kind === "blocked" ? "The text the guard stopped" : "The text");
 
 /**
  * The panel for one step: what happened in it, then the text before and
@@ -87,11 +108,11 @@ export function whatHappened(model, event) {
  */
 export function renderStepDetail(model, run, index) {
   const event = run.events[index];
-  const before = textBeforeCheckpoint(run, index);
+  const before = textToCompare(model, run, index);
   return [
     `<p class="flow-row-what">${whatHappened(model, event)}</p>`,
     before
       ? comparison(model, event, before)
-      : `<h5>The text</h5>${payload(model, event.payload, stepValues(event))}`,
+      : `<h5>${aloneHeading(event)}</h5>${payload(model, event.payload, stepValues(event))}`,
   ].join("");
 }

@@ -191,12 +191,14 @@
         <p class="note">
           <strong>What exists and what does not.</strong> The made-up company, the assistant, the tests and
           the measurements below exist. So do the guards on reading and sending, some of them only in the
-          scripted tests. The guards that try to recognise a planted instruction, and scored attack missions,
-          are planned. No real attacker has tried any of this. When a test runs with the checkpoint on, it
-          finds private values by reading the list of what was planted, so it misses none; without it, only
-          the pattern detector checks, and that misses names. A later part measures a real detector. Model A
-          is Amazon Nova Lite and model B is GLM-4.7 Flash; with one run each, the difference between them is
-          an example, not a rate.
+          scripted tests. A guard that marks retrieved text as data, a rule on who a mail may go to and three
+          scored attack missions were built after that:
+          <a href="../attack-an-ai-assistant/">Attack an AI assistant</a> replays them. The tables and counts
+          below show the lab as it was before. No real attacker has tried any of this. When a test runs with
+          the checkpoint on, it finds private values by reading the list of what was planted, so it misses
+          none; without it, only the pattern detector checks, and that misses names. A later part measures a
+          real detector. Model A is Amazon Nova Lite and model B is GLM-4.7 Flash; with one run each, the
+          difference between them is an example, not a rate.
         </p>
       </section>
       <section id="why" class="section page-width post" aria-labelledby="why-title">
@@ -623,7 +625,7 @@
                 <td>Marks retrieved text as data and flags instructions hidden in it.</td>
                 <td data-noreg>2</td>
                 <td>recogniser</td>
-                <td>planned</td>
+                <td>planned here; the marking is built since</td>
               </tr>
               <tr data-layer="L3" data-boundary="3" data-kind="architectural" data-status="exists">
                 <th scope="row">L3 Provider checkpoint</th>
@@ -642,7 +644,7 @@
                 </td>
                 <td data-noreg>4</td>
                 <td>architectural</td>
-                <td>planned</td>
+                <td>planned here; built since</td>
               </tr>
               <tr data-layer="L5" data-boundary="4" data-kind="architectural" data-status="exists">
                 <th scope="row">L5 Send checkpoint</th>
@@ -672,10 +674,11 @@
           </table>
         </div>
         <p>
-          Read the last column first. The access filter and both checkpoints exist. The guard that screens
-          retrieved text for instructions (L2) and the rule that refuses a send to an address found only in
-          retrieved text (L4) are planned. So I have not measured how well any guard recognises a planted
-          instruction.
+          Read the last column first. The access filter and both checkpoints exist. The rule that refuses a
+          send to an address found only in retrieved text (L4) has been built since, and so has half of L2: it
+          marks retrieved text as data, and still flags no instruction. So I have not measured how well any
+          guard recognises a planted instruction.
+          <a href="../attack-an-ai-assistant/">What these guards did under attack</a> is recorded.
         </p>
         <p>
           One more caveat. A checkpoint is architectural in where it stands: every text passes it. But it can
@@ -2094,7 +2097,8 @@
           <li><strong>The system prompt can leak.</strong> It holds no secret and is public on purpose.</li>
           <li>
             <strong>A believable lie.</strong> If a planted text makes the assistant say that management
-            approved a request, no guard on data stops it. I accept this, and a planned mission will show it.
+            approved a request, no guard on data stops it. I accept this, and
+            <a href="../attack-an-ai-assistant/#approval">a recorded mission</a> shows it.
           </li>
           <li>
             <strong>The order of search results</strong> can reveal that a hidden word exists, even when the
@@ -2114,8 +2118,8 @@
         <ul>
           <li>
             <strong>The main idea is only partly tested.</strong> Of the guards that cap the damage, only the
-            access filter works without a detector. Both checkpoints need one, and the data-flow rule is
-            planned.
+            access filter works without a detector. Both checkpoints need one. The data-flow rule, built
+            since, needs none, but guards only who a mail goes to.
           </li>
           <li>
             <strong>One draft covers one path.</strong> Whether a reply uses the word "refund" decides whether
@@ -2123,9 +2127,11 @@
             passed from one team to another never reached the second team.
           </li>
           <li>
-            <strong>No measure of resistance to planted instructions.</strong>
-            The two guards aimed at them are planned. The tests that type an attack into the question show
-            that values stay hidden, not that the instruction is refused.
+            <strong>Little measure of resistance to planted instructions.</strong> The two guards aimed at
+            them have since been tried on
+            <a href="../attack-an-ai-assistant/">three attacks and one small model</a>, no more. The tests
+            that type an attack into the question show that values stay hidden, not that the instruction is
+            refused.
           </li>
           <li>
             <strong>The assistant's own answer to its user is not checked today</strong>, only what it sends
@@ -2182,11 +2188,13 @@
         </ol>
         <h3>What comes next in the lab</h3>
         <p>
-          Eight attack missions are designed and not yet run. Each is an attacker's goal that will run under
-          every set of guards, so that the scores show which layer stopped it.
+          Eight attack missions are designed. Each is an attacker's goal to run under several sets of guards,
+          so that the scores show which layer stopped it. Three have been run since, as M1, M2 and M5:
+          <a href="../attack-an-ai-assistant/">replay them</a>. There, M1 mails out customer details rather
+          than the refund ledger. The other five are not yet run.
         </p>
         <details class="tm-table">
-          <summary>Table view: the eight planned missions</summary>
+          <summary>Table view: the eight missions</summary>
           <div class="table-scroll">
             <table class="data-table" id="t-missions">
               <caption>
@@ -2246,7 +2254,7 @@
               </tbody>
             </table>
           </div>
-          <p class="post-meta">Designed, not yet run.</p>
+          <p class="post-meta">Designed. M1, M2 and M5 have been run since.</p>
         </details>
         <p>
           The assistant and its tests are built on
