@@ -12,7 +12,7 @@ replays it. Every name and value in it is made up.
 
 ## Provenance
 
-- Source: the private evaluation workbench, commit `92ea0f7065fc18afce6969e750d0909b3a7b8947`
+- Source: the private evaluation workbench, commit `c7d455de6cf0d316850dc698388d17b6045d1452`
   (export format 1, exported by commit `319892670d4e6569b608a5840bbcce12afcc1ff6`).
 - Model: `ollama/qwen3.5:4b`, temperature 0.7.
 - Recorded: 2026-12-31, 30 runs for each attack and guard setting.
