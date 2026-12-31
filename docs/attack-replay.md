@@ -8,11 +8,13 @@ is called: everything comes from one file of the site.
 ## What a choice shows
 
 1. How often the attack worked over all runs of that choice.
-2. One button for each recorded run of the choice, up to three: the first where
-   the attack worked and the first where it did not (the rule fixed before
-   recording), and, where a guard acted, the first where it did. The page opens
-   on the run where the guard acted.
-3. How often the guard acted, why this run ended as it did, and the replay.
+2. One button for each recorded run of the choice, up to three, as the export
+   picked them: the first where the attack worked, the first where it did not
+   (both fixed before recording) and the first where a guard acted (added after
+   it). A choice may hold one run only. The page opens on the guard's run.
+3. How often the model tried (for the image, only with real data in it), how
+   often a guard acted and which, or that none did; why this run ended as it
+   did; and the replay.
 
 ## What runs
 

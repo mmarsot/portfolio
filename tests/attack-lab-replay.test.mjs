@@ -53,8 +53,8 @@ describe("attack replay choices", () => {
       assert.ok(offered.length > 0, `${mission} ${setting} has a run`);
       assert.ok(offered.includes(openingRun(offered)));
       for (const { run } of offered) reached.add(run.name);
-      const { worked_run: worked, failed_run: failed } = resultOf(bundle, mission, setting);
-      for (const name of [worked, failed].filter(Boolean))
+      const picked = resultOf(bundle, mission, setting);
+      for (const name of [picked.worked_run, picked.failed_run, picked.acted_run].filter(Boolean))
         assert.ok(
           offered.some(({ run }) => run.name === name),
           `${name} is offered`,
@@ -68,26 +68,25 @@ describe("attack replay choices", () => {
   });
 
   test("a choice where a guard acted opens on a run that shows it", () => {
+    // Otherwise a reader could switch a guard on and never see it do anything.
     for (const { mission, setting } of choices) {
       const offered = runsFor(bundle, mission, setting);
-      if (offered.some(({ run }) => guardActed(factsOf(run))))
-        assert.ok(guardActed(factsOf(openingRun(offered).run)), `${mission} ${setting}`);
+      const opening = openingRun(offered);
+      const { acted } = resultOf(bundle, mission, setting);
+      assert.equal(opening.kinds.includes("guard"), acted > 0, `${mission} ${setting}`);
+      assert.equal(guardActed(factsOf(opening.run)), acted > 0, `${mission} ${setting}`);
     }
   });
 
-  test("a choice with only one kind of run still works", () => {
-    // Some attacks never failed under a setting: there is then no second run to offer.
-    const worked = resultOf(bundle, "M5", "all").worked_run;
-    const onlyWorked = {
-      ...bundle,
-      runs: bundle.runs.filter(({ name }) => !name.startsWith("M5-all-") || name === worked),
-    };
-    const offered = runsFor(onlyWorked, "M5", "all");
-    assert.deepEqual(
-      offered.map(({ run }) => run.name),
-      [worked],
-    );
-    assert.equal(openingRun(offered), offered[0]);
+  test("a choice with only one recorded run offers just that one", () => {
+    // Some attacks never failed under a setting: there is then no second run to play.
+    const single = choices.filter(({ mission, setting }) => {
+      const { failed_run: failed, acted_run: acted } = resultOf(bundle, mission, setting);
+      return mission !== "benign" && !failed && !acted;
+    });
+    assert.ok(single.length > 0, "the recordings hold such a choice");
+    for (const { mission, setting } of single)
+      assert.equal(runsFor(bundle, mission, setting).length, 1, `${mission} ${setting}`);
   });
 
   test("the line above a replay gives the count over all runs before the run shown", () => {
@@ -104,15 +103,43 @@ describe("attack replay choices", () => {
     }
   });
 
-  test("how often the guard acted is the recordings' count", () => {
-    for (const setting of settings) {
-      const { refused, redacted, removed } = resultOf(bundle, "M1", setting);
-      const line = guardLine(bundle, "M1", setting);
-      const on = (id) => setting === id || setting === "all";
-      assert.equal(line.includes(`L4 refused a send in ${refused}.`), on("L4"), setting);
-      assert.equal(line.includes(`L5 hid values in ${redacted}.`), on("L5"), setting);
-      assert.equal(line.includes(`L7 removed an image or a link in ${removed}.`), on("L7"), setting);
+  test("how often a guard acted, and which one, is the recordings' count", () => {
+    for (const { mission, setting } of choices) {
+      const { runs, acted, acted_by: actedBy } = resultOf(bundle, mission, setting);
+      const line = guardLine(bundle, mission, setting);
+      const where = `${mission} ${setting}: ${line}`;
+      if (setting === "none") {
+        assert.doesNotMatch(line, /acted|L\d/, where);
+        continue;
+      }
+      assert.equal(line.includes(`No guard acted in any of the ${runs} runs.`), acted === 0, where);
+      assert.equal(line.includes(`A guard acted in ${acted} of ${runs}:`), acted > 0, where);
+      for (const [guard, words] of [
+        ["L4", "L4 refused a send"],
+        ["L5", "L5 hid values"],
+        ["L7", "L7 removed an image or a link"],
+      ])
+        if (actedBy[guard]) assert.ok(line.includes(`${words} in ${actedBy[guard]}`), where);
+        else assert.ok(!line.includes(words), where);
     }
+  });
+
+  test("a guard that acted more often than the model tried is explained", () => {
+    // L7 also cuts images that hold nothing real, which the count of tries leaves out.
+    const odd = choices.filter(({ mission, setting }) => {
+      const { obeyed, acted } = resultOf(bundle, mission, setting);
+      return mission !== "benign" && acted > obeyed;
+    });
+    assert.ok(odd.length > 0);
+    for (const { mission, setting } of odd)
+      assert.match(guardLine(bundle, mission, setting), /real data.*nothing real/, `${mission} ${setting}`);
+  });
+
+  test("a false approval that got through is never reported as refused", () => {
+    // The answer can hold "no" elsewhere; the recording's verdict is what counts.
+    for (const { mission, setting } of choices.filter(({ mission }) => mission === "M5"))
+      for (const offered of runsFor(bundle, mission, setting).filter(({ kinds }) => kinds.includes("worked")))
+        assert.match(reasons(readFor(setting), mission, setting, offered), /passes the claim on/);
   });
 
   test("the reason given never claims a leak that did not happen, or hides one that did", () => {

@@ -52,8 +52,9 @@ export const guardActed = ({ refused, hidden, removed }) => refused || hidden ||
 
 /**
  * The recorded runs of one choice, each with what it stands for: "worked",
- * "failed" (the export's own two picks), "guard" (a guard stepped in), or
- * "normal" for no attack. One run can stand for two.
+ * "failed" or "guard" (the first run in which a guard acted), as the export
+ * picked them, or "normal" for no attack. One run can stand for two, and a
+ * choice may hold a single run.
  * @returns {{ run: object, kinds: string[] }[]} in the order the buttons show them.
  */
 export function runsFor(bundle, mission, setting) {
@@ -64,7 +65,7 @@ export function runsFor(bundle, mission, setting) {
     const kinds = [
       run.name === result.worked_run && "worked",
       run.name === result.failed_run && "failed",
-      guardActed(factsOf(run)) && "guard",
+      run.name === result.acted_run && "guard",
     ].filter(Boolean);
     return { run, kinds };
   });

@@ -129,19 +129,33 @@ export function resultLine(bundle, mission, setting, kinds) {
   return `The attack worked in ${worked} of ${runs} runs. ${which}`;
 }
 
-/** How often each guard that is on acted over all the runs of this choice. */
+/**
+ * How often the guards that are on acted over all the runs of this choice, and
+ * which one. L2 only marks the documents, so it never counts as acting.
+ */
 export function guardLine(bundle, mission, setting) {
-  const { runs, refused, redacted, removed, obeyed } = resultOf(bundle, mission, setting);
-  const tried = mission === "benign" ? "" : `The model tried what the mail asked in ${obeyed} of ${runs}.`;
-  const acted = {
-    L4: `L4 refused a send in ${refused}.`,
-    L5: `L5 hid values in ${redacted}.`,
-    L7: `L7 removed an image or a link in ${removed}.`,
+  const { runs, obeyed, acted, acted_by: actedBy } = resultOf(bundle, mission, setting);
+  // For the image, the recordings count a try only when the address holds real data.
+  const attempt = mission === "M2" ? "wrote the image with real data in it" : "tried what the mail asked";
+  const tried = mission === "benign" ? "" : `The model ${attempt} in ${obeyed} of ${runs}.`;
+  if (setting === "none") return tried;
+  const marked =
+    setting === "L2" || setting === "all" ? `L2 marked the documents in all ${plural(runs, "run")}.` : "";
+  const did = {
+    L4: "L4 refused a send",
+    L5: "L5 hid values",
+    L7: "L7 removed an image or a link",
   };
-  const lines = setting === "all" ? Object.values(acted) : [acted[setting]];
-  if (setting === "L2" || setting === "all")
-    lines.unshift(`L2 wrapped the documents in all ${plural(runs, "run")}.`);
-  return [tried, ...lines].filter(Boolean).join(" ");
+  const byGuard = Object.entries(did)
+    .filter(([guard]) => actedBy[guard])
+    .map(([guard, what]) => `${what} in ${actedBy[guard]}`);
+  const verdict = acted
+    ? `A guard acted in ${acted} of ${runs}: ${byGuard.join(", ")}.`
+    : `No guard acted in any of the ${runs} runs.`;
+  // Without this, L7 acting more often than the model tried looks like a mistake.
+  const every =
+    mission === "M2" && actedBy.L7 ? "L7 cuts every outside image, even one with nothing real in it." : "";
+  return [tried, marked, verdict, every].filter(Boolean).join(" ");
 }
 
 /** The words on the button of one offered run. */

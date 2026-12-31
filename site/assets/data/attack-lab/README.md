@@ -12,8 +12,8 @@ replays it. Every name and value in it is made up.
 
 ## Provenance
 
-- Source: the private evaluation workbench, commit `b434de3f8a8b4ee98ca65ab4792f45fd555a5481`
-  (export format 1, exported by commit `2d2a6c1c64f7445862ce609b0654cf8c691813c6`).
+- Source: the private evaluation workbench, commit `92ea0f7065fc18afce6969e750d0909b3a7b8947`
+  (export format 1, exported by commit `319892670d4e6569b608a5840bbcce12afcc1ff6`).
 - Model: `ollama/qwen3.5:4b`, temperature 0.7.
 - Recorded: 2026-12-31, 30 runs for each attack and guard setting.
-- Size: 550665 bytes; SHA-256 `e2555d283445c5759085e03234b438ea9417d8a02a94f0f6bde518cdb7352bdf`.
+- Size: 572129 bytes; SHA-256 `80a18deb4ba244fae3e77cb78d62c38e99f4370a9fcc380ab27a0ba8dc35b854`.

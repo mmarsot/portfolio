@@ -165,6 +165,15 @@ describe("attack post", () => {
     assert.ok(page.querySelector('#runs [data-result="runs"]'), "gives the number of runs");
   });
 
+  test("it says what was changed after the recording, and why", () => {
+    // Neither the third run nor the false-approval scoring was fixed beforehand.
+    const changed = flat(page.querySelector("#runs").text);
+    assert.match(changed, /changed after the recording/);
+    assert.match(changed, /some guards were never seen at work.*first in which a guard acted/);
+    assert.match(changed, /false approval is scored.*counted as failures/);
+    assert.match(changed, /no model was run again/);
+  });
+
   test("without JavaScript the replay explains itself and points to the counts", () => {
     const replay = page.querySelector("#attack-replay");
     assert.ok(replay.querySelector("[data-player]").hasAttribute("hidden"), "no dead controls");
