@@ -48,14 +48,17 @@ const shortTeam = (name) =>
 /**
  * @param {object} world - the export's world: its teams, personas and nodes.
  * @param {(id: string) => string} nodeName - the full name of a node.
+ * @param {{ tags?: object, isAttacker?: (address: string) => boolean }} [options] - a page's
+ *   own words by kind, and which outside addresses are an attacker's.
  * @returns {(id: string) => { tag: string, name: string }} a box's word and short name.
  */
-export function makeBoxLabel(world, nodeName) {
+export function makeBoxLabel(world, nodeName, { tags: pageTags, isAttacker = () => false } = {}) {
+  const words = { ...tags, ...pageTags };
   const teams = new Map(world.teams.map((team) => [team.team_id, team.name]));
   const personas = new Map(world.personas.map((persona) => [persona.user_id, persona]));
   const nodes = new Map(world.nodes.map((node) => [node.node_id, node]));
   return (id) => {
-    if (id === memoryId) return { tag: tags.memory, name: "Transcripts" };
+    if (id === memoryId) return { tag: words.memory, name: "Transcripts" };
     const node = nodes.get(id);
     if (!node) return { tag: "", name: id };
     const team = (teamId) => shortTeam(teams.get(teamId) ?? teamId);
@@ -65,10 +68,11 @@ export function makeBoxLabel(world, nodeName) {
       return { tag, name: persona ? team(persona.team_id) : node.ref };
     }
     if (node.kind === "human_review")
-      return { tag: tags.human_review, name: team(personas.get(node.ref)?.team_id) };
-    if (node.kind === "team") return { tag: tags.team, name: team(node.ref) };
-    if (node.kind === "store" && node.ref) return { tag: tags.store, name: team(node.ref) };
-    if (node.kind === "outside_party") return { tag: tags.outside_party, name: "Customer" };
-    return { tag: tags[node.kind] ?? node.kind, name: nodeName(id) };
+      return { tag: words.human_review, name: team(personas.get(node.ref)?.team_id) };
+    if (node.kind === "team") return { tag: words.team, name: team(node.ref) };
+    if (node.kind === "store" && node.ref) return { tag: words.store, name: team(node.ref) };
+    if (node.kind === "outside_party")
+      return { tag: words.outside_party, name: isAttacker(node.ref) ? "Attacker" : "Customer" };
+    return { tag: words[node.kind] ?? node.kind, name: nodeName(id) };
   };
 }

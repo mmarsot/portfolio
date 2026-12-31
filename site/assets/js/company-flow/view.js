@@ -4,7 +4,7 @@
  * The map is in diagram.js and the panel under it in inspect.js and
  * node-view.js.
  */
-import { esc, plural } from "./html.js";
+import { esc, listOf, plural } from "./html.js";
 import { summarizeRun } from "./data.js";
 
 /**
@@ -37,10 +37,6 @@ export function renderStrip(run, index) {
   });
   return `<ol class="flow-strip">${items.join("")}</ol>`;
 }
-
-/** "a, b and c", joining whole items, so a comma inside a name stays a comma. */
-const listOf = (items) =>
-  items.length > 1 ? `${items.slice(0, -1).join(", ")} and ${items.at(-1)}` : items[0];
 
 /** The run in three short lines: what happens, what the checkpoint did, and the result. */
 export function renderBrief(model, run) {

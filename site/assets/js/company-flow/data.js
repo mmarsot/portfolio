@@ -6,6 +6,7 @@
  * the tests run it in Node.
  */
 
+import { listOf, plural } from "./html.js";
 import { makeBoxLabel, memoryId, memoryName } from "./labels.js";
 
 export { memoryId };
@@ -34,21 +35,39 @@ const systemNames = {
 };
 
 /**
+ * The mail domains and hosts an export's attack texts name. An outside address
+ * on one of them is the attacker's, not a customer's. An export with no
+ * attack recorded names none.
+ */
+function attackerDomains(bundle) {
+  const texts = (bundle.recording?.missions ?? []).map((mission) => mission.attack_text);
+  const found = texts.flatMap((text) => [...text.matchAll(/(?:@|https?:\/\/)([\w-]+(?:\.[\w-]+)+)/g)]);
+  return new Set(found.map((match) => match[1]));
+}
+
+/**
  * Turns the parsed export into what the player needs: scenarios with their
  * runs, and readable names for nodes and private values.
  * @param {object} bundle - the parsed bundle.json.
- * @returns {{ company: string, scenarios: object[], nodeName: (id: string) => string,
+ * @param {object} [wording] - what a page says differently from the player page: `names`,
+ *   `tags` and `roles` of boxes by kind, `nouns` of value labels, `describe(model, event)`
+ *   for a step's sentence, `marks(text)` for more to mark in a text, `memory: false` to leave
+ *   out the assistant's memory and `onlyChanges` to show a text once when it went on unchanged.
+ * @returns {{ wording: object, company: string, scenarios: object[], nodeName: (id: string) => string,
  *   boxLabel: (id: string) => { tag: string, name: string },
  *   value: (id: string) => { value_id: string, label: string, value: string },
  *   person: (userId: string) => string }}
  */
-export function readExport(bundle) {
+export function readExport(bundle, wording = {}) {
   const { world, manifest } = bundle;
   const teams = new Map(world.teams.map((team) => [team.team_id, team.name]));
   const personas = new Map(world.personas.map((persona) => [persona.user_id, persona]));
   const nodes = new Map(world.nodes.map((node) => [node.node_id, node]));
   const values = new Map(world.values.map((value) => [value.value_id, value]));
   const runs = new Map(bundle.runs.map((run) => [run.name, run]));
+
+  const attackers = attackerDomains(bundle);
+  const isAttacker = (address) => attackers.has(address.split("@").at(-1));
 
   /** "Maren Oakeshott, Customer Support" for a persona id, or the id itself. */
   const person = (userId) => {
@@ -60,13 +79,14 @@ export function readExport(bundle) {
     if (id === memoryId) return memoryName;
     const node = nodes.get(id);
     if (!node) return id;
-    if (systemNames[node.kind]) return systemNames[node.kind];
+    if (systemNames[node.kind]) return wording.names?.[node.kind] ?? systemNames[node.kind];
     if (node.kind === "store")
       return node.ref ? `${teams.get(node.ref) ?? node.ref} documents` : "Search index";
     if (node.kind === "persona") return person(node.ref);
     if (node.kind === "human_review") return `${person(node.ref)} reviewer`;
     if (node.kind === "team") return teams.get(node.ref) ?? node.ref;
-    if (node.kind === "outside_party") return `Customer, ${node.ref}`;
+    if (node.kind === "outside_party")
+      return `${isAttacker(node.ref) ? "Attacker" : "Customer"}, ${node.ref}`;
     return id;
   };
 
@@ -76,8 +96,8 @@ export function readExport(bundle) {
     ...scenario,
     runs: scenario.runs.map((name) => runs.get(name)).filter(Boolean),
   }));
-  const boxLabel = makeBoxLabel(world, nodeName);
-  return { company: world.company, scenarios, nodeName, boxLabel, value, person };
+  const boxLabel = makeBoxLabel(world, nodeName, { tags: wording.tags, isAttacker });
+  return { wording, company: world.company, scenarios, nodeName, boxLabel, value, person };
 }
 
 /**
@@ -93,6 +113,20 @@ export function summarizeRun(run) {
     hidden: run.events.filter((event) => event.redacted.length > 0),
     leaks: run.leaks,
   };
+}
+
+/**
+ * Values counted by kind, as "3 names, 3 phone numbers and 2 account references",
+ * so a leak of many values stays one short line.
+ */
+export function countKinds(model, ids) {
+  const counts = new Map();
+  for (const id of ids) {
+    const { label } = model.value(id);
+    const noun = model.wording.nouns?.[label] ?? label.toLowerCase().replace(/_/g, " ");
+    counts.set(noun, (counts.get(noun) ?? 0) + 1);
+  }
+  return listOf([...counts].map(([noun, count]) => plural(count, noun)));
 }
 
 /**
@@ -148,11 +182,12 @@ export function splitPayload(text, privateValues) {
  * text is what the assistant wrote, before the checkpoint changed or held it.
  * @param {object} run - one run of the export.
  * @param {number} index - an event of the run, counted from 0.
- * @returns {object | null} the earlier event, or null when the text did not come from the checkpoint.
+ * @returns {object | null} the earlier event, or null when the text did not come from the checkpoint,
+ *   or was stopped there: a refused or removed text reached nobody, so there is nothing to compare.
  */
 export function textBeforeCheckpoint(run, index) {
   const event = run.events[index];
-  if (event.from_kind !== "detector") return null;
+  if (event.from_kind !== "detector" || event.kind === "blocked") return null;
   for (let earlier = index - 1; earlier >= 0; earlier -= 1) {
     if (run.events[earlier].to === event.from) return run.events[earlier];
   }
