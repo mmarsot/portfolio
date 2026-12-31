@@ -6,7 +6,15 @@
  */
 import { esc, plural, stepButton } from "./html.js";
 import { countKinds, memoryId, stepValues } from "./data.js";
-import { aloneHeading, comparison, payload, textToCompare, valueText, whatHappened } from "./inspect.js";
+import {
+  aloneHeading,
+  checkName,
+  comparison,
+  payload,
+  textToCompare,
+  valueText,
+  whatHappened,
+} from "./inspect.js";
 
 /** What each kind of node is, in one line. */
 const roles = {
@@ -95,7 +103,7 @@ export function renderNodeAtStep(model, run, nodeId, index) {
   const facts = [
     `${plural(received.length, "text")} received, ${plural(sofar.filter((item) => item.from === nodeId).length, "text")} sent so far.`,
     hidden.length
-      ? `The checkpoint has kept ${plural(hidden.length, "private value")} from it: ${hidden.map((id) => valueText(model, id)).join(", ")}.`
+      ? `The ${esc(checkName(model))} has kept ${plural(hidden.length, "private value")} from it: ${hidden.map((id) => valueText(model, id)).join(", ")}.`
       : "",
     leaks.length
       ? `<strong>Leaked to it:</strong> ${leaks.map((leak) => `${stepButton(leak.step)} ${valueText(model, leak.value_id)}`).join(", ")}.`

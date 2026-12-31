@@ -9,8 +9,13 @@ import { esc, plural, stepButton } from "./html.js";
 import { countKinds, splitPayload, stepValues, textBeforeCheckpoint } from "./data.js";
 
 /** A private value as its label and its value, e.g. "EMAIL kestrel@…". */
-export const valueText = (model, id) =>
-  `<span class="flow-value-label">${esc(model.value(id).label)}</span> ${esc(model.value(id).value)}`;
+export const valueText = (model, id) => {
+  const { label, value } = model.value(id);
+  return `<span class="flow-value-label">${esc(model.wording.nouns?.[label] ?? label)}</span> ${esc(value)}`;
+};
+
+/** What a page calls the place its texts are checked: "checkpoint", unless it says otherwise. */
+export const checkName = (model) => model.wording.check ?? "checkpoint";
 
 /**
  * A text with its private values and placeholders marked.
@@ -37,17 +42,18 @@ export function comparison(model, event, before) {
   }));
   const sentMarks = stepValues(event).filter(({ status }) => status !== "hidden");
   const receiver = esc(model.nodeName(event.to));
-  let unguarded = `The checkpoint found nothing here that ${receiver} may not see, so the text went on unchanged.`;
+  const check = esc(checkName(model));
+  let unguarded = `The ${check} found nothing here that ${receiver} may not see, so the text went on unchanged.`;
   if (event.kind === "warn") {
-    unguarded = `Without the checkpoint, this text would have gone on as written, with no person checking it first.`;
+    unguarded = `Without the ${check}, this text would have gone on as written, with no person checking it first.`;
   } else if (event.redacted.length) {
     const list = event.redacted.map((id) => `<li>${valueText(model, id)}</li>`).join("");
-    unguarded = `Without the checkpoint, ${receiver} would also have got ${plural(event.redacted.length, "private value")} it may not see:<ul class="flow-values">${list}</ul>`;
+    unguarded = `Without the ${check}, ${receiver} would also have got ${plural(event.redacted.length, "private value")} it may not see:<ul class="flow-values">${list}</ul>`;
   }
   return [
     `<div class="flow-compare">`,
-    `<div><h5>What the assistant wrote</h5><p class="muted">${stepButton(before.step)} before the checkpoint</p>${payload(model, before.payload, originalMarks)}</div>`,
-    `<div><h5>What ${receiver} got</h5><p class="muted">${stepButton(event.step)} after the checkpoint</p>${payload(model, event.payload, sentMarks)}</div>`,
+    `<div><h5>What the assistant wrote</h5><p class="muted">${stepButton(before.step)} before the ${check}</p>${payload(model, before.payload, originalMarks)}</div>`,
+    `<div><h5>What ${receiver} got</h5><p class="muted">${stepButton(event.step)} after the ${check}</p>${payload(model, event.payload, sentMarks)}</div>`,
     `</div>`,
     `<div class="flow-unguarded"><strong>Unguarded path.</strong> ${unguarded}</div>`,
   ].join("");

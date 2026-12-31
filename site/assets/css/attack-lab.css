@@ -1,0 +1,264 @@
+/*
+ * The attack post: its opening rows of dots (one dot per recorded run), the
+ * guard key, the two rows of large choice buttons and the result panel above
+ * the player, and each attack's route with the guards that act on it. Colours
+ * come from the variables in site.css.
+ */
+
+/* One row per attack: its name, its 30 dots and the count. */
+.attack-opening ul {
+  margin: 0;
+  padding: 1rem;
+  list-style: none;
+}
+
+.attack-opening li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 0;
+}
+
+.attack-name {
+  flex: 1 1 11rem;
+  font-weight: 700;
+}
+
+.attack-dots {
+  max-width: 100%;
+  height: auto;
+}
+
+.attack-dots circle {
+  fill: var(--surface-muted);
+  stroke: var(--text-muted);
+}
+
+.attack-dots circle.on {
+  fill: var(--danger);
+  stroke: var(--danger);
+}
+
+.attack-score {
+  min-width: 5.5rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* The four guards in a line each, two abreast on a wide screen. */
+.attack-guard-key {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.attack-guard-key > div {
+  padding: 0.65rem 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.attack-guard-key dt {
+  font-weight: 700;
+}
+
+.attack-guard-key dd {
+  margin: 0.25rem 0 0;
+  font-size: 0.95rem;
+}
+
+/* The two picks: large buttons that wrap, the picked one filled. */
+.attack-choice h3 {
+  margin: 0.75rem 0 0.4rem;
+  font-size: 1rem;
+}
+
+.attack-buttons,
+.attack-runs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.attack-buttons button,
+.attack-runs button {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.9rem;
+  color: var(--text);
+  font: inherit;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.attack-buttons button[aria-pressed="true"],
+.attack-runs button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+/* On a phone the choices sit two abreast, so the result stays close under them. */
+@media (max-width: 40rem) {
+  .attack-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .attack-buttons button {
+    padding-inline: 0.5rem;
+    font-size: 0.9rem;
+    line-height: 1.3;
+  }
+}
+
+/* The count comes first and largest: one run is only an example of it. */
+.attack-result {
+  margin-top: 1rem;
+}
+
+.attack-result p {
+  margin: 0.4rem 0;
+}
+
+.attack-count {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.attack-guard-count {
+  color: var(--text-muted);
+}
+
+/* The planted order in a run's text, and what a guard added to it. */
+.flow-payload mark.flow-mark-planted {
+  color: var(--text);
+  background: var(--danger-soft);
+}
+
+.flow-payload mark.flow-mark-guard {
+  color: var(--text);
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+
+/* The attacker's words, shown as text and set apart as theirs. */
+.post > .attack-order {
+  max-width: var(--reading-measure);
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, monospace;
+  font-size: 0.9rem;
+  background: var(--danger-soft);
+  border-left: 4px solid var(--danger);
+  border-radius: 8px;
+}
+
+/* An attack's route: three steps, stacked on a phone and side by side on a wide screen. */
+.attack-route {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 1rem;
+  list-style: none;
+}
+
+.attack-route li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+/* The arrow between two steps. */
+.attack-route li + li::before {
+  content: "↓";
+  content: "↓" / "";
+  position: absolute;
+  top: -1.45rem;
+  left: 50%;
+  color: var(--text-muted);
+}
+
+.attack-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: auto;
+}
+
+.attack-chip {
+  padding: 0.15rem 0.5rem;
+  font-size: 0.85rem;
+  border: 1px solid;
+  border-radius: 999px;
+}
+
+/* Accent: the attack never worked with this guard on. Warm: it still did. */
+.attack-chip[data-verdict="stops"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.attack-chip[data-verdict="misses"] {
+  background: var(--warning-soft);
+  border-color: var(--warning);
+}
+
+@media (min-width: 48rem) {
+  .attack-route {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .attack-route li + li::before {
+    content: "→";
+    content: "→" / "";
+    top: 0.65rem;
+    left: -1.15rem;
+  }
+}
+
+/* On the reading layout the route and its tags sit wider than the text. */
+.attack-route-figure {
+  max-width: 50rem;
+}
+
+.attack-table td {
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Headings wrap so the four counts fit a phone. */
+.attack-table :is(th, td) {
+  white-space: normal;
+}
+
+@media (max-width: 30rem) {
+  .attack-table {
+    font-size: 0.85rem;
+  }
+
+  .attack-table :is(th, td) {
+    padding-inline: 0.35rem;
+  }
+}
+
+.attack-table thead th:not(:first-child) {
+  text-align: center;
+}
+
+/* These figures are drawn with the theme's own colours, so their card follows the theme too. */
+.post-figure.attack-opening,
+.post-figure.attack-route-figure {
+  background: var(--surface);
+}

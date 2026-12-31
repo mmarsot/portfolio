@@ -52,7 +52,8 @@ function attackerDomains(bundle) {
  * @param {object} [wording] - what a page says differently from the player page: `names`,
  *   `tags` and `roles` of boxes by kind, `nouns` of value labels, `describe(model, event)`
  *   for a step's sentence, `marks(text)` for more to mark in a text, `memory: false` to leave
- *   out the assistant's memory and `onlyChanges` to show a text once when it went on unchanged.
+ *   out the assistant's memory, `onlyChanges` to show a text once when it went on unchanged and
+ *   `check`, the name of the place texts are checked.
  * @returns {{ wording: object, company: string, scenarios: object[], nodeName: (id: string) => string,
  *   boxLabel: (id: string) => { tag: string, name: string },
  *   value: (id: string) => { value_id: string, label: string, value: string },
