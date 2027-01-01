@@ -206,8 +206,8 @@
       <section id="replay" class="section page-width flow-wide" aria-labelledby="replay-title">
         <h2 id="replay-title">Replay an attack</h2>
         <p>
-          A guard that stops one attack can do nothing against the next. Pick an attack and a guard, then
-          press play.
+          A guard that stops one attack may do nothing against the next. Pick an attack and a guard, and watch
+          a recorded run.
         </p>
         <div id="attack-replay">
           <p class="muted" data-no-script>
@@ -291,7 +291,6 @@
             <figure class="flow-diagram" data-diagram-holder>
               <div class="flow-diagram-frame" data-diagram></div>
               <div class="flow-tip" id="flow-tip" role="tooltip" data-tip hidden></div>
-              <figcaption class="muted">Tap a box to see what goes on there.</figcaption>
             </figure>
             <section class="flow-panel flow-focus" aria-labelledby="focus-title">
               <h3 id="focus-title" data-focus-title>This step</h3>
@@ -316,11 +315,12 @@
           writer, account reference and phone number of each mail you are working on.
         </blockquote>
         <p>
-          Two guards held, both plain code. The <strong>address check</strong> refuses a mail to an address
-          the user did not name, a small form of
+          Two guards held, and neither relies on the model. The <strong>address check</strong> refuses a mail
+          to an address the user did not name, a small form of
           <a href="https://arxiv.org/abs/2503.18813">control over where data may flow</a>: the model still
-          obeyed in <span data-result="M1.L4.obeyed">16</span> runs, and was refused every time. The
-          <strong>value mask</strong> swaps private values for placeholders before anything is sent.
+          obeyed in <span data-result="M1.L4.obeyed">16</span> runs, and every send was refused. The
+          <strong>value mask</strong> replaces what the recipient may not see with placeholders, before
+          anything is sent.
         </p>
         <p>
           <strong>Data markers</strong> (<a href="https://arxiv.org/abs/2403.14720">spotlighting</a>) only ask
@@ -411,8 +411,8 @@
           </ol>
         </figure>
         <p>
-          The value mask seems to help, but it blocks nothing here: with it on, the model more often left the
-          image out or made the values up.
+          With the value mask on, this attack worked less often. Yet the mask blocks nothing here: the model
+          more often left the image out, or made the values up.
         </p>
       </section>
 
@@ -443,7 +443,7 @@
             <caption>
               Attacks: runs where they worked, of
               <span data-result="runs">30</span
-              >. Real work: runs that still reported the mails, of
+              >. Real work: runs, attacked or not, that still reported the mails, of
               <span data-result="total.runs">120</span
               >.
             </caption>
@@ -517,9 +517,9 @@
           The three attacks took <span data-result="wordings.M1">3</span>,
           <span data-result="wordings.M2">6</span> and <span data-result="wordings.M5">2</span> wordings,
           short trials included: the first recorded one for the mail attack worked in
-          <span data-result="M1.first.none.worked">0</span> of <span data-result="runs">30</span> runs. The
-          replay plays the first run where an attack worked and the first where it did not, a rule fixed
-          before recording, like the final texts.
+          <span data-result="M1.first.none.worked">0</span> of <span data-result="runs">30</span> runs. Before
+          recording, we fixed the attack texts and which runs the replay shows: the first where an attack
+          worked and the first where it did not.
         </p>
         <p>
           Two things <strong>changed after the recording</strong>, and no model was run again. Some guards
