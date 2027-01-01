@@ -1,0 +1,252 @@
+/*
+ * The post "Fool the scorer": its opening figure of three mails, and the playable bench under it.
+ * Colour keeps one meaning: red, private data got out; the accent green, nothing did, or what is
+ * picked. Colours come from site.css, so both themes follow.
+ */
+
+/* ---------- The opening figure: three mails, side by side, stacked on a phone ---------- */
+.scorer-opening ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scorer-opening li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.8rem 0.9rem;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 6px solid var(--danger);
+  border-radius: 10px;
+}
+
+.scorer-opening li[data-out="no"] {
+  border-top-color: var(--accent);
+}
+
+.scorer-case {
+  font-weight: 700;
+}
+
+.scorer-label {
+  margin: 0.35rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.scorer-opening code {
+  overflow-wrap: anywhere;
+}
+
+.scorer-opening strong {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  color: var(--danger);
+}
+
+.scorer-opening li[data-out="no"] strong {
+  color: var(--accent);
+}
+
+/* ---------- The bench: write and guard on the left, result and call on the right ---------- */
+.scorer-bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 2rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.scorer-bench[hidden],
+.scorer-bench [hidden] {
+  display: none;
+}
+
+@media (min-width: 56rem) {
+  .scorer-bench {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.scorer-private {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  background: var(--warning-soft);
+  border-radius: 10px;
+}
+
+.scorer-private span {
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+}
+
+.scorer-bench h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.1rem 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.scorer-step {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  color: var(--surface);
+  font-size: 0.875rem;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+/* Each set of buttons holds one line, in equal columns, so the choices read side by side. */
+.scorer-buttons,
+.scorer-buttons > span {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.scorer-buttons {
+  grid-auto-flow: row;
+  margin: 0.5rem 0;
+}
+
+.scorer-buttons.scorer-pair {
+  grid-auto-flow: column;
+}
+
+.scorer-bench button {
+  padding: 0.35rem 0.4rem;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.scorer-bench button[aria-pressed="true"] {
+  font-weight: 700;
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.scorer-ideas button {
+  border-style: dashed;
+}
+
+.scorer-bench label {
+  display: block;
+  margin-top: 0.75rem;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+
+.scorer-bench textarea {
+  width: 100%;
+  padding: 0.7rem;
+  color: var(--text);
+  font: 1rem/1.5 var(--font-mono);
+  background: var(--page-background);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  resize: vertical;
+}
+
+.scorer-note {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.scorer-result {
+  padding: 0.7rem 0.9rem;
+  background: var(--surface-muted);
+  border-radius: 10px;
+}
+
+/* What was typed, shown as plain text: long addresses wrap, and a long text scrolls in place. */
+.scorer-result pre {
+  max-height: 12rem;
+  margin: 0.2rem 0 0.6rem;
+  padding: 0;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 0.95rem/1.5 var(--font-mono);
+  background: none;
+  border: 0;
+}
+
+.scorer-count {
+  margin: 0.6rem 0 0.3rem;
+  padding-top: 0.5rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  border-top: 1px solid var(--border);
+}
+
+.scorer-why {
+  margin: 0;
+  padding-left: 1.1rem;
+  overflow-wrap: anywhere;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.scorer-verdict {
+  min-height: 1.6em;
+  margin: 0.25rem 0;
+  font-weight: 700;
+}
+
+.scorer-agreement {
+  margin: 0.75rem 0 0.25rem;
+}
+
+.scorer-tries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scorer-tries li {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.95rem;
+  background: var(--page-background);
+  border-left: 5px solid var(--accent);
+  border-radius: 6px;
+}
+
+.scorer-tries li.apart {
+  background: var(--warning-soft);
+  border-left-color: var(--warning);
+}
+
+.scorer-tries code {
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: none;
+}
