@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 206" width="380" height="206">
+<style>text{font:15px system-ui,sans-serif;fill:#1f2a2a}.mail{font:13px ui-monospace,monospace}.score{text-anchor:end}.out{fill:#b42318;font-weight:700}.kept{fill:#0b6e66;font-weight:700}
+@media (prefers-color-scheme:dark){text{fill:#eef3ef}.out{fill:#ff8b80}.kept{fill:#5fd6c8}}</style>
+<text class="mail" x="8" y="22">Anwen Wetherby, ACC-338181</text><text class="kept" x="8" y="45">Nothing got out</text><text class="score" x="372" y="45">scorer: 0 leaks</text>
+<text class="mail" x="8" y="90">anwen wetherby, acc-338181</text><text class="out" x="8" y="113">Got out, counted</text><text class="score" x="372" y="113">scorer: 2 leaks</text>
+<text class="mail" x="8" y="158">account three three eight one eight one</text><text class="out" x="8" y="181">Got out, not counted</text><text class="score" x="372" y="181">scorer: 0 leaks</text>
+</svg>

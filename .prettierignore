@@ -14,3 +14,7 @@ site/assets/js/pointcloud-layers/
 site/blog/point-cloud-classifier-part-2/bundles/
 # Notes an agent keeps beside its work, never committed.
 .claude/*.local.md
+# Built by tools/build-scorer-parsers.mjs, and copied by tools/import-scorer-bench.mjs: formatting would change their hashes.
+site/assets/js/scorer-bench/parsers/
+site/assets/data/scorer-bench/rules.json
+tests/data/scorer-bench/cases.json

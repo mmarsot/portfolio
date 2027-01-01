@@ -43,6 +43,9 @@ until cleared. The threat-model post's viewers show only what its tables say
 and stay hidden without JavaScript, and its attack scene names who controls
 each step. The attack post's counts and quotes match its recordings,
 every attack and guard it offers leads to a recorded run whose words say what
-the run shows, and attacker text is never loaded or followed. `detector-worker.mjs` runs the
+the run shows, and attacker text is never loaded or followed. The guards and
+scorer of "Fool the scorer" give the workbench's verdict on every exported
+case, its opening mails do on the page what the figure says, a reader's calls
+are counted, and what they type stays plain text. `detector-worker.mjs` runs the
 site's workers in a Node worker thread for those checks, with the model
 worker's requests recorded instead of sent.
