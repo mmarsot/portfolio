@@ -91,7 +91,11 @@ describe("attack replay player", () => {
   });
 
   test("the run where a guard acted says at that step what the guard did", () => {
-    const captions = { L4: /Refused by L4/, L5: /Hidden by L5/, L7: /Removed by L7/ };
+    const captions = {
+      L4: /Refused by the address check/,
+      L5: /Hidden by the value mask/,
+      L7: /Removed by the image filter/,
+    };
     const shown = new Set();
     for (const { mission, setting } of choices) {
       const { acted_run: name, acted_by: actedBy } = resultOf(bundle, mission, setting);

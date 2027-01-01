@@ -11,12 +11,13 @@ import { summarizeRun } from "./data.js";
  * The line a screen reader announces when the replay moves.
  * @param {object} run - one run of the export.
  * @param {number} index - the current event, counted from 0.
+ * @param {(event: object) => string} [nameOf] - a page's own name for a step.
  * @returns {string} e.g. "Step 9 of 17: held for review."
  */
-export function statusText(run, index) {
+export function statusText(run, index, nameOf = (event) => event.title) {
   const event = run.events[index];
   const end = index === run.events.length - 1 ? " End of the run." : "";
-  return `Step ${event.step} of ${run.events.length}: ${event.title}.${end}`;
+  return `Step ${event.step} of ${run.events.length}: ${nameOf(event)}.${end}`;
 }
 
 /** A step's recorded title, readable: "provider_prompt → detector" becomes "provider prompt". */
@@ -26,14 +27,14 @@ const rowTitle = (event) => event.title.replace(/\s*→\s*detector$/, "").replac
  * The step line above the map: every step as a small button in one row, the
  * current one marked; the row scrolls sideways when the run is long.
  */
-export function renderStrip(run, index) {
+export function renderStrip(run, index, nameOf = rowTitle) {
   const items = run.events.map((event, position) => {
     const current = position === index ? ` aria-current="step"` : "";
     const flag =
       event.kind !== "ok" || event.redacted.length
         ? `<span class="flow-pill-flag" aria-hidden="true"></span>`
         : "";
-    return `<li><button type="button" class="flow-pill flow-kind-${esc(event.kind)}${event.redacted.length ? " flow-pill-hidden" : ""}" data-step="${event.step}"${current}><span class="flow-pill-step">${event.step}</span> ${esc(rowTitle(event))}${flag}</button></li>`;
+    return `<li><button type="button" class="flow-pill flow-kind-${esc(event.kind)}${event.redacted.length ? " flow-pill-hidden" : ""}" data-step="${event.step}"${current}><span class="flow-pill-step">${event.step}</span> ${esc(nameOf(event))}${flag}</button></li>`;
   });
   return `<ol class="flow-strip">${items.join("")}</ol>`;
 }

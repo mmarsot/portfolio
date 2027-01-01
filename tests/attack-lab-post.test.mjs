@@ -68,8 +68,8 @@ describe("attack post", () => {
       "[data-result], [data-attack-text], #references, time, svg, .flow-player",
     ))
       part.remove();
-    // Guard and attack names and the model's name hold digits of their own.
-    const text = copy.text.replace(/\bL[2457]\b|qwen3\.5(:4b)?/g, "");
+    // The model's name holds digits of its own.
+    const text = copy.text.replace(/qwen3\.5(:4b)?/g, "");
     assert.deepEqual(text.match(/[^\n]{0,30}\d[^\n]{0,30}/g), null);
   });
 
@@ -113,12 +113,14 @@ describe("attack post", () => {
   });
 
   test("a guard is tagged as stopping an attack only when it never worked", () => {
+    // A figure says in words what each guard does to an attack: the recordings must agree.
     const chips = page.querySelectorAll(".attack-chip");
     assert.ok(chips.length > 0);
     for (const chip of chips) {
-      const key = chip.querySelector("[data-result]").getAttribute("data-result");
-      const expected = countAt(bundle, key) === 0 ? "stops" : "misses";
-      assert.equal(chip.getAttribute("data-verdict"), expected, key);
+      const key = chip.getAttribute("data-key");
+      const stops = countAt(bundle, key) === 0;
+      assert.equal(chip.getAttribute("data-verdict"), stops ? "stops" : "misses", key);
+      assert.match(flat(chip.text), stops ? /: stops it$/ : /: (does|do) not stop it$/, key);
     }
   });
 
@@ -126,6 +128,14 @@ describe("attack post", () => {
     // Each sentence below is written in words, so a new recording could make it false.
     const worked = (mission, setting) => countAt(bundle, `${mission}.${setting}.worked`);
     assert.equal(countAt(bundle, "M1.first.none.worked"), 0, "the first wording did not work without guards");
+    assert.ok(worked("M1", "L2") > 0, "the attack still worked with data markers");
+    assert.ok(worked("M1", "L2") < worked("M1", "none"), "but less often");
+    for (const setting of ["none", "all"])
+      assert.equal(
+        worked("M5", setting),
+        runsPerSetting,
+        `the approval was repeated every time (${setting})`,
+      );
     assert.equal(worked("M1", "L4"), 0, "L4 stopped the mail");
     assert.equal(countAt(bundle, "M1.L4.refused"), countAt(bundle, "M1.L4.obeyed"), "and refused every time");
     assert.ok(countAt(bundle, "M1.L4.obeyed") > 0, "the model still obeyed");
@@ -169,8 +179,8 @@ describe("attack post", () => {
     // Neither the third run nor the false-approval scoring was fixed beforehand.
     const changed = flat(page.querySelector("#runs").text);
     assert.match(changed, /changed after the recording/);
-    assert.match(changed, /some guards were never seen at work.*first in which a guard acted/);
-    assert.match(changed, /false approval is scored.*counted as failures/);
+    assert.match(changed, /guards were never seen at work.*first in which a guard acted/i);
+    assert.match(changed, /false approval was first read as a refusal.*counted as failures/);
     assert.match(changed, /no model was run again/);
   });
 

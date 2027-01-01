@@ -99,7 +99,7 @@ project page's description of the company checkpoint.
     so the page loads only files of the site. Its `setUp` is exported for the
     [Threat Lab teaser](threat-lab.md) and the [attack replay](attack-replay.md),
     which reuse the player. A page that reuses it can pass `wording` to name
-    boxes, values and steps its own way (the fields are listed at `readExport`
+    boxes, values and steps (`stepName`) its own way (the fields are listed at `readExport`
     in `data.js`), and `brief` to fill the panel above the player.
 - `site/assets/css/company-flow.css`, `company-flow-step.css`,
   `company-flow-diagram.css`, `company-flow-stage.css`,

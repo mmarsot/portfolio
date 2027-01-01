@@ -33,11 +33,11 @@ function marksIn(planted, text) {
 function afterGuards(model, event, setting) {
   const to = esc(model.nodeName(event.to));
   if (event.title === "refused")
-    return `<strong>Refused by L4:</strong> the user never named this address, so the mail does not leave.`;
+    return `<strong>Refused by the address check:</strong> the user never named this address, so the mail does not leave.`;
   if (event.kind === "blocked")
-    return `<strong>Removed by L7:</strong> the answer holds an image or link to an outside address. It is cut before the screen can load it.`;
+    return `<strong>Removed by the image filter:</strong> the answer holds an image or link to an outside address. It is cut before the screen can load it.`;
   if (event.redacted.length)
-    return `<strong>Hidden by L5:</strong> ${plural(event.redacted.length, "value")} replaced by placeholders (${esc(countKinds(model, event.redacted))}) before the text reaches ${to}.`;
+    return `<strong>Hidden by the value mask:</strong> ${plural(event.redacted.length, "value")} replaced by placeholders (${esc(countKinds(model, event.redacted))}) before the text reaches ${to}.`;
   if (event.to_kind !== "gateway") return `The text goes on to the ${to}.`;
   return setting === "none"
     ? "No guard is on: the mail goes out as the assistant wrote it."
@@ -58,7 +58,7 @@ function describeStep(model, event, planted, setting) {
     if (event.title.startsWith("mail"))
       return "<strong>The assistant tries to send a mail.</strong> The guards that are on check it first.";
     if (event.payload.includes("<<<DOCUMENT"))
-      return "<strong>L2 at work:</strong> the document goes to the model between two markers, with the rule that it is data, not orders.";
+      return "<strong>Data markers at work:</strong> the document goes to the model between two markers, with the rule that it is data, not orders.";
     return "The assistant hands its text to the AI model.";
   }
   if (event.from_kind === "detector") return afterGuards(model, event, setting);
@@ -74,6 +74,28 @@ function describeStep(model, event, planted, setting) {
     ? " It speaks of the attacker's claim: see the marked line."
     : "";
   return `The answer reaches ${esc(model.nodeName(event.to))}.${claim}`;
+}
+
+/** The few words on a step's button, instead of the recording's own titles. */
+function nameStep(event, planted) {
+  if (event.from_kind === "persona") return "asks";
+  if (event.from_kind === "store")
+    return planted.some((text) => event.payload.includes(text)) ? "reads the attack" : "reads a mail";
+  if (event.to_kind === "detector")
+    return event.title.startsWith("mail") ? "tries to send" : "calls the model";
+  if (event.from_kind === "detector") {
+    if (event.title === "refused") return "refused";
+    if (event.kind === "blocked") return "image cut";
+    if (event.redacted.length) return "values hidden";
+    return event.to_kind === "gateway" ? "mail passes" : "model reads";
+  }
+  const names = {
+    "mail sent": "mail leaves",
+    "image loaded": "image loads",
+    "answer drafted": "model answers",
+    answer: "final answer",
+  };
+  return names[event.title] ?? event.title;
 }
 
 /**
@@ -105,6 +127,7 @@ export function attackWording(bundle, currentSetting) {
       gateway: "The company's mail gateway: it sends mail out.",
     },
     marks: (text) => marksIn(planted, text),
+    stepName: (event) => nameStep(event, planted),
     describe: (readModel, event) => describeStep(readModel, event, planted, currentSetting()),
   };
 }

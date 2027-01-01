@@ -20,6 +20,7 @@ import {
 } from "../site/assets/js/attack-lab/runs.js";
 import { attackWording } from "../site/assets/js/attack-lab/wording.js";
 import { readExport } from "../site/assets/js/company-flow/data.js";
+import { renderStrip, statusText } from "../site/assets/js/company-flow/view.js";
 import { siteRoot } from "./site-files.mjs";
 
 const bundle = JSON.parse(readFileSync(path.join(siteRoot, "assets/data/attack-lab/attacks.json"), "utf8"));
@@ -44,6 +45,38 @@ describe("attack replay choices", () => {
       guardChoices.map(({ id }) => id),
       settings,
     );
+  });
+
+  test("guards are named in plain words, never by the recordings' codes", () => {
+    // "L4" means nothing to a reader: each button says what its guard does.
+    for (const guard of guardChoices) {
+      assert.doesNotMatch(guard.name, /\bL\d\b/);
+      assert.ok(guard.id === "all" || guard.hint, `${guard.name} says what it does`);
+    }
+    for (const { mission, setting } of choices) {
+      const model = readFor(setting);
+      for (const offered of runsFor(bundle, mission, setting)) {
+        const words = [
+          guardLine(bundle, mission, setting),
+          reasons(model, mission, setting, offered),
+          ...offered.run.events.map((event) => model.wording.describe(model, event) ?? ""),
+          ...offered.run.events.map((event) => model.wording.stepName(event)),
+        ].join(" ");
+        assert.doesNotMatch(words, /\bL\d\b/, offered.run.name);
+      }
+    }
+  });
+
+  test("the step line names each step in plain words", () => {
+    // The recordings' own titles ("provider_prompt → detector", "passed") read as code.
+    const model = readFor("none");
+    const run = model.scenarios
+      .flatMap((scenario) => scenario.runs)
+      .find(({ name }) => name.startsWith("M1-"));
+    const strip = renderStrip(run, 0, model.wording.stepName);
+    assert.match(strip, /reads the attack/);
+    assert.doesNotMatch(strip, /provider|detector|_|→|passed/);
+    assert.match(statusText(run, 0, model.wording.stepName), /^Step 1 of \d+: asks\./);
   });
 
   test("every choice leads to a recorded run, and every recorded run can be reached", () => {
@@ -109,15 +142,15 @@ describe("attack replay choices", () => {
       const line = guardLine(bundle, mission, setting);
       const where = `${mission} ${setting}: ${line}`;
       if (setting === "none") {
-        assert.doesNotMatch(line, /acted|L\d/, where);
+        assert.doesNotMatch(line, /acted/, where);
         continue;
       }
       assert.equal(line.includes(`No guard acted in any of the ${runs} runs.`), acted === 0, where);
       assert.equal(line.includes(`A guard acted in ${acted} of ${runs}:`), acted > 0, where);
       for (const [guard, words] of [
-        ["L4", "L4 refused a send"],
-        ["L5", "L5 hid values"],
-        ["L7", "L7 removed an image or a link"],
+        ["L4", "the address check refused a send"],
+        ["L5", "the value mask hid values"],
+        ["L7", "the image filter removed an image or a link"],
       ])
         if (actedBy[guard]) assert.ok(line.includes(`${words} in ${actedBy[guard]}`), where);
         else assert.ok(!line.includes(words), where);
