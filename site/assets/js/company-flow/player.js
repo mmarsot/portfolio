@@ -104,7 +104,10 @@ export function setUp(root, bundle, options = {}) {
     state.index = Math.max(0, Math.min(index, run.events.length - 1));
     const event = run.events[state.index];
     slider.value = String(state.index + 1);
-    redrawKeepingFocus(diagram, renderDiagram(state.layout, run, state.index, model.company));
+    redrawKeepingFocus(
+      diagram,
+      renderDiagram(state.layout, run, state.index, model.company, model.wording.stepName),
+    );
     cancelGlide();
     cancelGlide = moveMessage(diagram, `${event.from}>${event.to}`, {
       animate,
@@ -112,8 +115,8 @@ export function setUp(root, bundle, options = {}) {
     });
     drawFocus();
     tips.refresh();
-    drawStrip(strip, renderStrip(run, state.index));
-    find("[data-status]").textContent = statusText(run, state.index);
+    drawStrip(strip, renderStrip(run, state.index, model.wording.stepName));
+    find("[data-status]").textContent = statusText(run, state.index, model.wording.stepName);
     // The step's sentence sits right above the map, tinted by what the checkpoint did.
     find("[data-caption]").innerHTML = whatHappened(model, event);
     find("[data-caption-box]").dataset.tone = stepTone(event);

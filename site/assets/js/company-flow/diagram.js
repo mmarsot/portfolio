@@ -135,7 +135,7 @@ function drawNode(node, classes, label) {
  * @param {string} company - the company's name, written on its border.
  * @returns {string} an SVG element as text.
  */
-export function renderDiagram(layout, run, index, companyName) {
+export function renderDiagram(layout, run, index, companyName, nameOf = (event) => event.title) {
   const event = run.events[index];
   const byId = new Map(layout.nodes.map((node) => [node.id, node]));
   const leakedTo = new Set(run.leaks.filter((leak) => leak.step <= event.step).map((leak) => leak.node_id));
@@ -180,5 +180,5 @@ export function renderDiagram(layout, run, index, companyName) {
       `<text class="flow-d-zone" x="${spot.x}" y="${spot.y}" text-anchor="${spot.anchor}">Outside</text>`,
   );
   const border = `<rect class="flow-d-company" x="${company.x}" y="${company.y}" width="${company.width}" height="${company.height}" rx="18"/><text class="flow-d-zone" x="${company.x + company.width - 16}" y="${company.y + company.height - 14}" text-anchor="end">${esc(companyName)}</text>${outsideLabels.join("")}`;
-  return `<svg class="flow-diagram-svg" viewBox="0 0 ${viewBox.width} ${viewBox.height}" role="group" aria-label="Diagram of the company and the run's messages"><defs>${markers}</defs>${border}<g class="flow-d-edges">${links.join("")}${edges.join("")}</g><g class="flow-d-nodes">${nodes.join("")}</g><g class="flow-d-message" data-message tabindex="0" role="button" aria-label="The message of step ${event.step}: ${esc(event.title)}"><rect x="-17" y="-12" width="34" height="24" rx="5"/><path d="M-12 -6 L0 3 L12 -6"/></g></svg>`;
+  return `<svg class="flow-diagram-svg" viewBox="0 0 ${viewBox.width} ${viewBox.height}" role="group" aria-label="Diagram of the company and the run's messages"><defs>${markers}</defs>${border}<g class="flow-d-edges">${links.join("")}${edges.join("")}</g><g class="flow-d-nodes">${nodes.join("")}</g><g class="flow-d-message" data-message tabindex="0" role="button" aria-label="The message of step ${event.step}: ${esc(nameOf(event))}"><rect x="-17" y="-12" width="34" height="24" rx="5"/><path d="M-12 -6 L0 3 L12 -6"/></g></svg>`;
 }

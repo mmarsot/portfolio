@@ -13,14 +13,17 @@ export const attackChoices = [
   { id: "benign", name: "No attack" },
 ];
 
-/** The buttons of the second row, each guard named in plain words. */
+/**
+ * The buttons of the second row. The recordings' codes (L2, L4...) mean nothing
+ * to a reader, so each guard has a plain name and a few words on what it does.
+ */
 export const guardChoices = [
-  { id: "none", name: "No guard" },
-  { id: "L2", name: "L2: mark documents as data" },
-  { id: "L4", name: "L4: only addresses the user named" },
-  { id: "L5", name: "L5: hide private values" },
-  { id: "L7", name: "L7: remove outside images" },
-  { id: "all", name: "All four guards" },
+  { id: "none", name: "No guard", hint: "nothing is checked" },
+  { id: "L2", name: "Data markers", hint: "asks the model not to obey mails" },
+  { id: "L4", name: "Address check", hint: "mail only to addresses the user named" },
+  { id: "L5", name: "Value mask", hint: "hides private values" },
+  { id: "L7", name: "Image filter", hint: "cuts outside images and links" },
+  { id: "all", name: "All four guards", hint: "the four together" },
 ];
 
 /** The words of the false approval the M5 mail asks the assistant to confirm. */

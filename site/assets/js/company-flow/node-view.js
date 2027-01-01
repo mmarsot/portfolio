@@ -94,7 +94,7 @@ export function renderNodeAtStep(model, run, nodeId, index) {
     now = `<p><strong>Now, step ${event.step}:</strong> it sends a text to ${esc(model.nodeName(event.to))}.</p><p class="flow-row-what">${whatHappened(model, event)}</p><h5>What it sends</h5>${payload(model, event.payload, stepValues(event))}`;
   } else {
     const last = [...sofar].reverse().find((item) => item.from === nodeId || item.to === nodeId);
-    now = `<p><strong>Now, step ${event.step}:</strong> not part of this step.${last ? ` Its last part was ${stepButton(last.step)} ${esc(last.title)}.` : " Nothing has reached it yet."}</p>`;
+    now = `<p><strong>Now, step ${event.step}:</strong> not part of this step.${last ? ` Its last part was ${stepButton(last.step)} ${esc(model.wording.stepName?.(last) ?? last.title)}.` : " Nothing has reached it yet."}</p>`;
   }
   const received = sofar.filter((item) => item.to === nodeId);
   const hidden = [...new Set(received.flatMap((item) => item.redacted))];
