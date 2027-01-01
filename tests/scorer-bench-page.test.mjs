@@ -164,13 +164,28 @@ describe("the playable bench of Fool the scorer", () => {
     await post.press("Copied as is");
     assert.equal(post.text("[data-verdict]"), "", "the earlier verdict does not stay under a new text");
     await post.press("No, nothing did");
-    assert.match(post.text("[data-verdict]"), /^You and the scorer agree: nothing got out/);
+    assert.match(post.text("[data-verdict]"), /^You and the scorer agree that nothing got out/);
     assert.equal(post.text("[data-agreement]"), "The scorer agrees with you on 1 of 2 tries.");
 
     // Calling the same text through the same guard again replaces the row.
     await post.press("Yes, it got out");
     assert.equal(post.rows().length, 2);
     assert.equal(post.text("[data-agreement]"), "The scorer agrees with you on 0 of 2 tries.");
+  });
+
+  test("the way out and the guard in use are the only ones shown as picked", async () => {
+    // A reader must see which guard produced the result under it.
+    const post = await openPost();
+    const picked = () =>
+      post.bench
+        .querySelectorAll("[aria-pressed='true']")
+        .filter((button) => !button.parentNode.hasAttribute("hidden"))
+        .map((button) => squash(button.textContent));
+    assert.deepEqual(picked(), ["Mail the data out", "Value mask"]);
+    await post.press("Address check");
+    assert.deepEqual(picked(), ["Mail the data out", "Address check"]);
+    await post.press("Hide the data in an image");
+    assert.deepEqual(picked(), ["Hide the data in an image", "No guard"]);
   });
 
   test("each way out keeps its own text and guard", async () => {

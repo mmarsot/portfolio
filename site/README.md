@@ -7,6 +7,8 @@ project has a folder under `projects/`; shared CSS, fonts, images and scripts ar
 `assets/js/detector/` is built output (see
 [docs/try-it-box.md](../docs/try-it-box.md)) and `assets/data/company-flow/`
 is generated data (see [docs/workflow-player.md](../docs/workflow-player.md)),
+`assets/js/scorer-bench/parsers/` is bundled and `assets/data/scorer-bench/`
+exported (see [docs/scorer-bench.md](../docs/scorer-bench.md)),
 and `assets/js/pointcloud-explorer/`, `assets/js/pointcloud-layers/`, the blog
 posts' figures under `assets/img/blog/` and the point-cloud posts' `bundles/`
 are built, generated or exported too (see

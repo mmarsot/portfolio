@@ -133,7 +133,10 @@ system, guard or model. What the two models wrote is in a `details.tm-reveal` bl
 the reader opens it, and the post ends with a seven-item checklist (`ol.tm-checklist`). These
 need no script; their styles are in `threat-model-story.css`.
 
-"Attack an AI assistant" (`blog/attack-an-ai-assistant/`) is the first card under "Other posts": a reader picks
+"Fool the scorer" (`blog/fool-the-scorer/`) is the first card under "Other posts": a reader writes the leak a
+tricked assistant sends, picks a guard and checks the scorer's count ([its page](scorer-bench.md)).
+
+"Attack an AI assistant" (`blog/attack-an-ai-assistant/`) follows it: a reader picks
 an attack and a guard, then replays a recorded run in the workflow player ([the attack replay](attack-replay.md)).
 
 The Blog introduction names the home page's themes.

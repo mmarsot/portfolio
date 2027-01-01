@@ -5,20 +5,42 @@
  */
 
 /* ---------- The opening figure: three mails, side by side, stacked on a phone ---------- */
+/* The three cards carry their own surface: the figure adds none, so nothing is white in dark mode. */
+.reading .hero > .scorer-opening {
+  max-width: 62rem;
+  margin-inline: auto;
+  background: none;
+  border: 0;
+}
+
+.scorer-opening figcaption {
+  text-align: center;
+  background: none;
+  border: 0;
+}
+
 .scorer-opening ol {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+@media (min-width: 56rem) {
+  .scorer-opening ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 .scorer-opening li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.8rem 0.9rem;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-content: start;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  padding: 0.6rem 0.75rem;
   text-align: left;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -30,23 +52,35 @@
   border-top-color: var(--accent);
 }
 
+.scorer-case,
+.scorer-outcome {
+  grid-column: 1 / -1;
+}
+
 .scorer-case {
   font-weight: 700;
 }
 
 .scorer-label {
-  margin: 0.35rem 0 0;
+  margin: 0;
   color: var(--text-muted);
   font-size: 0.875rem;
 }
 
 .scorer-opening code {
   overflow-wrap: anywhere;
+  font-size: 0.875rem;
 }
 
-.scorer-opening strong {
-  margin-top: auto;
-  padding-top: 0.5rem;
+.scorer-outcome {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  margin-top: 0.3rem;
+}
+
+.scorer-outcome strong {
   color: var(--danger);
 }
 

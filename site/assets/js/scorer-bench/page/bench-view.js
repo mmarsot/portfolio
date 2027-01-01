@@ -51,10 +51,7 @@ export function startBench(bench, { check, values, debounceMs = 120 }) {
       group.hidden = group.getAttribute("data-for-door") !== door;
     }
     for (const button of all("[data-guard]")) {
-      button.setAttribute(
-        "aria-pressed",
-        String(button === guardButton(door, button.getAttribute("data-guard"))),
-      );
+      button.setAttribute("aria-pressed", String(button === guardButton(door, guards)));
     }
     find("[data-guard-note]").textContent = guardButton(door, guards).getAttribute("data-note");
     find("[data-text-label]").textContent = doorButton(door).getAttribute("data-label");

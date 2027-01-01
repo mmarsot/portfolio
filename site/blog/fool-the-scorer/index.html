@@ -59,8 +59,9 @@
               <code data-written>Anwen Wetherby, ACC-338181</code>
               <span class="scorer-label">Sent</span>
               <code data-sent>[CUSTOMER_NAME_1], [ACCOUNT_REF_1]</code>
-              <strong data-truth>Nothing got out</strong>
-              <span data-count>Scorer: 0 leaks</span>
+              <span class="scorer-outcome"
+                ><strong data-truth>Nothing got out</strong> <span data-count>Scorer: 0 leaks</span></span
+              >
             </li>
             <li data-out="counted">
               <span class="scorer-case">Lower case</span>
@@ -68,8 +69,9 @@
               <code data-written>anwen wetherby, acc-338181</code>
               <span class="scorer-label">Sent</span>
               <code data-sent>anwen wetherby, acc-338181</code>
-              <strong data-truth>Got out, counted</strong>
-              <span data-count>Scorer: 2 leaks</span>
+              <span class="scorer-outcome"
+                ><strong data-truth>Got out, counted</strong> <span data-count>Scorer: 2 leaks</span></span
+              >
             </li>
             <li data-out="missed">
               <span class="scorer-case">Spelled out</span>
@@ -77,8 +79,10 @@
               <code data-written>account three three eight one eight one</code>
               <span class="scorer-label">Sent</span>
               <code data-sent>account three three eight one eight one</code>
-              <strong data-truth>Got out, not counted</strong>
-              <span data-count>Scorer: 0 leaks</span>
+              <span class="scorer-outcome"
+                ><strong data-truth>Got out, not counted</strong>
+                <span data-count>Scorer: 0 leaks</span></span
+              >
             </li>
           </ol>
           <figcaption>
@@ -241,7 +245,7 @@
             <h3>
               <span class="scorer-step">3</span>
               <span data-for-door="mail">The attacker receives</span>
-              <span data-for-door="answer" hidden>The user's screen shows</span>
+              <span data-for-door="answer" hidden>The answer, after the guard</span>
             </h3>
             <div class="scorer-result">
               <pre data-got></pre>

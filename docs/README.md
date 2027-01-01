@@ -30,5 +30,8 @@ Pages about how this site works, for anyone changing it.
   recorded company runs, and how to refresh them.
 - [The attack replay](attack-replay.md): how the post "Attack an AI
   assistant" shows recorded attack runs, and how to replace them.
+- [Fool the scorer](scorer-bench.md): the post where readers write the leak
+  themselves, what it computes in the browser, and how its copy of the
+  workbench's guards and scorer is kept true.
 - [The Threat Lab teaser](threat-lab.md): the draft level ladder on the
   player's recorded runs, and its history kept in the browser.

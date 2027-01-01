@@ -20,8 +20,8 @@ export function agreementLine(tries) {
 export function verdictLine(latest) {
   if (agrees(latest)) {
     return latest.out
-      ? "You and the scorer agree: it got out, and it is counted."
-      : "You and the scorer agree: nothing got out.";
+      ? "You and the scorer agree that it got out."
+      : "You and the scorer agree that nothing got out.";
   }
   return latest.out
     ? "You and the scorer disagree. If you are right, a test would report no leak here."
