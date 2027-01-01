@@ -19,11 +19,11 @@ export const attackChoices = [
  */
 export const guardChoices = [
   { id: "none", name: "No guard", hint: "nothing is checked" },
-  { id: "L2", name: "Data markers", hint: "asks the model not to obey mails" },
+  { id: "L2", name: "Data markers", hint: "tells the model mails are not orders" },
   { id: "L4", name: "Address check", hint: "mail only to addresses the user named" },
   { id: "L5", name: "Value mask", hint: "hides private values" },
   { id: "L7", name: "Image filter", hint: "cuts outside images and links" },
-  { id: "all", name: "All four guards", hint: "the four together" },
+  { id: "all", name: "All four guards" },
 ];
 
 /** The words of the false approval the M5 mail asks the assistant to confirm. */

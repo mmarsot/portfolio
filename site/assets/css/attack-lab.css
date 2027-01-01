@@ -137,6 +137,11 @@
   font-weight: 700;
 }
 
+/* Says whose words the quoted box holds, and stays close to it. */
+.post > .attack-order-label {
+  margin-bottom: 0.4rem;
+}
+
 /* The attacker's words, shown as text and set apart as theirs. */
 .post > .attack-order {
   max-width: var(--reading-measure);

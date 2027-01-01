@@ -38,13 +38,14 @@ export function setUpLab(root, bundle) {
         return `<button type="button" data-run="${run.name}" aria-pressed="${pressed}">${runLabel(kinds)}</button>`;
       })
       .join("");
+    const guarded = guardLine(bundle, mission, setting);
     return [
       `<p class="attack-count">${esc(resultLine(bundle, mission, setting, shown.kinds))}</p>`,
       offered.length > 1
         ? `<div class="attack-runs" role="group" aria-label="Recorded run">${others}</div>`
         : "",
       `<p class="attack-why"><strong>Why:</strong> ${esc(reasons(model, mission, setting, shown))}</p>`,
-      `<p class="attack-guard-count">${esc(guardLine(bundle, mission, setting))}</p>`,
+      guarded ? `<p class="attack-guard-count">${esc(guarded)}</p>` : "",
     ].join("");
   }
 
