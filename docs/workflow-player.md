@@ -74,7 +74,7 @@ project page's description of the company checkpoint.
 ## What runs
 
 - `site/assets/data/company-flow/bundle.json` is the static export of a
-  private evaluation workbench: the synthetic company and one recorded run of
+  [evaluation workbench](https://github.com/mmarsot/ai-eval-workbench): the synthetic company and one recorded run of
   every path of every scenario. What the checkpoint hid, held and let leak is
   precomputed in it; the player works nothing out itself. `README.md` beside
   it records the workbench commit, size and SHA-256.
@@ -119,7 +119,7 @@ export format 1; a test fails on any other.
 
 ## Refreshing the recorded runs
 
-From a checkout of the private evaluation workbench, with git and
+From a checkout of the [evaluation workbench](https://github.com/mmarsot/ai-eval-workbench), with git and
 [uv](https://docs.astral.sh/uv/) installed:
 
 ```sh

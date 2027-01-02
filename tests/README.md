@@ -46,6 +46,8 @@ every attack and guard it offers leads to a recorded run whose words say what
 the run shows, and attacker text is never loaded or followed. The guards and
 scorer of "Fool the scorer" give the workbench's verdict on every exported
 case, its opening mails do on the page what the figure says, a reader's calls
-are counted, and what they type stays plain text. `detector-worker.mjs` runs the
+are counted, and what they type stays plain text. The workbench card and the
+pages built on the workbench link its public repository, and the notes on data
+copied from it say which commit ids are not there. `detector-worker.mjs` runs the
 site's workers in a Node worker thread for those checks, with the model
 worker's requests recorded instead of sent.

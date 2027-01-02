@@ -6,10 +6,10 @@ same `/portfolio/` base path as GitHub Pages. `build-detector.mjs` rebuilds the
 try-it box's detector bundle from a checkout of the private extension
 repository ([docs/try-it-box.md](../docs/try-it-box.md)); CI never runs it.
 `build-flow-export.mjs` refreshes the workflow player's recorded runs from a
-checkout of the private workbench
+checkout of the public workbench
 ([docs/workflow-player.md](../docs/workflow-player.md)); CI never runs it
 either. `import-scorer-bench.mjs` copies the rules and test cases of the post
-"Fool the scorer" from a checkout of the private workbench, and
+"Fool the scorer" from a checkout of that workbench, and
 `build-scorer-parsers.mjs` bundles its Markdown and HTML readers
 ([docs/scorer-bench.md](../docs/scorer-bench.md)); CI runs neither.
 `flow-label-fit.js` is pasted into a browser's console on the player

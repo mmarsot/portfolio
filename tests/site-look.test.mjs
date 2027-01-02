@@ -80,7 +80,7 @@ describe("site look", () => {
   test("a tap anywhere on a home or Blog card opens what its title names", () => {
     // Tapping a card's picture or text works like tapping its title. A part link
     // inside a card still opens its own part, and a card with nothing to open
-    // (private code, a post still to come) offers nothing to tap.
+    // (a post still to come) offers nothing to tap.
     const lists = [
       ["index.html", ".work-card"],
       ["blog/index.html", ".post-card"],

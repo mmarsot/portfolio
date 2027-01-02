@@ -29,7 +29,7 @@ flowchart LR
 ## The copy of the workbench
 
 The guards and the scorer are JavaScript copies of the Python in the evaluation
-workbench, a separate private project. It exports two files:
+[workbench](https://github.com/mmarsot/ai-eval-workbench), a separate public project. It exports two files:
 
 | File                                       | What it holds                                 |
 | ------------------------------------------ | --------------------------------------------- |

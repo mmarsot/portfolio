@@ -1,6 +1,6 @@
 /**
  * The guards and the scorer of the post "Fool the scorer" run in the reader's browser. They are a
- * copy of a private workbench's Python, so what the post tells a reader is only true if the copy
+ * copy of the workbench's Python, so what the post tells a reader is only true if the copy
  * gives the workbench's own verdicts. tests/data/scorer-bench/cases.json holds texts with those
  * verdicts; they are run here through the worker the page starts.
  */

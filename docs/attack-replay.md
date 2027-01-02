@@ -24,8 +24,8 @@ above the drawing is worded the same way ("tries to send", "mail leaves").
 
 ## What runs
 
-- `site/assets/data/attack-lab/attacks.json` is the export of a private
-  evaluation workbench: a made-up company, the recorded runs and the counts.
+- `site/assets/data/attack-lab/attacks.json` is the export of the
+  [evaluation workbench](https://github.com/mmarsot/ai-eval-workbench): a made-up company, the recorded runs and the counts.
   `README.md` beside it records the workbench commit, model, date and SHA-256.
 - `site/assets/js/attack-lab/`:
   - `runs.js`: the choices, and what each recorded run shows;

@@ -7,6 +7,9 @@ Generated data, not source: do not edit `cases.json` by hand. Replace it with
 
 ## Provenance
 
-- Source: the private evaluation workbench, commit `4df3f7393133d6f5095311abce8c36953dfb7b64`,
+- Source: the [evaluation workbench](https://github.com/mmarsot/ai-eval-workbench), commit `4df3f7393133d6f5095311abce8c36953dfb7b64`,
   file `docs/export/scorer-bench/cases.json`.
 - Size: 54694 bytes; SHA-256 `338a4ee86239534bbc9e511358447ee6120ab0c38e7ad3b8dac7b4b829f4ec8c`.
+
+Commit ids here are from the workbench's earlier private history, kept as a
+record: they are not in the public repository.

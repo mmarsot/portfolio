@@ -12,6 +12,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { countAt, missions } from "../site/assets/js/attack-lab/counts.js";
+import { earlierHistoryNote } from "./earlier-history.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const inRepo = (file) => path.join(repoRoot, file);
@@ -29,7 +30,8 @@ Generated data, not source: do not edit \`attacks.json\` by hand. Replace it
 with \`node tools/import-attack-recordings.mjs\`, which also refills the
 numbers on the page.
 
-\`attacks.json\` is the export of a private evaluation workbench: a made-up
+\`attacks.json\` is the export of the
+[evaluation workbench](https://github.com/mmarsot/ai-eval-workbench): a made-up
 company, recorded runs of an AI assistant under attack with guards off and on,
 and the counts over all runs. The post
 [Attack an AI assistant](../../../blog/attack-an-ai-assistant/index.html)
@@ -37,12 +39,12 @@ replays it. Every name and value in it is made up.
 
 ## Provenance
 
-- Source: the private evaluation workbench, commit \`${commit}\`
+- Source: the evaluation workbench, commit \`${commit}\`
   (export format ${manifest.format_version}, exported by commit \`${manifest.generator_commit}\`).
 - Model: \`${recording.model}\`, temperature ${recording.temperature}.
 - Recorded: ${recording.date}, ${recording.runs_per_setting} runs for each attack and guard setting.
 - Size: ${bytes} bytes; SHA-256 \`${sha256}\`.
-`;
+${earlierHistoryNote(commit, manifest.generator_commit)}`;
 }
 
 /** One dot per run, the first ones filled, `across` to a row and `pitch` apart. */

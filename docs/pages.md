@@ -39,7 +39,8 @@ its kind (paper, post, project...), a title, a sentence on what was done and,
 when there is a public figure, that figure with its source, named in words. A
 paper's card also states the author's role, worded as on its Research card.
 Work still being written is a card without a link, marked in progress; a dashed
-card says more posts will follow. Private code is marked as such, never linked.
+card says more posts will follow. Public code may be linked; private code is marked
+as such, never linked.
 A card with a title link opens from anywhere on it, on the home, Blog and
 Projects pages (`.card-link` in `site/assets/css/cards.css`); a series card's
 part links open their own part. A card without a link stays flat.

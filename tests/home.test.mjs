@@ -4,8 +4,8 @@
  * trajectory from the PhD foundation to what I work on now, each theme opens
  * with its own intro then lists its projects, every project says what kind of
  * work it is and what was done, every figure names its source, work still
- * being written leads nowhere, and no page sends a visitor to a private
- * repository.
+ * being written leads nowhere, the workbench card leads to its public code,
+ * and no page sends a visitor to a private repository.
  */
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
@@ -16,7 +16,7 @@ const themes = home.querySelectorAll("#work .theme");
 
 /** Repositories whose code is private: a link to them is a dead end for a visitor. */
 const privateRepositories = [
-  /github\.com\/mmarsot\/ai-eval-workbench/i,
+  /github\.com\/mmarsot\/ai-eval-workbench-private/i,
   /github\.com\/mmarsot\/InsustyPromptCoach/i,
 ];
 
@@ -129,6 +129,18 @@ describe("research themes on the home page", () => {
     for (const label of labels) {
       assert.ok(Number(label.getAttribute("font-size")) * scale >= 11, label.text);
     }
+  });
+
+  test("the workbench card opens its public code", () => {
+    // A visitor who wants to see how the evaluations are built reaches the repository from the card.
+    const card = themes
+      .flatMap(projects)
+      .find((item) => /evaluation workbench/i.test(item.querySelector("h4")?.text));
+    assert.equal(
+      card.querySelector("h4 a.card-link")?.getAttribute("href"),
+      "https://github.com/mmarsot/ai-eval-workbench",
+    );
+    assert.doesNotMatch(card.text, /private/i);
   });
 
   test("work still in progress is marked as such and is not a link", () => {
