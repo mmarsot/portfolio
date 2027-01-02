@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Refreshes the recorded company runs that the workflow player replays, from
- * a checkout of the private evaluation workbench:
+ * a checkout of the evaluation workbench:
  *
  *   node tools/build-flow-export.mjs <checkout> <commit>
  *
@@ -19,6 +19,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { earlierHistoryNote } from "./earlier-history.mjs";
 
 const [checkoutArgument, commitArgument] = process.argv.slice(2);
 if (!checkoutArgument || !/^[0-9a-f]{7,40}$/.test(commitArgument ?? "")) {
@@ -63,7 +64,8 @@ try {
 
 Generated data, not source: do not edit \`bundle.json\` by hand.
 
-\`bundle.json\` is the static export of a private evaluation workbench:
+\`bundle.json\` is the static export of the
+[evaluation workbench](https://github.com/mmarsot/ai-eval-workbench):
 a synthetic company, and a recorded run of every path of every
 shipped scenario, with what the privacy checkpoint hid or held and what
 leaked already worked out. The workflow player
@@ -72,13 +74,13 @@ is made up.
 
 ## Provenance
 
-- Source: the private evaluation workbench, commit \`${commit}\`
+- Source: the evaluation workbench, commit \`${commit}\`
   (export format ${manifest.format_version}).
 - Built with: \`node tools/build-flow-export.mjs <checkout> ${commit}\`,
   which runs the workbench's \`wb export\` on a scripted mock model.
 - Scenarios: ${scenarios.join(", ")}; ${runs.length} runs in all.
 - Size: ${bundle.length} bytes; SHA-256 \`${sha256}\`.
-`;
+${earlierHistoryNote(commit)}`;
   await writeFile(path.join(outputFolder, "README.md"), readme);
   console.log(`bundle.json: ${bundle.length} bytes, ${runs.length} runs, sha256 ${sha256}`);
 } finally {

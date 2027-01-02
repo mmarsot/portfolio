@@ -23,7 +23,7 @@ const runsPerSetting = bundle.recording.runs_per_setting;
 
 describe("published attack recordings", () => {
   test("only the export and its provenance note are published", () => {
-    // No source, test or schema of the private workbench reaches the site.
+    // No source, test or schema of the workbench reaches the site.
     assert.deepEqual(listSiteFiles(folder).sort(), [`${folder}/README.md`, `${folder}/attacks.json`]);
   });
 
@@ -201,8 +201,12 @@ describe("attack post", () => {
       assert.ok(readPage(from).querySelector(`a[href="${link}"]`), from);
   });
 
-  test("it does not send readers to the private workbench", () => {
-    for (const link of post.querySelectorAll("a"))
-      assert.doesNotMatch(link.getAttribute("href"), /ai-eval-workbench|github\.com\/mmarsot/);
+  test("it sends readers to the public workbench and to no other repository of mine", () => {
+    // A reader can open the code behind the runs, and never lands on a GitHub 404.
+    const repositories = post
+      .querySelectorAll("a")
+      .map((link) => link.getAttribute("href"))
+      .filter((href) => /github\.com\/mmarsot/i.test(href));
+    assert.deepEqual(repositories, ["https://github.com/mmarsot/ai-eval-workbench"]);
   });
 });

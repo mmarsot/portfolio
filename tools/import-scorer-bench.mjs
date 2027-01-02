@@ -12,6 +12,7 @@ import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { earlierHistoryNote } from "./earlier-history.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const [checkout, commit] = process.argv.slice(2);
@@ -52,10 +53,10 @@ Generated data, not source: do not edit \`${name}\` by hand. Replace it with
 
 ## Provenance
 
-- Source: the private evaluation workbench, commit \`${commit}\`,
+- Source: the [evaluation workbench](https://github.com/mmarsot/ai-eval-workbench), commit \`${commit}\`,
   file \`docs/export/scorer-bench/${name}\`.
 - Size: ${bytes.length} bytes; SHA-256 \`${createHash("sha256").update(bytes).digest("hex")}\`.
-`,
+${earlierHistoryNote(commit)}`,
   );
   console.log(`${folder}/${name}: ${bytes.length} bytes`);
 }

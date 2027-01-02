@@ -91,7 +91,7 @@
   font-size: 0.78rem;
 }
 
-/* A card without a figure (private code has none to show) starts with its kind. */
+/* A card without a figure (the workbench has none) starts with its kind. */
 .work-card > .work-meta:first-child {
   margin-top: 1rem;
 }
